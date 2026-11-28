@@ -37,9 +37,9 @@
     («Equipamiento (4)»): sin repetir y en el orden en que sale. **Peso corporal** solo sale si no hace falta nada más, y un
     ejercicio creado por ti no añade nada (la app no sabe con qué lo haces). Al tocarlo se abre la lista, con el icono y el
     nombre de cada cosa («Material necesario para esta sesión»). Al editar el día no sale.
-- **Debajo del día**, cuatro tarjetas de dos en dos (desde la V1.0.4, como en la referencia del propietario): **Librería de
-  ejercicios**, **Workout personalizado**, **Temporizador WOD** y **Registrar cardio**, cada una con su icono arriba y su
-  línea. Al editar la semana no salen.
+- **Debajo del día**, seis tarjetas de dos en dos (desde la V1.0.4, como en la referencia del propietario): **Librería de
+  ejercicios**, **Workout personalizado**, **Temporizador WOD**, **Registrar cardio**, **Entrenos a la carta** y **Entreno
+  rápido**, cada una con su icono arriba y su línea. Al editar la semana no salen.
 - **La foto de cada día** va según el día: pecho, espalda, hombros, piernas, brazos… En los días de CrossFit, Hyrox y funcional,
   la de su ejercicio principal (SkiErg y remo, trineo, wall balls, arrancada, thrusters, box jumps y burpees, carga de granjero),
   y la simulación de Hyrox, la de una competición. Los días de descanso de esos programas (Hyrox / CrossFit, Híbrido) llevan una
@@ -203,7 +203,7 @@ foto: la que elijas en su editor entre todas las de los días (las de tu perfil)
 
 ## Entrenos a la carta
 
-La última tarjeta de Workout («Entrenos a la carta: Elige tu sesión y empieza a entrenar»; en inglés, «On-Demand Workouts»)
+La quinta tarjeta de Workout («Entrenos a la carta: Elige tu sesión y empieza a entrenar»; en inglés, «On-Demand Workouts»)
 abre diez rutinas sueltas, de un día, para hacer cuando quieras sin tocar el programa: Armageddon, Shoulder Shredder, Chest
 Crusher, Leg Destroyer, Arm Assault, Pull Essentials, Arm Overload, Push Essentials, Back Builder y un calentamiento dinámico
 (Dynamic Warm-Up). Se llaman igual en los dos idiomas.
@@ -225,10 +225,52 @@ Crusher, Leg Destroyer, Arm Assault, Pull Essentials, Arm Overload, Push Essenti
   de descarga, como cualquier entreno: menos peso y 2 repeticiones menos (una AMRAP sigue siendo AMRAP).
 - **Back Builder** viene de una captura que puede no estar completa: acaba en el Face pull (7 series), y su tempo no se veía.
 
+## Entreno rápido
+
+La última tarjeta de Workout («Entreno rápido: Dime tu tiempo y qué quieres trabajar»; en inglés, «Fast Workout: Tell me your
+time and what to train»), con un cronómetro y un rayo, monta un entreno de un día con el tiempo que tienes, para hacerlo sin
+tocar el programa.
+
+- **Las preguntas**, en una sola página, y se recuerdan para la próxima vez:
+  - **Tiempo**: de 10 a 90 min, de 5 en 5 (la primera vez, 30). Incluye unos 5 min para calentar y cambiar de ejercicio.
+  - **Músculos**: los diez grupos de la librería. Caben uno por cada 5 min que quedan tras calentar, hasta seis (con 10 min,
+    uno; con 35 o más, seis); si no caben más, se dice. Al bajar el tiempo se quitan los últimos elegidos.
+  - **Reparto**, con más de un grupo: cuánto del tiempo va a cada uno, de 5 en 5 %, al menos un 10 % y siempre el 100 % entre
+    todos, con los minutos de cada uno al lado. Sale por igual (tres grupos: 35, 35 y 30); el «+» de uno se lo quita al que
+    más tiene y el «−» se lo da al que menos.
+  - **Dónde entrenas**: gimnasio o casa y, en casa, con peso corporal o con mancuernas y bandas. Solo con peso corporal no hay
+    ejercicios de hombros, bíceps ni antebrazos: salen apagados, se quitan si estaban y se dice.
+- **La propuesta** («Ver propuesta»): su portada (la del grupo con más parte) con sus ejercicios, series y minutos, el reparto
+  y dónde, y sus bloques como en el Overview, cada ejercicio con sus series y repeticiones y su descanso. Se monta así:
+  - De cada grupo, primero el básico (un press, un remo, una sentadilla) y después los aislamientos, con los ejercicios que ya
+    tienen historial delante (salen con su peso). Sin unilaterales ni ejercicios que se miden en tiempo, que piden más; en
+    casa, sin máquinas, poleas ni barra de dominadas, y con peso corporal, sin pesas.
+  - Descansos cortos: 1:30 en los básicos (8-10 reps), 1:15 en los accesorios (10-12) y 1:00 en los aislamientos (10-12, y
+    12-15 en elevaciones, gemelos, abdomen y antebrazo).
+  - Superseries para aprovechar el tiempo: los básicos de pecho y espalda juntos, y los aislamientos de dos en dos (de grupos
+    opuestos, como bíceps y tríceps; si no, del mismo grupo con otro movimiento, como laterales y pájaros).
+  - Las series (de 2 a 4; 5 en el básico, en avanzado) se ajustan hasta que cuadran el tiempo y el reparto. El tiempo se cuenta
+    como el del día en la app, y no se pasa (como mucho, minuto y medio). Si con esos grupos no da para tanto, se dice: «Con
+    estos grupos no da para más: unos 25 min».
+  - Fuera de principiante, el último aislamiento suelto del grupo con más parte lleva drop set (gimnasio) o parciales (casa).
+  - **Otra propuesta**: otros ejercicios para los mismos movimientos.
+- **El entreno**: «Empezar entreno» lo pone sobre el día del plan mientras dura, como un entreno a la carta: al guardarlo o
+  descartarlo vuelve el día del plan tal cual, y no lo da por hecho. Se guarda en Registros como «Entreno rápido».
+
 ## Temporizador WOD y cardio
 
 - **WOD**: AMRAP, EMOM, Tabata y For time, con sus rondas, tiempos de trabajo y descansos. La cuenta va en el centro de un reloj
   circular que se vacía con lo que queda de cada tramo (en el For time se llena con lo que va), con un color para el trabajo y
   otro para el descanso; debajo dice lo que viene después y el tiempo total. La cuenta atrás inicial se puede saltar y el AMRAP
   avisa del último minuto.
+- **Antes de empezar** (desde la 1.0.4.1, como eligió el propietario entre las propuestas), cada modo se ve como va a ser:
+  - **AMRAP**: una esfera llena con lo que dura («12:00», «Tantas rondas como puedas») y la duración con − y +.
+  - **EMOM**: la esfera partida en sus rondas (con más de 60, entera), con el total y «10 rondas de 1 min»; debajo, el
+    intervalo (30 s, 45 s, 1 min, 1:30, 2 min o 3 min, de uno en uno con − y +) y las rondas.
+  - **Tabata**: el mapa del WOD, con el total («3:50 en total · 8 rondas»), una línea con cada trabajo y cada descanso a lo
+    largo que duran (en verde y en amarillo, como en el reloj) y su leyenda; debajo, trabajo, descanso (de 5 en 5 s) y rondas.
+  - **For time**: la esfera vacía, con el punto donde empieza a llenarse, a 0:00, y el tiempo límite con − y + (bajando del
+    todo, sin límite).
+  - Los números se pueden también escribir (lo escrito se queda dentro de sus límites), y la cuenta atrás de inicio se elige
+    con un toque: sin, 5, 10, 15 o 30 s. Se guarda todo para la próxima vez, cada modo con lo suyo.
 - **Cardio**: se registran distancia y tiempo; la app calcula el ritmo y lo suma a los logros.

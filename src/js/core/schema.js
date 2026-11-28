@@ -28,7 +28,7 @@ const STATE_KEYS = [
   ['theme', 'theme'], ['acc', 'accent'], ['acx', 'accentColor'], ['gm', 'glassLevel'], ['gl', 'glassOn'], ['gk', 'glassLastLevel'],
   ['rm', 'reduceMotion'], ['st0', 'startTab'], ['tour', 'tourSeen'], ['rpe', 'logRpe'], ['mv', 'migrationsDone'],
   ['bdg', 'iconBadge'], ['un', 'units'], ['rest', 'defaultRest'], ['ar', 'autoRest'], ['snd', 'sound'], ['snt', 'soundTone'],
-  ['vol', 'volume'], ['vib', 'vibration'], ['awk', 'keepAwake'], ['pf', 'profile'], ['wdc', 'wodConfig'], ['rg', 'weightRange'],
+  ['vol', 'volume'], ['vib', 'vibration'], ['awk', 'keepAwake'], ['pf', 'profile'], ['wdc', 'wodConfig'], ['frp', 'fastPrefs'], ['rg', 'weightRange'],
   /* copias de seguridad */
   ['bkd', 'lastBackupDate'], ['cb', 'cloudBackup'], ['nbk', 'backupNoticeOff']
 ];

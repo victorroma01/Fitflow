@@ -12,6 +12,8 @@ export const groupIcon = (g, s) => IC[g] ? html`
   <span class="d-grid pi-c" data-style="height:${s}px">${icon(g, s * .6)}</span>
 ` : groupAnatomy(g, s);
 IC.prv = '<path d="M6 5v14M19 5L9 12l10 7z"/>';
+/* el aviso de sonido del temporizador WOD (extras/wod) */
+IC.sound = '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>';
 /* semana de descarga (workout/deload) y «Volver a generar» (programs/create) */
 IC.dlw = '<path d="M3 7l6 6 4-4 8 8"/><path d="M21 11v6h-6"/>';
 /* entreno: «Tips» (una i en un círculo) y «Discos» (un disco de pesa) (F-08) */
@@ -42,6 +44,9 @@ IC.pulse = '<path fill="currentColor" stroke="none" d="M12 20.8s-7.6-4.5-9.4-9.2
 /* y los entrenos a la carta (routines/ondemand): una mancuerna de lado, en trazo, como en su referencia (dos discos a cada
    lado, el de dentro más alto, y la barra) */
 IC.dumbbell = '<rect x="1.6" y="8.6" width="3" height="6.8" rx="1.3"/><rect x="4.6" y="5.8" width="3.6" height="12.4" rx="1.6"/><path d="M8.2 12h7.6"/><rect x="15.8" y="5.8" width="3.6" height="12.4" rx="1.6"/><rect x="19.4" y="8.6" width="3" height="6.8" rx="1.3"/>';
+/* Entreno rápido (routines/fast): un cronómetro cuyo aro se abre abajo a la derecha, por donde sale un rayo. El hueco entre
+   el rayo y el aro es un trazo relleno del color de la tarjeta (.ic-cutf, en css/79-workout-hub), como el latido del cardio */
+IC.fast = '<path fill="currentColor" stroke="none" d="M8.6 1.6h3.6a1 1 0 0 1 0 2H8.6a1 1 0 0 1 0-2zM9.6 3.2h1.6v1.73H9.6z"/><path stroke-width="2.5" d="M11.83 19.85A6.9 6.9 0 1 1 17.23 12.14"/><path stroke-width="2.2" d="M17.58 5.92l1.13-1.13"/><path stroke-width="1.9" d="M10.4 13.1l1.5-2.7"/><path class="ic-cutf" stroke-width="2.8" d="M19.6 9.2l-5 7h3l-1.7 6.8 5.9-8.8h-3.2z"/><path fill="currentColor" stroke="none" d="M19.6 9.2l-5 7h3l-1.7 6.8 5.9-8.8h-3.2z"/>';
 IC.ruler = '<path d="M3 17L17 3l4 4L7 21zM8 12l2 2M11 9l2 2M14 6l2 2"/>';
 IC.trf = '<path d="M8 4h8v5a4 4 0 01-8 0zM8 6H4v2a3 3 0 003 3M16 6h4v2a3 3 0 01-3 3M12 13v4M8 21h8M10 17h4"/>';
 IC.dwn = '<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>';

@@ -58,6 +58,8 @@ import './library/picker.js';
 import './library/custom.js';
 import './routines/builder.js';
 import './routines/ondemand.js';
+import './routines/fastplan.js';
+import './routines/fast.js';
 import './workout/week.js';
 import './workout/technique.js';
 import './workout/order.js';

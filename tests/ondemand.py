@@ -1,6 +1,6 @@
 """Entrenos a la carta (V1.0.4): la última tarjeta de Workout, la lista de las diez rutinas, su vista previa y el entreno.
 
-- La tarjeta: la última de los atajos, con su nombre, su línea y la mancuerna en trazo.
+- La tarjeta: la quinta de los atajos (la sexta es el entreno rápido), con su nombre, su línea y la mancuerna en trazo.
 - La lista: las diez rutinas en su orden, con su nivel (solo donde lo da la rutina), su subtítulo y sus cifras.
 - La vista previa: los bloques (suelto, superserie, triserie, serie gigante), las series y repeticiones de cada posición
   (pirámides, AMRAP), el tempo si lo da y la variante.
@@ -60,7 +60,7 @@ def main(path):
         print('La tarjeta')
         home()
         tiles = ev("[...document.querySelectorAll('.hub-tile')].map(t=>[t.dataset.a,t.querySelector('b').innerText,t.querySelector('small').innerText,t.querySelectorAll('svg rect').length])")
-        check('la última de los atajos de Workout, con su nombre, su línea y la mancuerna en trazo', len(tiles) == 5 and tiles[-1] == ['openOnDemand', 'Entrenos a la carta', 'Elige tu sesión y empieza a entrenar', 4], str(tiles))
+        check('la quinta de los atajos de Workout (la sexta es el entreno rápido), con su nombre, su línea y la mancuerna en trazo', len(tiles) == 6 and tiles[4] == ['openOnDemand', 'Entrenos a la carta', 'Elige tu sesión y empieza a entrenar', 4], str(tiles))
 
         print('La lista')
         click('[data-a=openOnDemand]', 700)
