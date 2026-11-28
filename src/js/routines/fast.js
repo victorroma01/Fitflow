@@ -13,7 +13,8 @@ import { S, saveState, W } from '../core/state.js';
 import { $, fmtMinSec } from '../core/util.js';
 import { listAnd, say } from '../core/i18n.js';
 import { toast } from '../core/toast.js';
-import { fullPage, pgHead, sheet } from '../core/ui.js';
+import { fullPage, pgHead, sheet, sheetDialog } from '../core/ui.js';
+import { morph } from '../core/morph.js';
 import { html, raw } from '../core/html.js';
 import { GUIDE_OPTIONS } from '../data/templates.js';
 import { restorePlanBackup } from './builder.js';
@@ -60,14 +61,14 @@ let draft = fastPrefs();
 let shown = null;
 /* los minutos que quedan para los grupos: los de calentar y cambiar de ejercicio, fuera */
 const usable = () => draft.m - 5;
-/* la página, pintada otra vez en el mismo punto (fullPage la sube arriba) */
+/* la página, pintada otra vez cambiando solo lo distinto (core/morph): se quedan el punto de la página y el foco */
 const repaint = () => {
   const p = $('#sh .sheet');
-  const y = p ? p.scrollTop : 0;
-  fullPage(fastForm());
-  const q = $('#sh .sheet');
-  if (q)
-    q.scrollTop = y;
+  if (!p)
+    return;
+  morph(p, fastForm());
+  /* el título recién pintado vuelve a dar nombre a la ventana (su id lo pone core/ui, no la plantilla) */
+  sheetDialog(p, 0);
 };
 const timeRow = () => html`
   <div class="fast-time">

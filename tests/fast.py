@@ -89,6 +89,11 @@ def main(path):
         check('el − de un grupo en el 10 % no se puede tocar', ev("document.querySelector('#sh [data-a=fastShare][data-i=\"1\"][data-v=\"-5\"]').disabled") or shares()[1].startswith('Bíceps − 10 %'), str(shares()))
         click('#sh [data-a=fastShare][data-i="1"][data-v="5"]')
         check('al tocar, la página se queda donde estaba', ev("document.querySelector('#sh .sheet').scrollTop") == y)
+        ev("(b => { b.focus(); b.click(); })(document.querySelector('#sh [data-a=fastShare][data-i=\"2\"][data-v=\"5\"]'))")
+        run(200)
+        check('y el foco, en el botón tocado (se pinta sin rehacer la página)', ev("document.activeElement == document.querySelector('#sh [data-a=fastShare][data-i=\"2\"][data-v=\"5\"]')"))
+        ev("document.querySelector('#sh [data-a=fastShare][data-i=\"2\"][data-v=\"-5\"]').click()")
+        run(200)
         click('#sh [data-a=fastPlace][data-v=home]')
         click('#sh [data-a=fastPlace][data-v=bw]')
         off = [g[0] for g in groups() if g[2]]
