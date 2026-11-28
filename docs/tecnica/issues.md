@@ -177,6 +177,8 @@ despliegue) cuenta **0 PF**. Por eso cada issue lleva también un **esfuerzo ori
   Enterprise da el token, App Check lo cambia por el suyo (una vez por hora) y Authentication y Firestore lo reciben en cada
   petición. Con `APP_CHECK` vacío no se carga nada y la CSP no lo admite. Los pasos de consola, en
   [Servidor: Firebase](backend.md#activar-app-check). `tests/cloud.py` lo prueba con reCAPTCHA y App Check simulados.
+- **28-11-2026**: exigido en Firestore y Authentication, después de ver en la consola casi todas las peticiones verificadas
+  (732 de 733 y 11 de 13 en siete días).
 
 ### I-06 · Hojas y páginas sin anunciarse como ventana ni recibir el foco
 

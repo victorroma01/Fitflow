@@ -208,7 +208,7 @@ Al publicar (con «publica»):
 7. Fusionar `desarrollo-1.0.32` en `main`, comprobar que GitHub publica la app y despliega las reglas nuevas de Firestore
    (la constancia de lo aceptado, borrar el propio perfil y los propios avisos), y la etiqueta y la nota de la versión.
 
-Sin fecha y fuera de esta versión: exigir App Check (I-05, ya configurado), la prueba en un Android (I-01), editar las series
+Sin fecha y fuera de esta versión: exigir App Check (I-05, ya configurado; exigido el 28-11, después de la 1.0.4.2), la prueba en un Android (I-01), editar las series
 de un entreno guardado y el modelo 3D propio en GLB.
 
 ## Publicada
@@ -325,4 +325,17 @@ app se optimizó (rama `optimizacion-1.0.4.2`) y se publicó como la **1.0.4.2**
   compilación de antes comparada consigo misma: es del paseo, no del cambio.
 - La tarjeta de actualización, vista desde la 1.0.4.1 instalada: «Versión 1.0.4.2», su titular, «Novedades de la 1.0.4.2» y
   «Mejoras de la 1.0.4.2» y, debajo, las de la 1.0.4.1 y la 1.0.4; en inglés, las mismas desde `CHANGELOG.en.md`.
-- La batería entera (`tests/run.sh`) y las pruebas de GitHub, en verde.
+- La batería entera (`tests/run.sh`) y las pruebas de GitHub, en verde. Después, un quinto paseo (semilla 105), también igual
+  paso a paso.
+
+### Publicada
+
+El 28 de noviembre de 2026, a las 20:05: las pruebas de GitHub en verde, la etiqueta v1.0.4.2 con su nota y la web publicada
+(#91). Quien tenga la 1.0.4.1 ve la tarjeta de la 1.0.4.2 al abrir la app.
+
+### Después: App Check, exigido
+
+El 28 de noviembre, hacia las 23:54, el propietario exigió App Check en Cloud Firestore y en Authentication (I-05), después de
+mirar en la consola las métricas de los siete días anteriores: 732 de 733 peticiones verificadas en Firestore y 11 de 13 en
+Authentication, ninguna de clientes desactualizados ([Activar App Check](backend.md#activar-app-check)). La app no cambia:
+desde la 1.0.3 envía su token en cada petición.
