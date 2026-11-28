@@ -325,4 +325,10 @@ app se optimizó (rama `optimizacion-1.0.4.2`) y se publicó como la **1.0.4.2**
   compilación de antes comparada consigo misma: es del paseo, no del cambio.
 - La tarjeta de actualización, vista desde la 1.0.4.1 instalada: «Versión 1.0.4.2», su titular, «Novedades de la 1.0.4.2» y
   «Mejoras de la 1.0.4.2» y, debajo, las de la 1.0.4.1 y la 1.0.4; en inglés, las mismas desde `CHANGELOG.en.md`.
-- La batería entera (`tests/run.sh`) y las pruebas de GitHub, en verde.
+- La batería entera (`tests/run.sh`) y las pruebas de GitHub, en verde. Después, un quinto paseo (semilla 105), también igual
+  paso a paso.
+
+### Publicada
+
+El 28 de noviembre de 2026, a las 20:05: las pruebas de GitHub en verde, la etiqueta v1.0.4.2 con su nota y la web publicada
+(#91). Quien tenga la 1.0.4.1 ve la tarjeta de la 1.0.4.2 al abrir la app.
