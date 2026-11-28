@@ -272,7 +272,7 @@ def main(path):
 
         fresh("S.tab=3;R();A.openSettings();A.openSettingsPage(0,{dataset:{v:'nota'}})")
         note = ev("document.querySelector('#sh').textContent")
-        check('la nota de la versión, en inglés (CHANGELOG.en.md): la de la 1.0.4.1 y, debajo, la de la 1.0.4', 'Bug fixes' in note and 'Fixes in 1.0.4.1' in note and 'On-Demand Workouts' in note and "What's new" in note and 'Improvements' in note and 'Novedades' not in note and 'Mejoras' not in note, note[:300])
+        check('la nota de la versión, en inglés (CHANGELOG.en.md): la de la 1.0.4.2 y, debajo, la de la 1.0.4.1 y la de la 1.0.4', 'Fast Workout' in note and "What's new in 1.0.4.2" in note and 'Improvements in 1.0.4.2' in note and 'Fixes in 1.0.4.1' in note and 'On-Demand Workouts' in note and 'Novedades' not in note and 'Mejoras' not in note, note[:300])
 
         # lo que la app guarda como archivo (un CSV, el PDF, el recordatorio del calendario, la imagen de un entreno), con su
         # nombre y su contenido; y lo que escribe en un lienzo
