@@ -337,7 +337,7 @@ def main(path):
         check('desactivarlo no pide nada', not ev('S.logRpe') and not txt('#dg').strip())
         ev("sheet();S.tab=0;R()")
 
-        print('La página del WOD antes de empezar (V1.0.4.1)')
+        print('La página del WOD antes de empezar (V1.0.4.2)')
         dial = lambda: ev("[...document.querySelectorAll('#sh .wod-dial-in > *')].map(e => e.innerText.trim())")
         val = lambda k: ev("document.querySelector('#sh input[data-k=%s]').value" % k)
         tap = lambda k, d: (ev("document.querySelector('#sh [data-a=wodStep][data-k=%s][data-v=\"%d\"]').click()" % (k, d)), run(200))
@@ -360,7 +360,7 @@ def main(path):
         typed('a', '')
         check('en blanco, se queda como estaba', val('a') == '180')
         typed('a', 1)
-        check('en 1 min, el − no se puede tocar', dis('a', -1) and not dis('a', 1))
+        check('en 1 min, el − no se puede tocar, y se ve apagado', dis('a', -1) and not dis('a', 1) and ev("getComputedStyle(document.querySelector('#sh [data-a=wodStep][data-k=a][data-v=\"-1\"]')).opacity") == '0.4')
         typed('a', 12)
         mode('emom')
         seg = ev("(document.querySelector('#sh .wod-dial-arc').getAttribute('stroke-dasharray') || '').split(' ').map(Number)")

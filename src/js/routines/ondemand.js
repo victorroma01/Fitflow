@@ -8,18 +8,17 @@
    rango (rg: de la menor a la mayor, para la progresión), su tempo («Libre» si la rutina no lo da) y su variante (nt); en
    cada bloque, el mismo número de bloque (b). Los descansos son los de la app (workout/rest): la rutina no los da. Su
    portada, la de su primer grupo (workout/images); la de cuerpo completo, la de funcional.
-   Define: onDemandDay, odCover, odVariant, odCard, odListPage, odExercise, odBlock, odPreviewPage  · acciones/registros: 3
+   Define: onDemandDay, odCover, odVariant, odCard, odListPage, odExercise, odPreviewPage  · acciones/registros: 3
 */
 import { A } from '../core/registry.js';
-import { S, saveState, W } from '../core/state.js';
-import { restorePlanBackup } from './builder.js';
-import { fullPage, pgHead, sheet } from '../core/ui.js';
+import { startOneOff } from './builder.js';
+import { fullPage, pgHead } from '../core/ui.js';
 import { html, raw } from '../core/html.js';
 import { ONDEMAND } from '../data/ondemand.js';
 import { levelTag } from '../programs/levels.js';
 import { coverStyle, groupImage } from '../workout/images.js';
 import { AMRAP, dayMinutes, targetText, tempoOf } from '../workout/targets.js';
-import { blockKind, dayBlocks, daySets, dayStats } from '../workout/day.js';
+import { blockList, daySets, dayStats } from '../workout/day.js';
 import { exPicture } from '../extras/pictures.js';
 /* el día que se entrena con la rutina `r` de data/ondemand (como uno del plan) */
 const onDemandDay = r => {
@@ -77,13 +76,6 @@ const odExercise = (d, i) => {
       </div>
     </div>`;
 };
-/* un bloque (serie A, B…), con su tipo si junta varios ejercicios, como en el Overview */
-const odBlock = (d, k, n) => html`
-  <div class="row mt-14">
-    <b class="muted">SERIE ${raw(String.fromCharCode(65 + n))}</b>
-    ${k.x.length > 1 ? html`<b class="c-wnx">${blockKind(k.x.length)}</b>` : ''}
-  </div>
-  ${k.x.map(i => odExercise(d, i))}`;
 /* la vista previa de una rutina: su portada con sus cifras, su nivel y sus grupos, su descripción, sus bloques y «Empezar» */
 const odPreviewPage = i => {
   const r = ONDEMAND[i];
@@ -94,7 +86,7 @@ const odPreviewPage = i => {
     <div class="card hero od-hero" data-style="${coverStyle(d.n, d, false, odVariant(i))}">${dayStats(d)}</div>
     <div class="od-meta">${r.lv ? levelTag(r.lv) : ''}<span>${r.g.join(' · ')}</span></div>
     ${r.d ? html`<p class="muted fs-14">${r.d}</p>` : ''}
-    ${dayBlocks(d).map((k, n) => odBlock(d, k, n))}
+    ${blockList(d, odExercise)}
     <div class="h-84"></div>
     <button class="sticky-btn bg-tx c-bg bd-0 p-16 fs-16 r-16" data-a="onDemandStart" data-i="${i}">Empezar entreno</button>`;
 };
@@ -107,15 +99,6 @@ A.onDemandShow = i => {
 /* empezar: el día de la rutina sobre el del plan mientras dura el entreno (al guardarlo o descartarlo, vuelve el del plan) */
 A.onDemandStart = i => {
   const r = ONDEMAND[i];
-  if (!r || W)
-    return;
-  /* (si quedara puesto otro día sobre el del plan, primero vuelve el del plan: es el que se guarda para después) */
-  restorePlanBackup();
-  if (!S.plan[S.selectedDay])
-    return;
-  S.planBackup = { sel: S.selectedDay, day: S.plan[S.selectedDay] };
-  S.plan[S.selectedDay] = onDemandDay(r);
-  saveState();
-  sheet();
-  A.startWorkout();
+  if (r)
+    startOneOff(onDemandDay(r));
 };

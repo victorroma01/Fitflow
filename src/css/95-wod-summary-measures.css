@@ -17,7 +17,7 @@
 .link-card svg {
   flex:none;
 }
-/* la página de antes de empezar (V1.0.4.1): la esfera (AMRAP, EMOM y For time) o el mapa (Tabata), lo que se cambia con − y +
+/* la página de antes de empezar (V1.0.4.2): la esfera (AMRAP, EMOM y For time) o el mapa (Tabata), lo que se cambia con − y +
    o escribiéndolo, y la cuenta atrás */
 .wod-dial {
   position:relative;
@@ -177,6 +177,10 @@
   border-radius:11px;
   font-size:20px;
   line-height:1;
+}
+/* el − o el + en su tope (y el intervalo del EMOM en el primero o el último de la lista): apagados */
+.wod-step>button:disabled,.wod-mini button:disabled {
+  opacity:.4;
 }
 .wod-map {
   margin-top:12px;

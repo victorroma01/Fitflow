@@ -6,23 +6,23 @@
    programa, como un entreno a la carta (routines/ondemand): su día se pone sobre el del plan mientras dura el entreno y, al
    guardarlo o descartarlo, vuelve el del plan. Queda en Registros como «Entreno rápido» y no completa el día del plan.
    Las respuestas se recuerdan para la próxima vez (S.fastPrefs).
-   Define: FAST_MIN, FAST_MAX, FAST_STEP, SHARE_MIN, fastPrefs, maxGroups, evenSplit, draft, shown, usable, repaint, timeRow, groupChip, shareRow, placeRows, fastForm, fastExercise, fastBlock, placeText, fastProposal, propose  · acciones/registros: 8
+   Define: FAST_MIN, FAST_MAX, FAST_STEP, SHARE_MIN, fastPrefs, maxGroups, evenSplit, draft, shown, usable, repaint, timeRow, groupChip, shareRow, placeRows, fastForm, fastExercise, placeText, fastProposal, propose  · acciones/registros: 8
 */
 import { A } from '../core/registry.js';
-import { S, saveState, W } from '../core/state.js';
+import { S, saveState } from '../core/state.js';
 import { $, fmtMinSec } from '../core/util.js';
 import { listAnd, say } from '../core/i18n.js';
 import { toast } from '../core/toast.js';
-import { fullPage, pgHead, sheet, sheetDialog } from '../core/ui.js';
+import { fullPage, pgHead, sheetDialog } from '../core/ui.js';
 import { morph } from '../core/morph.js';
 import { html, raw } from '../core/html.js';
 import { GUIDE_OPTIONS } from '../data/templates.js';
-import { restorePlanBackup } from './builder.js';
+import { startOneOff } from './builder.js';
 import { FAST_GROUPS, fastAvailable, fastDay } from './fastplan.js';
 import { coverStyle, groupImage } from '../workout/images.js';
 import { dayMinutes, planLine } from '../workout/targets.js';
 import { blockEnd } from '../workout/rest.js';
-import { blockKind, dayBlocks, dayStats } from '../workout/day.js';
+import { blockList, dayStats } from '../workout/day.js';
 import { exPicture } from '../extras/pictures.js';
 /* el tiempo: de 10 a 90 min, de 5 en 5; cada grupo, al menos un 10 % */
 const FAST_MIN = 10;
@@ -137,13 +137,6 @@ const fastExercise = (d, i) => {
       </div>
     </div>`;
 };
-/* un bloque (serie A, B…), con su tipo si junta varios ejercicios, como en el Overview */
-const fastBlock = (d, k, n) => html`
-  <div class="row mt-14">
-    <b class="muted">SERIE ${raw(String.fromCharCode(65 + n))}</b>
-    ${k.x.length > 1 ? html`<b class="c-wnx">${blockKind(k.x.length)}</b>` : ''}
-  </div>
-  ${k.x.map(i => fastExercise(d, i))}`;
 const placeText = () => draft.l == 'gym' ? 'Gimnasio' : say `Casa · ${GUIDE_OPTIONS.mat.find(x => x[0] == draft.t)[1]}`;
 /* la propuesta: su portada con sus cifras, el reparto y dónde, sus bloques, «Otra propuesta» y «Empezar entreno» */
 const fastProposal = () => {
@@ -154,7 +147,7 @@ const fastProposal = () => {
     <div class="card hero od-hero" data-style="${coverStyle(d.n, d, false, shown.vr)}">${dayStats(d)}</div>
     <div class="od-meta"><span>${raw(draft.g.map(([g, p]) => html`${g} ${raw(p)} %`).join(' · '))}</span><span>${placeText()}</span></div>
     ${mins < draft.m - 2 ? html`<p class="muted fs-13">${say `Con estos grupos no da para más: unos ${mins} min.`}</p>` : ''}
-    ${dayBlocks(d).map((k, n) => fastBlock(d, k, n))}
+    ${blockList(d, fastExercise)}
     <button class="w-full mt-16 p-14" data-a="fastAgain">Otra propuesta</button>
     <div class="h-84"></div>
     <button class="sticky-btn bg-tx c-bg bd-0 p-16 fs-16 r-16" data-a="fastStart">Empezar entreno</button>`;
@@ -232,15 +225,6 @@ A.fastAgain = () => {
 };
 /* empezar: el día de la propuesta sobre el del plan mientras dura el entreno (al guardarlo o descartarlo, vuelve el del plan) */
 A.fastStart = () => {
-  if (!shown || W)
-    return;
-  /* (si quedara puesto otro día sobre el del plan, primero vuelve el del plan: es el que se guarda para después) */
-  restorePlanBackup();
-  if (!S.plan[S.selectedDay])
-    return;
-  S.planBackup = { sel: S.selectedDay, day: S.plan[S.selectedDay] };
-  S.plan[S.selectedDay] = JSON.parse(JSON.stringify(shown.day));
-  saveState();
-  sheet();
-  A.startWorkout();
+  if (shown)
+    startOneOff(JSON.parse(JSON.stringify(shown.day)));
 };

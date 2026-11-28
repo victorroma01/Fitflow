@@ -84,6 +84,20 @@ def module_list():
     return out
 
 
+def lazy_tree():
+    """Los módulos diferidos y lo que importan ellos (sus «import … from»), que va con ellos si main.js no lo importa: las
+    rutinas de los entrenos a la carta (data/ondemand) o lo que monta el entreno rápido (routines/fastplan)."""
+    todo, seen = list(lazy_modules()), set()
+    while todo:
+        m = todo.pop()
+        if m in seen:
+            continue
+        seen.add(m)
+        for spec in re.findall(r"^import (?:[^;]*? from )?'([^']+)';", read(os.path.join(SRC, 'js', m)), re.M):
+            todo.append(os.path.normpath(os.path.join(os.path.dirname(m), spec)).replace(os.sep, '/'))
+    return seen
+
+
 def lazy_modules():
     """Módulos que se cargan al usarlos: los import('…') de src/js/core/lazy.js."""
     return [os.path.normpath(os.path.join('core', m)).replace(os.sep, '/') for m in re.findall(r"import\('([^']+)'\)", read(os.path.join(SRC, 'js', 'core', 'lazy.js')))]
@@ -101,8 +115,8 @@ def check_tree(mods):
         for f in fs:
             if f.endswith('.js'):
                 rel = os.path.relpath(os.path.join(dp, f), os.path.join(SRC, 'js')).replace(os.sep, '/')
-                if rel not in seen and rel != ENTRY and rel not in lazy_modules():
-                    die('módulo que ni main.js importa ni core/lazy.js carga: ' + rel)
+                if rel not in seen and rel != ENTRY and rel not in lazy_tree():
+                    die('módulo que ni main.js importa ni core/lazy.js carga (ni lo importa uno que carga): ' + rel)
     if mods[-1] != 'core/boot.js':
         die('core/boot.js debe ser el último módulo (arranque)')
     if mods[0] != 'core/util.js':
@@ -844,7 +858,7 @@ def main():
         print('  dist/app/            index.html %d bytes + js/ (%d KB al arrancar, %d KB al usarlo, %d archivos) + sw.js, version.json, manifiesto e iconos + %d fotos en img/ (%d KB)' % (
             os.path.getsize(os.path.join(out, 'index.html')), start // 1024, later // 1024, len(js_files), len(m['files']), size // 1024))
     print('StrataFit %s · %d módulos JS (%d al usarlos) · %d trozos CSS · %d portadas de día (%d de mujer)' % (
-        ver, len(mods) + len(lazy_modules()), len(lazy_modules()), len([f for f in os.listdir(os.path.join(SRC, 'css')) if f.endswith('.css')]), len(m['day']), len(m['dayF'])))
+        ver, len(mods) + len(lazy_tree() - set(mods)), len(lazy_tree() - set(mods)), len([f for f in os.listdir(os.path.join(SRC, 'css')) if f.endswith('.css')]), len(m['day']), len(m['dayF'])))
     if a.check:
         tool = os.path.join(ROOT, 'tools', 'check.js')
         if not os.path.isfile(tool):

@@ -1,7 +1,7 @@
 # Rendimiento
 
-Cómo se mide el rendimiento de StrataFit y lo medido en la V1.0.2 (T-26, dentro de I-17), frente a la V1.0.1, y en la V1.0.3,
-frente a la V1.0.2.
+Cómo se mide el rendimiento de StrataFit y lo medido en la V1.0.2 (T-26, dentro de I-17), frente a la V1.0.1, y en las
+siguientes, cada una frente a la anterior (la última, la V1.0.4.2).
 
 ## Cómo se mide
 
@@ -145,6 +145,30 @@ no se salta, aunque nada haya cambiado: casi todo su tiempo era el historial de 
 cada valor solo se reescribe si no es ya un número válido y las técnicas se buscan en un `Set` hecho una vez. Con lo poco que
 tarda, saltarla ahorraría un milisegundo y dejaría sin revisar unos datos que pudo cambiar otra versión de la app.
 `tests/perf.py` la mide ahora suelta («comprobar los datos»).
+
+## Medido en la V1.0.4.2
+
+Medido el 28 de noviembre de 2026 con los mismos datos, después de la [optimización](revision-1.0.4.md#la-1042): mediana de 5
+vueltas, alternando el paquete de la V1.0.4.1 publicada y el de la V1.0.4.2. Al arrancar se cargan 540 KB de código (546 en la
+V1.0.4.1): los entrenos a la carta y el entreno rápido se descargan al abrirlos.
+
+| Medida | V1.0.4.1 | V1.0.4.2 | Diferencia |
+| --- | ---: | ---: | --- |
+| Primer pintado | 100 ms | 92 ms | Igual (en otra medida, 120 y 106) |
+| Guardar, mirándolo todo | 7,7 ms | 8,2 ms | Igual |
+| Guardar, diciendo qué cambió | 0,6 ms | 0,7 ms | Igual |
+| Ver qué hay que subir | 11,3 ms | 11,9 ms | Igual |
+| Pintar Workout | 0,6 ms | 0,7 ms | Igual |
+| Pintar Nutrición | 1,0 ms | 1,1 ms | Igual |
+| Pintar Dashboard | 4,5 ms | 4,8 ms | Igual |
+| Pintar Perfil | 1,4 ms | 1,2 ms | Igual |
+| Buscar en la Librería (cada letra) | 2,3 ms | 1,5 ms | Igual |
+| Abrir Registros (700 entrenos) | 4,2 ms | 3,9 ms | Igual |
+| Comprobar los datos | 1,7 ms | 2,1 ms | Igual |
+
+Todas las diferencias están por debajo de lo que cambia una medida de otra. Lo nuevo de la versión no se nota en estas medidas:
+el entreno rápido monta su propuesta en 0,3 ms de mediana (32 casos de 15 a 90 min, en Node; el más lento, 4 ms), y sus
+preguntas y la página del temporizador WOD se pintan cambiando solo lo distinto (`core/morph`).
 
 ## Qué se hizo
 
