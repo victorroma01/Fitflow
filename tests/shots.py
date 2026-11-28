@@ -41,7 +41,7 @@ SCR={
  'go_open':"A.startWorkout();A.openOverview&&0;document.querySelectorAll('details').forEach(d=>d.open=true)",
  'nuadd':"S.tab=1;R();A.openAddFood(0)",
  'wodcfg':"S.tab=0;R();A.openWod()",
- # la página del WOD de los otros modos (1.0.4.1): la esfera del EMOM partida en rondas, el mapa del Tabata y el For time
+ # la página del WOD de los otros modos (1.0.4.2): la esfera del EMOM partida en rondas, el mapa del Tabata y el For time
  'wodcfg_emom':"S.tab=0;R();S.wodConfig={m:'emom'};A.openWod()",
  'wodcfg_tabata':"S.tab=0;R();S.wodConfig={m:'tabata'};A.openWod()",
  'wodcfg_ft':"S.tab=0;R();S.wodConfig={m:'ft',ct:20};A.openWod()",

@@ -1,6 +1,6 @@
 /* ═══ workout/day ═══
    Pestaña Workout: vista del día, tempos, superseries y atajos.
-   Define: planEx, planSetButton, weekdayButton, weekHeader, dayEditRow, dayEditCard, restDayCard, daySets, dayStats, trainingDayCard, TEMPOS, shortSelect, tempoSelect, exToolsHtml, blockBadge, linkPrev, hubTile, woShortcuts, blockKind, inSuperset, dayBlocks, weekBar, noProgramView, workoutTab  · acciones/registros: 13
+   Define: planEx, planSetButton, weekdayButton, weekHeader, dayEditRow, dayEditCard, restDayCard, daySets, dayStats, trainingDayCard, TEMPOS, shortSelect, tempoSelect, exToolsHtml, blockBadge, linkPrev, hubTile, woShortcuts, blockKind, inSuperset, dayBlocks, blockList, weekBar, noProgramView, workoutTab  · acciones/registros: 13
 */
 import { say } from '../core/i18n.js';
 import { typedName } from '../core/util.js';
@@ -219,6 +219,15 @@ export const dayBlocks = d => {
   });
   return o;
 };
+/** Los bloques de un día para leerlos antes de empezar (la vista previa de un entreno a la carta y la propuesta de un entreno
+    rápido): «SERIE A», «SERIE B»…, con su tipo si juntan varios ejercicios, como en el Overview, y cada ejercicio con
+    `row(d, i)`. @param {PlanDay} d @param {(d: PlanDay, i: number) => string} row */
+export const blockList = (d, row) => dayBlocks(d).map((k, n) => html`
+  <div class="row mt-14">
+    <b class="muted">SERIE ${raw(String.fromCharCode(65 + n))}</b>
+    ${k.x.length > 1 ? html`<b class="c-wnx">${blockKind(k.x.length)}</b>` : ''}
+  </div>
+  ${k.x.map(i => row(d, i))}`);
 /* la barra de la semana, debajo de los días: cuántos de entreno van hechos */
 const weekBar = () => {
   const tr = trainingDays();

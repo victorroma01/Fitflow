@@ -9,6 +9,22 @@ the same sections in the same order (**What's new**, **Improvements**, **Fixes**
 If it doesn't, or if the current version has no entry here, the build stops. Versions before 1.0.4, which had no English,
 have no entry: the app shows them in Spanish.
 
+## [1.0.4.2] — 2026-11-28
+
+> Fast Workout
+>
+> A workout that fits the time you have, and a clearer WOD timer.
+
+### What's new
+- Fast Workout, in Workout: tell it how much time you have (10 to 90 min), which muscles you want to train and how much time
+  for each, and whether you train at the gym or at home, and the app builds a workout that fits that time, with supersets and
+  short rests. “Another option” changes the exercises, and the workout doesn't touch your program.
+
+### Improvements
+- WOD timer: before you start, each mode looks the way it will run: a dial with its length for AMRAP, EMOM (split into its
+  rounds) and For time, and for Tabata, every work and rest period on a line. Change the numbers with − and + or by typing
+  them, and pick the countdown with one tap.
+
 ## [1.0.4.1] — 2026-11-27
 
 > Bug fixes

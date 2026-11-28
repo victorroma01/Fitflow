@@ -1,12 +1,12 @@
 /* ═══ routines/builder ═══
    Mis workouts: lista, editor de bloques y lanzamiento.
-   Define: routineState, BLOCK_KINDS, routineExRows, routineListPage, routineBlock, routineEditor, routineBlockPicker, openRoutines, routineCard, routineRows, routineList, refreshRoutineRows, routineSnapshot, routineEditIndex, overviewSnapshot, setOverviewSnapshot, routineToDay, restorePlanBackup  · acciones/registros: 25
+   Define: routineState, BLOCK_KINDS, routineExRows, routineListPage, routineBlock, routineEditor, routineBlockPicker, openRoutines, routineCard, routineRows, routineList, refreshRoutineRows, routineSnapshot, routineEditIndex, overviewSnapshot, setOverviewSnapshot, routineToDay, restorePlanBackup, startOneOff  · acciones/registros: 25
 */
 import { say } from '../core/i18n.js';
 import { $, clampNum, fmtMinSec, roundInt, typedName, typedNum, X } from '../core/util.js';
 import { A, C, U } from '../core/registry.js';
 import { groupLabel } from '../data/library.js';
-import { S, saveState } from '../core/state.js';
+import { S, saveState, W } from '../core/state.js';
 import { icon } from '../core/icons.js';
 import { backRow, dialog, sheet, stepBelow } from '../core/ui.js';
 import { exAll, exCellHtml, exCompare, exSearchText, groupOfName } from '../library/model.js';
@@ -310,14 +310,25 @@ export const restorePlanBackup = () => {
     saveState();
   }
 };
-A.routineStart = i => {
-  if (!S.routines[i].bl.length)
+/** Empieza un entreno suelto sobre el día del plan, sin tocar el programa (un workout personalizado, un entreno a la carta o
+    uno rápido): el día del plan se guarda en S.planBackup y vuelve al guardar o descartar el entreno (restorePlanBackup).
+    @param {PlanDay} day */
+export const startOneOff = day => {
+  if (W)
+    return;
+  /* (si quedara puesto otro día sobre el del plan, primero vuelve el del plan: es el que se guarda para después) */
+  restorePlanBackup();
+  if (!S.plan[S.selectedDay])
     return;
   S.planBackup = { sel: S.selectedDay, day: S.plan[S.selectedDay] };
-  S.plan[S.selectedDay] = routineToDay(i);
+  S.plan[S.selectedDay] = day;
   saveState();
   sheet();
   A.startWorkout();
+};
+A.routineStart = i => {
+  if (S.routines[i].bl.length)
+    startOneOff(routineToDay(i));
 };
 A.routineAddBlock = () => {
   routineState.g = '';

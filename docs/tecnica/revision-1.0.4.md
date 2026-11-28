@@ -286,3 +286,43 @@ nuevo la siguiente vez.
   primero también iba en AMRAP (y la última de unas parciales), pero el propietario la quiere con su número. En la descarga no
   hay técnicas: ninguna va en AMRAP. La ventana del drop set y la del rest-pause lo dicen («…, en AMRAP: apunta las repeticiones
   que salgan»).
+## La 1.0.4.2
+
+El 28 de noviembre, a petición del propietario: el **Entreno rápido** (la sexta tarjeta de Workout) y la página nueva del
+**Temporizador WOD**, con lo que eligió entre las propuestas, se fusionaron (#90) y salieron sin cambiar de versión. Después, la
+app se optimizó (rama `optimizacion-1.0.4.2`) y se publicó como la **1.0.4.2**, con su tarjeta de actualización como la de la
+1.0.4.1: su titular («Entreno rápido») y sus novedades y mejoras encima de las de la 1.0.4.1 y la 1.0.4.
+
+### Optimización
+
+- **Lo que se carga al arrancar**, medido módulo a módulo en el paquete: los entrenos a la carta y el entreno rápido, que solo se
+  usan al abrir su tarjeta, iban al arrancar (17 KB entre los dos, con las rutinas de `data/ondemand` y lo que monta el entreno
+  rápido, `routines/fastplan`). Ahora se cargan al abrirlos, como el temporizador WOD (`core/lazy`, con todas sus acciones,
+  porque las pruebas y las capturas las llaman seguidas). `build.py` no admitía un módulo que solo importa uno diferido (pedía
+  que lo importara `main.js`): ahora sí, y lo cuenta entre los que se cargan al usarlos. Al arrancar, 540 KB de código, frente a
+  546 en la 1.0.4.1 y 557 con los dos dentro. Lo demás que se usa poco y va al arrancar (el resumen del entreno, las medidas,
+  Fallos y sugerencias, «Crear programa», la visita guiada) lo importan módulos que arrancan: llevarlo aparte pide cambiar quién
+  lo llama, y unos 40 KB más no compensan ese riesgo en una revisión.
+- **Código repetido**, buscado con un programa (trozos de 60 y de 40 piezas iguales en dos sitios): la lista de bloques de la
+  vista previa de un entreno a la carta y de la propuesta de un entreno rápido, y empezar un entreno suelto sobre el día del plan
+  en los entrenos a la carta, el rápido y el workout personalizado. Ahora, uno de cada (`workout/day`, `blockList`;
+  `routines/builder`, `startOneOff`). El workout personalizado no devolvía antes el día del plan si quedaba otro puesto encima,
+  ni miraba si había un entreno en marcha, como los otros dos: ahora sí (lo prueba `tests/training.py`). Lo que se parece en
+  `cloud/backup` son dos frases distintas, como en la 1.0.4, y en `extras/wod`, dos manejadores con su caso cada uno.
+- **El temporizador WOD**: el − y el + en su tope no se podían tocar, pero se veían igual; ahora, apagados, como en el entreno
+  rápido.
+- **Lo que no hacía falta tocar**: el entreno rápido monta su propuesta en 0,3 ms de mediana (32 casos de 15 a 90 min; el más
+  lento, 4 ms); las páginas nuevas se pintan cambiando solo lo distinto (`core/morph`); las 165 fotos (1.287 KB) ya van
+  comprimidas y se descargan al verse; y nada sin usar (`tools/check.js` y `tools/types.js`, en cada compilación).
+
+### Comprobado
+
+- `tests/perf.py`, el paquete de la 1.0.4.1 publicada frente al de la 1.0.4.2, cinco vueltas: igual en todo
+  ([lo medido](rendimiento.md#medido-en-la-v1042)).
+- Paseos al azar diferenciales (`tests/walk.py`, 150 pasos) con cuatro semillas nuevas, la compilación de antes de optimizar
+  frente a la de después: con las semillas 101, 102 y 103, iguales paso a paso (el HTML, los datos guardados y los pitidos) y
+  sin errores. La 104 se separa en el paso 7 por un milisegundo en una hora guardada (al empezar un entreno), y lo mismo hace la
+  compilación de antes comparada consigo misma: es del paseo, no del cambio.
+- La tarjeta de actualización, vista desde la 1.0.4.1 instalada: «Versión 1.0.4.2», su titular, «Novedades de la 1.0.4.2» y
+  «Mejoras de la 1.0.4.2» y, debajo, las de la 1.0.4.1 y la 1.0.4; en inglés, las mismas desde `CHANGELOG.en.md`.
+- La batería entera (`tests/run.sh`) y las pruebas de GitHub, en verde.

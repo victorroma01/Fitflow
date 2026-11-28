@@ -227,8 +227,8 @@ Crusher, Leg Destroyer, Arm Assault, Pull Essentials, Arm Overload, Push Essenti
 
 ## Entreno rápido
 
-La última tarjeta de Workout («Entreno rápido: Dime tu tiempo y qué quieres trabajar»; en inglés, «Fast Workout: Tell me your
-time and what to train»), con un cronómetro y un rayo, monta un entreno de un día con el tiempo que tienes, para hacerlo sin
+La última tarjeta de Workout (desde la 1.0.4.2: «Entreno rápido: Dime tu tiempo y qué quieres trabajar»; en inglés, «Fast
+Workout: Tell me your time and what to train»), con un cronómetro y un rayo, monta un entreno de un día con el tiempo que tienes, para hacerlo sin
 tocar el programa.
 
 - **Las preguntas**, en una sola página, y se recuerdan para la próxima vez:
@@ -263,7 +263,7 @@ tocar el programa.
   circular que se vacía con lo que queda de cada tramo (en el For time se llena con lo que va), con un color para el trabajo y
   otro para el descanso; debajo dice lo que viene después y el tiempo total. La cuenta atrás inicial se puede saltar y el AMRAP
   avisa del último minuto.
-- **Antes de empezar** (desde la 1.0.4.1, como eligió el propietario entre las propuestas), cada modo se ve como va a ser:
+- **Antes de empezar** (desde la 1.0.4.2, como eligió el propietario entre las propuestas), cada modo se ve como va a ser:
   - **AMRAP**: una esfera llena con lo que dura («12:00», «Tantas rondas como puedas») y la duración con − y +.
   - **EMOM**: la esfera partida en sus rondas (con más de 60, entera), con el total y «10 rondas de 1 min»; debajo, el
     intervalo (30 s, 45 s, 1 min, 1:30, 2 min o 3 min, de uno en uno con − y +) y las rondas.

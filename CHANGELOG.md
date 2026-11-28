@@ -26,6 +26,33 @@ revisión y, debajo, los de la versión que revisa (y los de sus revisiones ante
 El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y la numeración sigue
 [versionado semántico](https://semver.org/lang/es/).
 
+## [1.0.4.2] — 2026-11-28
+
+> Entreno rápido
+>
+> Un entreno a la medida del tiempo que tienes y un temporizador WOD más claro.
+
+### Novedades
+- Entreno rápido, en Workout: dices cuánto tiempo tienes (de 10 a 90 min), qué músculos quieres trabajar y cuánto tiempo a
+  cada uno, y si entrenas en el gimnasio o en casa, y la app monta un entreno que cabe en ese tiempo, con superseries y
+  descansos cortos. «Otra propuesta» cambia los ejercicios, y el entreno no toca tu programa.
+
+### Mejoras
+- Temporizador WOD: antes de empezar, cada modo se ve como va a ser: una esfera con lo que dura en AMRAP, EMOM (partida en
+  sus rondas) y For time, y en Tabata, cada trabajo y cada descanso en una línea. Los números se cambian con − y + o
+  escribiéndolos, y la cuenta atrás se elige con un toque.
+
+### Interno
+- Fusionado primero sin cambiar de versión (#90) y publicado después, con la optimización, como la 1.0.4.2, a petición del
+  propietario.
+- Optimización: los entrenos a la carta y el entreno rápido se cargan al abrirlos (`core/lazy`), con lo que solo ellos usan
+  (`build.py` admite ahora un módulo que solo importa uno diferido): al arrancar, 540 KB de código, frente a 546 en la 1.0.4.1
+  y 557 con los dos dentro. Los bloques de un día para leer antes de empezar (`blockList`) y empezar un entreno suelto sobre el
+  día del plan (`startOneOff`) están en un solo sitio: los usan la vista previa de un entreno a la carta y la propuesta de uno
+  rápido, y el workout personalizado, los entrenos a la carta y el rápido, que con un entreno en marcha ya no pisan el día del
+  plan guardado. En el temporizador WOD, el − y el + en su tope se ven apagados. Medido con `tests/perf.py`, como la 1.0.4.1
+  ([detalle](docs/tecnica/revision-1.0.4.md#la-1042)).
+
 ## [1.0.4.1] — 2026-11-27
 
 > Corrección de errores
