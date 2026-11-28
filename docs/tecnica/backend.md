@@ -226,7 +226,7 @@ después, como cualquier cambio hecho sin conexión.
   ve). reCAPTCHA es de Google y usa datos técnicos del navegador: activarlo es decisión del propietario.
   reCAPTCHA es un servidor más del que depende entrar y sincronizar, así que nada se queda esperándolo: una petición a Firebase
   espera su token 8 segundos como mucho y, si no llega (reCAPTCHA bloqueado, sin responder, o sin conexión), sale sin él; durante
-  el minuto siguiente las demás ya no esperan. Antes de exigir App Check en la consola, una petición sin token vale igual. Un
+  el minuto siguiente las demás ya no esperan. Desde el 28-11-2026, App Check está exigido: una petición sin token válido se rechaza. Un
   fallo que no sea de conexión (una clave mal puesta, por ejemplo) queda anotado una vez en Ajustes → Diagnóstico, como «App
   Check». Que el script de reCAPTCHA no cargue tampoco es un fallo de arranque: la pantalla «StrataFit no ha podido iniciarse»
   (`src/index.html`) solo cuenta el código de la propia app. La V1.0.3 se publicó contando cualquier script, y con el móvil en
@@ -237,8 +237,11 @@ después, como cualquier cambio hecho sin conexión.
 
 ### Activar App Check
 
-Estado a 16-11-2026: hechos los pasos 1 a 3 (la V1.0.3 ya lleva los dos valores); falta el 4, que es mirar en la consola y,
-cuando casi todo salga verificado, exigirlo.
+Estado a 28-11-2026: hechos los pasos 1 a 4. Las métricas de los siete días anteriores daban en Cloud Firestore 732 de 733
+peticiones verificadas y en Authentication 11 de 13, ninguna de clientes desactualizados; las dos de Authentication sin token
+seguramente fueron del ensayo del paso de las cuentas al dominio nuevo (27-11), que entra como un móvil. El propietario lo exigió
+en los dos el 28-11, hacia las 23:54. Desde entonces, ese ensayo no puede entrar (las cuentas ya están pasadas). El paso 5 es
+opcional.
 
 1. **Clave de reCAPTCHA Enterprise.** En la consola de Google Cloud, con el proyecto de Firebase (`stratafit-960ec`), la página de
    reCAPTCHA, que ahora se llama *Fraud Defense* (<https://console.cloud.google.com/security/recaptcha>; activa la API si lo

@@ -213,7 +213,7 @@ fondo del inicio de sesión (F-33), que estaba pospuesto.
 | 1 | ~~Publicar la V1.0.3.~~ | Hecho el 16-11-2026, con la [lista en el iPhone del propietario](pruebas.md#la-v103-en-el-iphone-del-propietario). |
 | 2 | Cada alimento enseña sus valores redondeados y el total se redondea aparte: la suma de lo que se ve puede diferir en 1. | Es lo correcto (redondear la suma, no sumar redondeos), pero no se explica en la app. |
 | 3 | Los logros de volumen («Mueve 10 toneladas») siguen en toneladas con las cargas en libras. | A propósito: es su nombre y su meta; el volumen del Dashboard y del análisis sí va en libras. |
-| 4 | App Check (I-05): configurado el 16-11-2026 (la clave de reCAPTCHA Enterprise y la app web, registrada en Firebase) y **sin exigir**. Falta, con la versión ya en los móviles, comprobar en la consola que las peticiones salen verificadas y entonces exigirlo. | Es un paso del propietario en la consola de Firebase ([cómo](backend.md#activar-app-check)); exigirlo antes de tiempo dejaría fuera a quien aún no tenga la versión nueva. |
+| 4 | App Check (I-05): configurado el 16-11-2026 (la clave de reCAPTCHA Enterprise y la app web, registrada en Firebase) y **sin exigir**. Falta, con la versión ya en los móviles, comprobar en la consola que las peticiones salen verificadas y entonces exigirlo. **Exigido el 28-11-2026.** | Es un paso del propietario en la consola de Firebase ([cómo](backend.md#activar-app-check)); exigirlo antes de tiempo dejaría fuera a quien aún no tenga la versión nueva. |
 | 5 | Prueba en un Android de verdad (I-01) y con VoiceOver en un iPhone. | No hay dispositivos en este entorno. |
 | 6 | Editar una serie de un entreno ya guardado (hoy se borra el entreno entero con sus series). | Función nueva: cambia el historial, los récords y la sincronización; mejor en una versión propia. |
 | 7 | ~~«Log out», el botón que guarda el entreno, puede confundirse con cerrar la sesión de la cuenta.~~ | Hecho en la V1.0.32, por decisión del propietario: se llama «Guardar entreno», en el botón y en los textos que lo nombran. |
@@ -247,7 +247,8 @@ fondo del inicio de sesión (F-33), que estaba pospuesto.
 
 1. Estadísticas avanzadas sobre `core/calc`: volumen por grupo muscular y por semana, y progresión de cada ejercicio.
 2. Planificación semanal de comidas a partir de las plantillas y de la semana.
-3. Exigir App Check (ya configurado) antes de abrir la app a más gente, cuando la consola enseñe las peticiones verificadas.
+3. Exigir App Check (ya configurado) antes de abrir la app a más gente, cuando la consola enseñe las peticiones verificadas
+   (hecho el 28-11-2026).
 4. Editar las series de un entreno guardado (pendiente 6).
 5. Repetir la lista de comprobación en un iPhone y un Android de verdad en cada versión, y una pasada con VoiceOver.
 6. Probar cada versión actualizando desde la anterior publicada, no solo desde sí misma: `tests/deploy.py` ya lo hace desde el
