@@ -17,6 +17,241 @@
 .link-card svg {
   flex:none;
 }
+/* la página de antes de empezar (V1.0.4.1): la esfera (AMRAP, EMOM y For time) o el mapa (Tabata), lo que se cambia con − y +
+   o escribiéndolo, y la cuenta atrás */
+.wod-dial {
+  position:relative;
+  width:min(62vw,250px);
+  aspect-ratio:1;
+  margin:18px auto 10px;
+}
+.wod-dial svg {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  transform:rotate(-90deg);
+  /* el brillo va en el svg y no en el círculo: Safari no aplica filtros CSS a las figuras de dentro */
+  filter:drop-shadow(0 0 6px color-mix(in srgb,var(--a2) 45%,transparent));
+}
+.wod-dial-track,.wod-dial-arc {
+  fill:none;
+  stroke-width:7;
+}
+.wod-dial-track {
+  stroke:color-mix(in srgb,var(--tx) 12%,transparent);
+}
+.wod-dial-arc {
+  stroke:var(--a2);
+}
+.wod-dial-dot {
+  fill:var(--a2);
+}
+.wod-dial-in {
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:2px;
+  text-align:center;
+}
+.wod-dial-in small {
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--mu);
+}
+.wod-dial-in b {
+  font-size:clamp(44px,14vw,56px);
+  font-weight:800;
+  letter-spacing:-.02em;
+  line-height:1;
+  font-variant-numeric:tabular-nums;
+}
+/* más de una hora (2:30:00): más pequeño, para que quepa en el anillo */
+.wod-dial-in b.wod-long {
+  font-size:clamp(32px,10vw,40px);
+}
+.wod-dial-in span {
+  max-width:70%;
+  font-size:13px;
+  color:var(--mu);
+}
+.wod-q {
+  margin:16px 2px 8px;
+  font-size:15px;
+  font-weight:600;
+}
+.wod-step {
+  display:grid;
+  grid-template-columns:56px minmax(0,1fr) 56px;
+  align-items:center;
+  gap:10px;
+}
+.wod-step>button {
+  min-height:48px;
+  padding:0;
+  border-radius:14px;
+  font-size:24px;
+  line-height:1;
+}
+/* el número se puede escribir: un campo sin caja (la que sale al tocarlo) y su unidad detrás. [type=number], para pasar por
+   delante de los campos del modo cristal (html.glass input) */
+.wod-num {
+  display:flex;
+  align-items:baseline;
+  justify-content:center;
+  gap:6px;
+  margin:0;
+  font-size:26px;
+  font-weight:700;
+}
+.wod-num input[type=number] {
+  width:calc(3ch + 6px);
+  padding:2px 2px 2px 4px;
+  border-color:transparent;
+  border-radius:10px;
+  background:none;
+  color:var(--tx);
+  font:inherit;
+  font-variant-numeric:tabular-nums;
+  text-align:right;
+  -moz-appearance:textfield;
+  appearance:textfield;
+}
+.wod-num input::-webkit-inner-spin-button,.wod-num input::-webkit-outer-spin-button {
+  margin:0;
+  -webkit-appearance:none;
+}
+/* sin unidad (las rondas), el número en el centro */
+.wod-num.wod-bare input[type=number] {
+  text-align:center;
+}
+/* sin límite (el For time): el campo vacío lo dice, a todo lo ancho */
+.wod-num.wod-free input[type=number] {
+  width:100%;
+  text-align:center;
+}
+.wod-minis {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+  margin-top:10px;
+}
+.wod-mini {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:6px;
+  min-width:0;
+  padding:10px 6px 8px;
+  border-radius:14px;
+  background:var(--cd);
+}
+.wod-mini small {
+  font-size:12px;
+  color:var(--mu);
+}
+.wod-mini b,.wod-mini .wod-num {
+  font-size:24px;
+  font-weight:800;
+  line-height:1.2;
+}
+/* el valor sin campo (el intervalo del EMOM), con el alto de uno: así los botones de al lado quedan a la misma altura */
+.wod-mini b {
+  padding:3px 0;
+}
+.wod-mini>div {
+  margin-top:auto;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:6px;
+  width:100%;
+}
+.wod-mini button {
+  min-height:40px;
+  padding:0;
+  border-radius:11px;
+  font-size:20px;
+  line-height:1;
+}
+.wod-map {
+  margin-top:12px;
+}
+.wod-sum {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:0 8px;
+  margin:2px 0 6px;
+}
+.wod-sum b {
+  font-size:40px;
+  font-weight:800;
+  letter-spacing:-.02em;
+  line-height:1;
+  font-variant-numeric:tabular-nums;
+}
+.wod-sum small {
+  font-size:14px;
+  color:var(--mu);
+}
+/* la línea del Tabata: un tramo por trabajo y por descanso, a lo largo que duran (flex en data-style) */
+.wod-line {
+  display:flex;
+  height:28px;
+  margin:12px 0 8px;
+  overflow:hidden;
+  border-radius:5px;
+}
+.wod-line i {
+  display:block;
+  min-width:1px;
+  border-radius:5px;
+}
+.wod-line.wod-dense i {
+  border-radius:1px;
+}
+.wod-w {
+  background:#5eead4;
+}
+.wod-r {
+  background:#fcd34d;
+}
+.wod-legend {
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px 14px;
+  font-size:12.5px;
+  color:var(--mu);
+}
+.wod-legend span {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+}
+.wod-legend i {
+  display:inline-block;
+  width:10px;
+  height:10px;
+  border-radius:3px;
+}
+.wod-note {
+  display:flex;
+  gap:8px;
+  align-items:flex-start;
+  margin:14px 2px 0;
+  font-size:12.5px;
+  line-height:1.35;
+  color:var(--mu);
+}
+.wod-note svg {
+  flex:none;
+  margin-top:1px;
+}
 #f2w {
   --bg:#0b0b0d;
   --cd:#17171b;

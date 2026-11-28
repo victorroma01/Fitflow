@@ -263,4 +263,14 @@ tocar el programa.
   circular que se vacía con lo que queda de cada tramo (en el For time se llena con lo que va), con un color para el trabajo y
   otro para el descanso; debajo dice lo que viene después y el tiempo total. La cuenta atrás inicial se puede saltar y el AMRAP
   avisa del último minuto.
+- **Antes de empezar** (desde la 1.0.4.1, como eligió el propietario entre las propuestas), cada modo se ve como va a ser:
+  - **AMRAP**: una esfera llena con lo que dura («12:00», «Tantas rondas como puedas») y la duración con − y +.
+  - **EMOM**: la esfera partida en sus rondas (con más de 60, entera), con el total y «10 rondas de 1 min»; debajo, el
+    intervalo (30 s, 45 s, 1 min, 1:30, 2 min o 3 min, de uno en uno con − y +) y las rondas.
+  - **Tabata**: el mapa del WOD, con el total («3:50 en total · 8 rondas»), una línea con cada trabajo y cada descanso a lo
+    largo que duran (en verde y en amarillo, como en el reloj) y su leyenda; debajo, trabajo, descanso (de 5 en 5 s) y rondas.
+  - **For time**: la esfera vacía, con el punto donde empieza a llenarse, a 0:00, y el tiempo límite con − y + (bajando del
+    todo, sin límite).
+  - Los números se pueden también escribir (lo escrito se queda dentro de sus límites), y la cuenta atrás de inicio se elige
+    con un toque: sin, 5, 10, 15 o 30 s. Se guarda todo para la próxima vez, cada modo con lo suyo.
 - **Cardio**: se registran distancia y tiempo; la app calcula el ritmo y lo suma a los logros.
