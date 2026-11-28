@@ -493,7 +493,7 @@ def main(path):
         ev("S.tab=3;R();A.openSettings();A.openSettingsPage(0,{dataset:{v:'nota'}})")
         pg.wait_for_timeout(300)
         note = ev("document.querySelector('#sh').textContent")
-        check('la nota de la versión, en español: la de la 1.0.4.1 y, debajo, la de la 1.0.4', 'Corrección de errores' in note and 'Correcciones de la 1.0.4.1' in note and 'Entrenos a la carta' in note and 'Novedades' in note and "What's new" not in note, note[:200])
+        check('la nota de la versión, en español: la de la 1.0.4.2 y, debajo, la de la 1.0.4.1 y la de la 1.0.4', 'Entreno rápido' in note and 'Mejoras de la 1.0.4.2' in note and 'Correcciones de la 1.0.4.1' in note and 'Entrenos a la carta' in note and 'Novedades' in note and "What's new" not in note, note[:200])
         check('no se busca nada en el diccionario (ni se carga)', ev("window.__i18nMiss.size") == 0 and ev("tr('Guardar')") == 'Guardar' and ev("say`Ronda ${1} de ${2}`") == 'Ronda 1 de 2')
         ev("window.__ffe('boom')")
         check('la pantalla de error del arranque, en español', ev("document.querySelector('#ffe h2').textContent") == 'StrataFit no ha podido iniciarse')
