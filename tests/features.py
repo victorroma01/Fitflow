@@ -491,10 +491,9 @@ def main(path):
         tiles = ev(TILES)
         want = [['openLibrary', 'Librería de ejercicios', 'Explora por grupo muscular'], ['routineEditorBack', 'Workout personalizado', 'Bloques sueltos, superseries y triseries'],
                 ['openWod', 'Temporizador WOD', 'AMRAP, EMOM, Tabata y For time'], ['openCardio', 'Registrar cardio', 'Carrera, bici, remo… con ritmo y resumen semanal'],
-                ['openOnDemand', 'Entrenos a la carta', 'Elige tu sesión y empieza a entrenar']]
-        check('en el día, las cinco: librería, workout personalizado, temporizador WOD, cardio y, la última, entrenos a la carta, con su nombre y su línea', [[t['a'], t['t'], t['s']] for t in tiles] == want, str([[t['a'], t['t'], t['s']] for t in tiles]))
-        # (la quinta, sola en su fila, en la primera columna y del mismo ancho)
-        check('de dos en dos: las de cada fila, a la misma altura y del mismo tamaño; las de cada columna, alineadas', len(tiles) == 5 and tiles[0]['y'] == tiles[1]['y'] < tiles[2]['y'] == tiles[3]['y'] < tiles[4]['y'] and tiles[0]['x'] == tiles[2]['x'] == tiles[4]['x'] < tiles[1]['x'] == tiles[3]['x'] and len({(t['w'], t['h']) for t in tiles[:2]}) == 1 and len({(t['w'], t['h']) for t in tiles[2:4]}) == 1 and tiles[4]['w'] == tiles[0]['w'], str([(t['x'], t['y'], t['w'], t['h']) for t in tiles]))
+                ['openOnDemand', 'Entrenos a la carta', 'Elige tu sesión y empieza a entrenar'], ['openFast', 'Entreno rápido', 'Dime tu tiempo y qué quieres trabajar']]
+        check('en el día, las seis: librería, workout personalizado, temporizador WOD, cardio, entrenos a la carta y, la última, entreno rápido, con su nombre y su línea', [[t['a'], t['t'], t['s']] for t in tiles] == want, str([[t['a'], t['t'], t['s']] for t in tiles]))
+        check('de dos en dos: las de cada fila, a la misma altura y del mismo tamaño; las de cada columna, alineadas', len(tiles) == 6 and tiles[0]['y'] == tiles[1]['y'] < tiles[2]['y'] == tiles[3]['y'] < tiles[4]['y'] == tiles[5]['y'] and tiles[0]['x'] == tiles[2]['x'] == tiles[4]['x'] < tiles[1]['x'] == tiles[3]['x'] == tiles[5]['x'] and all(len({(t['w'], t['h']) for t in tiles[k:k + 2]}) == 1 for k in (0, 2, 4)), str([(t['x'], t['y'], t['w'], t['h']) for t in tiles]))
         # (el color de las tarjetas del tema, --cd, como lo da el navegador)
         card = ev("(() => { const d = document.createElement('i'); d.style.color = 'var(--cd)'; document.body.append(d); const c = getComputedStyle(d).color; d.remove(); return c; })()")
         check('lisas, del color de las tarjetas del tema (también con Cristal), sin borde y con las esquinas redondeadas (algo más con Cristal)', all(t['bg'] == card and t['border'] == '0px' and t['radius'] in ('14px', '17px') for t in tiles), str([card] + [(t['bg'], t['border'], t['radius']) for t in tiles]))
@@ -505,6 +504,7 @@ def main(path):
         ico, text = (soft(tiles[0]['ico'][1]) if tiles and tiles[0]['ico'] else []), soft(ev("getComputedStyle(document.querySelector('#app .hub-tile b')).color"))
         check('el icono arriba, de 24 px, del color del texto al 80 % (gris)', all(t['ico'] and t['ico'][0] == 24 and t['ico'][1] == tiles[0]['ico'][1] for t in tiles) and len(ico) == 4 and all(abs(a - b) < 1.5 for a, b in zip(ico, text[:3])) and abs(ico[3] - .8) < .01, str([t['ico'] for t in tiles[:1]] + [text]))
         check('el latido del corazón del cardio es un hueco: un trazo del color de la tarjeta', ev("getComputedStyle(document.querySelector('#app .hub-tile[data-a=openCardio] .ic-cut')).stroke") == card)
+        check('y el hueco del rayo del entreno rápido, relleno del color de la tarjeta', ev("(s => [s.fill, s.stroke])(getComputedStyle(document.querySelector('#app .hub-tile[data-a=openFast] .ic-cutf')))") == [card, card])
         FIT = """(() => { const g = document.querySelector('#app .hub-grid');
           const split = t => { const n = t.firstChild; let at = 0; return t.textContent.split(' ').some(w => { const s = t.textContent.indexOf(w, at); at = s + w.length;
             const r = document.createRange(); r.setStart(n, s); r.setEnd(n, s + w.length); return r.getClientRects().length > 1; }); };
@@ -519,7 +519,8 @@ def main(path):
         run(300)
         for a, page in (('openLibrary', "!!document.querySelector('#sh .cat-grid')"), ('routineEditorBack', "/Workouts personalizados/.test(document.querySelector('#sh').innerText)"),
                         ('openWod', "/Temporizador WOD/.test(document.querySelector('#sh').innerText)"), ('openCardio', "/Registrar cardio/.test(document.querySelector('#sh').innerText)"),
-                        ('openOnDemand', "/Entrenos a la carta/.test(document.querySelector('#sh').innerText) && document.querySelectorAll('#sh .od-card').length == 10")):
+                        ('openOnDemand', "/Entrenos a la carta/.test(document.querySelector('#sh').innerText) && document.querySelectorAll('#sh .od-card').length == 10"),
+                        ('openFast', "/Entreno rápido/.test(document.querySelector('#sh').innerText) && !!document.querySelector('#sh .fast-time')")):
             ev("a => document.querySelector('#app .hub-tile[data-a=' + a + ']').click()", a)
             run(400)
             check('«%s» abre su página' % dict((x[0], x[1]) for x in want)[a], ev(page))
@@ -530,7 +531,7 @@ def main(path):
         check('al editar la semana no están, como antes', ev("!document.querySelector('#app .hub-grid')"))
         ev("A.toggleWeekView()")
         run(300)
-        check('y al volver, sí', len(ev(TILES)) == 5)
+        check('y al volver, sí', len(ev(TILES)) == 6)
 
         check('la CSP no ha bloqueado nada de la app', not ev('window.__csp||[]'), str(ev('window.__csp||[]'))[:200])
         check('sin errores de JS', not errs, '; '.join(errs[:3]))

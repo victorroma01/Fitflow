@@ -311,7 +311,7 @@ const repairRecords = () => {
       else
         S.lastWeights[n] = +S.lastWeights[n];
     });
-    ['achievements', 'barcodeCache', 'wodConfig', 'stagnationDismissed'].forEach(k => {
+    ['achievements', 'barcodeCache', 'wodConfig', 'fastPrefs', 'stagnationDismissed'].forEach(k => {
       if (S[k] != null && !O_(S[k]))
         delete S[k];
     });

@@ -188,7 +188,8 @@ A.linkToPrevious = i => {
   R();
 };
 /* los atajos del día (no al editar la semana), en tarjetas de dos en dos, como en la referencia del propietario: el icono
-   arriba, el nombre y una línea. La última, los entrenos a la carta (routines/ondemand) */
+   arriba, el nombre y una línea. Las dos últimas, los entrenos a la carta (routines/ondemand) y el entreno rápido
+   (routines/fast) */
 const hubTile = (ico, t, s, a) => html`<button class="hub-tile" data-a="${a}">${icon(ico, 24)}<b>${t}</b><small>${s}</small></button>`;
 const woShortcuts = () => html`
   <div class="hub-grid">
@@ -197,6 +198,7 @@ const woShortcuts = () => html`
     ${hubTile('timer', 'Temporizador WOD', 'AMRAP, EMOM, Tabata y For time', 'openWod')}
     ${hubTile('pulse', 'Registrar cardio', 'Carrera, bici, remo… con ritmo y resumen semanal', 'openCardio')}
     ${hubTile('dumbbell', 'Entrenos a la carta', 'Elige tu sesión y empieza a entrenar', 'openOnDemand')}
+    ${hubTile('fast', 'Entreno rápido', 'Dime tu tiempo y qué quieres trabajar', 'openFast')}
   </div>`;
 /** Cómo se llama un bloque de `m` ejercicios seguidos: superserie (2), triserie (3), serie gigante (4) o circuito (más). */
 export const blockKind = m => m == 2 ? 'Superserie' : m == 3 ? 'Triserie' : m == 4 ? 'Serie gigante' : 'Circuito';

@@ -68,8 +68,13 @@
   margin-bottom:10px;
   color:color-mix(in srgb,var(--tx) 80%,transparent);
 }
-/* el latido del corazón (IC.pulse): un trazo del color de la tarjeta, que lo deja hueco */
+/* el latido del corazón (IC.pulse): un trazo del color de la tarjeta, que lo deja hueco; y el hueco alrededor del rayo del
+   entreno rápido (IC.fast), relleno del mismo color */
 .hub-tile .ic-cut {
+  stroke:var(--cd);
+}
+.hub-tile .ic-cutf {
+  fill:var(--cd);
   stroke:var(--cd);
 }
 .hub-tile b {
@@ -157,4 +162,49 @@
 .od-meta .level-tag {
   font-weight:600;
   color:var(--tx);
+}
+/* Entreno rápido (routines/fast): las preguntas, cada una con su título; el tiempo, con − y + a los lados; y el reparto, una
+   fila por grupo con su nombre, − su parte +, y sus minutos. Los botones, de 44 px para el dedo */
+.fast-q {
+  margin:18px 2px 8px;
+  font-size:15px;
+  font-weight:600;
+}
+.fast-time {
+  display:grid;
+  grid-template-columns:56px minmax(0,1fr) 56px;
+  align-items:center;
+  gap:10px;
+}
+.fast-time b {
+  font-size:24px;
+  font-weight:700;
+  text-align:center;
+}
+.fast-time button,.fast-share button {
+  min-height:44px;
+  padding:0;
+  border-radius:12px;
+  font-size:22px;
+  line-height:1;
+}
+.fast-share {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 44px 58px 44px 48px;
+  align-items:center;
+  gap:6px;
+  margin:6px 0;
+}
+.fast-share b {
+  font-size:16px;
+  text-align:center;
+}
+.fast-share small {
+  color:var(--mu);
+  text-align:right;
+}
+/* lo que aún no se puede tocar: un grupo sin con qué trabajarlo donde se entrena, el − o el + en su tope y «Ver propuesta» sin
+   ningún grupo elegido */
+.fast-time button:disabled,.fast-share button:disabled,.fast-form .chip:disabled,.fast-go:disabled {
+  opacity:.4;
 }

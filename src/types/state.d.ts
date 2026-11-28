@@ -211,6 +211,8 @@ interface State {
   keepAwake?: number;
   profile: { img?: string, pc?: number };
   wodConfig?: Record<string, any>;
+  /** Las últimas respuestas del entreno rápido (routines/fast): minutos, grupos con su parte y dónde. */
+  fastPrefs?: { m: number; g: [string, number][]; l: string; t: string };
   weightRange?: number;
   /* ── copias de seguridad ── */
   lastBackupDate?: number;

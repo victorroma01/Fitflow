@@ -1725,4 +1725,21 @@ addEnglish({
   "Postura final": "End position",
   "Postura {0} de {1}": "Position {0} of {1}",
   "La postura del ejercicio": "The exercise position",
+  /* Entreno rápido (workout/day, routines/fast, routines/fastplan) */
+  "Dime tu tiempo y qué quieres trabajar": "Tell me your time and what to train",
+  "Entreno rápido": "Fast Workout",
+  "Tu entreno rápido": "Your Fast Workout",
+  "Dime cuánto tiempo tienes y qué quieres trabajar, y te monto el entreno.": "Tell me how much time you have and what you want to train, and I'll build your workout.",
+  "5 minutos menos": "5 minutes less",
+  "5 minutos más": "5 minutes more",
+  "Músculos": "Muscles",
+  "Solo con peso corporal no hay ejercicios de {0}.": "With bodyweight only, there are no {0} exercises.",
+  "Reparto": "Split",
+  "Menos {0}": "Less {0}",
+  "Más {0}": "More {0}",
+  "Incluye unos 5 minutos para calentar y cambiar de ejercicio.": "Includes about 5 minutes to warm up and switch exercises.",
+  "Casa · {0}": "Home · {0}",
+  "Con estos grupos no da para más: unos {0} min.": "These groups can't fill more: about {0} min.",
+  "Otra propuesta": "Another option",
+  "Con {0} min, hasta {1} grupos": "With {0} min, up to {1} groups"
 });

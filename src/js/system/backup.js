@@ -94,7 +94,7 @@ export const parseBackup = txt => {
     throw 'plan';
   let fix = 0;
   const L1 = ['logs', 'cr', 'cx', 'cf', 'lib', 'cp', 'wl', 'ms'];
-  const O1 = ['done', 'last', 'meals', 'hist', 'pr', 'notes', 'bio', 'pf', 'nu', 'wt', 'tp', 'dt', 'fq', 'dl', 'dq', 'ach', 'bc', 'wdc', 'stz'];
+  const O1 = ['done', 'last', 'meals', 'hist', 'pr', 'notes', 'bio', 'pf', 'nu', 'wt', 'tp', 'dt', 'fq', 'dl', 'dq', 'ach', 'bc', 'wdc', 'frp', 'stz'];
   L1.forEach(k => {
     if (o[k] != null) {
       if (!A_(o[k])) {

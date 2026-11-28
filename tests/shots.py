@@ -74,6 +74,10 @@ SCR={
  'carta':"A.openOnDemand&&A.openOnDemand()",
  'carta_vista':"A.openOnDemand&&(A.openOnDemand(),A.onDemandShow(2))",
  'carta_entreno':"A.onDemandStart&&A.onDemandStart(2)",
+ # el entreno rápido: las preguntas (35 min, hombros 70 %, bíceps y tríceps), la propuesta y su entreno
+ 'rapido':"A.openFast&&(S.fastPrefs={m:35,g:[['Hombros',70],['Bíceps',15],['Tríceps',15]],l:'gym',t:'db'},A.openFast())",
+ 'rapido_vista':"A.openFast&&(S.fastPrefs={m:35,g:[['Hombros',70],['Bíceps',15],['Tríceps',15]],l:'gym',t:'db'},A.openFast(),A.fastShow())",
+ 'rapido_entreno':"A.fastStart&&(S.fastPrefs={m:35,g:[['Hombros',70],['Bíceps',15],['Tríceps',15]],l:'gym',t:'db'},A.openFast(),A.fastShow(),A.fastStart())",
 }
 CFG={ # nombre: (w,h,scheme,gm,gl)
  'a':(390,844,'dark',3,1),'b':(390,844,'light',3,1),'c':(390,844,'dark',0,0),'d':(390,844,'dark',1,1),'e':(320,568,'dark',3,1),'f':(430,932,'light',2,1),

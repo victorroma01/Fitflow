@@ -196,6 +196,7 @@ hacen las series (por rondas dentro de un bloque) lo da `workout/order`; no se g
 | `awk` (`keepAwake`) | 0 para no mantener la pantalla encendida durante el entreno. |
 | `pf` (`profile`) | Perfil: solo la foto (`img`, JPEG, PNG o WebP en base64) y `pc`, cuándo se dio el consentimiento para subirla (sin él, la foto no sale del móvil). Nombre, email y teléfono ya no existen: se borran al arrancar y al restaurar una copia. |
 | `wdc` (`wodConfig`) | Última configuración del temporizador WOD. |
+| `frp` (`fastPrefs`) | Últimas respuestas del entreno rápido (routines/fast): `m` minutos, `g` los grupos con su parte (`[['Hombros', 70], …]`), `l` dónde (`gym` o `home`) y `t` el material en casa (`bw` o `db`). |
 | `rg` (`weightRange`) | Rango de la gráfica de peso: 0 semanas, 1 meses, 2 años. |
 
 ### Copias
