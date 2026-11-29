@@ -1,7 +1,8 @@
 # Rendimiento
 
 Cómo se mide el rendimiento de StrataFit y lo medido en la V1.0.2 (T-26, dentro de I-17), frente a la V1.0.1, y en las
-siguientes, cada una frente a la anterior (la última, la V1.0.4.2, y la revisión técnica del 29-11-2026, sin publicar).
+siguientes, cada una frente a la anterior (la última, la V1.0.4.2, y la revisión técnica del 29-11-2026, publicada sin cambiar
+de versión).
 
 ## Cómo se mide
 
@@ -172,7 +173,7 @@ preguntas y la página del temporizador WOD se pintan cambiando solo lo distinto
 
 ## Medido en la revisión técnica del 29-11-2026
 
-Con los mismos datos, después de la [revisión técnica](revision-1.0.4.md#revisión-técnica-del-29-de-noviembre), sin publicar:
+Con los mismos datos, después de la [revisión técnica](revision-1.0.4.md#revisión-técnica-del-29-de-noviembre), antes de publicarla:
 mediana de 7 vueltas, alternando el paquete de la V1.0.4.2 publicada, el de la revisión y otra vez el publicado (una copia del
 mismo), para ver cuánto cambia una medida de otra con la misma compilación. Al arrancar se cargan 535 KB de código (542 en la
 V1.0.4.2): Administración se descarga al abrirla.

@@ -344,7 +344,7 @@ desde la 1.0.3 envía su token en cada petición.
 
 A petición del propietario («revisa el código en busca de fallos y corrígelos, y optimiza la app a nivel interno y técnico»),
 en la rama `revision-tecnica`, que sale de `main` con la 1.0.4.2 publicada. Cada arreglo lleva su prueba, y cada prueba falla
-con el código de antes. Sin publicar: la rama espera al visto bueno del propietario.
+con el código de antes. Publicada el mismo día sin cambiar de versión, con el visto bueno del propietario (#93).
 
 ### Qué se miró
 
@@ -402,12 +402,13 @@ con el código de antes. Sin publicar: la rama espera al visto bueno del propiet
 - En el paquete (`dist/app`): Administración no se pide al arrancar y, al abrirla, se descarga y se pinta; `tests/deploy.py`
   lo mira también para el temporizador WOD, los entrenos a la carta y el entreno rápido.
 - `tests/perf.py`, la 1.0.4.2 publicada frente a la revisión: igual en todo ([lo medido](rendimiento.md#medido-en-la-revisión-técnica-del-29-11-2026)).
+- Las pruebas de GitHub (#93): Chrome, Safari (WebKit), Firefox, el emulador de Firebase y la comparación con la versión
+  anterior, en verde.
 
-### Pendiente: cómo publicarla
+### Publicada, sin cambiar de versión
 
-Lo decide el propietario. Los arreglos 1 a 5 los puede notar quien use la app (el 2, cualquiera que descanse entre series; los
-demás, solo en casos raros), y nada cambia de cómo se usa. Dos maneras:
-
-- Como la **1.0.4.3**, una revisión de la 1.0.4, con su tarjeta de actualización («Corrección de errores») encima de las de la
-  1.0.4.2. Es lo que suponen hoy las pruebas nuevas, que la nombran.
-- **Sin cambiar de versión**, como después de la 1.0.4.1: llega sola, sin aviso, y `CHANGELOG.md` lo apunta en **Interno**.
+El propietario eligió publicarla sin otra versión ni aviso, como lo de después de la 1.0.4.1: los arreglos los puede notar quien
+use la app (el 2, cualquiera que descanse entre series; los demás, solo en casos raros), pero nada cambia de cómo se usa. La app
+sigue diciendo 1.0.4.2 y su nota no cambia (lo apunta **Interno** en `CHANGELOG.md`). Llega sola: el service worker ve que el
+documento ha cambiado, `version.json` dice la misma versión, así que no sale el aviso, y la app abre con lo nuevo la siguiente
+vez. La etiqueta `v1.0.4.2` ya existe, así que GitHub no hace otra.

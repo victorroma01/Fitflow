@@ -171,7 +171,7 @@ def main(path):
         check('y vuelve al primero, serie 2', cur() == [0, 1], str(cur()))
         run(2100)
         rts = ev("['#rt','#rt2'].map(q=>(document.querySelector(q)||{}).textContent)")
-        check('la cuenta atrás va a la vez en la tarjeta del descanso y en el botón «Descanso» de la cabecera (un solo reloj, 1.0.4.3)', rts == ['1:28', '1:28'], str(rts))
+        check('la cuenta atrás va a la vez en la tarjeta del descanso y en el botón «Descanso» de la cabecera (un solo reloj, revisión técnica del 29-11-2026)', rts == ['1:28', '1:28'], str(rts))
         ev("A.adjustRest(0)")
         run(100)
         check('«Saltar» el descanso también lleva a la serie que toca', moved() == 'ex0' and not rest(), str(ev("__sv")))
@@ -492,7 +492,7 @@ def main(path):
             try { tries[k]() } catch (e) { bad.push(k + ': ' + e.message) }
           return { w: W, bad, same: JSON.stringify(S) == before };
         })()""")
-        check('ni el reloj, ni las series, ni el descanso fallan ni cambian nada (1.0.4.3)', stale['w'] is None and not stale['bad'] and stale['same'],
+        check('ni el reloj, ni las series, ni el descanso fallan ni cambian nada (revisión técnica del 29-11-2026)', stale['w'] is None and not stale['bad'] and stale['same'],
               str(stale))
         run()
 

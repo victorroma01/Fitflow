@@ -43,6 +43,12 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   escribiéndolos, y la cuenta atrás se elige con un toque.
 
 ### Interno
+- Publicada después sin cambiar de versión ni avisar, a petición del propietario, la revisión técnica del 29-11-2026 (#93): el
+  entreno rápido reparte por igual lo elegido que llega a medias; las dos cuentas atrás del descanso, la de la tarjeta y la de la
+  cabecera, van en un solo reloj; si App Check rechaza la entrada, la app dice por qué; reanudar un entreno guardado sin su
+  semana ya no rompe el día; un toque que llega sin entreno no hace nada; Administración se carga al abrirla (al arrancar, 535 KB
+  de código); tipos estrictos en 29 módulos, y las herramientas ven los módulos que solo importa uno diferido
+  ([detalle](docs/tecnica/revision-1.0.4.md#revisión-técnica-del-29-de-noviembre)).
 - Fusionado primero sin cambiar de versión (#90) y publicado después, con la optimización, como la 1.0.4.2, a petición del
   propietario.
 - Optimización: los entrenos a la carta y el entreno rápido se cargan al abrirlos (`core/lazy`), con lo que solo ellos usan

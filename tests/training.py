@@ -203,7 +203,7 @@ def main(path):
         run(900)
         ev("A.resumeWorkout()")
         run(500)
-        check('uno guardado sin su semana se reanuda en la de ahora (1.0.4.3)', ev("S.week === 2 && S.selectedWeekday === 0 && !!W && !!W.sets[0][0].ok"),
+        check('uno guardado sin su semana se reanuda en la de ahora (revisión técnica del 29-11-2026)', ev("S.week === 2 && S.selectedWeekday === 0 && !!W && !!W.sets[0][0].ok"),
               str(ev("[S.week, S.selectedWeekday]")))
         ev("A.discardWorkout()")
         run()
