@@ -1,6 +1,6 @@
 /* ═══ core/lazy ═══
    Carga diferida: lo poco usado (temporizador WOD, entrenos a la carta, entreno rápido, exportar a CSV, escáner y búsqueda en
-   Open Food Facts, análisis mensual, PDF y los textos legales) y lo que pesa (los consejos de los ejercicios y el motor de sus figuras 3D) va en archivos aparte que se descargan
+   Open Food Facts, análisis mensual, PDF, los textos legales y Administración, que solo abre el admin) y lo que pesa (los consejos de los ejercicios y el motor de sus figuras 3D) va en archivos aparte que se descargan
    la primera vez que hacen falta (el service worker los guarda para usarlos sin conexión).
    Hasta entonces, los botones que lo abren tienen aquí un manejador provisional: carga el módulo, que registra los de
    verdad, y repite la acción. En el archivo único todo va dentro y carga al instante. Si la descarga tarda, se dice
@@ -75,6 +75,10 @@ lazyAction('analysis', () => import('../profile/analysis.js'), ['openAnalysis'])
    sus acciones, porque las pruebas y las capturas las llaman seguidas, sin esperar a que se pinte la página */
 lazyAction('ondemand', () => import('../routines/ondemand.js'), ['openOnDemand', 'onDemandShow', 'onDemandStart']);
 lazyAction('fast', () => import('../routines/fast.js'), ['openFast', 'fastTime', 'fastGroup', 'fastShare', 'fastPlace', 'fastShow', 'fastAgain', 'fastStart']);
+/* Administración (account/admin) y sus Fallos y sugerencias (account/reports, que la importa): solo la abre la cuenta con rol de
+   admin, así que nadie más descarga su código. Todas sus acciones, por la misma razón que las de arriba */
+lazyAction('admin', () => import('../account/reports.js'), ['openAdmin', 'adminToggleSection', 'adminCopyPassword', 'adminDeleteAsk', 'adminDelete',
+  'openReports', 'reportsFilter', 'reportsToggle', 'reportsSetState', 'reportsReply']);
 /* lo que crea los PDF: system/pdf lo deja aquí al cargarse */
 let pdfMaker = null;
 /** system/pdf se apunta aquí al cargarse. */

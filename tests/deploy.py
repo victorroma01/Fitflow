@@ -288,11 +288,12 @@ def main(app):
                 # textos legales, un párrafo por línea)
                 check('el código va aparte y comprimido', bool(code) and ev("!!document.querySelector('script[type=module][src^=\"js/\"]')") and
                       all(len(s) < 5000 or len(s) / (s.count('\n') + 1) > 500 for s in (open(os.path.join(orig, f), encoding='utf-8').read() for f in code if not re.match(r'js/(en-)?(exinfo|legal)-', f))))
-                # lo poco usado (WOD, CSV, escáner, el catálogo de consejos y ejecución, el análisis mensual, el PDF y, desde la V1.0.4,
-                # los textos legales) va aparte y no se descarga al arrancar
-                lazy = [f for f in os.listdir(os.path.join(orig, 'js')) if re.match(r'(wod|csv|foods-online|exinfo|analysis|pdf|legal)-', f)]
+                # lo poco usado (WOD, CSV, escáner, el catálogo de consejos y ejecución, el análisis mensual, el PDF, desde la V1.0.4,
+                # los textos legales y los entrenos a la carta, desde la V1.0.4.2, el entreno rápido y, desde la revisión técnica de la
+                # V1.0.4.2, Administración, que solo abre el admin) va aparte y no se descarga al arrancar
+                lazy = [f for f in os.listdir(os.path.join(orig, 'js')) if re.match(r'(wod|csv|foods-online|exinfo|analysis|pdf|legal|ondemand|fast|reports)-', f)]
                 loaded = ev("performance.getEntriesByType('resource').map(e=>e.name.split('/').pop())")
-                check('lo poco usado va aparte y no se carga al arrancar', len(lazy) == 7 and not any(f in loaded for f in lazy), str(lazy) + ' ' + str(loaded))
+                check('lo poco usado va aparte y no se carga al arrancar', len(lazy) == 10 and not any(f in loaded for f in lazy), str(lazy) + ' ' + str(loaded))
                 # el inglés (el diccionario, en cinco trozos, los consejos y los textos legales): en español no se descarga; en inglés,
                 # el diccionario al arrancar y los consejos y los textos legales, como en español, al abrirlos
                 english = [f for f in os.listdir(os.path.join(orig, 'js')) if re.match(r'en-(ui|more|library|foods|programs|exinfo|legal)-', f)]
