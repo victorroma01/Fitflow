@@ -37,8 +37,11 @@ espera). Lo que tienen que dar las pruebas 3 a 5 sale de la biblioteca (`off_2m.
   sale con `[token]`. Del token solo se leen, en memoria, los datos que mira Supabase: si es de este proyecto (emisor y
   audiencia, como exige `stratafit_api.require_firebase`), el proveedor y el claim `role`.
 - **El claim `role`:** Supabase lo usa como rol de Postgres; sin él, `anon`. Las cuentas normales no lo llevan. La de admin
-  lleva `role: admin` (así la reconoce la app y las reglas de Firestore), y en Supabase no hay un rol de Postgres `admin`: el
-  diagnóstico lo avisa, porque entonces Supabase rechaza las llamadas de esa cuenta.
+  lleva `role: admin` (así la reconoce la app, y las reglas de Firestore), así que en Supabase hay un rol de Postgres `admin`,
+  creado por el propietario el 29-11-2026: sin privilegios administrativos, sin heredar de otros roles y con permiso solo para
+  `search_foods_v1` y `lookup_food_v1` (comprobado ese día en el catálogo de Postgres, como que las funciones privadas y las
+  tablas siguen cerradas). Sin ese rol, Supabase rechazaría las llamadas de esa cuenta; el diagnóstico enseña el claim y lo
+  recuerda.
 - **No cambia nada:** ni App Check, ni la restricción de las claves, ni la entrada, ni las reglas de Firestore, ni los datos
   de los usuarios. En Supabase, cada llamada cuenta para su límite (60 por minuto y cuenta: `stratafit_api.check_rate_limit`).
   Firebase sigue en el plan Spark y Supabase en el Free.

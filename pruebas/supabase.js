@@ -140,7 +140,7 @@ const tokenView = () => {
     <div class="supa-kv"><span>Proveedor de la sesión</span><b>${c.provider || '—'}</b></div>
     <div class="supa-kv"><span>Claim role</span><b>${c.role || 'sin claim (Supabase usa anon)'}</b></div>
     ${c.role && c.role != 'anon' && c.role != 'authenticated' ? html`
-      <p class="supa-warn">Supabase usa el claim role del token como rol de Postgres. Con «${c.role}», si en el proyecto no hay un rol con ese nombre, rechaza las llamadas. Las cuentas que no son de admin no llevan ese claim y entran como anon.</p>` : ''}`;
+      <p class="supa-warn">Supabase usa el claim role del token como rol de Postgres: «${c.role}». Ese rol tiene que existir en Supabase con permiso para estas funciones; si no, rechaza las llamadas. Las cuentas que no son de admin no llevan ese claim y entran como anon.</p>` : ''}`;
 };
 /** La tarjeta de una prueba: qué tiene que dar y, si ya se ha hecho, lo que ha dado. @param {any} t @param {number} i */
 const testView = (t, i) => {
