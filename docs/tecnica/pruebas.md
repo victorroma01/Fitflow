@@ -147,7 +147,11 @@ instalada en iPhone (Safari) y en Android (Chrome), y sirve para saber si algo d
 «sin conexión» no corta las peticiones del service worker, y así salió el fallo de las actualizaciones tras abrir un acceso
 directo ([auditoría](auditoria-1.0.3.md), SW1), que con los otros dos motores no se veía. Una rareza suya al escribir pruebas:
 un contexto de Playwright con rutas (`route`) no abre sin conexión una página que sirve su service worker; por eso lo que
-todas las pruebas necesitan simulado (reCAPTCHA) va en un guion de inicio y no en una ruta (`tests/browser.py`).
+todas las pruebas necesitan simulado (reCAPTCHA) va en un guion de inicio y no en una ruta (`tests/browser.py`). Otra: leído
+justo después de cambiar la página, `innerText` da el texto sin lo que se acaba de añadir, que Gecko aún no ha colocado (lo que
+se ve en pantalla está bien, y una segunda lectura ya lo trae). Salió en el entreno rápido, con la frase que sale al elegir
+«Peso corporal», que fallaba una de cada dos veces; por eso, en Firefox, las pruebas leen el texto después de pedir el alto
+(`offsetHeight`), que lo coloca (`GECKO_TEXT_JS`, desde el 29-11-2026).
 
 Los ordenadores de GitHub no tienen la letra de este entorno: la suya (DejaVu Sans) es más ancha. Si algo falla allí y no aquí,
 `SF_FONT="DejaVu Sans" python3 tests/….py` lo repite aquí. Y WebKit y Firefox solo están allí: un fallo de uno de esos motores se
