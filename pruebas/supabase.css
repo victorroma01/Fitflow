@@ -1,0 +1,100 @@
+/* ═══ pruebas/supabase.css ═══ Solo en la versión de pruebas («python3 build.py --pruebas» lo añade al final del CSS): la cinta
+   «Versión de pruebas», sobre la barra de pestañas, y la página del diagnóstico de Supabase (pruebas/supabase.js). */
+.pruebas-cinta {
+  position:fixed;
+  left:16px;
+  bottom:calc(max(8px,env(safe-area-inset-bottom,0px)) + 88px);
+  z-index:6;
+  pointer-events:none;
+}
+.pruebas-cinta span,.pruebas-cinta button {
+  display:inline-block;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  padding:6px 10px;
+  border-radius:999px;
+  border:1px solid var(--wnx);
+  background:color-mix(in srgb,var(--bg) 78%,transparent);
+  color:var(--wnx);
+}
+.pruebas-cinta button {
+  pointer-events:auto;
+  cursor:pointer;
+}
+.supa-box {
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.supa-kv {
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  font-size:13px;
+}
+.supa-kv span {
+  color:var(--mu);
+}
+.supa-kv b {
+  text-align:right;
+  word-break:break-word;
+}
+.supa-test {
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  margin-top:10px;
+}
+.supa-top {
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:10px;
+  font-size:14px;
+}
+.supa-top b {
+  word-break:break-word;
+}
+.supa-tag {
+  flex:0 0 auto;
+  font-size:11px;
+  font-weight:700;
+  padding:3px 8px;
+  border-radius:999px;
+  border:1px solid var(--ln);
+  color:var(--mu);
+}
+.supa-tag.ok {
+  border-color:var(--okx);
+  color:var(--okx);
+}
+.supa-tag.bad {
+  border-color:var(--erx);
+  color:var(--erx);
+}
+.supa-tag.mid {
+  border-color:var(--wnx);
+  color:var(--wnx);
+}
+.supa-line {
+  font-size:13px;
+  font-variant-numeric:tabular-nums;
+}
+.supa-err,.supa-warn {
+  font-size:12px;
+  line-height:1.4;
+  word-break:break-word;
+  margin:2px 0 0;
+}
+.supa-err {
+  color:var(--erx);
+}
+.supa-warn {
+  color:var(--wnx);
+}
+.supa-sum {
+  margin:10px 2px 0;
+  font-weight:700;
+}

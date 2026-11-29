@@ -86,6 +86,9 @@ run python3 tests/syncfuzz.py dist/stratafit.html 1-10 80
 run python3 tests/login.py dist/stratafit.html
 run python3 tests/covers.py dist/stratafit.html
 run python3 tests/deploy.py dist/app
+# la versión de pruebas (pruebas/README.md: temporal), con el diagnóstico de Supabase solo para el admin
+run python3 build.py --pruebas
+run python3 tests/supabase_pruebas.py dist/pruebas/index.html
 echo
 echo "La batería entera: $(( (SECONDS - inicio_bateria) / 60 )) min $(( (SECONDS - inicio_bateria) % 60 )) s"
 if [ $fallos -eq 0 ]; then echo "Todas las pruebas correctas"; else echo "$fallos pruebas fallan"; exit 1; fi

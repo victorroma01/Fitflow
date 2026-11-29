@@ -11,6 +11,9 @@ el código, y typescript, con el que tools/templates.js lee las plantillas html`
   python3 build.py --only single   → solo el archivo único
   python3 build.py --version       → escribe la versión (APPV) y termina
   python3 build.py --notes         → escribe la entrada de CHANGELOG.md de esa versión (notas de la publicación en GitHub)
+  python3 build.py --pruebas       → dist/pruebas/index.html: la versión de pruebas, el archivo único con lo de pruebas/ (el
+                                     diagnóstico de Supabase, solo para el admin); GitHub Pages la publica en /pruebas/ y la app
+                                     publicada no lo lleva (pruebas/README.md)
 
 Estructura (todo vive en src/):
   src/index.html          plantilla (@@CSS@@ y @@JS@@ se sustituyen al compilar)
@@ -523,9 +526,9 @@ def flat_js():
 FLAT_DONE = []
 
 
-def stage(generated, deploy, emu=False, appcheck=False):
+def stage(generated, deploy, emu=False, appcheck=False, pruebas=False):
     """Copia el código (flat_js) a una carpeta temporal con los moldes generados (data/media, data/release) y, en el
-    paquete, FFDEP = 1."""
+    paquete, FFDEP = 1. Con `pruebas`, además los módulos de pruebas/, en js/pruebas/ y cargados antes del arranque."""
     # siempre la misma carpeta: esbuild tiene en cuenta las rutas al calcular los nombres de los archivos, y así salen iguales
     st = os.path.join(DIST, '.stage')
     shutil.rmtree(st, ignore_errors=True)
@@ -560,6 +563,24 @@ def stage(generated, deploy, emu=False, appcheck=False):
         if n != 1:
             die('core/util.js debe declarar una vez «export const FFDEP = 0;»')
         write(p, t)
+    if pruebas:
+        dst = os.path.join(st, 'pruebas')
+        mods = sorted(f for f in os.listdir(PRUEBAS_DIR) if f.endswith('.js'))
+        if not mods:
+            die('pruebas/ no tiene ningún módulo .js')
+        os.makedirs(dst)
+        for f in mods:
+            shutil.copy(os.path.join(PRUEBAS_DIR, f), os.path.join(dst, f))
+        # sus plantillas html`…`, en una línea, como las de src/js (flat_js)
+        r = subprocess.run([shutil.which('node') or 'node', os.path.join(ROOT, 'tools', 'templates.js'), '--flat', dst], capture_output=True, text=True)
+        if r.returncode:
+            die('plantillas html`…` de pruebas/ (tools/templates.js):\n' + (r.stderr or r.stdout).strip())
+        p = os.path.join(st, ENTRY)
+        boot = "import './core/boot.js';"
+        t = read(p)
+        if t.count(boot) != 1:
+            die('main.js debe importar una vez ./core/boot.js')
+        write(p, t.replace(boot, ''.join("import './pruebas/%s';\n" % f for f in mods) + boot))
     return st
 
 
@@ -660,6 +681,10 @@ def template_scripts(tpl):
 APPCHECK_SCRIPT = 'https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/'
 APPCHECK_FRAME = 'https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/'
 APPCHECK_CONNECT = 'https://content-firebaseappcheck.googleapis.com https://www.google.com/recaptcha/'
+# «--pruebas»: lo de la versión de pruebas (pruebas/README.md: qué es y cómo quitarlo) y la dirección de Supabase, que solo su
+# CSP deja llamar
+PRUEBAS_DIR = os.path.join(ROOT, 'pruebas')
+PRUEBAS_CONNECT = 'https://geczdfrycywzziphetfk.supabase.co'
 # la configuración de prueba de «--appcheck» (no existe en Firebase: reCAPTCHA y App Check van simulados en tests/cloud.py)
 APPCHECK_TEST = ('clave-de-prueba', '1:1234:web:abcd')
 
@@ -677,17 +702,18 @@ def sha256(s):
     return "'sha256-%s'" % base64.b64encode(hashlib.sha256(s.encode('utf-8')).digest()).decode()
 
 
-def csp_meta(scripts, css, files, emu=False, appcheck=None):
+def csp_meta(scripts, css, files, emu=False, appcheck=None, connect=''):
     """<meta> con la CSP: la huella de cada <script> en línea (`scripts`, su texto exacto) y de la hoja de estilo en línea
     (`css`) y, con `files`, el código de la web. Sin estilos en línea (I-14): ni style="…" ni otros <style>; lo que cambia con
-    un dato se pone desde el código (core/dynstyle). `appcheck`: con App Check o sin él, diga lo que diga cloud/config."""
+    un dato se pone desde el código (core/dynstyle). `appcheck`: con App Check o sin él, diga lo que diga cloud/config.
+    `connect`: otras direcciones a las que la página puede llamar (la versión de pruebas: Supabase)."""
     if any('\r' in s or '\0' in s for s in scripts):
         # el navegador los cambia al leer la página (\r\n → \n): la huella ya no coincidiría y el <script> no se ejecutaría
         die('\\r o \\0 dentro de un <script>')
     sha = [sha256(s) for s in scripts]
     ac = (app_check_on() if appcheck is None else appcheck) and not emu
     pol = ["default-src 'self'", ' '.join(['script-src'] + (["'self'"] if files else []) + sha + ([APPCHECK_SCRIPT] if ac else [])), "style-src 'self' " + sha256(css),
-           "img-src 'self' data: blob:", "media-src 'self' data: blob:", "font-src 'self' data:", "connect-src 'self' " + CSP_CONNECT + (' %s %s' % (EMU_AUTH, EMU_FIRESTORE) if emu else '') + (' ' + APPCHECK_CONNECT if ac else ''),
+           "img-src 'self' data: blob:", "media-src 'self' data: blob:", "font-src 'self' data:", "connect-src 'self' " + CSP_CONNECT + (' %s %s' % (EMU_AUTH, EMU_FIRESTORE) if emu else '') + (' ' + APPCHECK_CONNECT if ac else '') + (' ' + connect if connect else ''),
            # el archivo único no trae manifiesto: system/updates genera uno en un blob: (el paquete usa el estático)
            "worker-src 'self'", "manifest-src 'self'" + ('' if files else ' blob:'), "object-src 'none'", "base-uri 'none'", "form-action 'none'"]
     if ac:
@@ -695,10 +721,10 @@ def csp_meta(scripts, css, files, emu=False, appcheck=None):
     return '<meta http-equiv="Content-Security-Policy" content="%s">' % '; '.join(pol)
 
 
-def page(tpl, css, js, emu=False, appcheck=None):
+def page(tpl, css, js, emu=False, appcheck=None, connect=''):
     """Archivo único: todo en línea, con la CSP que admite justo sus dos <script> (el de arranque y el código)."""
     sc = ['\n' + js if s == '\n@@JS@@' else s for s in template_scripts(tpl)]
-    h = tpl.replace('<title>StrataFit</title>', '<title>StrataFit</title>\n' + csp_meta(sc, css, False, emu, appcheck), 1)
+    h = tpl.replace('<title>StrataFit</title>', '<title>StrataFit</title>\n' + csp_meta(sc, css, False, emu, appcheck, connect), 1)
     # replace con texto literal: el código puede contener barras invertidas
     return h.replace('@@CSS@@', css).replace('@@JS@@', js)
 
@@ -779,6 +805,7 @@ def main():
     ap.add_argument('--only', choices=['app', 'single'])
     ap.add_argument('--emulador', action='store_true', help='solo el archivo único, en dist/emu/, conectado al emulador de Firebase (pruebas)')
     ap.add_argument('--appcheck', action='store_true', help='solo el archivo único, en dist/appcheck/, con App Check configurado con valores de prueba y su CSP (pruebas)')
+    ap.add_argument('--pruebas', action='store_true', help='solo la versión de pruebas: el archivo único con lo de pruebas/, en dist/pruebas/ (pruebas/README.md)')
     ap.add_argument('--version', action='store_true', help='escribe la versión de la app y termina')
     ap.add_argument('--notes', action='store_true', help='escribe las notas de la versión (CHANGELOG.md) y termina')
     a = ap.parse_args()
@@ -809,6 +836,25 @@ def main():
         os.makedirs(os.path.join(DIST, 'emu'), exist_ok=True)
         write(os.path.join(DIST, 'emu', 'stratafit.html'), page(tpl, css, js, emu=True))
         print('  dist/emu/stratafit.html  (archivo único con el emulador de Firebase: %s y %s)' % (EMU_AUTH, EMU_FIRESTORE))
+        return
+    if a.pruebas:
+        st = stage({MEDIA_MODULE: media_js(m, inline=True), RELEASE_MODULE: rel_js, FIG3D_MODULE: m3}, deploy=False, pruebas=True)
+        try:
+            js = bundle_single(st)
+        finally:
+            shutil.rmtree(st, ignore_errors=True)
+        extra = ''.join(read(os.path.join(PRUEBAS_DIR, f)) for f in sorted(os.listdir(PRUEBAS_DIR)) if f.endswith('.css'))
+        pcss = css + (run_esbuild(['--loader=css', '--minify', '--log-level=warning'], extra).strip() if extra else '')
+        if '</style' in pcss.lower():
+            die('"</style" dentro del CSS de pruebas/')
+        html = page(tpl, pcss, js, connect=PRUEBAS_CONNECT)
+        # que no salga en los buscadores, y que se vea en la pestaña que es la de pruebas
+        html = html.replace('<title>StrataFit</title>', '<title>StrataFit · pruebas</title>\n<meta name="robots" content="noindex, nofollow">', 1)
+        static_checks(js, html)
+        node_check(js, 'versión de pruebas')
+        os.makedirs(os.path.join(DIST, 'pruebas'), exist_ok=True)
+        write(os.path.join(DIST, 'pruebas', 'index.html'), html)
+        print('  dist/pruebas/index.html  (versión de pruebas: el archivo único con lo de pruebas/; GitHub Pages la publica en /pruebas/)')
         return
     if a.appcheck:
         st = stage({MEDIA_MODULE: media_js(m, inline=True), RELEASE_MODULE: rel_js, FIG3D_MODULE: m3}, deploy=False, appcheck=True)

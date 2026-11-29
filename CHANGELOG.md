@@ -43,6 +43,9 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   escribiéndolos, y la cuenta atrás se elige con un toque.
 
 ### Interno
+- Versión de pruebas temporal en `/pruebas/` de la web, con el diagnóstico de la integración entre Firebase Authentication y
+  Supabase (la biblioteca de alimentos), solo para la cuenta de admin: seis llamadas a la API con el token de la sesión. La app
+  publicada no lo lleva ni cambia; qué es y cómo quitarla, en [pruebas/README.md](pruebas/README.md).
 - Publicada después sin cambiar de versión ni avisar, a petición del propietario, la revisión técnica del 29-11-2026 (#93): el
   entreno rápido reparte por igual lo elegido que llega a medias; las dos cuentas atrás del descanso, la de la tarjeta y la de la
   cabecera, van en un solo reloj; si App Check rechaza la entrada, la app dice por qué; reanudar un entreno guardado sin su
