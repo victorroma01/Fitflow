@@ -169,6 +169,9 @@ def main(path):
         run(100)
         check('tras la serie 1 del segundo, el descanso de la ronda (el del último ejercicio: 1:30)', rest() == 90, str(rest()))
         check('y vuelve al primero, serie 2', cur() == [0, 1], str(cur()))
+        run(2100)
+        rts = ev("['#rt','#rt2'].map(q=>(document.querySelector(q)||{}).textContent)")
+        check('la cuenta atrás va a la vez en la tarjeta del descanso y en el botón «Descanso» de la cabecera (un solo reloj, revisión técnica del 29-11-2026)', rts == ['1:28', '1:28'], str(rts))
         ev("A.adjustRest(0)")
         run(100)
         check('«Saltar» el descanso también lleva a la serie que toca', moved() == 'ex0' and not rest(), str(ev("__sv")))
@@ -470,6 +473,27 @@ def main(path):
         ff(60000)
         check('For time con límite: el anillo se llena con lo que va (al minuto de 2, la mitad)', abs(ring() - 50) < .6 and txt('#f2t') == '1:00', '%s %s' % (txt('#f2t'), ring()))
         ev("A.wodQuitConfirmed()")
+        run()
+
+        # un toque que llega cuando ya no hay entreno (el botón de una pantalla que otra apertura de la app ha dejado atrás, o
+        # el cambio de una casilla al salir de ella): no hace nada, y antes rompía la acción a medias
+        print('Sin entreno en marcha')
+        stale = ev("""(() => {
+          const b = document.createElement('button');
+          b.dataset.i = '0'; b.dataset.j = '0'; b.dataset.v = '8';
+          const f = { value: '7' };
+          const before = JSON.stringify(S);
+          const bad = [];
+          const tries = { togglePause: () => A.togglePause(), goToNextSet: () => A.goToNextSet(), previousSet: () => A.previousSet(),
+            toggleSetDone: () => A.toggleSetDone(0, b), toggleFold: () => A.toggleFold(0, b), setRpe: () => A.setRpe(0, b),
+            addSet: () => A.addSet(0), removeSet: () => A.removeSet(0), adjustRest: () => A.adjustRest(15),
+            setReps: () => C.setReps(f, 0, 0), setWeight: () => C.setWeight(f, 0, 0) };
+          for (const k in tries)
+            try { tries[k]() } catch (e) { bad.push(k + ': ' + e.message) }
+          return { w: W, bad, same: JSON.stringify(S) == before };
+        })()""")
+        check('ni el reloj, ni las series, ni el descanso fallan ni cambian nada (revisión técnica del 29-11-2026)', stale['w'] is None and not stale['bad'] and stale['same'],
+              str(stale))
         run()
 
         errs = [e for e in errs if 'favicon' not in e]

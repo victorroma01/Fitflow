@@ -727,6 +727,32 @@ def main(path):
                         r.abort()
                     except Exception:
                         pass
+                ca.unroute(script)
+
+                # App Check exigido, como el proyecto desde el 28-11-2026: con reCAPTCHA, todo va como siempre; sin él, la nube no
+                # deja hacer nada, lo de este móvil sigue entero y, al entrar, el aviso dice por qué
+                fb.enforce = True
+                try:
+                    pa.reload()
+                    wait(pa, 'window.__ffok')
+                    del sent[:]
+                    st = [sync(pa), sync(pa)]
+                    check('con App Check exigido, la app sincroniza igual: cada petición lleva su token', st == ['ok', 'ok'] and len(sent) > 2 and all(h == 'ac-tok' for h in sent), str([st, sent[:4]]))
+                    n_logs = pa.evaluate('S.logs.length')
+                    ca.route(script, lambda r: r.abort())
+                    pa.reload()
+                    wait(pa, 'window.__ffok')
+                    st = sync(pa)
+                    check('sin reCAPTCHA, la nube no la deja sincronizar, y lo de este móvil sigue entero', st != 'ok' and pa.evaluate('S.logs.length') == n_logs and not pa.evaluate(BROKE), str([st, pa.evaluate('S.logs.length'), n_logs]))
+                    ca.unroute(script)
+                    cb, pb, _ = phone(acfile)
+                    cb.route(script, lambda r: r.abort())
+                    login(pb, 'Ana_1', 'contraseña-1', wait_app=False)
+                    wait(pb, "document.getElementById('lgw') && document.getElementById('lgw').innerText.includes('No se ha podido comprobar')", 20000)
+                    check('y al entrar en otro móvil sin reCAPTCHA, el aviso dice por qué', 'Revisa la conexión y que nada bloquee reCAPTCHA' in pb.inner_text('#lgw'), pb.inner_text('#lgw')[-200:])
+                    close(cb, pb)
+                finally:
+                    fb.enforce = False
                 close(ca, pa)
 
         # ── subidas juntas: lo que se cambia seguido va en una sola subida, como mucho 30 s después del primer cambio sin subir, y

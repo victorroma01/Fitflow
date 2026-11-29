@@ -6,10 +6,11 @@
 */
 import { S, W } from '../core/state.js';
 import { dayBlocks } from './day.js';
-/** Filas del ejercicio `i` agrupadas por serie: [[fila, extras…], …]. */
+/** Filas del ejercicio `i` agrupadas por serie: [[fila, extras…], …]. @param {number} i */
 const setUnits = i => {
+  /** @type {number[][]} */
   const u = [];
-  (W.sets[i] || []).forEach((s, j) => {
+  ((W && W.sets[i]) || []).forEach((s, j) => {
     if (s.t && u.length)
       u[u.length - 1].push(j);
     else
@@ -19,8 +20,9 @@ const setUnits = i => {
 };
 /** Todas las filas del entreno como [ejercicio, fila], en el orden en que se hacen. */
 export const setOrder = () => {
+  /** @type {number[][]} */
   const o = [];
-  dayBlocks(S.plan[S.selectedDay]).forEach(bk => {
+  dayBlocks(S.plan[S.selectedDay]).forEach((/** @type {{ x: number[] }} */ bk) => {
     const units = bk.x.map(setUnits);
     const n = Math.max(0, ...units.map(u => u.length));
     for (let r = 0; r < n; r++)
@@ -29,8 +31,13 @@ export const setOrder = () => {
   return o;
 };
 /** Serie que toca: la primera sin hacer en ese orden ([ejercicio, fila]), o null si están todas. */
-export const currentSet = () => setOrder().find(([i, j]) => !W.sets[i][j].ok) || null;
-/** Ronda (número de serie, desde 0) de la fila `j` del ejercicio `i`. */
+export const currentSet = () => {
+  /* (sin entreno, setOrder no da ninguna fila: null) */
+  const w = /** @type {Workout} */ (W);
+  return setOrder().find(([i, j]) => !w.sets[i][j].ok) || null;
+};
+/** Ronda (número de serie, desde 0) de la fila `j` del ejercicio `i`. @param {number} i @param {number} j */
 export const roundOf = (i, j) => setUnits(i).findIndex(u => u.includes(j));
-/** Ejercicios del bloque (superserie o triserie) del ejercicio `i`; solo él si va suelto. */
+/** Ejercicios del bloque (superserie o triserie) del ejercicio `i`; solo él si va suelto. @param {number} i
+    @returns {number[]} */
 export const blockOf = i => (dayBlocks(S.plan[S.selectedDay]).find(bk => bk.x.includes(i)) || { x: [i] }).x;

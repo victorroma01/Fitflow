@@ -5,7 +5,7 @@
    Uso:  node tools/modindex.js          (escribe docs/tecnica/modulos.md)
          node tools/modindex.js --check  (falla si el mapa no está al día) */
 const fs = require('fs'), path = require('path');
-const { ROOT, JS, modules, lazyModules } = require('./modules');
+const { ROOT, JS, modules, lazyTree } = require('./modules');
 const OUT = path.join(ROOT, 'docs', 'tecnica', 'modulos.md');
 const AREAS = {
   core: 'Núcleo: estado, guardado, pintado, eventos, avisos y piezas comunes',
@@ -22,7 +22,7 @@ const AREAS = {
   cloud: 'Nube: Firebase por su API REST (sesión, cuentas y Firestore) y la sincronización sin conexión',
   account: 'Cuenta: inicio de sesión y registro, la cuenta en Ajustes y Administración'
 };
-const lazy = new Set(lazyModules());
+const lazy = new Set(lazyTree());
 const cell = s => s.replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim();
 function header(m) {
   const t = fs.readFileSync(path.join(JS, m), 'utf8');

@@ -33,9 +33,13 @@ on type 'State'. Did you mean 'selectedDay'?`
 - **Básico**, en todos los módulos: se comprueba todo lo que tiene tipo, declarado o deducido. Lo que no lo tiene (un parámetro
   sin anotar) vale para cualquier cosa.
 - **Estricto**, en los módulos de la lista `STRICT` de `tools/types.js`: todo tiene que tener tipo, y lo que puede ser `null` o
-  `undefined` hay que mirarlo antes de usarlo. Lo tienen los nueve del guardado y la sincronización, donde un descuido cuesta
-  datos: `core/store`, `core/idb`, `core/parts`, `core/schema`, `core/state`, `core/persist`, `cloud/merge`, `cloud/docs` y
-  `cloud/sync`.
+  `undefined` hay que mirarlo antes de usarlo. Lo tienen los del guardado, la nube y la reparación del estado, donde un descuido
+  cuesta datos: `core/store`, `core/idb`, `core/parts`, `core/schema`, `core/state`, `core/persist`, `core/repair` y todo
+  `cloud` (la sincronización, la red, la sesión, la entrada, App Check, Firestore, la copia en la nube, la constancia, el
+  borrado y sus tareas) y, del entreno, el entreno en curso, el orden de sus series, el peso que sugiere y lo que lo guarda, lo
+  reanuda y cuenta sus semanas y descansos (`workout/session`, `workout/order`, `workout/progression`, `workout/finish`,
+  `workout/resume`, `workout/week`, `workout/rest`, `workout/deload`, `workout/rpe` y `workout/wake`): 29 módulos. Los veinte
+  últimos, desde la revisión técnica del 29-11-2026.
 
 `node tools/types.js --resumen` dice cuántos avisos daría el nivel estricto en cada módulo que aún no lo tiene, del que menos al
 que más. Al añadir los tipos eran unos 3.500 en 107 módulos (16 ya no daban ninguno): casi todos, parámetros sin anotar.
@@ -67,24 +71,29 @@ cambia si solo se han tocado comentarios.
 
 ## Por dónde seguir
 
-Avisos del nivel estricto que quedan, por zonas (de `--resumen`, al añadir los tipos):
+Avisos del nivel estricto que quedan, por zonas (de `--resumen`, el 29-11-2026; `cloud` ya no tiene ninguno):
 
 | Zona | Módulos | Avisos |
 | --- | --- | --- |
-| `cloud` (lo que falta: red, sesión, copia en la nube…) | 7 | 77 |
-| `account` | 4 | 110 |
-| `dashboard` | 5 | 126 |
-| `nutrition` | 7 | 164 |
-| `library` | 7 | 227 |
-| `profile` | 6 | 244 |
-| `system` | 12 | 279 |
-| `programs` | 5 | 308 |
-| `core` (lo que falta: pintar, eventos, reparar el estado…) | 20 | 441 |
-| `workout` | 17 | 538 |
-| `extras` (figuras, WOD, alimentos en internet…) | 14 | 862 |
+| `data` | 2 | 22 |
+| `account` | 5 | 80 |
+| `dashboard` | 5 | 95 |
+| `nutrition` | 6 | 96 |
+| `library` | 8 | 178 |
+| `profile` | 7 | 205 |
+| `system` | 11 | 211 |
+| `routines` | 4 | 223 |
+| `programs` | 5 | 241 |
+| `extras` (figuras, WOD, alimentos en internet…) | 13 | 373 |
+| `core` (lo que falta: pintar, eventos, calendario…) | 18 | 392 |
+| `workout` (lo que falta: el día, los objetivos, las cargas…) | 9 | 208 |
 
-El orden que más protege: lo que queda de `cloud` y `core/repair` (lo que valida los datos al arrancar y tras sincronizar), después
-`workout` (el entreno en curso y su guardado) y `nutrition`. Las pantallas, al tocarlas.
+El orden que más protege: `nutrition` y lo que falta de `workout` (`workout/targets`, los objetivos de cada ejercicio, y
+`workout/technique`, las técnicas), después `account`. Las pantallas, al tocarlas.
+
+Con el nivel estricto, una acción del entreno en curso (`workout/session`) mira primero que lo hay: un toque que llega tarde
+(el botón de una pantalla que se quedó atrás, el cambio de una casilla al salir de ella) no hace nada, en vez de fallar a
+medias. Lo que solo se hace con uno en marcha (pintarlo) lo toma con `live()`.
 
 Y hay datos que hoy valen por cualquier cosa y se pueden precisar: lo de cardio y el resumen de un entreno (`c`, `x`), los
 bloques de un workout propio (`bl`), las respuestas del creador guiado (`o`) y la configuración del WOD.

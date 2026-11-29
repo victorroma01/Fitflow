@@ -1,7 +1,8 @@
 # Rendimiento
 
 Cómo se mide el rendimiento de StrataFit y lo medido en la V1.0.2 (T-26, dentro de I-17), frente a la V1.0.1, y en las
-siguientes, cada una frente a la anterior (la última, la V1.0.4.2).
+siguientes, cada una frente a la anterior (la última, la V1.0.4.2, y la revisión técnica del 29-11-2026, publicada sin cambiar
+de versión).
 
 ## Cómo se mide
 
@@ -169,6 +170,31 @@ V1.0.4.1): los entrenos a la carta y el entreno rápido se descargan al abrirlos
 Todas las diferencias están por debajo de lo que cambia una medida de otra. Lo nuevo de la versión no se nota en estas medidas:
 el entreno rápido monta su propuesta en 0,3 ms de mediana (32 casos de 15 a 90 min, en Node; el más lento, 4 ms), y sus
 preguntas y la página del temporizador WOD se pintan cambiando solo lo distinto (`core/morph`).
+
+## Medido en la revisión técnica del 29-11-2026
+
+Con los mismos datos, después de la [revisión técnica](revision-1.0.4.md#revisión-técnica-del-29-de-noviembre), antes de publicarla:
+mediana de 7 vueltas, alternando el paquete de la V1.0.4.2 publicada, el de la revisión y otra vez el publicado (una copia del
+mismo), para ver cuánto cambia una medida de otra con la misma compilación. Al arrancar se cargan 535 KB de código (542 en la
+V1.0.4.2): Administración se descarga al abrirla.
+
+| Medida | V1.0.4.2 | Revisión | V1.0.4.2, otra vez | Diferencia |
+| --- | ---: | ---: | ---: | --- |
+| Primer pintado | 97 ms | 100 ms | 112 ms | Igual: la misma compilación da 15 ms de diferencia |
+| Guardar, mirándolo todo | 7,4 ms | 7,4 ms | 7,5 ms | Igual |
+| Guardar, diciendo qué cambió | 0,5 ms | 0,6 ms | 0,6 ms | Igual |
+| Ver qué hay que subir | 10,6 ms | 11,6 ms | 11,3 ms | Igual |
+| Pintar Workout | 0,6 ms | 0,7 ms | 0,6 ms | Igual |
+| Pintar Nutrición | 1,1 ms | 1,1 ms | 0,9 ms | Igual |
+| Pintar Dashboard | 4,6 ms | 5,6 ms | 5,4 ms | Igual |
+| Pintar Perfil | 1,4 ms | 1,1 ms | 1,0 ms | Igual |
+| Buscar en la Librería (cada letra) | 1,5 ms | 1,8 ms | 2,5 ms | Igual |
+| Abrir Registros (700 entrenos) | 4,1 ms | 4,2 ms | 5,0 ms | Igual |
+| Comprobar los datos | 2,4 ms | 1,9 ms | 2,2 ms | Igual |
+
+La revisión no buscaba ir más deprisa en estas medidas, que ya eran pequeñas, sino arreglar fallos, dar tipos estrictos a lo que
+guarda y entrena, y cargar menos al arrancar; y no las empeora. Y hay un reloj menos: el de la cuenta atrás de la cabecera, que
+despertaba la app cuatro veces por segundo aunque no hubiera entreno (la cuenta va ahora en el paso del otro reloj).
 
 ## Qué se hizo
 

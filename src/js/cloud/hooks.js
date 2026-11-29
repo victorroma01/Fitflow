@@ -7,5 +7,7 @@
      lo que queda en este).
    Define: afterSync, afterWithdrawal
 */
+/** @type {(() => any)[]} */
 export const afterSync = [];
+/** @type {(() => any)[]} */
 export const afterWithdrawal = [];

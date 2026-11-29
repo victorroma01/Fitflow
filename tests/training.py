@@ -190,6 +190,26 @@ def main(path):
         ev("S.plan = parseProgram(0); S.selectedDay = 0; S.selectedWeekday = 0; saveState(); R()")
         run()
 
+        # uno guardado sin su semana (de otra versión, o escrito a medias): antes la semana se quedaba sin valor
+        set_day([dict(press, s=2)], history={})
+        ev("S.week = 2; saveState()")
+        start()
+        do(0, 0, 8, 60)
+        run(400)
+        pg.reload()
+        run(900)
+        ev("(() => { const z = JSON.parse(Store.get(Store.K.wip)); delete z.wk; z.sl = 1.5; Store.set(Store.K.wip, JSON.stringify(z)) })()")
+        pg.reload()
+        run(900)
+        ev("A.resumeWorkout()")
+        run(500)
+        check('uno guardado sin su semana se reanuda en la de ahora (revisión técnica del 29-11-2026)', ev("S.week === 2 && S.selectedWeekday === 0 && !!W && !!W.sets[0][0].ok"),
+              str(ev("[S.week, S.selectedWeekday]")))
+        ev("A.discardWorkout()")
+        run()
+        ev("S.week = 1; saveState(); R()")
+        run()
+
         print('Swap a mitad de un ejercicio')
         set_day([press, curl], history={})
         ev("S.records = {}; S.lastWeights = {}; saveState()")

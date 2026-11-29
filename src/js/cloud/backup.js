@@ -33,15 +33,18 @@ const BACKUP_EVERY = 7 * 864e5;
 let cloudBusy = 0;
 /* la comprobación semanal, una vez por apertura de la app */
 let autoTried = 0;
-/* la meta de la copia de la nube mientras se pregunta si sustituirla */
+/** la meta de la copia de la nube mientras se pregunta si sustituirla @type {RemoteDoc | null} */
 let pendingOld = null;
-const backupPath = d => 'users/' + account.uid + '/backup/' + d;
+/** (solo con sesión: quien la llama ya lo ha mirado) @param {string} d */
+const backupPath = d => 'users/' + /** @type {Account} */ (account).uid + '/backup/' + d;
+/** @param {Uint8Array} u8 */
 const toB64 = u8 => {
   let s = '';
   for (let i = 0; i < u8.length; i += 0x8000)
-    s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+    s += String.fromCharCode.apply(null, /** @type {any} */ (u8.subarray(i, i + 0x8000)));
   return btoa(s);
 };
+/** @param {string} b */
 const fromB64 = b => {
   const s = atob(b);
   const u = new Uint8Array(s.length);
@@ -50,13 +53,17 @@ const fromB64 = b => {
   return u;
 };
 const canZip = () => typeof CompressionStream == 'function' && typeof DecompressionStream == 'function';
+/** @param {string} t */
 const zip = async (t) => toB64(new Uint8Array(await new Response(new Blob([t]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()));
+/** @param {string} b */
 const unzip = b => new Response(new Blob([fromB64(b)]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
 /** Entrenos y días con comidas: lo que se compara antes de sustituir una copia. */
 const dataCounts = () => ({ lg: countOf(S.logs), md: countOf(S.meals) });
-/** ¿La copia `m` tiene bastantes más entrenos o días de comidas que el móvil (`c`)? Entonces quizá la buena es ella. */
+/** ¿La copia `m` tiene bastantes más entrenos o días de comidas que el móvil (`c`)? Entonces quizá la buena es ella.
+    @param {any} m @param {{ lg: number, md: number }} c */
 const shrinks = (m, c) => m.lg >= 5 && c.lg < m.lg * .8 || m.md >= 10 && c.md < m.md * .8;
-/** Guarda la copia de ahora en la nube, en lugar de la anterior (`old`: su meta, si ya se leyó). */
+/** Guarda la copia de ahora en la nube, en lugar de la anterior (`old`: su meta, si ya se leyó).
+    @param {RemoteDoc | null} [old] */
 const writeCloudBackup = async (old) => {
   const txt = buildBackup();
   const z = canZip();
@@ -101,7 +108,8 @@ const readCloudBackup = async () => {
 };
 /* tras sincronizar: si la última copia tiene una semana, otra; sin pisar una copia que parece tener más datos */
 const autoBackup = async () => {
-  if (autoTried || cloudBusy || !account || account.x || W || Date.now() - (+(S.cloudBackup && S.cloudBackup.at) || 0) < BACKUP_EVERY)
+  const last = S.cloudBackup ? +S.cloudBackup.at || 0 : 0;
+  if (autoTried || cloudBusy || !account || account.x || W || Date.now() - last < BACKUP_EVERY)
     return;
   if (!countOf(S.logs) && !countOf(S.meals) && !countOf(S.weightLog))
     return;
@@ -157,6 +165,7 @@ export const wipeCloudBackup = async () => {
   await commitWrites(Array.from({ length: n }, (_, i) => delWrite(backupPath('c' + i))).concat([delWrite(backupPath('meta'))]));
   delete S.cloudBackup;
 };
+/** @param {RemoteDoc | null} old */
 const saveNow = async (old) => {
   cloudBusy = 1;
   const l = $('#cbl');

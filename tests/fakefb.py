@@ -31,6 +31,7 @@ class FakeFirebase:
         self.exchanges = []      # (dirección, cuerpo) de cada token de reCAPTCHA cambiado por uno de App Check
         self.no_delete = False   # True: el proyecto no deja que una cuenta se elimine a sí misma (ADMIN_ONLY_OPERATION)
         self.fail_delete = set() # rutas de documentos que no se dejan borrar (para probar un borrado que falla a medias)
+        self.enforce = False     # True: App Check exigido, como en el proyecto desde el 28-11-2026 (lo que no lleva el token se rechaza)
         self._t = 0
 
     # ── utilidades de prueba ───────────────────────────────────────────────────────────────────────────────────────────
@@ -157,6 +158,14 @@ class FakeFirebase:
                 body = json.loads(req.post_data)
             except ValueError:
                 body = {k: v[0] for k, v in parse_qs(req.post_data).items()}
+        # App Check exigido: Authentication responde como Google (401, el mensaje nombra App Check); Firestore, con un permiso
+        # denegado que no lo nombra
+        if self.enforce and req.headers.get('x-firebase-appcheck') != 'ac-tok':
+            if url.netloc == 'firestore.googleapis.com':
+                status, out = 403, {'error': {'code': 403, 'message': 'The caller does not have permission to execute the specified operation.', 'status': 'PERMISSION_DENIED'}}
+            else:
+                status, out = 401, {'error': {'code': 401, 'message': 'Firebase App Check token is invalid.', 'status': 'UNAUTHENTICATED'}}
+            return route.fulfill(status=status, content_type='application/json', body=json.dumps(out), headers={'access-control-allow-origin': '*'})
         try:
             if url.netloc == 'firestore.googleapis.com':
                 status, out = self._firestore(req, unquote(url.path), parse_qs(url.query), body)

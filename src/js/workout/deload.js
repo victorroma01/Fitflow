@@ -19,20 +19,22 @@ import { dialog, sheet } from '../core/ui.js';
 import { R } from '../core/render.js';
 import { html, raw } from '../core/html.js';
 import { currentCustomProgram } from '../programs/levels.js';
-/** Cada cuántas semanas toca la descarga si el programa no dice otra cosa, según el nivel. */
+/** Cada cuántas semanas toca la descarga si el programa no dice otra cosa, según el nivel.
+    @type {Record<string, number>} */
 const DELOAD_DEFAULT = { ini: 6, int: 5, ava: 4 };
 /** Semanas entre descargas del plan actual (0: nunca). */
 const deloadEvery = () => {
   const p = currentCustomProgram();
-  return p && p.dl != null ? +p.dl || 0 : DELOAD_DEFAULT[S.level] || 5;
+  return p && p.dl != null ? +p.dl || 0 : DELOAD_DEFAULT[S.level || 'int'] || 5;
 };
+/** @param {number} wk */
 export const isDeloadWeek = wk => {
   if (S.deloadWeeks && S.deloadWeeks[wk] != null)
     return !!S.deloadWeeks[wk];
   const n = deloadEvery();
   return n > 1 && wk > 1 && wk % n == 0;
 };
-/** Siguiente semana de descarga después de `wk` (0 si el programa no tiene). */
+/** Siguiente semana de descarga después de `wk` (0 si el programa no tiene). @param {number} wk */
 const nextDeload = wk => {
   const n = deloadEvery();
   if (!(n > 1))
@@ -54,7 +56,7 @@ export const deloadWeekSync = () => {
 };
 const deloadSuggested = () => {
   const l = S.logs.filter(x => !x.k).slice(-2);
-  return l.length == 2 && l.every(x => +x.q >= 9);
+  return l.length == 2 && l.every(x => +(x.q || 0) >= 9);
 };
 let sheetTimer = 0;
 /** Hoja de inicio de la semana de descarga: qué cambia y la opción de omitirla. */
@@ -114,10 +116,11 @@ export const deloadCard = () => {
 export const deloadStrip = () => html`
   <div class="dlstrip">${icon('dlw', 16)}<span>Semana de descarga · peso al 65 % · 2 repeticiones menos</span></div>`;
 /** Elección de la semana de descarga de un programa propio (F-20). `v`: semanas entre descargas (0 nunca; sin valor, según
-    el nivel); `k`: a quién se aplica ('d' el programa que se está creando, 'p' el que se está viendo: programs/create). */
+    el nivel); `k`: a quién se aplica ('d' el programa que se está creando, 'p' el que se está viendo: programs/create).
+    @param {any} v @param {string} k */
 export const deloadChips = (v, k) => {
   const ot = v != null && v > 0 && ![4, 5, 6].includes(+v);
-  const ch = (x, l) => html`
+  const ch = (/** @type {any} */ x, /** @type {string} */ l) => html`
     <button class="chip${(x == 'o' ? ot : v != null && +v == +x && !ot) ? ' on' : ''}" data-a="deloadEveryChoose" data-k="${k}"
         data-v="${x}">${l}</button>`;
   return html`

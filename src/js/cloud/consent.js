@@ -37,8 +37,9 @@ const versionAfter = (v, ref) => {
 /* ¿vale haber aceptado la versión `v` de un texto? Sí, si es una de las que valen o es posterior a la de esta app: se aceptó
    en otro dispositivo con una app más nueva, y pedirlo aquí otra vez sería volver a aceptar el texto anterior (y, con la
    fecha más reciente, quitarle el sitio al nuevo en el perfil) */
+/** @param {string} v @param {{ v: string, valid: string[] }} text */
 const accepted = (v, text) => text.valid.includes(v) || versionAfter(v, text.v);
-/* una marca de la constancia, con la forma que admiten las reglas de Firestore, o null si no la tiene */
+/** una marca de la constancia, con la forma que admiten las reglas de Firestore, o null si no la tiene @param {any} m */
 const mark = m => m && typeof m == 'object' && typeof m.v == 'string' && m.v && m.v.length <= 12 && Number.isInteger(m.at) && m.at > 0 ? m : null;
 /** La constancia `c` (la de la sesión o la del perfil de la nube), solo con lo que vale: { t, h } o null si no hay nada.
     @param {any} c
@@ -82,8 +83,9 @@ export const consentWithdrawn = c => {
   const h = was.h;
   return { ...was, h: { v: h ? h.v : LEGAL.health.v, at: Date.now(), st: 0, ...(h && h.st === 1 ? { ga: h.at } : h && h.ga ? { ga: h.ga } : {}) } };
 };
-/* de dos marcas de lo mismo, la más reciente */
+/** de dos marcas de lo mismo, la más reciente @param {any} a @param {any} b */
 const newer = (a, b) => !a ? b : !b ? a : b.at > a.at ? b : a;
+/** @param {any} a @param {any} b */
 const sameConsent = (a, b) => JSON.stringify(a || null) == JSON.stringify(b || null);
 /** Junta la constancia de este dispositivo con la del perfil de la nube (`remote`: su campo cs, o nada): de las condiciones y
     del consentimiento vale lo último. Lo que resulta se guarda con la sesión y, si la nube no lo tiene, se escribe en el perfil

@@ -130,8 +130,6 @@ import './cloud/erase.js';
 import './account/login.js';
 import './account/account.js';
 import './account/privacy.js';
-import './account/admin.js';
-import './account/reports.js';
 import './core/lazy.js';
 import './core/debug.js';
 import './core/boot.js';

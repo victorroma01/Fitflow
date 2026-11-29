@@ -22,7 +22,7 @@ const ROOT = path.join(__dirname, '..'), JS = path.join(ROOT, 'src/js'), TYPES =
 
 /* los módulos con el nivel estricto. Para pasar otro: se añade aquí, se arregla lo que salga y se quita de «por pasar» en
    docs/tecnica/tipos.md (node tools/types.js --resumen dice cuánto le falta a cada uno) */
-const STRICT = ['core/store.js', 'core/idb.js', 'core/parts.js', 'core/schema.js', 'cloud/merge.js', 'cloud/docs.js', 'core/state.js', 'cloud/sync.js', 'core/persist.js'];
+const STRICT = ['core/store.js', 'core/idb.js', 'core/parts.js', 'core/schema.js', 'cloud/merge.js', 'cloud/docs.js', 'core/state.js', 'cloud/sync.js', 'core/persist.js', 'cloud/erase.js', 'cloud/hooks.js', 'cloud/session.js', 'cloud/appcheck.js', 'cloud/consent.js', 'cloud/firestore.js', 'cloud/net.js', 'cloud/backup.js', 'cloud/auth.js', 'core/repair.js', 'workout/finish.js', 'workout/session.js', 'workout/order.js', 'workout/progression.js', 'workout/resume.js', 'workout/rpe.js', 'workout/wake.js', 'workout/week.js', 'workout/deload.js', 'workout/rest.js'];
 
 const BASE = {
   allowJs: true, checkJs: true, noEmit: true, skipLibCheck: true, types: [],

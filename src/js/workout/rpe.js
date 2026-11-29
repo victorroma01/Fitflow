@@ -40,8 +40,10 @@ const rpeExampleHtml = () => {
     </div>`;
 };
 /* los botones de la ventana: «Cancelar» y «Activar», o solo «Entendido» */
+/** @param {boolean} withOn */
 const rpeButtons = withOn => dialogButtons(withOn ? [['Cancelar', 'doNothing', ''], ['Activar', 'enableRpe', 'primary']] : [['Entendido', 'doNothing', 'primary']]);
-/** La ventana que lo explica. withOn: con «Activar» (al activarlo en Ajustes); si no, solo «Entendido». */
+/** La ventana que lo explica. withOn: con «Activar» (al activarlo en Ajustes); si no, solo «Entendido».
+    @param {boolean} withOn */
 const rpeExplain = withOn => {
   $('#dg').innerHTML = html`
     <div class="dialog-backdrop">
@@ -77,7 +79,7 @@ export const rpeSettings = () => html`
 C.toggleRpe = e => {
   if (e.checked) {
     e.checked = false;
-    rpeExplain(1);
+    rpeExplain(true);
     return;
   }
   delete S.logRpe;
@@ -89,4 +91,4 @@ A.enableRpe = () => {
   saveState();
   R();
 };
-A.explainRpe = () => rpeExplain(0);
+A.explainRpe = () => rpeExplain(false);

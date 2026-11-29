@@ -17,7 +17,7 @@ import { dropSavedState } from '../core/persist.js';
 export let account = null;
 const readAccount = () => {
   try {
-    const a = JSON.parse(Store.get(Store.K.acct));
+    const a = JSON.parse(Store.get(Store.K.acct) || 'null');
     return a && typeof a.uid == 'string' && a.uid && typeof a.rt == 'string' && typeof a.u == 'string' ? a : null;
   }
   catch (e) {
@@ -29,6 +29,8 @@ export const signedIn = () => !!account;
 export const acctName = () => account ? account.u : '';
 /** Datos del token de sesión (custom claims incluidos): { user_id, email, role… }; {} si no hay o no se puede leer. */
 const acctClaims = () => {
+  if (!account)
+    return {};
   try {
     const p = account.it.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
     const o = JSON.parse(atob(p));
@@ -43,7 +45,7 @@ const acctClaims = () => {
 export const isAdmin = () => acctClaims().role === 'admin';
 /** Guarda la sesión (tras entrar, renovar el token o cambiar la contraseña). La constancia de la aceptación y del
     consentimiento (cs, y csu si aún no ha subido: cloud/consent) es de la cuenta, no de la sesión: si la sesión nueva es de la
-    misma cuenta y no la trae, sigue con ella. */
+    misma cuenta y no la trae, sigue con ella. @param {Account | null} a */
 export const acctSave = a => {
   if (account && a && account.uid === a.uid && !('cs' in a) && account.cs)
     a = { ...a, cs: account.cs, csu: account.csu };
@@ -55,6 +57,7 @@ export const acctDrop = () => {
   Store.del(Store.K.acct);
 };
 /** Claves de Store con datos de la cuenta, además del estado (ff y sus partes). */
+/** @type {(keyof typeof Store.K)[]} */
 const ACCOUNT_KEYS = ['wip', 'pre', 'rs', 'bad', 'sync'];
 /** Borra del móvil los datos de la cuenta: estado, entreno en curso, copias previas, lo apartado y la sincronización, y las
   copias automáticas (IndexedDB). No toca la sesión ni lo que es del dispositivo (errores, versión vista). */

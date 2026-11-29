@@ -126,7 +126,7 @@ export function exToolsHtml(e, i) {
   /* lo que se mide en tiempo o en distancia no lleva tempo */
   const tempo = unitOf(e) ? '' : shortSelect('Tempo', tempoSelect(e, i));
   /* en una superserie solo el último ejercicio tiene descanso que elegir (el de la ronda): entre ejercicios son 10 s fijos */
-  const rest = inSuperset(i) ? '' : shortSelect('Descanso', restSelect(e, 1));
+  const rest = inSuperset(i) ? '' : shortSelect('Descanso', restSelect(e, true));
   const tip = tipOn ? html`<div class="muted tip">${exTip(e.n) || 'Cargando…'}</div>` : '';
   const notes = notesOn ? html`
     <textarea rows="3" maxlength="2000" data-c="setExerciseNote" data-i="${i}" aria-label="${say `Notas, ${e.n}`}"
