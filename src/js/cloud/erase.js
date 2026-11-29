@@ -40,7 +40,7 @@ export const wipeRecords = async () => {
 export const wipeDevice = async () => {
   lockSaves();
   try {
-    await snapTx('readwrite', st => st.clear());
+    await snapTx('readwrite', (/** @type {IDBObjectStore} */ st) => st.clear());
   }
   catch (e) {
     logError('borrar las copias automáticas', e);
@@ -49,7 +49,7 @@ export const wipeDevice = async () => {
 };
 /* las colecciones de cada cuenta, bajo users/{uid} (firestore.rules) */
 const DATA_COLLECTIONS = ['data', 'logs', 'hist', 'meals', 'private', 'backup'];
-/* todo lo que la cuenta `uid` tiene en la nube, menos su perfil: sus documentos y sus avisos */
+/** todo lo que la cuenta `uid` tiene en la nube, menos su perfil: sus documentos y sus avisos @param {string} uid */
 const ownPaths = async (uid) => {
   const root = 'users/' + uid;
   const paths = [];

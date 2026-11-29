@@ -17,6 +17,7 @@ export const appCheckOn = () => !!(APP_CHECK.siteKey && APP_CHECK.appId);
 /* el token de App Check vigente, cuándo caduca (ms) y el que se está pidiendo (uno a la vez) */
 let token = '';
 let expires = 0;
+/** @type {Promise<string | null> | null} */
 let pending = null;
 /* lo más que una petición a Firebase espera por su token y lo más que se espera a que cargue reCAPTCHA (ms). reCAPTCHA es de
    otro servidor: si tarda o no responde (sin cobertura, un bloqueador), entrar y sincronizar no pueden quedarse esperándolo */
@@ -28,7 +29,9 @@ let noWaitUntil = 0;
 let lastFailure = '';
 /* el script de reCAPTCHA Enterprise, una sola vez (si falla o no llega a tiempo, se reintenta en la próxima petición). Que
    no cargue (sin conexión, un bloqueador) es lo normal de vez en cuando: la pantalla de error de index.html no lo cuenta */
+/** @type {Promise<void> | null} */
 let scriptLoad = null;
+/** @returns {Promise<void>} */
 const loadRecaptcha = () => scriptLoad || (scriptLoad = new Promise((res, rej) => {
   const s = document.createElement('script');
   s.src = 'https://www.google.com/recaptcha/enterprise.js?render=' + encodeURIComponent(APP_CHECK.siteKey);
@@ -45,7 +48,7 @@ const loadRecaptcha = () => scriptLoad || (scriptLoad = new Promise((res, rej) =
   document.head.appendChild(s);
 }).catch(e => {
   /* el intento fallido no se queda en la página: sin conexión se repite en cada sincronización */
-  document.querySelectorAll('script[src^="https://www.google.com/recaptcha/enterprise.js"]').forEach(x => x.remove());
+  document.querySelectorAll('script[src^="https://www.google.com/recaptcha/enterprise.js"]').forEach((/** @type {Element} */ x) => x.remove());
   scriptLoad = null;
   throw e;
 }));
@@ -61,6 +64,7 @@ const freshToken = async () => {
 };
 /* un fallo al conseguir el token se anota en Diagnóstico (una clave mal puesta se ve ahí), salvo que sea por no haber
    conexión, que no es un fallo, y sin repetir el mismo en cada petición */
+/** @param {any} e */
 const tokenFailed = e => {
   const m = String(e && e.message || e);
   if (isOffline() || e && e.code == 'NETWORK' || m == lastFailure)

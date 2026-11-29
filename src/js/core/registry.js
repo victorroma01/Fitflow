@@ -5,6 +5,10 @@
 /* Cada función con interfaz añade sus manejadores junto a su código:  A.nombre=(i,b)=>{…}  ←  data-a="nombre" data-i=i
    A: clic (data-a) · C: cambio de select/checkbox (data-c) · U: escritura en inputs (data-u). Una clave no puede definirse dos veces
    (tools/check.js lo comprueba). Estas tres const deben ser lo primero que se carga después de core/util. */
+/** Clic (data-a): cada uno recibe el número de data-i y el elemento pulsado (y desde el código, lo que haga falta).
+    @type {Record<string, (...args: any[]) => any>} */
 export const A = {};
+/** Cambio (data-c): el campo que ha cambiado. @type {Record<string, (...args: any[]) => any>} */
 export const C = {};
+/** Escritura (data-u): el campo en el que se escribe. @type {Record<string, (...args: any[]) => any>} */
 export const U = {};

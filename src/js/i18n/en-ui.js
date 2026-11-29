@@ -1315,6 +1315,7 @@ addEnglish({
   "La contraseña tiene que tener 8 caracteres o más.": "The password must be 8 characters or longer.",
   "La contraseña tiene como mucho 100 caracteres.": "The password can be at most 100 characters.",
   "Sin conexión. Para entrar o crear la cuenta hace falta internet.": "Offline. You need an internet connection to sign in or create an account.",
+  "No se ha podido comprobar que entras desde la app. Revisa la conexión y que nada bloquee reCAPTCHA (un bloqueador de contenido, por ejemplo), y vuelve a intentarlo.": "We couldn't confirm you're signing in from the app. Check your connection and that nothing is blocking reCAPTCHA (a content blocker, for example), then try again.",
   "Ese usuario ya existe. Elige otro.": "That username already exists. Choose another one.",
   "Usuario o contraseña incorrectos.": "Wrong username or password.",
   "Esta cuenta está desactivada.": "This account is disabled.",

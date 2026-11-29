@@ -9,18 +9,23 @@ import { fetchJson, netError } from './net.js';
 import { idToken } from './auth.js';
 import { appCheckToken } from './appcheck.js';
 const DB_PATH = 'projects/' + FIREBASE.projectId + '/databases/(default)/documents';
-/** Nombre completo de un documento: docName('users/abc') → 'projects/…/documents/users/abc'. */
+/** Nombre completo de un documento: docName('users/abc') → 'projects/…/documents/users/abc'. @param {string} path */
 const docName = path => DB_PATH + '/' + path;
+/** @param {string} p @param {string} [q] */
 const fsUrl = (p, q) => FIRESTORE_URL + p + (q ? '?' + q : '');
-/** Valor de JS → valor de Firestore (los enteros como integerValue: las reglas los comprueban como int). */
+/** Valor de JS → valor de Firestore (los enteros como integerValue: las reglas los comprueban como int).
+    @param {any} v @returns {any} */
 const encValue = v => v === null || v === undefined ? { nullValue: null } : typeof v == 'string' ? { stringValue: v } : typeof v == 'boolean' ? { booleanValue: v } : typeof v == 'number' ? Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v } : Array.isArray(v) ? { arrayValue: { values: v.map(encValue) } } : { mapValue: { fields: encFields(v) } };
+/** @param {Record<string, any>} o */
 const encFields = o => {
+  /** @type {Record<string, any>} */
   const f = {};
   for (const k of Object.keys(o))
     if (o[k] !== undefined)
       f[k] = encValue(o[k]);
   return f;
 };
+/** @param {any} v @returns {any} */
 const decValue = v => !v || typeof v != 'object' ? undefined : 'stringValue' in v ? v.stringValue : 'integerValue' in v ? +v.integerValue : 'doubleValue' in v ? +v.doubleValue : 'booleanValue' in v ? v.booleanValue : 'nullValue' in v ? null : 'timestampValue' in v ? Date.parse(v.timestampValue) : 'mapValue' in v ? decFields(v.mapValue.fields) : 'arrayValue' in v ? (v.arrayValue.values || []).map(decValue) : undefined;
 /** @param {any} f
     @returns {Record<string, any>} */
@@ -35,8 +40,8 @@ const decFields = f => {
     @param {any} d
     @returns {RemoteDoc} */
 const fsDoc = d => ({ data: decFields(d.fields), ut: d.updateTime });
-/* con el token de la sesión (y el de App Check, si está activado); si Firestore lo da por caducado (401), se renueva una vez y
-   se repite */
+/** con el token de la sesión (y el de App Check, si está activado); si Firestore lo da por caducado (401), se renueva una vez
+    y se repite. @param {string} url @param {import('./net.js').NetOptions} [o] */
 const fsCall = async (url, o = {}) => {
   try {
     return await fetchJson(url, { ...o, token: await idToken(), appCheck: await appCheckToken() });
@@ -75,7 +80,7 @@ export const batchGet = async (paths) => {
   }
   return out;
 };
-/** Documentos de la colección `path` (todas las páginas): [{ id, data, ut }]. */
+/** Documentos de la colección `path` (todas las páginas): [{ id, data, ut }]. @param {string} path */
 export const listDocs = async (path) => {
   const out = [];
   let tok = '';
@@ -109,8 +114,9 @@ export const queryDocs = async (coll, field, value) => {
   @returns {Promise<string[]>} */
 export const commitWrites = async (writes) => {
   const r = await fsCall(fsUrl(DB_PATH + ':commit'), { method: 'POST', body: { writes } });
-  return (r.writeResults || []).map(w => w.updateTime || '');
+  return (r.writeResults || []).map((/** @type {any} */ w) => w.updateTime || '');
 };
+/** @param {string} path */
 export const deleteDoc = path => fsCall(fsUrl(docName(path)), { method: 'DELETE' });
 /** Escritura de commitWrites que deja el documento `path` con `data`. `pre`: condición ({ updateTime } o { exists }).
   `fields`: solo esos campos (los demás del documento se conservan).

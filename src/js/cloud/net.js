@@ -5,21 +5,30 @@
    Firestore).
    Define: netError, errorCode, fetchJson
 */
-/** Error con un código estable (`code`) y el estado HTTP (`status`, 0 sin conexión). */
+/** Error con un código estable (`code`) y el estado HTTP (`status`, 0 sin conexión).
+    @param {string} code @param {number} [status] @param {string} [detail] */
 export const netError = (code, status, detail) => {
   const e = new Error(code + (detail ? ': ' + detail : ''));
   e.code = code;
   e.status = status || 0;
   return e;
 };
-/* Authentication pone el código en el mensaje («WEAK_PASSWORD : Password should be…»); Firestore, en `status` */
+/* Authentication pone el código en el mensaje («WEAK_PASSWORD : Password should be…»); Firestore, en `status`. Con App Check
+   exigido (desde el 28-11-2026), Authentication rechaza lo que no lleva un token válido con un mensaje que lo nombra («Firebase
+   App Check token is invalid.»): es APP_CHECK, no un fallo cualquiera del servidor (cloud/auth lo explica al entrar) */
+/** @param {any} j la respuesta (un objeto o, en las consultas, una lista) @param {number} status */
 const errorCode = (j, status) => {
   const e = (Array.isArray(j) ? j[0] && j[0].error : j && j.error) || {};
-  const m = String(e.message || '').split(/[\s:]/)[0];
+  const msg = String(e.message || '');
+  if (/app ?check/i.test(msg))
+    return 'APP_CHECK';
+  const m = msg.split(/[\s:]/)[0];
   return /^[A-Z][A-Z0-9_]{2,}$/.test(m) ? m : e.status || 'HTTP_' + status;
 };
+/** @typedef {{ method?: string, body?: any, form?: Record<string, string>, token?: string, appCheck?: string | null, timeout?: number }} NetOptions */
 /** Petición a `url`. Opciones: method, body (se envía como JSON), form (como formulario), token (Bearer), appCheck (el token
-  de App Check: cloud/appcheck) y timeout (ms). Devuelve el JSON de la respuesta ({} si no trae cuerpo). */
+  de App Check: cloud/appcheck) y timeout (ms). Devuelve el JSON de la respuesta ({} si no trae cuerpo).
+  @param {string} url @param {NetOptions} [o] @returns {Promise<any>} */
 export async function fetchJson(url, o = {}) {
   const ctl = new AbortController();
   const tm = setTimeout(() => ctl.abort(), o.timeout || 2e4);

@@ -200,7 +200,7 @@ const syncProfile = async () => {
   profileAt = Date.now();
   /* el usuario tal como se registró (con sus mayúsculas), aunque se entre escribiéndolo de otra forma */
   if (rd && typeof rd.u == 'string' && rd.u != /** @type {Account} */ (account).u && rd.u.toLowerCase() == /** @type {Account} */ (account).u.toLowerCase())
-    acctSave({ ...account, u: rd.u });
+    acctSave({ ... /** @type {Account} */(account), u: rd.u });
   await syncDeviceOS(rd);
   /* la constancia de la aceptación y del consentimiento (cloud/consent): la de este dispositivo y la del perfil se juntan. Si
      con ello falta algo (se retiró el consentimiento en otro dispositivo), aquí se acaba la vuelta: no se baja ni se sube nada */
