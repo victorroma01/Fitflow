@@ -1,8 +1,15 @@
 # Versión de pruebas (temporal)
 
-Una copia de la app con lo que hay en esta carpeta, para probar cosas sin tocar la app publicada. Hoy lleva una sola cosa: el
-**diagnóstico de la integración entre Firebase Authentication y Supabase** (la biblioteca de alimentos), pedido por el
-propietario el 29-11-2026. No sustituye al buscador de alimentos de la app.
+Una copia de la app con lo que hay en esta carpeta, para probar cosas sin tocar la app publicada. Hoy lleva dos cosas, pedidas
+por el propietario el 29-11-2026:
+
+- el **diagnóstico de la integración entre Firebase Authentication y Supabase** (la biblioteca de alimentos: `supabase.js`);
+- **Nutrición V5** (`nutricion.js`): el rediseño de Nutrición con el botón +, la hoja «Añadir alimento» de cuatro pestañas y la
+  **Librería** de alimentos de Supabase, para revisarlo aquí antes de llevarlo a la app. Su código está en
+  [src/js/nutrition/v5](../src/js/nutrition/v5/README.md), que dice qué hace, qué pide a Supabase y qué queda por decidir.
+
+Lo que se anota en Nutrición con la versión de pruebas va a la misma cuenta que la app: se ve también en la app publicada (lo
+de la Librería, con sus valores; lo que no tiene dato, como 0, que es como la app cuenta siempre lo que falta).
 
 - **Dónde:** <https://victorroma01.github.io/Fitflow/pruebas/>, en la misma web que la app. Por eso entra con la misma cuenta,
   App Check y la restricción de la clave de Firebase (`https://victorroma01.github.io/*`) la dejan pasar igual, y no hay que
@@ -81,8 +88,9 @@ En la misma pestaña de principio a fin (las rondas se guardan en ella):
 
 ## Cómo quitarla
 
+0. Nutrición V5, si no ha pasado a la app: lo que dice su [README](../src/js/nutrition/v5/README.md#cómo-quitarla).
 1. Borrar esta carpeta (`pruebas/`) y `tests/supabase_pruebas.py`.
 2. En `build.py`, la opción `--pruebas`: su línea de la cabecera, `PRUEBAS_DIR` y `PRUEBAS_CONNECT`, el parámetro `pruebas` de
    `stage` (y su bloque) y el de `main`. El parámetro `connect` de `csp_meta` y `page` puede quedarse.
-3. En `tests/run.sh`, las dos líneas de la versión de pruebas; en `.github/workflows/pruebas.yml`, el paso «Versión de pruebas».
+3. En `tests/run.sh`, las líneas de la versión de pruebas; en `.github/workflows/pruebas.yml`, el paso «Versión de pruebas».
 4. En `docs/tecnica/pruebas.md`, su fila. Con la siguiente publicación, `/pruebas/` deja de estar en la web.

@@ -51,6 +51,7 @@ run node --test --test-reporter=dot tests/legal.test.mjs
 run node --test --test-reporter=dot tests/equipment.test.mjs
 run node --test --test-reporter=dot tests/catalog.test.mjs
 run node --test --test-reporter=dot tests/i18n.test.mjs
+run node --test --test-reporter=dot tests/nutricion_v5.test.mjs
 run python3 tests/smoke.py dist/stratafit.html
 run python3 tests/smoke.py dist/app/index.html
 run python3 tests/figures.py dist/stratafit.html
@@ -86,9 +87,11 @@ run python3 tests/syncfuzz.py dist/stratafit.html 1-10 80
 run python3 tests/login.py dist/stratafit.html
 run python3 tests/covers.py dist/stratafit.html
 run python3 tests/deploy.py dist/app
-# la versión de pruebas (pruebas/README.md: temporal), con el diagnóstico de Supabase solo para el admin
+# la versión de pruebas (pruebas/README.md: temporal): el diagnóstico de Supabase, para cualquier cuenta con la sesión iniciada, y
+# Nutrición V5 con la Librería (src/js/nutrition/v5), con un Supabase de prueba
 run python3 build.py --pruebas
 run python3 tests/supabase_pruebas.py dist/pruebas/index.html
+run python3 tests/nutricion_v5.py dist/pruebas/index.html dist/stratafit.html
 echo
 echo "La batería entera: $(( (SECONDS - inicio_bateria) / 60 )) min $(( (SECONDS - inicio_bateria) % 60 )) s"
 if [ $fallos -eq 0 ]; then echo "Todas las pruebas correctas"; else echo "$fallos pruebas fallan"; exit 1; fi

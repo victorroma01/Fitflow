@@ -23,6 +23,14 @@
   pointer-events:auto;
   cursor:pointer;
 }
+/* con el botón + de Nutrición V5 (src/js/nutrition/v5/fab.js) a la vista, la cinta sube por encima de él para no taparlo en
+   las pantallas estrechas, y no se ve mientras su menú está abierto */
+body.n5-fab-on .pruebas-cinta {
+  bottom:calc(max(8px,env(safe-area-inset-bottom,0px)) + 146px);
+}
+body:has(.n5-fab-menu) .pruebas-cinta {
+  visibility:hidden;
+}
 .supa-box {
   display:flex;
   flex-direction:column;

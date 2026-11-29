@@ -12,8 +12,9 @@ el código, y typescript, con el que tools/templates.js lee las plantillas html`
   python3 build.py --version       → escribe la versión (APPV) y termina
   python3 build.py --notes         → escribe la entrada de CHANGELOG.md de esa versión (notas de la publicación en GitHub)
   python3 build.py --pruebas       → dist/pruebas/index.html: la versión de pruebas, el archivo único con lo de pruebas/ (el
-                                     diagnóstico de Supabase, solo para el admin); GitHub Pages la publica en /pruebas/ y la app
-                                     publicada no lo lleva (pruebas/README.md)
+                                     diagnóstico de Supabase y Nutrición V5, src/js/nutrition/v5, con sus estilos de
+                                     src/css/pruebas y sus iconos de src/img/nutrition); GitHub Pages la publica en /pruebas/ y la
+                                     app publicada no lleva nada de eso (pruebas/README.md)
 
 Estructura (todo vive en src/):
   src/index.html          plantilla (@@CSS@@ y @@JS@@ se sustituyen al compilar)
@@ -106,6 +107,28 @@ def lazy_modules():
     return [os.path.normpath(os.path.join('core', m)).replace(os.sep, '/') for m in re.findall(r"import\('([^']+)'\)", read(os.path.join(SRC, 'js', 'core', 'lazy.js')))]
 
 
+def pruebas_tree():
+    """Los módulos de src/js que solo lleva la versión de pruebas: los que importan los de pruebas/ (que build.py pone en
+    js/pruebas/, así que «../nutrition/v5/index.js» es src/js/nutrition/v5/index.js) y lo que importan ellos, si main.js no lo
+    importa ya. Hoy, Nutrición V5 (src/js/nutrition/v5)."""
+    main = set(module_list())
+    todo, seen = [], set()
+    for f in sorted(os.listdir(PRUEBAS_DIR)) if os.path.isdir(PRUEBAS_DIR) else []:
+        if f.endswith('.js'):
+            for spec in re.findall(r"^import (?:[^;]*? from )?'([^']+)';", read(os.path.join(PRUEBAS_DIR, f)), re.M):
+                todo.append(os.path.normpath(os.path.join('pruebas', spec)).replace(os.sep, '/'))
+    while todo:
+        m = todo.pop()
+        if m in seen or m in main:
+            continue
+        seen.add(m)
+        if not os.path.isfile(os.path.join(SRC, 'js', m)):
+            die('un módulo de pruebas/ importa uno que no existe: ' + m)
+        for spec in re.findall(r"^import (?:[^;]*? from )?'([^']+)';", read(os.path.join(SRC, 'js', m)), re.M):
+            todo.append(os.path.normpath(os.path.join(os.path.dirname(m), spec)).replace(os.sep, '/'))
+    return seen
+
+
 def check_tree(mods):
     seen = set()
     for m in mods:
@@ -118,8 +141,8 @@ def check_tree(mods):
         for f in fs:
             if f.endswith('.js'):
                 rel = os.path.relpath(os.path.join(dp, f), os.path.join(SRC, 'js')).replace(os.sep, '/')
-                if rel not in seen and rel != ENTRY and rel not in lazy_tree():
-                    die('módulo que ni main.js importa ni core/lazy.js carga (ni lo importa uno que carga): ' + rel)
+                if rel not in seen and rel != ENTRY and rel not in lazy_tree() and rel not in pruebas_tree():
+                    die('módulo que ni main.js importa ni core/lazy.js carga (ni lo importa uno que carga, ni uno de pruebas/): ' + rel)
     if mods[-1] != 'core/boot.js':
         die('core/boot.js debe ser el último módulo (arranque)')
     if mods[0] != 'core/util.js':
@@ -237,6 +260,18 @@ def media():
     return {'files': files, 'day': day, 'dayF': day_f, 'dayMore': more, 'dayMoreF': more_f, 'equip': equip, 'cat': cat}
 
 
+def nutri_media(m):
+    """m (media()) con lo que solo lleva la versión de pruebas: los iconos de las categorías de la Librería de Nutrición V5
+    (src/img/nutrition/<id>.webp, en MEDIA.nutri). La app publicada no los lleva."""
+    out, nutri, files = dict(m), {}, list(m['files'])
+    for f in sorted(os.listdir(NUTRI_IMG)) if os.path.isdir(NUTRI_IMG) else []:
+        if f.endswith('.webp'):
+            nutri[f[:-5]] = 'img/nutrition/' + f
+            files.append((nutri[f[:-5]], os.path.join(NUTRI_IMG, f)))
+    out['files'], out['nutri'] = files, nutri
+    return out
+
+
 def media_js(m, inline):
     def url(rel, p):
         if not inline:
@@ -255,6 +290,9 @@ def media_js(m, inline):
         'equip': {k: url(rel, src[rel]) for k, rel in m['equip'].items()},
         'cat': {k: url(rel, src[rel]) for k, rel in m['cat'].items()},
     }
+    # los iconos de la Librería de Nutrición V5: solo en la versión de pruebas (nutri_media)
+    if 'nutri' in m:
+        obj['nutri'] = {k: url(rel, src[rel]) for k, rel in m['nutri'].items()}
     return 'export const MEDIA = ' + json.dumps(obj, ensure_ascii=False, separators=(',', ':')) + ';'
 
 
@@ -685,6 +723,10 @@ APPCHECK_CONNECT = 'https://content-firebaseappcheck.googleapis.com https://www.
 # CSP deja llamar
 PRUEBAS_DIR = os.path.join(ROOT, 'pruebas')
 PRUEBAS_CONNECT = 'https://geczdfrycywzziphetfk.supabase.co'
+# lo que solo lleva la versión de pruebas además de pruebas/: los estilos de src/css/pruebas (compile_css no entra en
+# subcarpetas) y los iconos de las categorías de la Librería de Nutrición V5 (src/img/nutrition, en MEDIA.nutri)
+PRUEBAS_CSS = os.path.join(SRC, 'css', 'pruebas')
+NUTRI_IMG = os.path.join(IMG, 'nutrition')
 # la configuración de prueba de «--appcheck» (no existe en Firebase: reCAPTCHA y App Check van simulados en tests/cloud.py)
 APPCHECK_TEST = ('clave-de-prueba', '1:1234:web:abcd')
 
@@ -838,12 +880,12 @@ def main():
         print('  dist/emu/stratafit.html  (archivo único con el emulador de Firebase: %s y %s)' % (EMU_AUTH, EMU_FIRESTORE))
         return
     if a.pruebas:
-        st = stage({MEDIA_MODULE: media_js(m, inline=True), RELEASE_MODULE: rel_js, FIG3D_MODULE: m3}, deploy=False, pruebas=True)
+        st = stage({MEDIA_MODULE: media_js(nutri_media(m), inline=True), RELEASE_MODULE: rel_js, FIG3D_MODULE: m3}, deploy=False, pruebas=True)
         try:
             js = bundle_single(st)
         finally:
             shutil.rmtree(st, ignore_errors=True)
-        extra = ''.join(read(os.path.join(PRUEBAS_DIR, f)) for f in sorted(os.listdir(PRUEBAS_DIR)) if f.endswith('.css'))
+        extra = ''.join(read(os.path.join(d, f)) for d in (PRUEBAS_CSS, PRUEBAS_DIR) if os.path.isdir(d) for f in sorted(os.listdir(d)) if f.endswith('.css'))
         pcss = css + (run_esbuild(['--loader=css', '--minify', '--log-level=warning'], extra).strip() if extra else '')
         if '</style' in pcss.lower():
             die('"</style" dentro del CSS de pruebas/')

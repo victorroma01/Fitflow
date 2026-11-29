@@ -1,6 +1,6 @@
 /* ═══ extras/foods-online ═══
    Alimentos en línea (Open Food Facts) y escáner de códigos.
-   Define: onlineFoods, onlineQuery, onlineBusy, OFF_ERRORS, offErrorText, pause, offFetch, offName, offProduct, OFF_FIELDS, SEARCH_SIZE, SEARCH_KEEP_MS, searchCache, luceneSafe, searchNewUrl, searchOldUrl, searchResult, searchOnline, searchNote, EAN_L, EAN_G, EAN_R, EAN_PARITY, EAN_LEFT, EAN_RIGHT, eanDigit, eanFromRuns, eanFromRow, eanFromFrame, scanState, scanTry, scanMsg, stopScan, startScan, scanLoop, offBarcode, lookupBarcode  · acciones/registros: 5
+   Define: onlineFoods, onlineQuery, onlineBusy, OFF_ERRORS, offErrorText, pause, offFetch, offName, offProduct, OFF_FIELDS, SEARCH_SIZE, SEARCH_KEEP_MS, searchCache, luceneSafe, searchNewUrl, searchOldUrl, searchResult, searchOnline, searchNote, EAN_L, EAN_G, EAN_R, EAN_PARITY, EAN_LEFT, EAN_RIGHT, eanDigit, eanFromRuns, eanFromRow, eanFromFrame, scanState, scanDefault, scanFound, scanTry, scanMsg, stopScan, scanCamera, startScan, scanLoop, offBarcode, lookupBarcode  · acciones/registros: 5
 */
 import { isOffline } from '../core/platform.js';
 import { say, tr } from '../core/i18n.js';
@@ -397,6 +397,11 @@ function eanFromFrame(img) {
   return null;
 }
 let scanState = null;
+/* quién recibe el código leído (y su formato, si el lector lo dice: ean_13, upc_e…): el escáner de siempre, que lo busca en Open
+   Food Facts, o el de Nutrición V5 (solo en la versión de pruebas), que abre la cámara en su propia hoja con scanCamera */
+const scanDefault = (/** @type {string} */ code) => lookupBarcode(code);
+/** @type {(code: string, format: string) => any} */
+let scanFound = scanDefault;
 /* cada apertura de la cámara lleva su número; buscar un código escrito a mano o cerrar la hoja (stopScan) la deja atrás, así que
    una cámara que contesta tarde se apaga sin tocar el mensaje de la búsqueda */
 let scanTry = 0;
@@ -405,7 +410,7 @@ const scanMsg = t => {
   if (e)
     e.textContent = tr(t);
 };
-function stopScan() {
+export function stopScan() {
   scanTry++;
   if (scanState) {
     scanState.run = 0;
@@ -434,6 +439,13 @@ A.openScanner = () => {
     </div>
     <p class="muted fs-12 m-10-2">Solo se envía el número del código a Open Food Facts. La imagen de la cámara no sale del móvil.</p>
     <button data-a="scannerClose" class="w-full">Cerrar</button>`);
+  scanFound = scanDefault;
+  startScan();
+};
+/** Abre la cámara en una hoja que ya tiene el vídeo (#f2v) y el mensaje (#f2sm), y da a `found` el código que lea (Nutrición
+    V5, en la versión de pruebas). @param {(code: string, format: string) => void} found */
+export const scanCamera = found => {
+  scanFound = found;
   startScan();
 };
 /* el escáner se abre desde el botón «Scan» de una comida: cerrarlo vuelve a Nutrición */
@@ -508,11 +520,14 @@ async function scanLoop() {
     const v = me.v;
     if (document.visibilityState == 'visible' && v.readyState >= 2 && v.videoWidth) {
       let code = null;
+      let format = '';
       try {
         if (me.bd) {
           const r = await me.bd.detect(v);
-          if (r && r.length)
+          if (r && r.length) {
             code = r[0].rawValue;
+            format = r[0].format || '';
+          }
         }
       }
       catch (e) {
@@ -535,7 +550,7 @@ async function scanLoop() {
         }
         if (me.n >= 2 || me.bd) {
           stopScan();
-          lookupBarcode(code);
+          scanFound(code, format);
           return;
         }
       }

@@ -2,7 +2,7 @@
    Añadir alimentos y comidas al día: lista por grupos, librería de platos, alimento nuevo y búsqueda en internet.
    «Mis alimentos» (S.myFoods): los creados a mano y, desde la V1.0.1 (F-44), los buscados o escaneados en Open Food Facts, que se
    guardan solos al añadirlos a una comida (sin repetirse) con su Nutri-Score (F-43). Cualquiera se puede borrar.
-   Define: ownFoods, allFoods, NUTRI_SCORE, nutriScore, nutriScoreBadge, nutriScoreRow, saveOwnFood, foldText, groupNames, groupOfFood, foodList, addSheetBase, typedGrams, addMealItem, addSheet, onlineSheet, ownFoodDel  · acciones/registros: 15
+   Define: ownFoods, allFoods, ADD_HOOKS, NUTRI_SCORE, nutriScore, nutriScoreBadge, nutriScoreRow, saveOwnFood, foldText, groupNames, groupOfFood, foodList, addSheetBase, typedGrams, addMealItem, addSheet, onlineSheet, ownFoodDel  · acciones/registros: 15
 */
 import { EN, say, tr } from '../core/i18n.js';
 import { $, clampNum, dayKey, LOCALE, round1, roundInt, typedNum, X } from '../core/util.js';
@@ -20,6 +20,10 @@ import { itemMacros, sumMacros } from '../core/calc.js';
 /* alimentos de la lista y los propios (solo los que tienen nombre y sus valores: unos datos dañados no rompen la lista) */
 const ownFoods = () => (S.myFoods || []).filter(f => f && typeof f.n == 'string' && f.n && Array.isArray(f.b));
 const allFoods = () => /** @type {Food[]} */ (FOODS_SRC).concat(ownFoods());
+/** Enganche de Nutrición V5, que solo pone la versión de pruebas (src/js/nutrition/v5): pick(), al elegir un alimento de la
+    lista (addState.pick ya es él), lo pinta en su hoja y dice true; en la app publicada está vacío y se pinta la de siempre.
+    @type {{ pick?: () => boolean }} */
+export const ADD_HOOKS = {};
 /* Nutri-Score (F-43): la letra de la A a la E que da Open Food Facts → la clase de su color (css/98-nutrition) */
 const NUTRI_SCORE = { a: 'ns-a', b: 'ns-b', c: 'ns-c', d: 'ns-d', e: 'ns-e' };
 /** La letra del Nutri-Score ('a'…'e') si v lo es; si no, ''. */
@@ -51,7 +55,7 @@ const saveOwnFood = f => {
 /** Texto en minúsculas y sin tildes, para buscar. */
 const foldText = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 /* grupos de la hoja «Añadir»: los de data/foods y, si hay, los alimentos creados a mano */
-const groupNames = () => FOOD_GROUPS.concat(S.myFoods.length ? ['Mis alimentos'] : []);
+export const groupNames = () => FOOD_GROUPS.concat(S.myFoods.length ? ['Mis alimentos'] : []);
 const groupOfFood = f => f.g >= 0 ? f.g : FOOD_GROUPS.length;
 /** Lista de alimentos de la hoja «Añadir»: con texto en `q`, los que tienen todas sus palabras (sin tildes) y primero los que
     empiezan por la primera; sin texto, los del grupo elegido (o todos), por orden alfabético. Se busca y se ordena por el
@@ -218,6 +222,8 @@ A.addTab = i => {
 };
 A.pickFood = i => {
   addState.pick = allFoods()[i];
+  if (ADD_HOOKS.pick && ADD_HOOKS.pick())
+    return;
   sheet(addSheet());
   U.foodGrams(100);
 };

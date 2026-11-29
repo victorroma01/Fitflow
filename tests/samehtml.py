@@ -4,8 +4,9 @@ módulo) no cambia nada de lo que se pinta. Más rápido y preciso que comparar 
 Abre en las dos las pantallas de tests/shots.py con los mismos datos y la misma fecha, y compara el HTML de la página (sin el
 código ni los estilos, y con los estilos puestos por core/dynstyle). No es una prueba de la batería: se usa a mano.
 Lo que depende del momento y no del código no se compara: los tiempos y el espacio medidos de Diagnóstico, la clase que
-anima la burbuja de la barra de pestañas (se pone en el siguiente fotograma) y si la figura pequeña de un ejercicio está ya
-dibujada o aún es su hueco. Así, dos compilaciones iguales dan 0 distintas.
+anima la burbuja de la barra de pestañas (se pone en el siguiente fotograma: sin ella, la barra queda sin atributo class, que
+según el momento iba antes o después de su style) y si la figura pequeña de un ejercicio está ya dibujada o aún es su hueco.
+Así, dos compilaciones iguales dan 0 distintas. Un error de JS dice en qué pantalla salió.
 
   python3 tests/samehtml.py antes.html despues.html [pantalla,pantalla…]
   python3 tests/samehtml.py antes.html despues.html --mas     (además, las pantallas de MORE: subpáginas, avisos y estados
@@ -22,7 +23,7 @@ sys.path.insert(0, HERE)
 from shots import SCR, SEED, EXTRA, INIT, old_names, class_lines  # noqa: E402
 from browser import app_url, context_opts  # noqa: E402
 
-BODY = "(()=>{const c=document.body.cloneNode(true);c.querySelectorAll('script,style').forEach(e=>e.remove());c.querySelectorAll('nav').forEach(n=>n.classList.remove('bubble-on'));return c.innerHTML})()"
+BODY = "(()=>{const c=document.body.cloneNode(true);c.querySelectorAll('script,style').forEach(e=>e.remove());c.querySelectorAll('nav').forEach(n=>{n.classList.remove('bubble-on');if(!n.className)n.removeAttribute('class')});return c.innerHTML})()"
 # las líneas de Diagnóstico con medidas del momento, y la dirección de la página (cada compilación va en su puerto)
 NOISE = re.compile(r'(Tiempo de pintado|Espacio usado): [^\n<]*')
 ADDRESS = re.compile(r'127\.0\.0\.1:\d+/[\w.-]+')
@@ -123,9 +124,10 @@ def grab(path, screens, ren=None):
         c = b.new_context(viewport={'width': 390, 'height': 844}, **context_opts(path))
         c.add_init_script(old(INIT))
         pg = c.new_page()
-        errs = []
-        pg.on('pageerror', lambda e: errs.append(str(e)[:160]))
+        errs, now = [], ['']
+        pg.on('pageerror', lambda e: errs.append(now[0] + ': ' + str(e)[:160]))
         for k in screens:
+            now[0] = k
             pg.goto(url)
             pg.evaluate('localStorage.clear()')
             pg.reload()

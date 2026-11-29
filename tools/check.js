@@ -3,7 +3,8 @@
    Uso:  node tools/check.js            (desde la raíz del repo)
          TS_PATH=/ruta/a/typescript node tools/check.js
    Los módulos son módulos ES; para analizarlos se unen, sin import/export, en el orden en que se ejecutan al cargar
-   (el de los import desde src/js/main.js), como si fueran un solo programa.
+   (el de los import desde src/js/main.js), como si fueran un solo programa; detrás, los que se cargan al usarlos y los que
+   solo lleva la versión de pruebas (los que importan los módulos de pruebas/, como src/js/nutrition/v5).
    Qué comprueba (cualquier fallo devuelve código de salida 1):
      1. Sintaxis de todos los módulos.
      2. Declaraciones de nivel superior repetidas entre módulos (los nombres son únicos en toda la app).
@@ -32,7 +33,7 @@ function loadTS() {
   process.exit(2);
 }
 const ts = loadTS();
-const { ROOT, JS, modules } = require('./modules');
+const { ROOT, JS, modules, pruebasTree } = require('./modules');
 const GLOBALS = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, 'globals.json'), 'utf8')));
 // APIs que la app usa solo si el navegador las ofrece (detección de funciones): no existen en todos los navegadores
 ['BarcodeDetector', 'webkitAudioContext', 'webkitSpeechRecognition'].forEach(n => GLOBALS.add(n));
@@ -69,6 +70,9 @@ const load = m => {
   for (const l of lazy[m]) if (fs.existsSync(path.join(JS, l))) load(l); else err(m + ': carga un módulo que no existe: ' + l);
 };
 ['main.js'].concat(listed).forEach(load);
+// los módulos de src/js que solo lleva la versión de pruebas (los que importan los de pruebas/: tools/modules, pruebasTree)
+const pruebas = pruebasTree();
+pruebas.forEach(load);
 // orden de ejecución: primero lo que importa main.js (en profundidad, como los módulos ES); después, lo que se carga al usarlo
 const order = [], state = {};
 const visit = m => {
@@ -84,6 +88,9 @@ for (const l of lazyMods) {
   if (staticMods.has(l)) err(l + ' se carga al usarlo (import()) pero algún módulo lo importa al arrancar: iría en el código del arranque');
   else if (!state[l]) visit(l);
 }
+// y después, los de la versión de pruebas: en ella se cargan tras los de main.js (antes de arrancar), y lo que usan de la app ya
+// se ha ejecutado
+for (const m of pruebas) if (!state[m]) visit(m);
 const mods = order;
 for (const m of listed) if (!order.includes(m)) err('main.js no llega a ' + m);
 for (const f of (function walk(d) { return fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.relative(JS, path.join(d, e.name)).split(path.sep).join('/')]); })(JS))
@@ -353,10 +360,12 @@ for (const r of ['A', 'C', 'U']) for (const [k, pos] of reg[r])
   if (!fired[r].has(k) && !literalTexts.has(k)) err('código muerto: ' + r + '.' + k + ' no se lanza desde ningún sitio @ ' + where(pos));
 for (const [k, pos] of reg.IC) if (!literalTexts.has(k)) err('código muerto: el icono «' + k + '» no se usa @ ' + where(pos));
 
-// 12. CSS sin usar: clases e ids de los selectores de src/css, y animaciones (@keyframes), que no aparecen en el código ni en
-//     la plantilla (src/index.html). Una clase hecha a trozos ('an' + i) no se ve: se escribe entera, como texto
+// 12. CSS sin usar: clases e ids de los selectores de src/css (y de src/css/pruebas, el de la versión de pruebas), y animaciones
+//     (@keyframes), que no aparecen en el código ni en la plantilla (src/index.html). Una clase hecha a trozos ('an' + i) no se
+//     ve: se escribe entera, como texto
 const cssDir = path.join(ROOT, 'src', 'css');
-const cssFiles = fs.readdirSync(cssDir).filter(f => f.endsWith('.css')).sort();
+const cssFiles = fs.readdirSync(cssDir).filter(f => f.endsWith('.css')).sort()
+  .concat(fs.existsSync(path.join(cssDir, 'pruebas')) ? fs.readdirSync(path.join(cssDir, 'pruebas')).filter(f => f.endsWith('.css')).sort().map(f => 'pruebas/' + f) : []);
 const cssText = Object.fromEntries(cssFiles.map(f => [f, fs.readFileSync(path.join(cssDir, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')]));
 const allCss = Object.values(cssText).join('\n');
 const codeTokens = new Set((mods.map(m => src[m]).join('\n') + fs.readFileSync(path.join(ROOT, 'src', 'index.html'), 'utf8')).match(/[A-Za-z_][\w-]*/g));

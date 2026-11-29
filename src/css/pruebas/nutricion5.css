@@ -1,0 +1,913 @@
+/* ═══ css/pruebas/nutricion5 ═══ Nutrición V5 (solo en la versión de pruebas: src/js/nutrition/v5). Las medidas, colores y
+   tiempos del diseño aprobado (StrataFit_Integracion_Nutricion_V5): el botón + y su menú, la hoja «Añadir alimento» con su
+   cabecera fija y sus pestañas, las 16 tarjetas de la Librería, la ficha de un producto y los platos guardados. Oscuro como el
+   diseño; en el tema claro, los mismos elementos con los colores del tema. */
+/* — el botón + (cerrado: blanco, 44 px, + negro), centrado encima de la barra de pestañas — */
+.n5-fab {
+  position:fixed;
+  left:50%;
+  bottom:calc(max(8px,env(safe-area-inset-bottom,0px)) + 92px);
+  z-index:6;
+  width:44px;
+  height:44px;
+  margin-left:-22px;
+  padding:0;
+  border:0;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  background:#fff;
+  color:#111;
+  box-shadow:0 4px 16px #0009;
+  transition:background .28s,color .28s;
+}
+.n5-fab[hidden] {
+  display:none;
+}
+.n5-fab svg {
+  transition:transform .36s cubic-bezier(.2,.8,.2,1);
+}
+.n5-fab:focus-visible {
+  outline:2px solid #8196ff;
+  outline-offset:3px;
+}
+/* con el botón a la vista, lo último de la pestaña queda por encima de él */
+body.n5-fab-on #app {
+  padding-bottom:156px;
+}
+/* — el menú abierto (en #dg): el fondo oscurecido, las tres acciones y la X — */
+.n5-fab-menu {
+  position:fixed;
+  inset:0;
+  z-index:18;
+}
+.n5-fab-menu:focus {
+  outline:none;
+}
+.n5-fab-shade {
+  position:absolute;
+  inset:0;
+  background:#0008;
+  opacity:0;
+  transition:opacity .25s;
+}
+.n5-fab-menu.open .n5-fab-shade {
+  opacity:1;
+}
+.n5-fab-menu.closing {
+  pointer-events:none;
+}
+.n5-fab-x {
+  z-index:20;
+}
+.n5-fab-menu.open .n5-fab-x {
+  background:#ed303c;
+  color:#fff;
+}
+.n5-fab-menu.open .n5-fab-x svg {
+  transform:rotate(-45deg);
+}
+.n5-fab-act {
+  position:fixed;
+  left:50%;
+  bottom:calc(max(8px,env(safe-area-inset-bottom,0px)) + 93px);
+  z-index:19;
+  width:42px;
+  height:42px;
+  margin-left:-21px;
+  padding:0;
+  border:0;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  background:#fff;
+  color:#111;
+  box-shadow:0 4px 16px #0009;
+  opacity:0;
+  visibility:hidden;
+  transform:scale(.3);
+  transition:transform .36s cubic-bezier(.2,.85,.25,1.13),opacity .18s,visibility .18s;
+}
+/* el área que se toca, algo mayor que el círculo */
+.n5-fab-act::after {
+  content:"";
+  position:absolute;
+  inset:-4px;
+}
+.n5-fab-act span {
+  position:absolute;
+  top:-25px;
+  left:50%;
+  transform:translateX(-50%);
+  white-space:nowrap;
+  background:#26262a;
+  color:#fff;
+  border-radius:8px;
+  padding:4px 7px;
+  font-size:10px;
+  font-weight:600;
+  line-height:1.2;
+}
+.n5-fab-act:focus-visible {
+  outline:2px solid #8196ff;
+  outline-offset:3px;
+}
+.n5-fab-menu.open .n5-fab-act {
+  opacity:1;
+  visibility:visible;
+}
+.n5-fab-menu.open .n5-a1 {
+  transform:translate(-73px,-45px);
+  transition-delay:.02s;
+}
+.n5-fab-menu.open .n5-a2 {
+  transform:translate(0,-80px);
+  transition-delay:.07s;
+}
+.n5-fab-menu.open .n5-a3 {
+  transform:translate(73px,-45px);
+  transition-delay:.12s;
+}
+/* en las pantallas muy estrechas, el abanico algo más cerrado */
+@media(max-width:300px) {
+  .n5-fab-menu.open .n5-a1 {
+    transform:translate(-62px,-42px);
+  }
+  .n5-fab-menu.open .n5-a3 {
+    transform:translate(62px,-42px);
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .n5-fab,.n5-fab svg,.n5-fab-act,.n5-fab-shade {
+    transition-duration:.01s!important;
+    transition-delay:0s!important;
+  }
+}
+/* — la hoja: 85 % de alto, cabecera fija y contenido que se desplaza, fondo de detrás desenfocado — */
+/* lo que se oculta con «hidden» (un aviso que aún no toca) no se ve aunque su clase diga cómo se enseña */
+.n5-sheet [hidden] {
+  display:none!important;
+}
+.backdrop.n5-backdrop {
+  -webkit-backdrop-filter:blur(4px);
+  backdrop-filter:blur(4px);
+}
+.sheet.n5-sheet {
+  height:85%;
+  max-height:85%;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  padding:0;
+  border:1px solid #53535a;
+  border-bottom:0;
+  border-radius:32px 32px 0 0;
+  background:radial-gradient(ellipse at 45% 100%,#0c1430,transparent 35%),#0c0c0f;
+}
+.n5-still {
+  animation:none!important;
+}
+.n5-handle {
+  flex:none;
+  display:block;
+  width:39px;
+  height:4px;
+  margin:11px auto 13px;
+  padding:0;
+  border:0;
+  border-radius:5px;
+  background:#77777d;
+}
+/* el tirador se toca en una franja más alta que la raya */
+.n5-handle::after {
+  content:"";
+  display:block;
+  height:28px;
+  margin:-12px -20px 0;
+}
+.n5-head {
+  flex:none;
+  padding:0 14px 9px;
+}
+.n5-body {
+  flex:1;
+  min-height:0;
+  overflow:auto;
+  overscroll-behavior:contain;
+  padding:2px 14px calc(24px + env(safe-area-inset-bottom,0px));
+}
+.n5-dest {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin:0 0 12px;
+  color:#b8b8c0;
+  font-size:14px;
+}
+.n5-sheet .n5-dest select {
+  width:auto;
+  max-width:52%;
+  margin-left:auto;
+  padding:6px 10px;
+  border-radius:17px;
+}
+.n5-day {
+  font-size:12px;
+  color:var(--mu);
+  white-space:nowrap;
+}
+.n5-close {
+  flex:none;
+  display:grid;
+  place-items:center;
+  width:36px;
+  height:36px;
+  padding:0;
+  border:0;
+  background:none;
+  color:#bbb;
+}
+.n5-titlebar {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+.n5-titlebar .n5-title {
+  margin:0;
+}
+.n5-tabs {
+  display:flex;
+  gap:5px;
+  overflow-x:auto;
+  scrollbar-width:none;
+}
+.n5-tabs::-webkit-scrollbar {
+  display:none;
+}
+.n5-tabs button {
+  flex:1 0 auto;
+  white-space:nowrap;
+  padding:9px 8px;
+  font-size:12px;
+  font-weight:650;
+  border-radius:24px;
+  background:#202024;
+  border-color:#414148;
+  color:#d5d5dc;
+}
+.n5-tabs button.on,.n5-sheet .primary {
+  background:linear-gradient(145deg,#3151c7,#223a9f);
+  border:1px solid #657acb;
+  color:#fff;
+  box-shadow:inset 0 1px 1px #fff3,0 5px 16px #243db42a;
+}
+.n5-sheet .primary {
+  padding:12px;
+  margin-top:8px;
+  border-radius:19px;
+}
+.n5-sheet .primary:disabled {
+  opacity:.45;
+  box-shadow:none;
+}
+.n5-secondary {
+  margin-top:9px;
+  border-radius:19px;
+  padding:10px 13px;
+}
+.n5-back {
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:7px 12px 7px 8px;
+  border-radius:19px;
+  font-size:13px;
+}
+.n5-title {
+  font-size:22px;
+  font-weight:750;
+  letter-spacing:-.6px;
+  margin:4px 0 12px;
+  line-height:1.15;
+}
+.n5-sub {
+  font-size:13px;
+  font-weight:700;
+  margin:18px 0 4px;
+  color:#c4c4cc;
+}
+.n5-note {
+  display:block;
+  color:var(--mu);
+  font-size:12px;
+  line-height:1.45;
+  margin:6px 0;
+}
+.n5-msg {
+  font-size:13px;
+  line-height:1.4;
+  margin:10px 0;
+  padding:9px 11px;
+  border-radius:12px;
+  border:1px solid var(--ln);
+}
+.n5-warn {
+  border-color:#f59e0b66;
+  background:#f59e0b14;
+}
+.n5-err {
+  border-color:#e5484d73;
+  background:#e5484d17;
+}
+.n5-loading {
+  animation:fdi .3s;
+}
+.n5-field {
+  display:block;
+  margin:12px 0 6px;
+  color:#bfbfc8;
+  font-size:12px;
+}
+.n5-sheet input:not([type=checkbox]),.n5-sheet select {
+  border-radius:17px;
+  padding:11px 12px;
+  border-color:#45454b;
+  background:#19191c;
+}
+.n5-search {
+  position:relative;
+  margin:8px 0 13px;
+}
+.n5-search svg {
+  position:absolute;
+  left:12px;
+  top:50%;
+  margin-top:-9px;
+  color:#aaa;
+  pointer-events:none;
+}
+.n5-sheet .n5-search input {
+  padding-left:37px;
+}
+.n5-card,.n5-plate {
+  background:#1a1a1e;
+  border:1px solid #3b3b44;
+  border-radius:17px;
+  padding:13px;
+  margin:10px 0;
+}
+.n5-attr {
+  margin:16px 0 4px;
+  font-size:11px;
+  color:var(--mu);
+}
+.n5-attr a {
+  color:inherit;
+}
+.n5-link {
+  display:block;
+  width:100%;
+  margin:14px 0 0;
+  padding:10px 12px;
+  border-radius:17px;
+  background:none;
+  border-style:dashed;
+  font-size:12px;
+  color:#c7d0ff;
+  text-align:center;
+}
+/* — Alimentos: los habituales en columna y la lista de siempre con el aspecto de las filas del diseño — */
+.n5-sheet .quick-add {
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:6px;
+  margin:9px 0 13px;
+}
+.n5-sheet .quick-add .chip {
+  margin:0;
+  max-width:100%;
+  border-radius:24px;
+  font-size:12px;
+  font-weight:600;
+  padding:8px 11px;
+  text-align:left;
+}
+.n5-sheet .food-groups .chip {
+  border-radius:24px;
+  font-size:12px;
+}
+.n5-foods .item {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:13px 0;
+  border-top:0;
+  border-bottom:1px solid #303038;
+}
+.n5-foods .item>span {
+  flex:1;
+  min-width:0;
+}
+.n5-foods .item>small {
+  font-size:11px;
+  color:#b6b6c0;
+  white-space:nowrap;
+}
+.n5-foods .item::after {
+  content:"+";
+  content:"+"/"";
+  color:#9baeff;
+  font-size:18px;
+  line-height:1;
+  padding-left:2px;
+}
+.n5-foods .item:has(.own-food-delete)::after {
+  content:none;
+}
+/* — la ficha de un alimento: cuánto lleva la cantidad escrita — */
+.n5-food-name {
+  font-size:20px;
+}
+.n5-preview {
+  text-align:center;
+}
+.n5-pv-kcal {
+  font-size:20px;
+  font-weight:750;
+}
+.n5-pv-macros {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:6px;
+  margin:8px 0 4px;
+  font-size:12px;
+  font-weight:600;
+}
+.n5-three {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+  text-align:center;
+  font-size:12px;
+  font-weight:600;
+  margin:8px 0 4px;
+}
+/* — Librería: las 16 tarjetas, en dos columnas — */
+.n5-cats {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+}
+.n5-cat {
+  min-width:0;
+  display:flex;
+  align-items:center;
+  gap:7px;
+  min-height:65px;
+  padding:7px 8px;
+  text-align:left;
+  border-radius:15px;
+  background:linear-gradient(145deg,#222227,#151518);
+  border:1px solid #3c3c43;
+  box-shadow:inset 0 1px 1px #ffffff08;
+  color:#f4f4f6;
+  transition:transform .15s,border-color .15s;
+}
+.n5-cat:active {
+  transform:scale(.97);
+  border-color:#788ce0;
+}
+.n5-cat img {
+  flex:none;
+  width:49px;
+  height:44px;
+  object-fit:contain;
+  border-radius:5px;
+  -webkit-mask-image:radial-gradient(ellipse 77% 77% at center,#000 56%,transparent 100%);
+  mask-image:radial-gradient(ellipse 77% 77% at center,#000 56%,transparent 100%);
+}
+.n5-cat-line {
+  flex:none;
+  width:1px;
+  height:27px;
+  background:#515159;
+}
+.n5-cat b {
+  flex:1;
+  min-width:0;
+  font-size:11px;
+  line-height:1.2;
+  overflow-wrap:normal;
+  hyphens:auto;
+}
+.n5-cat svg {
+  flex:none;
+  color:#e0e0e6;
+}
+.n5-cat-head {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin:4px 0;
+}
+.n5-round {
+  flex:none;
+  width:36px;
+  height:36px;
+  padding:0;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+}
+.n5-chips {
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin:8px 0 4px;
+}
+.n5-chips .chip {
+  margin:0;
+  border-radius:24px;
+  font-size:12px;
+  background:#131a36;
+  border-color:#2c3a74;
+  color:#c7d0ff;
+}
+.n5-list {
+  display:flex;
+  flex-direction:column;
+}
+.n5-row {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  width:100%;
+  padding:12px 2px;
+  text-align:left;
+  background:none;
+  border:0;
+  border-bottom:1px solid #303038;
+  border-radius:0;
+}
+.n5-row-main {
+  flex:1;
+  min-width:0;
+}
+.n5-row-main b {
+  display:block;
+  font-weight:600;
+  overflow-wrap:anywhere;
+}
+.n5-row-main small {
+  display:block;
+  margin-top:3px;
+  color:var(--mu);
+  font-size:12px;
+}
+.n5-tag {
+  flex:none;
+  display:inline-block;
+  font-size:11px;
+  font-weight:600;
+  padding:3px 8px;
+  border-radius:10px;
+  border:1px solid var(--ln);
+  color:var(--mu);
+}
+.n5-tag-warn {
+  color:#f5b74a;
+  border-color:#f59e0b66;
+}
+.n5-tags {
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin:0 0 12px;
+}
+/* — la ficha de un producto de la Librería — */
+.n5-food-meta {
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px 12px;
+  margin:-6px 0 10px;
+  color:var(--mu);
+  font-size:12px;
+}
+.n5-card-head {
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  gap:8px;
+  margin-bottom:6px;
+}
+.n5-card-head small {
+  color:var(--mu);
+  font-size:12px;
+  text-align:right;
+}
+.n5-table {
+  width:100%;
+  border-collapse:collapse;
+  font-size:13px;
+}
+.n5-table th {
+  text-align:left;
+  font-weight:500;
+  padding:5px 0;
+}
+.n5-table td {
+  text-align:right;
+  white-space:nowrap;
+  padding:5px 0 5px 10px;
+  font-variant-numeric:tabular-nums;
+}
+.n5-table tr+tr {
+  border-top:1px solid #2a2a31;
+}
+.n5-sub-row th {
+  padding-left:14px;
+  color:var(--mu);
+}
+.n5-micro {
+  margin-top:8px;
+}
+.n5-micro summary {
+  cursor:pointer;
+  font-size:13px;
+  font-weight:600;
+  padding:6px 0;
+}
+.n5-legend {
+  display:block;
+  margin-top:8px;
+  color:var(--mu);
+  font-size:11px;
+}
+.n5-basis b {
+  display:block;
+  margin-bottom:4px;
+}
+.n5-seg {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:6px;
+  margin-top:10px;
+}
+.n5-seg button {
+  padding:10px 4px;
+  font-size:12px;
+  border-radius:15px;
+}
+.n5-seg button[aria-pressed="true"] {
+  background:linear-gradient(145deg,#3151c7,#223a9f);
+  border-color:#657acb;
+  color:#fff;
+}
+.n5-check {
+  display:flex;
+  gap:10px;
+  align-items:flex-start;
+  margin:12px 0;
+  font-size:13px;
+  line-height:1.4;
+}
+.n5-check input {
+  flex:none;
+  width:22px;
+  height:22px;
+  margin:0;
+}
+/* — los platos guardados — */
+.n5-plate-head {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+.n5-plate-head b {
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+.n5-plate-items {
+  color:#bbb;
+  font-size:12px;
+  line-height:1.6;
+  margin:8px 0;
+  overflow-wrap:anywhere;
+}
+.n5-empty {
+  border:1px dashed #42424b;
+  border-radius:18px;
+  padding:24px 12px;
+  text-align:center;
+  margin:10px 0;
+}
+.n5-empty p {
+  margin:8px 0 0;
+}
+/* — el escáner — */
+.n5-scan {
+  margin:10px 0 4px;
+}
+/* — en la pestaña: «ml» junto a la cantidad y el aviso de totales incompletos — */
+.n5-qty {
+  display:flex;
+  align-items:center;
+  gap:3px;
+  min-width:0;
+}
+.n5-qty small {
+  color:var(--mu);
+  font-size:11px;
+}
+.n5-partial {
+  margin:-4px 2px 12px;
+  padding:8px 11px;
+  border-radius:12px;
+  border:1px solid #f59e0b66;
+  background:#f59e0b14;
+  font-size:12px;
+  line-height:1.4;
+}
+/* — pantallas estrechas — */
+@media(max-width:350px) {
+  .n5-cat {
+    gap:5px;
+    padding:6px;
+  }
+  .n5-cat img {
+    width:40px;
+  }
+  .n5-cat b {
+    font-size:10px;
+  }
+  .n5-tabs button {
+    font-size:11px;
+    padding:9px 6px;
+  }
+}
+/* — tema claro: los mismos elementos con los colores del tema — */
+@media(prefers-color-scheme:light) {
+  :root:not([data-theme="dark"]) .sheet.n5-sheet {
+    border-color:var(--ln);
+    background:radial-gradient(ellipse at 45% 100%,#dfe6ff,transparent 38%),var(--bg);
+  }
+  :root:not([data-theme="dark"]) .n5-handle {
+    background:#b9b9c2;
+  }
+  :root:not([data-theme="dark"]) .n5-dest,:root:not([data-theme="dark"]) .n5-field,:root:not([data-theme="dark"]) .n5-sub {
+    color:var(--mu);
+  }
+  :root:not([data-theme="dark"]) .n5-close {
+    color:var(--mu);
+  }
+  :root:not([data-theme="dark"]) .n5-tabs button:not(.on) {
+    background:var(--cd);
+    border-color:var(--ln);
+    color:var(--tx);
+  }
+  :root:not([data-theme="dark"]) .n5-sheet input:not([type=checkbox]),:root:not([data-theme="dark"]) .n5-sheet select {
+    background:var(--cd);
+    border-color:var(--ln);
+  }
+  :root:not([data-theme="dark"]) .n5-card,:root:not([data-theme="dark"]) .n5-plate {
+    background:var(--cd);
+    border-color:var(--ln);
+  }
+  :root:not([data-theme="dark"]) .n5-cat {
+    background:linear-gradient(145deg,#fff,#f0f0f4);
+    border-color:var(--ln);
+    color:var(--tx);
+    box-shadow:none;
+  }
+  :root:not([data-theme="dark"]) .n5-cat-line {
+    background:#d4d4dc;
+  }
+  :root:not([data-theme="dark"]) .n5-cat svg {
+    color:var(--mu);
+  }
+  :root:not([data-theme="dark"]) .n5-chips .chip {
+    background:#e6eaff;
+    border-color:#c5cdf5;
+    color:#26378a;
+  }
+  :root:not([data-theme="dark"]) .n5-link {
+    color:#26378a;
+  }
+  :root:not([data-theme="dark"]) .n5-foods .item,:root:not([data-theme="dark"]) .n5-row,:root:not([data-theme="dark"]) .n5-table tr+tr {
+    border-color:var(--ln);
+  }
+  :root:not([data-theme="dark"]) .n5-foods .item>small {
+    color:var(--mu);
+  }
+  :root:not([data-theme="dark"]) .n5-foods .item::after {
+    color:#3151c7;
+  }
+  :root:not([data-theme="dark"]) .n5-plate-items {
+    color:var(--mu);
+  }
+  :root:not([data-theme="dark"]) .n5-empty {
+    border-color:#c9c9d2;
+  }
+  :root:not([data-theme="dark"]) .n5-tag-warn {
+    color:#7a4e08;
+  }
+  :root:not([data-theme="dark"]) .n5-fab {
+    box-shadow:0 0 0 1px #0000001f,0 4px 16px #0004;
+  }
+  :root:not([data-theme="dark"]) .n5-fab-act {
+    box-shadow:0 0 0 1px #0000001f,0 4px 16px #0005;
+  }
+}
+:root[data-theme="light"] .sheet.n5-sheet {
+  border-color:var(--ln);
+  background:radial-gradient(ellipse at 45% 100%,#dfe6ff,transparent 38%),var(--bg);
+}
+:root[data-theme="light"] .n5-handle {
+  background:#b9b9c2;
+}
+:root[data-theme="light"] .n5-dest,:root[data-theme="light"] .n5-field,:root[data-theme="light"] .n5-sub {
+  color:var(--mu);
+}
+:root[data-theme="light"] .n5-close {
+  color:var(--mu);
+}
+:root[data-theme="light"] .n5-tabs button:not(.on) {
+  background:var(--cd);
+  border-color:var(--ln);
+  color:var(--tx);
+}
+:root[data-theme="light"] .n5-sheet input:not([type=checkbox]),:root[data-theme="light"] .n5-sheet select {
+  background:var(--cd);
+  border-color:var(--ln);
+}
+:root[data-theme="light"] .n5-card,:root[data-theme="light"] .n5-plate {
+  background:var(--cd);
+  border-color:var(--ln);
+}
+:root[data-theme="light"] .n5-cat {
+  background:linear-gradient(145deg,#fff,#f0f0f4);
+  border-color:var(--ln);
+  color:var(--tx);
+  box-shadow:none;
+}
+:root[data-theme="light"] .n5-cat-line {
+  background:#d4d4dc;
+}
+:root[data-theme="light"] .n5-cat svg {
+  color:var(--mu);
+}
+:root[data-theme="light"] .n5-chips .chip {
+  background:#e6eaff;
+  border-color:#c5cdf5;
+  color:#26378a;
+}
+:root[data-theme="light"] .n5-link {
+  color:#26378a;
+}
+:root[data-theme="light"] .n5-foods .item,:root[data-theme="light"] .n5-row,:root[data-theme="light"] .n5-table tr+tr {
+  border-color:var(--ln);
+}
+:root[data-theme="light"] .n5-foods .item>small {
+  color:var(--mu);
+}
+:root[data-theme="light"] .n5-foods .item::after {
+  color:#3151c7;
+}
+:root[data-theme="light"] .n5-plate-items {
+  color:var(--mu);
+}
+:root[data-theme="light"] .n5-empty {
+  border-color:#c9c9d2;
+}
+:root[data-theme="light"] .n5-tag-warn {
+  color:#7a4e08;
+}
+:root[data-theme="light"] .n5-fab {
+  box-shadow:0 0 0 1px #0000001f,0 4px 16px #0004;
+}
+:root[data-theme="light"] .n5-fab-act {
+  box-shadow:0 0 0 1px #0000001f,0 4px 16px #0005;
+}
+/* las kcal de una fila de la Librería (solo si la API las da: la v1 no) */
+.n5-kcal {
+  flex:none;
+  font-size:11px;
+  color:#b6b6c0;
+  white-space:nowrap;
+}
+.n5-kcal small {
+  font-size:10px;
+  margin-left:1px;
+}
+/* «Cerrar» y «volver a las categorías» se ven de 36 px y responden en 44 × 44 */
+.n5-close,.n5-round {
+  position:relative;
+}
+.n5-close::after,.n5-round::after {
+  content:"";
+  position:absolute;
+  inset:-4px;
+}
