@@ -475,6 +475,27 @@ def main(path):
         ev("A.wodQuitConfirmed()")
         run()
 
+        # un toque que llega cuando ya no hay entreno (el botón de una pantalla que otra apertura de la app ha dejado atrás, o
+        # el cambio de una casilla al salir de ella): no hace nada, y antes rompía la acción a medias
+        print('Sin entreno en marcha')
+        stale = ev("""(() => {
+          const b = document.createElement('button');
+          b.dataset.i = '0'; b.dataset.j = '0'; b.dataset.v = '8';
+          const f = { value: '7' };
+          const before = JSON.stringify(S);
+          const bad = [];
+          const tries = { togglePause: () => A.togglePause(), goToNextSet: () => A.goToNextSet(), previousSet: () => A.previousSet(),
+            toggleSetDone: () => A.toggleSetDone(0, b), toggleFold: () => A.toggleFold(0, b), setRpe: () => A.setRpe(0, b),
+            addSet: () => A.addSet(0), removeSet: () => A.removeSet(0), adjustRest: () => A.adjustRest(15),
+            setReps: () => C.setReps(f, 0, 0), setWeight: () => C.setWeight(f, 0, 0) };
+          for (const k in tries)
+            try { tries[k]() } catch (e) { bad.push(k + ': ' + e.message) }
+          return { w: W, bad, same: JSON.stringify(S) == before };
+        })()""")
+        check('ni el reloj, ni las series, ni el descanso fallan ni cambian nada (1.0.4.3)', stale['w'] is None and not stale['bad'] and stale['same'],
+              str(stale))
+        run()
+
         errs = [e for e in errs if 'favicon' not in e]
         check('sin errores de JS', not errs, str(errs[:3]))
         b.close()
