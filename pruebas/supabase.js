@@ -148,7 +148,7 @@ const testView = (t, i) => {
   const tag = diag.at == i ? ['Probando…', ''] : !r ? ['', ''] : r.ok ? ['Pasa', 'ok'] : r.ok === false ? ['Falla', 'bad'] : ['Sin decidir', 'mid'];
   const count = !r || r.n == null ? '—' : r.n + (r.n == 1 ? ' resultado' : ' resultados');
   return html`
-    <div class="card supa-test">
+    <div class="card supa-test" data-supa="${raw(i + 1)}">
       <div class="supa-top"><b>${i + 1}. ${testName(t)}</b>${tag[0] ? html`<span class="supa-tag ${tag[1]}">${tag[0]}</span>` : ''}</div>
       <small class="muted">Tiene que dar ${WANT[t.want]}</small>
       ${r ? html`
@@ -162,7 +162,7 @@ const view = () => {
   const run = diag.st == 'run';
   const passed = diag.res.filter(r => r && r.ok).length;
   return html`
-    <div class="supa-panel">
+    <div class="supa-panel" id="supa">
       ${pgHead('Supabase · diagnóstico')}
       <p class="muted m-n6-0-10">Versión de pruebas, solo para el admin. Seis llamadas a la API de la biblioteca de alimentos con la sesión de Firebase de esta cuenta. No cambia nada en Firebase ni en Supabase, y el token no se enseña ni se guarda.</p>
       <div class="card supa-box">
@@ -179,7 +179,7 @@ const view = () => {
 /** Vuelve a pintar la página si sigue abierta. */
 const repaint = () => {
   const s = document.getElementById('sh');
-  if (s && s.className == 'full' && s.querySelector('.supa-panel'))
+  if (s && s.className == 'full' && s.querySelector('#supa'))
     sheet(view());
 };
 A.openSupabaseDiag = () => {

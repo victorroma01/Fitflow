@@ -126,14 +126,14 @@ def main(path):
         pg.wait_for_timeout(300)
         ev("A.supaRun()")
         pg.wait_for_timeout(600)
-        check('ni la página ni las pruebas se abren aunque se pidan', not ev("!!document.querySelector('.supa-panel')") and not supa.calls, str(supa.calls[:1]))
+        check('ni la página ni las pruebas se abren aunque se pidan', not ev("!!document.querySelector('#supa')") and not supa.calls, str(supa.calls[:1]))
         pg.context.close()
 
         print('Con rol de admin')
         supa = Supabase()
         pg = page(b, path, ADMIN, errs, logs, supa)
         ev = pg.evaluate
-        cards = lambda: ev("[...document.querySelectorAll('.supa-test')].map(c=>c.innerText.replace(/\\s+/g,' ').trim())")
+        cards = lambda: ev("[...document.querySelectorAll('[data-supa]')].map(c=>c.innerText.replace(/\\s+/g,' ').trim())")
 
         def run_all():
             ev("document.querySelector('[data-a=supaRun]').click()")
@@ -142,7 +142,7 @@ def main(path):
         check('la cinta es el botón del diagnóstico', ev("!!document.querySelector('#pruebas button[data-a=openSupabaseDiag]')"))
         ev("document.querySelector('#pruebas button').click()")
         pg.wait_for_timeout(400)
-        check('abre la página «Supabase · diagnóstico», sin haber llamado a nada', ev("!!document.querySelector('#sh .supa-panel')") and 'Supabase · diagnóstico' in ev("document.querySelector('#sh').innerText") and not supa.calls)
+        check('abre la página «Supabase · diagnóstico», sin haber llamado a nada', ev("!!document.querySelector('#sh #supa')") and 'Supabase · diagnóstico' in ev("document.querySelector('#sh').innerText") and not supa.calls)
         run_all()
         fns = [c['fn'] for c in supa.calls]
         check('las seis llamadas, en orden y por POST', fns == ['search_foods_v1'] * 2 + ['lookup_food_v1'] * 3 + ['search_foods'] and all(c['method'] == 'POST' for c in supa.calls), str(fns))
