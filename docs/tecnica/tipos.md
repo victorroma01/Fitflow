@@ -36,7 +36,9 @@ on type 'State'. Did you mean 'selectedDay'?`
   `undefined` hay que mirarlo antes de usarlo. Lo tienen los del guardado, la nube y la reparación del estado, donde un descuido
   cuesta datos: `core/store`, `core/idb`, `core/parts`, `core/schema`, `core/state`, `core/persist`, `core/repair` y todo
   `cloud` (la sincronización, la red, la sesión, la entrada, App Check, Firestore, la copia en la nube, la constancia, el
-  borrado y sus tareas): 19 módulos. Los diez últimos, desde la revisión técnica del 29-11-2026.
+  borrado y sus tareas) y, del entreno, lo que lo guarda, lo reanuda y cuenta sus semanas y descansos (`workout/finish`,
+  `workout/resume`, `workout/week`, `workout/rest`, `workout/deload`, `workout/rpe` y `workout/wake`): 26 módulos. Los
+  diecisiete últimos, desde la revisión técnica del 29-11-2026.
 
 `node tools/types.js --resumen` dice cuántos avisos daría el nivel estricto en cada módulo que aún no lo tiene, del que menos al
 que más. Al añadir los tipos eran unos 3.500 en 107 módulos (16 ya no daban ninguno): casi todos, parámetros sin anotar.
@@ -83,10 +85,10 @@ Avisos del nivel estricto que quedan, por zonas (de `--resumen`, el 29-11-2026; 
 | `programs` | 5 | 241 |
 | `extras` (figuras, WOD, alimentos en internet…) | 13 | 373 |
 | `core` (lo que falta: pintar, eventos, calendario…) | 18 | 392 |
-| `workout` | 19 | 478 |
+| `workout` (lo que falta: la sesión, el día, las cargas…) | 12 | 395 |
 
-El orden que más protege: `workout` (el entreno en curso y su guardado) y `nutrition`, después `account`. Las pantallas, al
-tocarlas.
+El orden que más protege: lo que falta de `workout` (`workout/session`, el entreno en curso) y `nutrition`, después
+`account`. Las pantallas, al tocarlas.
 
 Y hay datos que hoy valen por cualquier cosa y se pueden precisar: lo de cardio y el resumen de un entreno (`c`, `x`), los
 bloques de un workout propio (`bl`), las respuestas del creador guiado (`o`) y la configuración del WOD.

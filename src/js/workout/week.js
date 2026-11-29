@@ -10,13 +10,14 @@
 import { say } from '../core/i18n.js';
 import { S } from '../core/state.js';
 import { weekMonday } from '../core/calc.js';
-/** Índice en `pl` del día `j` (0-6) de la semana `wk`. */
+/** Índice en `pl` del día `j` (0-6) de la semana `wk`. @param {number} j */
 export const planIndex = (j, wk = S.week, pl = S.plan) => pl.length == 7 ? j : ((Math.max(1, wk) - 1) * 7 + j) % pl.length;
 /** ¿El plan es un ciclo de otra longitud que la semana? */
 export const isCycle = (pl = S.plan) => pl.length != 7;
 const WEEK = [0, 1, 2, 3, 4, 5, 6];
 /** Días de entreno (0-6) de la semana `wk`. */
 export const trainingDays = (wk = S.week, pl = S.plan) => pl.length ? WEEK.filter(j => pl[planIndex(j, wk, pl)].ex.length) : [];
+/** @param {number} a @param {number} b @returns {number} */
 const gcd = (a, b) => b ? gcd(b, a % b) : a;
 /** Entrenos por semana: [el mínimo, el máximo] entre las semanas que tarda el ciclo en volver a cuadrar con la semana. */
 export const sessionsPerWeek = (pl = S.plan) => {
@@ -59,5 +60,6 @@ export const advanceDay = () => {
   }
   syncSel();
 };
-/** Semanas de calendario entre la de hoy y la de la fecha `say` (negativo si es de una semana anterior). */
+/** Semanas de calendario entre la de hoy y la de la fecha `t` (negativo si es de una semana anterior).
+    @param {Date} t */
 export const weekOffset = t => Math.round((weekMonday(t) - weekMonday(new Date())) / 6048e5);

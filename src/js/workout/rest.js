@@ -13,6 +13,7 @@ import { unitFromName } from '../core/calc.js';
 import { html, raw } from '../core/html.js';
 export const COMPOUND_RE = /^(Press banca|Press militar|Sentadilla|Peso muerto|Dominadas|Remo con barra|Remo T|Remo Pendlay|Prensa|Hack|Hip thrust|Clean|Snatch|Thruster|Power|Overhead|Push press|Buenos)/;
 export const REST_OPTIONS = [30, 45, 60, 75, 90, 120, 150, 180, 210, 240, 300];
+/** @param {string} n */
 function restByName(n) {
   const e = exByName(n);
   const g = e ? groupOf(e) : '';
@@ -28,18 +29,20 @@ function restByName(n) {
     return 60;
   return g ? 90 : S.defaultRest;
 }
+/** @param {PlanExercise} e */
 export const restOf = e => e.r || restDefault(e.n);
 /* superseries y triseries (F-12): 10 s fijos entre sus ejercicios y, al acabar cada ronda, el descanso del último
    ejercicio del bloque: el que diga el programa o se elija o, si no, 2:30 */
 const ROUND_REST = 150;
-/** ¿El ejercicio `i` del día `d` cierra un bloque (superserie o triserie)? */
+/** ¿El ejercicio `i` del día `d` cierra un bloque (superserie o triserie)? @param {PlanDay} d @param {number} i */
 export const blockEnd = (d, i) => {
   const e = d.ex[i];
   const p = d.ex[i - 1];
   const n = d.ex[i + 1];
   return e.b != null && !!p && p.b == e.b && !(n && n.b == e.b);
 };
-/** Descanso tras una serie del ejercicio `i` del día `d`: 10 s dentro de un bloque, el de la ronda al cerrarlo y, si no, el suyo. */
+/** Descanso tras una serie del ejercicio `i` del día `d`: 10 s dentro de un bloque, el de la ronda al cerrarlo y, si no, el suyo.
+    @param {PlanDay} d @param {number} i */
 export const restAt = (d, i) => {
   const e = d.ex[i];
   const n = d.ex[i + 1];
@@ -47,7 +50,8 @@ export const restAt = (d, i) => {
     return 10;
   return blockEnd(d, i) ? e.r || ROUND_REST : restOf(e);
 };
-/** Selector del descanso de un ejercicio del día actual; `short`, sin «Descanso … por serie» en cada opción (F-09). */
+/** Selector del descanso de un ejercicio del día actual; `short`, sin «Descanso … por serie» en cada opción (F-09).
+    @param {PlanExercise} e @param {boolean} [short] */
 export const restSelect = (e, short) => {
   const d = S.plan[S.selectedDay];
   const i = d.ex.indexOf(e);
@@ -60,6 +64,7 @@ export const restSelect = (e, short) => {
     </select>`;
 };
 const HEAVY_TYPES = new Set(['Press plano', 'Press inclinado', 'Press declinado', 'Press vertical', 'Dominadas', 'Remo horizontal', 'Cadena posterior', 'Sentadilla', 'Prensa y hack', 'Bisagra de cadera', 'Empuje de cadera', 'Halterofilia']);
+/** @param {string} n */
 export function restDefault(n) {
   const e = exByName(n);
   const u = unitFromName(n);

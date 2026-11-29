@@ -3,6 +3,7 @@
    Define: wakeLockHandle, keepAwake
 */
 import { S, W, wodRun } from '../core/state.js';
+/** @type {WakeLockSentinel | null} */
 let wakeLockHandle = null;
 export const keepAwake = async () => {
   try {

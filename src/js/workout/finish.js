@@ -14,17 +14,20 @@ import { unitOf } from './targets.js';
 import { advanceDay } from './week.js';
 import { showSummary } from '../extras/summary.js';
 import { bestLift, elapsedMs, liftScore, measuredInReps, sessionVolume } from '../core/calc.js';
+/** @type {string[]} */
 export let newRecords = [];
 /* la fila del historial de una serie hecha: repeticiones, peso, RPE, fila extra (1 drop set, 2 rest-pause) y, si no es una
    serie normal, su técnica */
+/** @param {any} s */
 const historyRow = s => s.k ? [s.r, s.w || 0, s.q || 0, s.t || 0, s.k] : [s.r, s.w || 0, s.q || 0, s.t || 0];
 /** Las series hechas del entreno en curso, por ejercicio y en el orden del día: [{ n: nombre, rows: filas del historial,
     reps: si se mide en repeticiones }]. Una serie hecha antes de cambiar el ejercicio por otro (Swap) cuenta para el que era
     (su nombre va en la serie: s.n), no para el nuevo. */
 const doneSets = () => {
   const d = S.plan[S.selectedDay];
+  /** @type {{ n: string, rows: any[][], reps: boolean }[]} */
   const out = [];
-  W.sets.forEach((a, i) => {
+  /** @type {Workout} */ (W).sets.forEach((a, i) => {
     const e = d.ex[i];
     const groups = new Map();
     a.forEach(s => {
@@ -39,24 +42,26 @@ const doneSets = () => {
   });
   return out;
 };
-/* `stamp`: la marca del entreno (cuándo se guardó), que llevan también sus series en el historial */
+/** `stamp`: la marca del entreno (cuándo se guardó), que llevan también sus series en el historial. @param {number} stamp */
 const logWorkout = stamp => {
+  const w = /** @type {Workout} */ (W);
   const d = S.plan[S.selectedDay];
   /* el volumen: repeticiones × peso de las series hechas (los ejercicios que se miden en tiempo o distancia no cuentan) */
-  const { v, n } = sessionVolume(W.sets, d.ex.map(e => !unitOf(e)));
+  const { v, n } = sessionVolume(w.sets, d.ex.map(e => !unitOf(e)));
   doneSets().forEach(g => g.rows.forEach(r => {
     if (r[1])
       S.lastWeights[g.n] = r[1];
   }));
   if (n) {
     /* la duración, sin las pausas: tampoco la que esté en marcha al guardar */
-    S.logs.push({ d: dayKey(new Date), n: d.n, v, s: n, m: roundInt(elapsedMs(W.startedAt, W.pausedAt, Date.now()) / 6e4), q: avgEffort(), dl: W.deload ? 1 : 0, t: stamp });
+    S.logs.push({ d: dayKey(new Date), n: d.n, v, s: n, m: roundInt(elapsedMs(w.startedAt, w.pausedAt, Date.now()) / 6e4), q: avgEffort(), dl: w.deload ? 1 : 0, t: stamp });
     S.doneDays[S.week + '-' + S.selectedWeekday] = 1;
   }
   setW(null);
   saveState();
   R();
 };
+/** @param {number} stamp */
 const saveHistory = stamp => {
   const dt = dayKey(new Date);
   const done = doneSets();
@@ -77,7 +82,7 @@ const saveHistory = stamp => {
 A.finishAsk = () => confirmDialog('¿Guardar el entreno?', 'Se registrarán las series completadas en tu historial.', 'finishSave', 'Guardar y salir');
 A.discardAsk = () => confirmDialog('¿Salir sin guardar?', 'Se perderán las series de este entreno.', 'discardWorkout', 'Salir y descartar');
 /** La mejor marca del ejercicio `n` por 1RM estimado, entre la guardada y su historial (core/calc: bestLift); null si no tiene
-    o si se mide en tiempo o distancia (ahí no hay 1RM que estimar). */
+    o si se mide en tiempo o distancia (ahí no hay 1RM que estimar). @param {string} n */
 export const bestOf = n => measuredInReps(n) ? bestLift((S.records || {})[n], (S.exerciseHistory || {})[n]) : null;
 /* la mejor marca de cada ejercicio (por 1RM estimado), si alguna serie de hoy la supera: las series que cuentan son las de
    core/calc (liftScore) */
@@ -101,14 +106,16 @@ const saveRecords = () => {
     logError('guardar récords', x);
   }
 };
+/** @type {any} */
 export let lastSummary = null;
-/** Cambia `lastSummary` desde otros módulos (un módulo no puede asignar una variable importada). */
+/** Cambia `lastSummary` desde otros módulos (un módulo no puede asignar una variable importada). @param {any} v */
 export const setLastSummary = v => {
   lastSummary = v;
 };
 /* lo que enseña el resumen del entreno: cada ejercicio con sus series hechas (filas del historial) y los entrenos anteriores
    de este día */
 const workoutSnapshot = () => {
+  /** @type {any} */
   let sn = null;
   try {
     if (W) {
