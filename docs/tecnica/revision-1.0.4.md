@@ -339,3 +339,75 @@ El 28 de noviembre, hacia las 23:54, el propietario exigió App Check en Cloud F
 mirar en la consola las métricas de los siete días anteriores: 732 de 733 peticiones verificadas en Firestore y 11 de 13 en
 Authentication, ninguna de clientes desactualizados ([Activar App Check](backend.md#activar-app-check)). La app no cambia:
 desde la 1.0.3 envía su token en cada petición.
+
+## Revisión técnica del 29 de noviembre
+
+A petición del propietario («revisa el código en busca de fallos y corrígelos, y optimiza la app a nivel interno y técnico»),
+en la rama `revision-tecnica`, que sale de `main` con la 1.0.4.2 publicada. Cada arreglo lleva su prueba, y cada prueba falla
+con el código de antes. Sin publicar: la rama espera al visto bueno del propietario.
+
+### Qué se miró
+
+- Los relojes (el del entreno, el descanso, el WOD y la pantalla encendida), el sonido, las fechas y las semanas, el service
+  worker con los archivos que se cargan al usarlos, el borrado de la cuenta y las listas de Firestore por páginas: sin fallos,
+  salvo el reloj de la cabecera (abajo).
+- Lo que lee datos guardados (cada `JSON.parse`): todo, con su `try` o con un valor por defecto.
+- Los escuchadores de eventos y los intervalos: se apuntan una vez, al cargar su módulo, o se quitan al cerrar lo que los abre
+  (la burbuja de ayuda); ninguno se acumula al pintar.
+- Las unidades: un peso escrito en libras se lee igual (se guarda en kg con dos decimales, y la ida y vuelta no cambia la
+  décima de libra).
+- Las directrices de la app: ni datos personales en el código ni emojis en la interfaz (solo los signos ✓, ✕ y ☾ de siempre).
+- El nivel estricto de tipos, ahora también en toda la nube, en la reparación del estado y en el entreno: 29 módulos
+  ([tipos.md](tipos.md)). Al pasar cada módulo salen los sitios donde algo puede faltar; de ahí, los arreglos 4 y 5.
+
+### Lo encontrado y corregido
+
+1. **Entreno rápido**: lo elegido que llega a medias (un grupo repetido o un reparto que no va por escalones, de otro
+   dispositivo o escrito a medias) se tomaba tal cual. Ahora cada grupo va una vez y, si el reparto no vale, se reparte por
+   igual (`routines/fast`, `fastPrefs`; `tests/fast.py`).
+2. **El descanso, en dos relojes**: la cuenta atrás de la tarjeta iba cinco veces por segundo y la del botón «Descanso» de la
+   cabecera, cuatro, en otro reloj que despertaba la app aunque no hubiera entreno; a ratos se veían con un segundo de
+   diferencia. Ahora van en el mismo paso (`core/boot`; `tests/session.py`).
+3. **App Check**: si Google rechaza la entrada por App Check (exigido desde el 28 de noviembre), la app daba un error genérico;
+   ahora dice qué pasa y qué mirar (`APP_CHECK`, en `cloud/net` y `cloud/auth`, en español y en inglés). El Firebase falso de
+   las pruebas puede exigirlo como el de verdad (`tests/fakefb.py`), y `tests/cloud.py` lo prueba.
+4. **Reanudar un entreno guardado sin su semana** (de otra versión, o escrito a medias) dejaba la semana sin valor, y la app
+   fallaba al pintar el día. Ahora sigue en la semana de ahora, y un día de la semana que no sea un entero de 0 a 6 sale del
+   día del plan (`workout/resume`; `tests/training.py`).
+5. **Un toque que llega sin entreno** (el botón de una pantalla que se quedó atrás, o el cambio de una casilla al salir de
+   ella): pausa, siguiente y anterior, marcar una serie, plegar, RPE, ± serie, el descanso y las casillas de repeticiones y peso
+   fallaban a medias. Ahora no hacen nada (`workout/session`, `workout/order` y `workout/progression`; `tests/session.py`).
+6. **Dos módulos que las herramientas no veían**: `routines/fastplan` y `data/ondemand` solo los importa un módulo que se carga
+   al usarlo, y el formateador, la comprobación del inglés y el mapa de módulos solo miraban los de `main.js` y `core/lazy`
+   (el mapa decía 152 módulos; son 154). Ahora `tools/modules.js` los sigue, como `build.py`.
+
+### Optimización
+
+- **Administración se carga al abrirla** (`account/admin` y `account/reports`, en `core/lazy`): solo la abre la cuenta con rol de
+  admin. Al arrancar, 535 KB de código, frente a 542 en la 1.0.4.2. En el paquete, comprobado: no se pide al arrancar y, al
+  abrirla, se descarga y se pinta.
+- Un reloj menos, el de la cabecera (arriba).
+- Lo demás que va al arrancar y se usa poco (la visita guiada y la bienvenida, las novedades, «Crear programa», la copia de
+  seguridad) lo importan módulos que arrancan, o lo llaman las pruebas al momento: llevarlo aparte pide cambiar quién lo llama,
+  y no compensa el riesgo por menos de 40 KB.
+
+### Comprobado
+
+- La batería entera (`tests/run.sh`, 29 min), en verde.
+- Cada prueba nueva, con el código de antes: falla (la semana sin valor al reanudar; los once toques sin entreno, cada uno con
+  su error), y con el de ahora pasa.
+- Un paseo al azar diferencial (`tests/walk.py`, 120 pasos, semilla 11), la 1.0.4.2 publicada frente a la revisión: los mismos
+  datos guardados en cada paso, sin errores, y el mismo HTML salvo en cuatro pasos, en la cuenta atrás de la cabecera (un
+  segundo: el arreglo 2).
+- En el paquete (`dist/app`): Administración no se pide al arrancar y, al abrirla, se descarga y se pinta; `tests/deploy.py`
+  lo mira también para el temporizador WOD, los entrenos a la carta y el entreno rápido.
+- `tests/perf.py`, la 1.0.4.2 publicada frente a la revisión: igual en todo ([lo medido](rendimiento.md#medido-en-la-revisión-técnica-del-29-11-2026)).
+
+### Pendiente: cómo publicarla
+
+Lo decide el propietario. Los arreglos 1 a 5 los puede notar quien use la app (el 2, cualquiera que descanse entre series; los
+demás, solo en casos raros), y nada cambia de cómo se usa. Dos maneras:
+
+- Como la **1.0.4.3**, una revisión de la 1.0.4, con su tarjeta de actualización («Corrección de errores») encima de las de la
+  1.0.4.2. Es lo que suponen hoy las pruebas nuevas, que la nombran.
+- **Sin cambiar de versión**, como después de la 1.0.4.1: llega sola, sin aviso, y `CHANGELOG.md` lo apunta en **Interno**.
