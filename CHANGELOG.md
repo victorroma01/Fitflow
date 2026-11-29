@@ -44,8 +44,11 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
 
 ### Interno
 - Versión de pruebas temporal en `/pruebas/` de la web, con el diagnóstico de la integración entre Firebase Authentication y
-  Supabase (la biblioteca de alimentos), solo para la cuenta de admin: seis llamadas a la API con el token de la sesión. La app
-  publicada no lo lleva ni cambia; qué es y cómo quitarla, en [pruebas/README.md](pruebas/README.md).
+  Supabase (la biblioteca de alimentos): en cada ronda, seis llamadas a la API con el token de la sesión y una sin él, con los
+  tiempos en frío y en caliente, la renovación del token, rondas que siguen ahí al volver a entrar y un informe sin datos
+  personales. Primero solo para la cuenta de admin; desde el 29-11-2026, para cualquier cuenta con la sesión iniciada, sin
+  darle permisos de admin. La app publicada no lo lleva ni cambia; qué es y cómo quitarla, en
+  [pruebas/README.md](pruebas/README.md).
 - Publicada después sin cambiar de versión ni avisar, a petición del propietario, la revisión técnica del 29-11-2026 (#93): el
   entreno rápido reparte por igual lo elegido que llega a medias; las dos cuentas atrás del descanso, la de la tarjeta y la de la
   cabecera, van en un solo reloj; si App Check rechaza la entrada, la app dice por qué; reanudar un entreno guardado sin su
