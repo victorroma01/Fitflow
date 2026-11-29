@@ -121,19 +121,24 @@ class Supabase:
 
 
 class Google:
-    """Firebase de prueba: la renovación del token (securetoken.googleapis.com) da `next` (token y refresh token) y guarda lo que
-    se le pidió; lo demás de googleapis.com (la sincronización, App Check), sin conexión."""
+    """Firebase de prueba: la renovación del token (securetoken.googleapis.com), como la de verdad, da un token nuevo (con la
+    misma hora de entrada, `auth`) y otro refresh token, pero solo a los refresh tokens de `valid`; guarda lo que se le pidió y
+    los tokens que ha dado. Lo demás de googleapis.com (la sincronización, App Check), sin conexión. La app también renueva el
+    token por su cuenta, al empezar a sincronizar tras abrirse (cloud/sync): esa renovación puede llegar aquí."""
 
     def __init__(self):
-        self.refreshes, self.next = [], None
+        self.refreshes, self.issued, self.valid, self.auth = [], [], set(), None
 
     def __call__(self, route):
         r = route.request
         if r.method == 'OPTIONS':
             return route.fulfill(status=204, headers={'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': 'POST, GET, OPTIONS'})
-        if '//securetoken.googleapis.com/v1/token' in r.url and r.method == 'POST' and self.next:
-            self.refreshes.append(parse_qs(r.post_data or ''))
-            tok, rt = self.next
+        q = parse_qs(r.post_data or '') if r.method == 'POST' else {}
+        if '//securetoken.googleapis.com/v1/token' in r.url and (q.get('refresh_token') or [''])[0] in self.valid:
+            self.refreshes.append(q)
+            tok, rt = token('renovado%d' % len(self.issued), auth=self.auth), 'rt-secreto-r%d' % len(self.issued)
+            self.issued.append(tok)
+            self.valid.add(rt)
             return route.fulfill(status=200, headers={'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json'},
                                  body=json.dumps({'id_token': tok, 'refresh_token': rt, 'expires_in': '3600', 'token_type': 'Bearer', 'user_id': UID}))
         return route.abort()
@@ -250,12 +255,12 @@ def main(path):
 
         print('Renovar el token')
         # Firebase, al renovar, deja la hora en que se entró (auth_time)
-        renewed = token('renovado', auth=auth0)
-        goog.next = (renewed, 'rt-secreto-2')
+        goog.auth, goog.valid = auth0, {'rt-secreto-1'}
         check('ronda 8: termina', act('supaRenew', 8, 60000), summary())
-        check('pide a Firebase un token nuevo con el refresh token de la sesión', len(goog.refreshes) == 1 and goog.refreshes[0].get('grant_type') == ['refresh_token']
-              and goog.refreshes[0].get('refresh_token') == ['rt-secreto-1'], str(len(goog.refreshes)))
-        check('y la ronda va con él', [c['h']['authorization'] for c in supa.calls[49:]] == ['Bearer ' + renewed] * 6 + [None])
+        check('pide a Firebase un token nuevo con el refresh token de la sesión', goog.refreshes and all(q.get('grant_type') == ['refresh_token'] for q in goog.refreshes)
+              and goog.refreshes[0].get('refresh_token') == ['rt-secreto-1'], str([q.get('refresh_token') for q in goog.refreshes]))
+        used = [c['h']['authorization'] for c in supa.calls[49:]]
+        check('y la ronda va con el token nuevo', len(used) == 7 and used[6] is None and len(set(used[:6])) == 1 and used[0][7:] in goog.issued, str(len(goog.issued)))
         rs = rows()
         check('la ronda lo dice: misma sesión, token renovado a petición, de hace menos de 1 min', len(rs) == 8 and 'cuenta normal · sesión 1 · en caliente (tras ' in rs[7]
               and 'token renovado a petición · token de hace menos de 1 min · 7 de 7' in rs[7], rs[-1:])

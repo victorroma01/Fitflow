@@ -64,8 +64,9 @@ const load = () => {
 };
 /** Las rondas hechas: n, at (cuándo empezó), acct ('admin' o 'normal'), role, auth e iat (las horas de la sesión y del token,
     en segundos), age (minutos que tenía el token), ses y newSes (la sesión: cambia al volver a entrar o con otra cuenta), cold e
-    idle (si es en frío y cuánto llevaba sin llamadas), renew y fresh (si se renovó el token y si salió uno nuevo) y res (lo que
-    dio cada prueba). Nada del token ni de la cuenta. */
+    idle (si es en frío y cuánto llevaba sin llamadas), renew (si se renovó el token: a petición, o lo hizo la app al empezar a
+    sincronizar tras abrirse o al quedarle menos de 5 minutos), fresh (si a petición salió otro) y res (lo que dio cada prueba).
+    Nada del token ni de la cuenta. */
 let rounds = load();
 const save = () => {
   try {
@@ -195,7 +196,7 @@ const acctOf = r => r.acct == 'admin' ? 'cuenta de admin' : 'cuenta normal';
 /** @param {any} r */
 const coldOf = r => r.cold ? r.idle == null ? 'en frío (primera de la página)' : 'en frío (tras ' + dur(r.idle) + ' sin llamadas)' : 'en caliente (tras ' + dur(r.idle) + ')';
 /** @param {any} r */
-const renewOf = r => r.renew == 'forzada' ? r.fresh ? ' · token renovado a petición' : ' · se pidió renovar el token y no cambió' : r.renew == 'automática' ? ' · token renovado por la app' : '';
+const renewOf = r => r.renew == 'forzada' ? r.fresh ? ' · token renovado a petición' : ' · token renovado a petición (Firebase dio el mismo)' : r.renew == 'automática' ? ' · token renovado por la app' : '';
 /** Una ronda, en una línea: su número, la hora, la cuenta, la sesión, si es en frío, el token y cuántas pasan. @param {any} r */
 const roundText = r => 'Ronda ' + r.n + ' · ' + clock(r.at) + ' · ' + acctOf(r) + ' · sesión ' + r.ses + (r.newSes ? ' (nueva)' : '') + ' · ' + coldOf(r) + renewOf(r) + (r.age == null ? '' : ' · token de hace ' + mins(r.age)) + ' · ' + passedOf(r) + ' de ' + TESTS.length;
 /** @param {any} x */
@@ -249,7 +250,7 @@ const checks = () => {
     ['Cuenta de admin', ad ? score(ad) : 'sin hacer'],
     ['Cuenta normal', no ? score(no) : 'sin hacer'],
     ['Sin sesión (prueba 7)', !x ? 'sin hacer' : (x.ok ? 'acceso denegado' : verdictOf(x)) + ', HTTP ' + (x.http || '—') + ' (ronda ' + last.n + ')'],
-    ['Renovación del token', !rn ? 'sin hacer' : (rn.renew != 'forzada' ? 'la hizo la app, token nuevo' : rn.fresh ? 'a petición, token nuevo' : 'a petición, pero el token no cambió') + '; ' + score(rn)],
+    ['Renovación del token', !rn ? 'sin hacer' : (rn.renew != 'forzada' ? 'la hizo la app, token nuevo' : rn.fresh ? 'a petición, token nuevo' : 'a petición, y Firebase dio el mismo token') + '; ' + score(rn)],
     ['Cerrar y volver a iniciar sesión', ns ? 'sesión nueva, ' + acctOf(ns) + '; ' + score(ns) : 'sin hacer'],
     ['En frío y en caliente', rounds.length ? cold + (cold == 1 ? ' ronda' : ' rondas') + ' en frío y ' + (rounds.length - cold) + ' en caliente' : 'sin hacer']
   ];
@@ -371,12 +372,11 @@ const round = async (force, k, of) => {
   err = '';
   repaint();
   let tok = '';
-  let before = 0;
+  /* el token de antes de renovarlo (solo en memoria, para ver si Firebase ha dado otro) */
+  let old = '';
   try {
-    if (force) {
-      const o = claimsOf(await idToken());
-      before = o ? o.iat : 0;
-    }
+    if (force)
+      old = await idToken();
     tok = await idToken(force);
   }
   catch (e) {
@@ -403,9 +403,10 @@ const round = async (force, k, of) => {
     cold: !pageRounds || now - lastEnd > COLD,
     idle: pageRounds ? now - lastEnd : null,
     renew: force ? 'forzada' : prev && !newSes && c && c.iat > prev.iat ? 'automática' : '',
-    fresh: force && !!c && c.iat > before,
+    fresh: force && tok !== old,
     res: busy.res
   };
+  old = '';
   for (let i = 0; i < TESTS.length; i++) {
     busy.at = i;
     repaint();

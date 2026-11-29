@@ -42,8 +42,8 @@ consultada el 29-11-2026).
   de cada prueba, la mediana en frío y en caliente. Cada ronda gasta 5 de las 60 llamadas por minuto que Supabase deja a cada
   cuenta (`stratafit_api.check_rate_limit`; la 6 se deniega antes de llegar a la función y la 7 no lleva cuenta): «Medir», 25.
 - **Sesión y token:** cada ronda apunta si es la cuenta de admin o una normal (por el claim `role`), la sesión (cambia si
-  cambia la hora en que se entró, `auth_time`: al volver a entrar, o con otra cuenta) y si el token se renovó (a petición, o
-  lo hizo la app al quedarle menos de 5 minutos: cambia su `iat`).
+  cambia la hora en que se entró, `auth_time`: al volver a entrar, o con otra cuenta) y si el token se renovó: a petición, o
+  lo hizo la app, que lo renueva al empezar a sincronizar tras abrirse y cuando le quedan menos de 5 minutos (cambia su `iat`).
 - **Dónde se guardan:** en `sessionStorage` de la pestaña (`ffpruebas-supabase`, como mucho 40 rondas). Siguen al recargar,
   al cerrar la sesión y al volver a entrar, y se van al cerrar la pestaña. No llevan el token, ni el uid, ni el usuario, ni el
   correo: de la cuenta, solo si es la de admin y las horas de su sesión y de su token.
