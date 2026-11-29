@@ -102,10 +102,11 @@ const watchSheet = () => {
     }).observe($('#sh'), { childList: true });
 };
 /* Los relojes del entreno en curso, siempre en marcha (sin entreno no hacen nada). Cinco veces por segundo: el tiempo de la
-   sesión (#tm) y la cuenta atrás del descanso (#rt), con sus pitidos en los tres últimos segundos y el aviso al acabar. Cuatro
-   veces por segundo: la cuenta atrás del botón «Descanso» de la cabecera (#rt2). Y cada 2,5 s, la pantalla encendida si así
-   se pidió (workout/wake). Solo cambian el texto que toca: la pantalla se vuelve a pintar (R) solo cuando el descanso se
-   acaba. */
+   sesión (#tm) y la cuenta atrás del descanso, en la tarjeta (#rt) y en el botón «Descanso» de la cabecera (#rt2), con sus
+   pitidos en los tres últimos segundos y el aviso al acabar (las dos cuentas, en el mismo paso: hasta la 1.0.4.2, la de la
+   cabecera iba en otro reloj, cuatro veces por segundo, que despertaba la app aunque no hubiera entreno). Y cada 2,5 s, la
+   pantalla encendida si así se pidió (workout/wake). Solo cambian el texto que toca: la pantalla se vuelve a pintar (R) solo
+   cuando el descanso se acaba. */
 const startClocks = () => {
   setInterval(() => {
     if (!W || W.pausedAt)
@@ -134,25 +135,13 @@ const startClocks = () => {
           W.lastBeep = l;
           beep(0);
         }
-        const r = $('#rt');
-        if (r) {
-          const tx = fmtMinSec(l);
-          if (r.textContent !== tx)
+        const tx = fmtMinSec(l);
+        for (const r of [$('#rt'), $('#rt2')])
+          if (r && r.textContent !== tx)
             r.textContent = tx;
-        }
       }
     }
   }, 200);
-  setInterval(() => {
-    if (!W || W.pausedAt || !W.restEndsAt)
-      return;
-    const r = $('#rt2');
-    if (r) {
-      const tx = fmtMinSec(Math.max(0, Math.ceil((W.restEndsAt - Date.now()) / 1000)));
-      if (r.textContent !== tx)
-        r.textContent = tx;
-    }
-  }, 250);
   setInterval(keepAwake, 2500);
 };
 /* lo que quedó a medias al cerrarse la app: el día de un workout propio puesto sobre el plan, un workout sin bloques y las
