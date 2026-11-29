@@ -34,10 +34,16 @@ const SHARE_MIN = 10;
 const fastPrefs = () => {
   const p = S.fastPrefs && typeof S.fastPrefs == 'object' ? S.fastPrefs : {};
   const m = Math.min(FAST_MAX, Math.max(FAST_MIN, Math.round((+p.m || 30) / FAST_STEP) * FAST_STEP));
-  const g = Array.isArray(p.g) ? p.g.filter(x => Array.isArray(x) && FAST_GROUPS.includes(x[0]) && +x[1] > 0).map(x => [x[0], +x[1]]) : [];
+  /* los grupos de la librería, cada uno una vez, con su parte */
+  const g = [];
+  for (const x of Array.isArray(p.g) ? p.g : [])
+    if (Array.isArray(x) && FAST_GROUPS.includes(x[0]) && +x[1] > 0 && !g.some(y => y[0] == x[0]))
+      g.push([x[0], +x[1]]);
   const o = { m, g, l: p.l == 'home' ? 'home' : 'gym', t: p.t == 'bw' ? 'bw' : 'db' };
+  /* el reparto como lo dejan las preguntas (de 5 en 5, cada uno al menos SHARE_MIN, el 100 % entre todos y los grupos que
+     caben); si no (lo guardado otra vez o en otro móvil, a medias), por igual */
   const sum = g.reduce((s, x) => s + x[1], 0);
-  if (sum != 100 || g.length > maxGroups(m))
+  if (sum != 100 || g.length > maxGroups(m) || g.length > 1 && g.some(x => x[1] % FAST_STEP || x[1] < SHARE_MIN))
     o.g = evenSplit(g.slice(0, maxGroups(m)).map(x => x[0]));
   return o;
 };

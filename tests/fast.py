@@ -106,6 +106,17 @@ def main(path):
             click('#sh [data-a=fastShare][data-i="0"][data-v="5"]', 150)
         check('de vuelta al gimnasio, todos se pueden elegir', not any(g[2] for g in groups()) and shares()[0].startswith('Hombros − 70 %'), str(shares()))
 
+        # lo guardado a medias (otra vez o en otro móvil): un grupo repetido, o partes que las preguntas no dan
+        ev("sheet();S.fastPrefs={m:35,g:[['Hombros',50],['Hombros',50]],l:'gym',t:'db'};A.openFast()")
+        run(600)
+        check('lo guardado con un grupo repetido: el grupo, una vez, con el 100 %', [g[0] for g in groups() if g[1]] == ['Hombros'] and not shares(), str([groups(), shares()]))
+        ev("sheet();S.fastPrefs={m:35,g:[['Hombros',95],['Bíceps',5]],l:'gym',t:'db'};A.openFast()")
+        run(600)
+        check('y con partes que las preguntas no dan (un 5 %): por igual', shares() == ['Hombros − 50 % + 15 min', 'Bíceps − 50 % + 15 min'], str(shares()))
+        # (como lo dejaron las preguntas de arriba: en el gimnasio, y el material de casa, peso corporal)
+        ev("sheet();S.fastPrefs={m:35,g:[['Hombros',70],['Bíceps',15],['Tríceps',15]],l:'gym',t:'bw'};A.openFast()")
+        run(600)
+
         print('La propuesta')
         click('#sh [data-a=fastShow]', 700)
         page_t = text('#sh')
