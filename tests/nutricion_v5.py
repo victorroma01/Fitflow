@@ -1,8 +1,8 @@
 """Versión de pruebas: Nutrición V5 (src/js/nutrition/v5/README.md), con un Supabase de prueba (page.route) que contesta como la API
 v1 de la Librería y guarda lo que le llega, y la renovación del token de Firebase también de prueba.
 - El botón + (44 px, centrado encima de la barra, solo en Nutrición) y su menú: las tres acciones en abanico, la X roja girada
-  −45°, y cerrarlo con la X, tocando fuera, con Escape y sin animación si se reducen; las comidas sin «Añadir», «Guardar plato»
-  ni «Scan» (sí «Buscar»).
+  −45°, y cerrarlo con la X, tocando fuera, con Escape y sin animación si se reducen; las comidas, sin botones («Añadir»,
+  «Guardar plato» y «Scan» pasan al +; «Buscar» se quita).
 - La hoja: 85 % de alto, cuatro pestañas en orden (Alimentos la primera), «Añadir a» con las comidas del usuario y la que se
   propone (la primera vacía; la de lo último añadido si fue hace poco).
 - Alimentos, con lo de siempre: un habitual con un toque, la lista y la ficha de un alimento con sus gramos (en esta hoja), y lo
@@ -190,8 +190,8 @@ def main(path, prod):
         fab = ev("(b=>{const r=b.getBoundingClientRect(),n=document.querySelector('nav').getBoundingClientRect();return {w:r.width,h:r.height,cx:r.left+r.width/2,gap:n.top-r.bottom,vw:innerWidth,hidden:b.hidden,label:b.getAttribute('aria-label')}})(document.getElementById('n5fab'))")
         check('en Nutrición: 44 × 44 px, centrado, encima de la barra de pestañas y con nombre',
               not fab['hidden'] and fab['w'] == 44 and fab['h'] == 44 and abs(fab['cx'] - fab['vw'] / 2) <= 1 and 4 <= fab['gap'] <= 30 and fab['label'], str(fab))
-        check('cada comida: solo «Buscar» (Añadir, Guardar plato y Scan pasan al +)',
-              ev("[...document.querySelectorAll('.meal-actions')].every(m=>[...m.querySelectorAll('button')].map(b=>b.dataset.a).join()=='openFoodSearch')"))
+        check('las comidas, sin botones: Añadir, Guardar plato y Scan pasan al +, y «Buscar» se quita',
+              ev("document.querySelectorAll('#app .card').length") > 3 and not ev("document.querySelector('#app .meal-actions, #app [data-a=openFoodSearch], #app [data-a=openAddFood], #app [data-a=openMealScanner], #app [data-a=saveDishAsk]')"))
         ev("document.getElementById('n5fab').click()")
         pg.wait_for_timeout(650)
         menu = ev("""(()=>{const f=document.getElementById('n5fab').getBoundingClientRect(),c=[f.left+f.width/2,f.top+f.height/2];

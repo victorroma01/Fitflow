@@ -14,9 +14,9 @@ esa versión. La app publicada no lleva nada de esto: solo unos enganches vacío
   y 120 ms de retraso; el color, 280 ms. Se cierra con la X, tocando fuera, al elegir una acción, con «atrás» y con Escape; sin
   animaciones si el usuario las ha quitado (Ajustes) o lo pide su sistema. El menú abierto va en la capa de los avisos (`#dg`):
   así «atrás» lo cierra, el foco entra en él y vuelve al botón al cerrarse.
-- **Las comidas** pierden «Añadir», «Guardar plato» y «Scan», que pasan al menú +. Se queda «Buscar» (la búsqueda en internet
-  de siempre), como pide la especificación del diseño («eliminar únicamente» esos tres). Lo anotado se edita y se quita como
-  siempre.
+- **Las comidas** se quedan sin botones: «Añadir», «Guardar plato» y «Scan» pasan al menú +, y «Buscar» (la búsqueda en
+  internet de siempre) se quita, como pidió el propietario el 29-11-2026. Esa búsqueda sigue en la Librería («¿No está?») y en
+  Alimentos, cuando lo buscado no está en la lista. Lo anotado se edita y se quita como siempre.
 - **La hoja «Añadir alimento»** (`sheet.js`): la hoja inferior de siempre (con su fondo, que aquí desenfoca lo de detrás, su
   cierre, «atrás» y deslizar hacia abajo), al 85 % del alto, con la cabecera fija y el contenido que se desplaza. Arriba,
   **«Añadir a»** (las comidas del usuario, según sus objetivos, y el día si no es hoy) y las cuatro pestañas en el orden del
@@ -62,7 +62,8 @@ adaptado al tema claro) y `src/img/nutrition/*.webp` (los 16 iconos del paquete,
 
 Solo enganches vacíos, que la versión de pruebas rellena, y lo que necesitan las herramientas para ver estos módulos:
 
-- `nutrition/home`: `NUTRI_HOOKS` (`itemRow`, `afterTotals`, `mealButtons`). Vacío, se pinta lo de siempre.
+- `nutrition/home`: `NUTRI_HOOKS` (`itemRow`, `afterTotals`, `mealButtons`). Vacío, se pinta lo de siempre (con los cuatro
+  botones de cada comida).
 - `nutrition/add`: `ADD_HOOKS.pick` (al elegir un alimento de la lista, su ficha va en la hoja V5) y `groupNames` exportado.
 - `extras/foods-online`: `scanCamera` (abre la cámara en una hoja que ya tiene el vídeo y da el código leído a quien lo pide) y
   `stopScan` exportado. El escáner de siempre funciona igual.
