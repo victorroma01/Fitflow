@@ -464,9 +464,9 @@ body.n5-fab-on #app {
   min-width:0;
   display:flex;
   align-items:center;
-  gap:7px;
+  gap:6px;
   min-height:65px;
-  padding:7px 8px;
+  padding:7px;
   text-align:left;
   border-radius:15px;
   background:linear-gradient(145deg,#222227,#151518);
@@ -499,7 +499,7 @@ body.n5-fab-on #app {
   min-width:0;
   font-size:11px;
   line-height:1.2;
-  overflow-wrap:normal;
+  overflow-wrap:break-word;
   hyphens:auto;
 }
 .n5-cat svg {
@@ -731,17 +731,28 @@ body.n5-fab-on #app {
   font-size:12px;
   line-height:1.4;
 }
-/* — pantallas estrechas — */
+/* — pantallas estrechas: las tarjetas dejan más sitio al nombre, que no se corta (con la letra más ancha, «Vegetables» cabe) — */
+@media(max-width:400px) {
+  .n5-cat img {
+    width:42px;
+    height:38px;
+  }
+}
 @media(max-width:350px) {
   .n5-cat {
-    gap:5px;
-    padding:6px;
+    gap:4px;
+    padding:6px 5px;
   }
   .n5-cat img {
-    width:40px;
+    width:34px;
+    height:32px;
   }
   .n5-cat b {
     font-size:10px;
+  }
+  .n5-cat svg {
+    width:11px;
+    height:11px;
   }
   .n5-tabs button {
     font-size:11px;

@@ -32,6 +32,7 @@ UID = 'uid-nutri5'
 CARDS = ['carne-aves', 'pescado-marisco', 'huevos-lacteos', 'frutas', 'verduras-hortalizas', 'cereales-derivados', 'legumbres', 'frutos-secos-semillas',
          'panaderia-reposteria', 'aceites-grasas', 'bebidas', 'platos-preparados', 'salsas-condimentos', 'dulces-snacks', 'nutricion-deportiva', 'otros-alimentos']
 passes, fails = [], []
+NET_NOISE = re.compile(r'Failed to load resource|Cross-Origin Request Blocked|NetworkError when attempting to fetch|CORS request did not succeed')
 
 
 def rd(n):
@@ -153,7 +154,9 @@ def page(b, path, lib, errs, width=390, lang='es', theme=''):
     c.route(re.compile(r'^https://www\.(google|gstatic)\.com/'), lambda r: r.abort())
     pg = c.new_page()
     pg.on('pageerror', lambda e: errs.append(str(e)[:300]))
-    pg.on('console', lambda m: errs.append('consola: ' + m.text[:300]) if m.type == 'error' and 'Failed to load resource' not in m.text else None)
+    # en la consola, los errores de la app; no los de las peticiones que la prueba corta (Firebase, App Check), que cada motor
+    # cuenta a su manera (Chromium: «Failed to load resource»; Firefox: «Cross-Origin Request Blocked»)
+    pg.on('console', lambda m: errs.append('consola: ' + m.text[:300]) if m.type == 'error' and not NET_NOISE.search(m.text) else None)
     pg.goto(app_url(path))
     until(pg, 'window.__ffok')
     pg.wait_for_timeout(300)
@@ -513,8 +516,8 @@ def main(path, prod):
         check('sin errores de página ni de la CSP', not errs and not ev("window.__csp||0"), str(errs[:5]) + str(ev("window.__csp||0")))
         pg.context.close()
 
-        print('En inglés, a 320 y a 820 px')
-        for width, lang in ((320, 'en'), (820, 'es')):
+        print('En inglés, a 320 y a 360 px, y a 820 px')
+        for width, lang in ((320, 'en'), (360, 'en'), (820, 'es')):
             lib = Library()
             pg = page(b, path, lib, errs, width=width, lang=lang)
             ev = pg.evaluate
