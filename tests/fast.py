@@ -98,6 +98,15 @@ def main(path):
         click('#sh [data-a=fastPlace][data-v=bw]')
         off = [g[0] for g in groups() if g[2]]
         check('en casa con peso corporal no hay hombros, bíceps ni antebrazos: se apagan, se quitan y se dice', off == ['Hombros', 'Bíceps', 'Antebrazos'] and [g[0] for g in groups() if g[1]] == ['Tríceps'] and 'Solo con peso corporal no hay ejercicios de Hombros, Bíceps y Antebrazos.' in text('#sh'), str(groups()))
+        # y cada vez: de vuelta al gimnasio con tres grupos, a casa con mancuernas y a peso corporal, que los quita. (En Firefox, leído
+        # justo después del cambio, el texto salía sin la frase, que aún no estaba colocada: tests/browser.py, GECKO_TEXT_JS)
+        seen = []
+        for _ in range(6):
+            for sel in ('[data-a=fastPlace][data-v=gym]', '[data-a=fastPlace][data-v=home]', '[data-a=fastPlace][data-v=db]',
+                        '[data-a=fastGroup][data-v="Hombros"]', '[data-a=fastGroup][data-v="Bíceps"]', '[data-a=fastPlace][data-v=bw]'):
+                click('#sh ' + sel, 40)
+            seen.append([g[0] for g in groups() if g[1]] == ['Tríceps'] and 'Solo con peso corporal no hay ejercicios de Hombros, Bíceps y Antebrazos.' in text('#sh'))
+        check('y cada vez que se vuelve a peso corporal, lo mismo', all(seen), str(seen))
         click('#sh [data-a=fastPlace][data-v=gym]')
         click('#sh [data-a=fastGroup][data-v="Tríceps"]')
         for g in ('Hombros', 'Bíceps', 'Tríceps'):

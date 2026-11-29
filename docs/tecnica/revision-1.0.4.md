@@ -412,3 +412,16 @@ use la app (el 2, cualquiera que descanse entre series; los demás, solo en caso
 sigue diciendo 1.0.4.2 y su nota no cambia (lo apunta **Interno** en `CHANGELOG.md`). Llega sola: el service worker ve que el
 documento ha cambiado, `version.json` dice la misma versión, así que no sale el aviso, y la app abre con lo nuevo la siguiente
 vez. La etiqueta `v1.0.4.2` ya existe, así que GitHub no hace otra.
+
+### Después: la prueba de Firefox
+
+Al publicarla, la prueba informativa de Firefox falló en `main` (y una vez en #93, que al repetirla pasó): en el entreno rápido,
+al elegir «En casa» y «Peso corporal», los grupos sin ejercicios se apagaban, pero la prueba no encontraba la frase que lo dice.
+Con el mismo código había pasado otras veces; en Chrome y en Safari, siempre. Se investigó en una rama aparte, con la
+comprobación tomando todo de una vez y repitiendo el cambio 72 veces en Firefox: la frase está en la página y se ve (dos
+líneas, visible), y una segunda lectura del texto la trae; la primera, justo después del cambio, da el texto sin lo recién
+añadido (Gecko aún no lo ha colocado): 69 de 72. Leyendo con la página ya colocada (`offsetHeight` antes), 0 de 48, en la
+misma ejecución.
+
+No es un fallo de la app: lo que se ve está bien, y la app no lee `innerText`. El arreglo va en cómo leen el texto las pruebas
+en Firefox (`tests/browser.py`, `GECKO_TEXT_JS`), y `tests/fast.py` lo repite ahora seis veces seguidas.

@@ -86,10 +86,12 @@ def _settled(nav):
 
 # Firefox (Gecko) da '' al leer innerText de #sh, la capa de las hojas y páginas: mide 0 de alto y su contenido va con posición
 # fija. Las páginas de dentro (.sheet) sí lo dan. Como las pruebas leen «lo que se ve en la hoja» con #sh, en Firefox se lee de sus
-# hijos. La app no usa innerText: es solo cómo miran las pruebas.
+# hijos. Y, leído justo después de cambiar la página, Gecko da el texto sin lo que se acaba de añadir, que aún no ha colocado (en
+# el entreno rápido, sin la frase que sale al elegir «Peso corporal», ni lo de debajo): por eso antes se pide su alto
+# (offsetHeight), que lo coloca, como lo ve quien usa la app. La app no usa innerText: es solo cómo miran las pruebas.
 GECKO_TEXT_JS = """(() => { const d = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'innerText');
   Object.defineProperty(HTMLElement.prototype, 'innerText', { configurable: true, set(v) { d.set.call(this, v); },
-    get() { const t = d.get.call(this); return t || this.id != 'sh' ? t : [...this.children].map(c => d.get.call(c)).filter(Boolean).join('\\n'); } }); })()"""
+    get() { void this.offsetHeight; const t = d.get.call(this); return t || this.id != 'sh' ? t : [...this.children].map(c => d.get.call(c)).filter(Boolean).join('\\n'); } }); })()"""
 
 
 # reCAPTCHA Enterprise en las pruebas. Con App Check configurado (cloud/config), la app carga reCAPTCHA de Google antes de hablar
