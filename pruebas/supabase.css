@@ -98,3 +98,40 @@
   margin:10px 2px 0;
   font-weight:700;
 }
+.supa-h {
+  font-size:15px;
+  margin:20px 2px 8px;
+}
+.supa-times {
+  width:100%;
+  border-collapse:collapse;
+  font-size:13px;
+  font-variant-numeric:tabular-nums;
+}
+.supa-times th,.supa-times td {
+  padding:3px 0 3px 8px;
+  text-align:right;
+  white-space:nowrap;
+}
+.supa-times th:first-child,.supa-times td:first-child {
+  padding-left:0;
+  text-align:left;
+}
+.supa-times th {
+  color:var(--mu);
+  font-weight:600;
+}
+.supa-report summary {
+  cursor:pointer;
+  font-size:13px;
+  color:var(--mu);
+}
+.supa-report pre {
+  margin:8px 0 0;
+  font-size:11px;
+  line-height:1.45;
+  white-space:pre-wrap;
+  word-break:break-word;
+  -webkit-user-select:text;
+  user-select:text;
+}
