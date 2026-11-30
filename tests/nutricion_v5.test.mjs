@@ -1,7 +1,9 @@
 // Pruebas de lo puro de la Librería de Nutrición V5 (src/js/nutrition/v5/catalog.js), sin navegador:
 //   node --test tests/nutricion_v5.test.mjs
-// Los casos de la especificación del paso 9 (§7.3): conversión de unidades, null frente a 0, la referencia por 100 g o 100 ml que
-// tiene que confirmar el usuario, alias, hold y review; y que las respuestas de la API que no cuadran se rechazan.
+// Los casos de la especificación del paso 9 (§7.3) y de su anexo 9A.8–9A.12: conversión de unidades, null frente a 0, la
+// referencia por 100 g o 100 ml que tiene que confirmar el usuario (y su huella), alias, hold y review; las filas de la API v2
+// (kcal, Nutri-Score, categoría, códigos de 1 a 64 cifras tal cual), el cursor de la navegación, la ficha de get_food_v1 y los
+// indicios de la fuente, que no eligen nada; y que las respuestas que no cuadran se rechazan.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, mkdtempSync, writeFileSync } from 'node:fs';
@@ -23,6 +25,16 @@ const food = (o = {}) => {
   return Object.assign(f, o);
 };
 const lookup = (o = {}, status = 'pass') => K.parseLookup({ status, food: food({ quality_status: status, ...o }), auto_registration_allowed: false });
+// una ficha como la de get_food_v1 (sin scanned_code ni scanned_basis_hint, con category_id)
+const got = (code, o = {}, status = 'pass') => {
+  const f = food({ code, quality_status: status, category_id: 2, ...o });
+  delete f.scanned_code;
+  delete f.scanned_in_spain;
+  delete f.scanned_basis_hint;
+  return K.parseGet({ status, canonical_code: code, lookup_mode: 'internal_id', food: f, auto_registration_allowed: false }, code);
+};
+// una confirmación que vale para esa ficha (la de la v2: con su huella)
+const conf = (f, u = 'g') => K.confirmation(u, true, f.fp, 1);
 
 test('kcal_x10 2450 → 245 kcal; protein_x100 1234 → 12,34 g', () => {
   const n = K.nutrients(lookup({ kcal_x10: 2450, protein_x100: 1234 }).food);
@@ -53,7 +65,9 @@ test('null es «sin dato» y un 0 explícito vale 0 (nunca Number(null))', () =>
 });
 test('150 g de un alimento por 100 g confirmado: por 1,5, sin redondear', () => {
   const f = lookup({ kcal_x10: 2453, carbs_x100: 1234 }).food;
-  assert.equal(K.registerBlock(f, 'g', false), '');
+  // con la referencia sin confirmar por el servidor, hay que comprobar la etiqueta (la primera vez y cada vez que no se recuerde)
+  assert.equal(K.registerBlock(f, 'g', false), 'check');
+  assert.equal(K.registerBlock(f, 'g', true), '');
   const n = K.nutrients(f);
   near(K.perAmount(n.kcal, 150), 367.95);
   near(K.perAmount(n.carbs, 150), 18.51);
@@ -61,24 +75,54 @@ test('150 g de un alimento por 100 g confirmado: por 1,5, sin redondear', () => 
 test('referencia sin confirmar (basis 0): no se puede anotar', () => {
   const f = lookup().food;
   assert.equal(f.basis, 0);
-  assert.equal(K.unitFor(f, null), '');
+  assert.equal(K.confirmedFor(f, null).u, '');
   assert.equal(K.registerBlock(f, '', true), 'unit');
   // el indicio de la fuente no elige la unidad
-  assert.equal(K.unitFor(f, undefined), '');
+  assert.equal(K.confirmedFor(f, undefined).u, '');
 });
 test('g y ml no se mezclan: la unidad que no es la del servidor se bloquea', () => {
   const f = lookup({ basis: 2 }).food;
-  assert.equal(K.unitFor(f, K.confirmation('g', true, 1)), 'ml');
+  assert.equal(K.confirmedFor(f, conf(f, 'g')).u, 'ml');
   assert.equal(K.registerBlock(f, 'g', false), 'mismatch');
   assert.equal(K.registerBlock(f, 'ml', false), '');
 });
-test('la confirmación es de ese código y de esta versión de los datos: un alias no hereda la del canónico', () => {
-  const confs = { '08410090051363': K.confirmation('g', true, 1) };
-  const alias = K.parseLookup({ status: 'pass', food: food({ scanned_code: '00000000050968', code: '02350965003997' }), auto_registration_allowed: false }).food;
-  assert.equal(K.unitFor(alias, confs[alias.scanned]), '');
+test('la confirmación es de ese código, de esta versión de los datos y de su huella: un alias no hereda la del canónico', () => {
   const canon = lookup().food;
-  assert.equal(K.unitFor(canon, confs[canon.scanned]), 'g');
-  assert.equal(K.unitFor(canon, { ...confs[canon.scanned], rv: 'otra' }), '');
+  const confs = { '08410090051363': conf(canon) };
+  const alias = K.parseLookup({ status: 'pass', food: food({ scanned_code: '00000000050968', code: '02350965003997' }), auto_registration_allowed: false }).food;
+  assert.equal(K.confirmedFor(alias, confs[alias.scanned]).u, '');
+  assert.equal(K.confirmedFor(canon, confs[canon.scanned]).u, 'g');
+  assert.equal(K.confirmedFor(canon, { ...confs[canon.scanned], rv: 'otra' }).u, '');
+  // sin comprobar la etiqueta, o de antes de la v2 (sin huella), no vale
+  assert.equal(K.confirmedFor(canon, { ...confs[canon.scanned], ok: 0 }).u, '');
+  const { fp, ...old } = confs[canon.scanned];
+  assert.equal(K.confirmedFor(canon, old).u, '');
+});
+test('la huella: cambia con los valores, la calidad, la referencia o un conflicto; no con el nombre', () => {
+  const f = lookup({ kcal_x10: 2450 }).food;
+  assert.match(f.fp, /^[0-9a-f]{8}$/);
+  assert.equal(lookup({ kcal_x10: 2450, name: 'Otro nombre', brand: 'Otra' }).food.fp, f.fp);
+  for (const other of [lookup({ kcal_x10: 2451 }).food, lookup({ kcal_x10: 2450, iron_mg: 2 }).food, lookup({ kcal_x10: 2450 }, 'review').food, lookup({ kcal_x10: 2450, basis_group_flag: 1 }).food, lookup({ kcal_x10: 2450, basis: 1 }).food])
+    assert.notEqual(other.fp, f.fp);
+  // null y 0 no son lo mismo
+  assert.notEqual(lookup({ kcal_x10: 2450, fat_x100: 0 }).food.fp, lookup({ kcal_x10: 2450, fat_x100: null }).food.fp);
+});
+test('lo recordado al abrir la ficha: la unidad y la comprobación (solo en pass); si los datos cambian, hay que revisarla', () => {
+  const f = got('236839950000100344002755').food;
+  const c = conf(f);
+  assert.deepEqual(K.confirmedFor(f, c), { u: 'g', checked: true, stale: false });
+  // review y un grupo con conflicto: la unidad sí, la comprobación otra vez
+  const rv = got('236839950000100344002755', {}, 'review').food;
+  assert.deepEqual(K.confirmedFor(rv, conf(rv)), { u: 'g', checked: false, stale: false });
+  const fl = got('236839950000100344002755', { basis_group_flag: 2 }).food;
+  assert.deepEqual(K.confirmedFor(fl, conf(fl)), { u: 'g', checked: false, stale: false });
+  // la ficha ha cambiado (otros valores, o pasa a review): no vale y se dice
+  const changed = got('236839950000100344002755', { kcal_x10: 9999 }).food;
+  assert.deepEqual(K.confirmedFor(changed, c), { u: '', checked: false, stale: true });
+  assert.deepEqual(K.confirmedFor(rv, c), { u: '', checked: false, stale: true });
+  // sin nada guardado, o de antes de la v2: nada que recordar ni que avisar
+  assert.deepEqual(K.confirmedFor(f, null), { u: '', checked: false, stale: false });
+  assert.deepEqual(K.confirmedFor(f, { u: 'g', ok: 1, rv: K.DATA_REV, at: 1 }), { u: '', checked: false, stale: false });
 });
 test('hold no se anota ni con confirmación; review pide comprobar la etiqueta', () => {
   const h = K.parseLookup({ status: 'hold', scanned_code: '00000000002820', canonical_code: '00000000002820', auto_registration_allowed: false });
@@ -93,6 +137,7 @@ test('hold no se anota ni con confirmación; review pide comprobar la etiqueta',
 test('lo anotado: los seis valores de siempre con null, la unidad, el código y de dónde sale', () => {
   const f = K.parseLookup({ status: 'pass', food: food({ scanned_code: '00000000050968', code: '02350965003997', name: 'Queso curado', brand: 'Hacendado', kcal_x10: 4310, carbs_x100: 180, protein_x100: 2500, fat_x100: 3600, fiber_x100: null, salt_x100: 180, sugar_x100: 60, sodium_mg: 720, nutriscore: 5 }), auto_registration_allowed: false }).food;
   const it = K.snapshot(f, 'ml', 30, 'es', 1700000000000);
+  assert.equal(it.fp, f.fp);
   assert.equal(it.n, 'Queso curado (Hacendado)');
   assert.equal(it.g, 30);
   assert.deepEqual(it.b, [431, 1.8, 25, 36, null, 1.8]);
@@ -114,9 +159,9 @@ test('códigos: como texto, con sus ceros, de 8, 12, 13 o 14 cifras', () => {
   assert.equal(K.code14('8410090051363'), '08410090051363');
 });
 test('la búsqueda: lista de filas comprobadas; [] es vacío; lo que no es lista, error', () => {
-  const ok = { code: '08410090051363', display_name: 'Atún claro', original_name: 'Atún claro', brand: 'Calvo', in_spain: true, quality_status: 'pass', basis: 0, basis_hint: 21, basis_group_flag: 0, auto_registration_allowed: false };
-  const rows = K.parseSearch([ok, { ...ok, code: '123' }, { ...ok, code: '08410090051364', quality_status: 'hold' }, { ...ok }, null]);
-  assert.equal(rows.length, 1);
+  const ok = { code: '08410090051363', display_name: 'Atún claro', original_name: 'Atún claro', brand: 'Calvo', in_spain: true, quality_status: 'pass', basis: 0, basis_hint: 21, basis_group_flag: 0, auto_registration_allowed: false, kcal_x10: null, nutriscore: null, category_id: null };
+  const rows = K.parseSearch([ok, { ...ok, code: 8410090051363 }, { ...ok, code: '8410a' }, { ...ok, code: '08410090051364', quality_status: 'hold' }, { ...ok }, null, { ...ok, code: '0843165611405' }]);
+  assert.deepEqual(rows.map(r => r.code), ['08410090051363', '0843165611405']);
   assert.equal(rows[0].name, 'Atún claro');
   assert.deepEqual(K.parseSearch([]), []);
   assert.throws(() => K.parseSearch({ rows: [] }));
@@ -152,16 +197,75 @@ test('búsqueda: sin espacios de más; el nombre en el idioma de la app, con la 
   assert.equal(K.foodName(f, 'en'), 'Atún claro en aceite de girasol');
   assert.equal(K.snapshot({ ...f, basis: 1 }, 'g', 100, 'es', 1).n, 'Atún Calvo 3+1 (Calvo)');
 });
-test('búsqueda v1: las filas no traen kcal ni Nutri-Score aunque lleguen (no se suponen); con la v2, sí', () => {
-  const row = { code: '08410090051363', display_name: 'Atún claro', original_name: 'Atún claro', brand: 'Calvo', in_spain: true, quality_status: 'pass', basis: 0, basis_hint: 21, basis_group_flag: 0, kcal_x10: 2450, nutriscore: 2 };
-  const [v1] = K.parseSearch([row]);
-  assert.equal(v1.kcal, null);
-  assert.equal(v1.ns, '');
-  const [v2] = K.parseSearch([row], { kcal: true, ns: true });
+test('filas v2: kcal_x10 / 10, Nutri-Score 1–5 → A–E y su categoría; null es sin dato (no cero) y sin clasificar es 0', () => {
+  const row = { code: '08410090051363', display_name: 'Atún claro', original_name: 'Atún claro', brand: 'Calvo', in_spain: true, quality_status: 'pass', basis: 0, basis_hint: 21, basis_group_flag: 0, kcal_x10: 2450, nutriscore: 2, category_id: 2 };
+  const [v2] = K.parseSearch([row]);
   near(v2.kcal, 245);
   assert.equal(v2.ns, 'b');
-  // y sin dato sigue siendo sin dato
-  const [none] = K.parseSearch([{ ...row, kcal_x10: null, nutriscore: null }], { kcal: true, ns: true });
+  assert.equal(v2.cat, 2);
+  const [none] = K.parseSearch([{ ...row, kcal_x10: null, nutriscore: null, category_id: null }]);
   assert.equal(none.kcal, null);
   assert.equal(none.ns, '');
+  assert.equal(none.cat, 0);
+  const [zero] = K.parseSearch([{ ...row, kcal_x10: 0 }]);
+  assert.equal(zero.kcal, 0);
+  for (const bad of [0, 17, '2', 2.5])
+    assert.equal(K.parseSearch([{ ...row, category_id: bad }])[0].cat, 0);
+});
+test('códigos de las listas: de 1 a 64 cifras, como texto y tal cual (sin rellenar ni recortar)', () => {
+  for (const c of ['0843165611405', '09051209', '236839950000100344002755', '602200015115010803328', '9'.repeat(64), '1'])
+    assert.equal(K.listCode(c), c);
+  for (const bad of ['9'.repeat(65), 'invalid-code', '', ' 123', '12 3', '１２３', 123, null])
+    assert.equal(K.listCode(bad), '');
+});
+test('navegación: el cursor de la página siguiente es el de la última fila tal como llega, los tres campos o ninguno', () => {
+  const r = (code, spain, bucket, pos, o = {}) => ({ code, display_name: 'P' + code, original_name: 'P' + code, brand: null, in_spain: spain, quality_status: 'pass', basis: 0, basis_hint: 0, basis_group_flag: 0, auto_registration_allowed: false, kcal_x10: 100, nutriscore: null, category_id: 2, cursor_bucket: bucket, cursor_pos: pos, ...o });
+  const page = K.parseBrowse([r('1', true, 900, 1), r('2', true, 900, 2), r('1', true, 900, 3), r('3', false, 2047, 1, { display_name: '', original_name: '' })], 2);
+  // sin repetir y sin la que no vale, pero el cursor es el de la última que llegó (aunque no se enseñe)
+  assert.deepEqual(page.rows.map(x => x.code), ['1', '2']);
+  assert.equal(page.n, 4);
+  assert.deepEqual(page.cursor, { spain: false, bucket: 2047, pos: 1 });
+  // de otra categoría, no se enseña
+  assert.deepEqual(K.parseBrowse([r('4', true, 5, 1, { category_id: 3 })], 2).rows, []);
+  assert.deepEqual(K.parseBrowse([], 2), { rows: [], n: 0, cursor: null });
+  for (const bad of [{ cursor_pos: null }, { cursor_bucket: '9' }, { in_spain: null }, { cursor_pos: 1.5 }])
+    assert.throws(() => K.parseBrowse([r('1', true, 9, 1), r('2', true, 9, 2, bad)], 2));
+  assert.throws(() => K.parseBrowse({}, 2));
+});
+test('get_food_v1: la ficha con su código exacto, su categoría y el indicio de su referencia; hold sin ficha; not_found', () => {
+  const r = got('236839950000100344002755', { basis_hint: 22 });
+  assert.equal(r.status, 'pass');
+  assert.equal(r.food.code, '236839950000100344002755');
+  assert.equal(r.food.scanned, '236839950000100344002755');
+  assert.equal(r.food.cat, 2);
+  assert.equal(r.food.hint, 22);
+  assert.equal(r.food.via, 'get');
+  assert.equal(got('09051209').food.code, '09051209');
+  assert.equal(got('00004467', {}, 'review').status, 'review');
+  assert.deepEqual(K.parseGet({ status: 'hold', canonical_code: '602200015115010803328', auto_registration_allowed: false }, '602200015115010803328'), { status: 'hold', scanned: '602200015115010803328', canonical: '602200015115010803328' });
+  assert.deepEqual(K.parseGet({ status: 'not_found' }, '9'.repeat(64)), { status: 'not_found' });
+  // lo que no cuadra falla: hold con ficha, un estado distinto en la ficha, un código que es un número, un estado raro, un 200 vacío
+  assert.throws(() => K.parseGet({ status: 'hold', canonical_code: '14104228', food: {} }, '14104228'));
+  assert.throws(() => K.parseGet({ status: 'pass', canonical_code: '09051209', food: { ...food({ code: '09051209' }), quality_status: 'review' } }, '09051209'));
+  assert.throws(() => K.parseGet({ status: 'pass', canonical_code: '09051209', food: food({ code: 9051209 }) }, '09051209'));
+  assert.throws(() => K.parseGet({ status: 'raro' }, '1'));
+  assert.throws(() => K.parseGet(null, '1'));
+  assert.throws(() => K.parseGet({ status: 'pass' }, '1'));
+});
+test('el escáner usa el indicio del código leído, sin heredar el del canónico', () => {
+  const alias = K.parseLookup({ status: 'pass', food: food({ scanned_code: '00000000050968', code: '02350965003997', scanned_basis_hint: 0, basis_hint: 21 }), auto_registration_allowed: false }).food;
+  assert.equal(alias.hint, 0);
+  assert.equal(alias.cat, 0);
+  assert.equal(alias.via, 'scan');
+  assert.equal(K.hintUnit(alias), '');
+  assert.equal(K.hintUnit(lookup({ scanned_basis_hint: 12 }).food), 'ml');
+});
+test('los indicios de la fuente: hacia g (11, 21, 31) o ml (12, 22, 32) solo sin conflicto; si no, nada. Nunca eligen la unidad', () => {
+  for (const [h, u] of [[11, 'g'], [21, 'g'], [31, 'g'], [12, 'ml'], [22, 'ml'], [32, 'ml'], [0, ''], [40, ''], [50, ''], [60, '']])
+    assert.equal(K.hintUnit(got('1', { basis_hint: h }).food), u, String(h));
+  assert.equal(K.hintUnit(got('1', { basis_hint: 21, basis_group_flag: 1 }).food), '');
+  assert.equal(K.hintUnit(got('1', { basis_hint: 12, basis_group_flag: 3 }).food), '');
+  const f = got('1', { basis_hint: 11 }).food;
+  assert.equal(K.confirmedFor(f, null).u, '');
+  assert.equal(K.registerBlock(f, '', true), 'unit');
 });

@@ -1,43 +1,40 @@
 /* ═══ nutrition/v5/api ═══
-   Nutrición V5 (solo en la versión de pruebas: src/js/nutrition/v5/README.md). La Librería en Supabase: search_foods_v1 y
-   lookup_food_v1 (stratafit_api), por POST, con la sesión de Firebase de la app (cloud/auth: idToken, que la renueva si le
-   quedan menos de 5 minutos). Nada más: la dirección, el esquema y las dos funciones son fijos.
-   · Qué permite la API va en un solo sitio, LIBRARY_API (hoy, la v1: buscar por texto, hasta 30 filas sin más páginas y sin
-     kcal ni Nutri-Score en las filas, y la ficha de un código). La interfaz (library.js) ya pide la búsqueda con la categoría
-     de la tarjeta abierta y la página, y enseña en cada fila las kcal y el Nutri-Score si llegan: con search_foods_v2 (las 16
-     categorías reales, y kcal y Nutri-Score en las filas) se cambian LIBRARY_API, searchBody y catalog.parseSearch según su
-     contrato, y la tabla de categories.js; la interfaz no cambia.
+   Nutrición V5 (solo en la versión de pruebas: src/js/nutrition/v5/README.md). La Librería en Supabase, API v2 (stratafit_api,
+   anexo 9A.8–9A.12 de la especificación): search_foods_v2 (buscar por texto, en todo el catálogo o en una categoría),
+   browse_category_v1 (las páginas de una categoría), get_food_v1 (la ficha de una fila de cualquier lista, con su código tal
+   cual) y lookup_food_v1 (la del escáner y del código escrito, que resuelve los códigos alternativos). Por POST, con la sesión
+   de Firebase de la app (cloud/auth: idToken, que la renueva si le quedan menos de 5 minutos). Nada más: la dirección, el
+   esquema y las cuatro funciones son fijos.
    · Cabeceras: apikey (la clave publicable, que no es secreta), Authorization (Bearer y el token), Content-Type y
      Content-Profile. Sin cookies (credentials: omit), sin seguir redirecciones y sin caché del navegador. El token solo va en
      esa cabecera: no se guarda, no se enseña y no sale en ningún registro ni en ningún error.
    · Errores, cada uno con su nombre (los textos, en library.js): 'session' (sin sesión, o la API no la acepta), 'forbidden'
-     (403), 'schema' (404 o 406), 'params' (400), 'limit' (429 del servidor: se espera a lo que diga Retry-After o al minuto
-     siguiente), 'busy' (el límite propio: LOCAL_MAX por minuto, búsqueda y escáner juntos), 'server' (5xx), 'timeout',
-     'offline', 'net', 'bad' (una respuesta que no cuadra) y 'aborted' (cancelada, o de otra cuenta).
+     (403), 'schema' (404 o 406), 'params' (400: lo que la API no admite, como un cursor incompleto), 'limit' (429 del
+     servidor: se espera a lo que diga Retry-After o al minuto siguiente), 'busy' (el límite propio: LOCAL_MAX por minuto, las
+     cuatro funciones juntas, porque el de Supabase, 60 por minuto y cuenta, también es de todas juntas), 'server' (5xx),
+     'timeout', 'offline', 'net', 'bad' (una respuesta que no cuadra) y 'aborted' (cancelada, o de otra cuenta).
    · Un 401 de token caducado se reintenta una vez con uno nuevo; un permiso denegado (42501) no se reintenta. Nada se reintenta
-     en bucle ni se precarga.
-   · Caché en memoria (nada en el móvil ni en el service worker, que no toca otros orígenes): búsquedas (10 min) y fichas (24 h,
+     en bucle ni se precarga, y no se pide la ficha de cada fila: las kcal y el Nutri-Score llegan en las listas.
+   · Caché en memoria (nada en el móvil ni en el service worker, que no toca otros orígenes): listas (10 min) y fichas (24 h,
      solo para consultar: antes de anotar se vuelve a pedir), las menos usadas fuera primero, con un tope de ~5 MB. Las claves
      llevan la versión de la API y de los datos; al cambiar de cuenta se vacía, y sin conexión se enseña lo guardado, avisando.
-   Define: BASE, KEY, SCHEMA, LIBRARY_API, RPC, WAIT, LOCAL_MAX, SEARCH_TTL, LOOKUP_TTL, SEARCH_KEEP, LOOKUP_KEEP, CACHE_CHARS, sent, blockedUntil, owner, searches, lookups, chars, inflight, clearLibrary, apiWaitLeft, ownerNow, checkOwner, cacheDrop, prune, cacheGet, cachePut, errorOf, post, shared, searchBody, searchFoods, lookupFood
+   Define: BASE, KEY, SCHEMA, LIBRARY_API, RPC, WAIT, LOCAL_MAX, SEARCH_TTL, LOOKUP_TTL, SEARCH_KEEP, LOOKUP_KEEP, CACHE_CHARS, sent, blockedUntil, owner, searches, lookups, chars, inflight, clearLibrary, apiWaitLeft, ownerNow, checkOwner, cacheDrop, prune, cacheGet, cachePut, errorOf, post, shared, listed, searchFoods, browseCategory, record, getFood, lookupFood
 */
 import { idToken } from '../../cloud/auth.js';
 import { account, signedIn } from '../../cloud/session.js';
 import { isOffline } from '../../core/platform.js';
-import { API_VERSION, DATA_REV, SEARCH_LIMIT, cleanQuery, code14, parseLookup, parseSearch } from './catalog.js';
+import { API_VERSION, DATA_REV, QUERY_MAX, QUERY_MIN, SEARCH_LIMIT, cleanQuery, code14, listCode, parseBrowse, parseGet, parseLookup, parseSearch } from './catalog.js';
 const BASE = 'https://geczdfrycywzziphetfk.supabase.co/rest/v1/rpc/';
 const KEY = 'sb_publishable_44K3jEHMgy0xo57RyN91bA_qjDJk5aD';
 const SCHEMA = 'stratafit_api';
-/** La API de la Librería que se usa y lo que permite (lo que se enseña depende de esto, nunca de lo que se suponga):
-    category, filtrar por la categoría real de una tarjeta; rowKcal y rowNutri, kcal y Nutri-Score en cada fila; pages, pedir
-    más filas de la misma búsqueda. La v1 no permite ninguna de las cuatro.
-    @type {{ version: string, search: string, lookup: string, category: boolean, rowKcal: boolean, rowNutri: boolean, pages: boolean }} */
-export const LIBRARY_API = Object.freeze({ version: API_VERSION, search: 'search_foods_v1', lookup: 'lookup_food_v1', category: false, rowKcal: false, rowNutri: false, pages: false });
-/** Las únicas funciones a las que se llama. */
-const RPC = [LIBRARY_API.search, LIBRARY_API.lookup];
+/** Las funciones de la API v2 de la Librería: buscar, navegar por una categoría, la ficha de una fila y la del escáner. */
+const LIBRARY_API = Object.freeze({ version: API_VERSION, search: 'search_foods_v2', browse: 'browse_category_v1', get: 'get_food_v1', lookup: 'lookup_food_v1' });
+/** Las únicas funciones a las que se llama. @type {string[]} */
+const RPC = [LIBRARY_API.search, LIBRARY_API.browse, LIBRARY_API.get, LIBRARY_API.lookup];
 /** Lo que se espera a una respuesta (ms). */
 const WAIT = 15e3;
-/** Peticiones por minuto que se permite la app (el servidor deja 60 por cuenta): búsqueda y escáner juntos, en esta pestaña. */
+/** Peticiones por minuto que se permite la app (el servidor deja 60 por cuenta, las cuatro funciones juntas): todo junto, en esta
+    pestaña. */
 const LOCAL_MAX = 45;
 const SEARCH_TTL = 6e5;
 const LOOKUP_TTL = 864e5;
@@ -230,32 +227,15 @@ const shared = (key, run, signal) => {
   p.then(done, done);
   return p;
 };
-/** El cuerpo de la búsqueda. v1: el texto, el idioma y el límite; la categoría y la página no se envían (la v1 no las admite:
-    library.js no las pide mientras LIBRARY_API no las permita). Con la v2, aquí van sus parámetros.
-    @param {string} query @param {string} lang @param {string} category @param {number} page */
-const searchBody = (query, lang, category, page) => category || page ? null : { p_query: query, p_lang: lang, p_limit: SEARCH_LIMIT };
-/** Busca en la Librería: { rows, more, cached, stale } (more: hay más páginas; stale: sin conexión, lo guardado de antes). `q`
-    ya tiene que valer (3 a 120 caracteres) y `lang` es 'es' o 'en'. En `o`: signal, para cancelarla; category, la categoría
-    real de la tarjeta abierta (solo si LIBRARY_API.category), y page, la página (desde 0; solo si LIBRARY_API.pages). Pedir
-    lo que la API no permite lanza 'params', sin llamar.
-    @param {string} q @param {string} lang @param {{ signal?: AbortSignal, category?: string, page?: number }} [o] */
-export const searchFoods = async (q, lang, o = {}) => {
-  checkOwner();
-  const query = cleanQuery(q);
-  const category = o.category || '';
-  const page = Math.max(0, Math.floor(+(o.page || 0)));
-  if (category && !LIBRARY_API.category || page && !LIBRARY_API.pages)
-    throw 'params';
-  const body = searchBody(query, lang, category, page);
-  if (!body)
-    throw 'params';
-  const key = [LIBRARY_API.version, DATA_REV, lang, SEARCH_LIMIT, category, page, query.toLowerCase()].join('|');
+/** Una lista (búsqueda o página de una categoría): de la caché si está (10 min); si no, del servidor, y se guarda. Sin conexión,
+    lo guardado de antes aunque haya caducado (stale). @param {string} key @param {string} fn @param {Record<string, any>} body
+    @param {(j: any) => any} parse @param {AbortSignal} [signal] */
+const listed = async (key, fn, body, parse, signal) => {
   const hit = cacheGet(searches, key, SEARCH_TTL);
   if (hit)
     return { ...hit.v, cached: true, stale: false };
   try {
-    const rows = await shared('s|' + key, () => post(LIBRARY_API.search, body, o.signal).then(j => parseSearch(j, { kcal: LIBRARY_API.rowKcal, ns: LIBRARY_API.rowNutri })), o.signal);
-    const v = { rows, more: false };
+    const v = await shared(key, () => post(fn, body, signal).then(parse), signal);
     cachePut(searches, key, v, SEARCH_KEEP);
     return { ...v, cached: false, stale: false };
   }
@@ -266,17 +246,49 @@ export const searchFoods = async (q, lang, o = {}) => {
     throw e;
   }
 };
-/** La ficha de un código (de 8, 12, 13 o 14 cifras, ya comprobado): lo de parseLookup y { cached, stale, at } (cuándo se pidió).
-    Con `fresh`, sin caché: lo que se va a anotar se comprueba antes con el servidor.
-    @param {string} code @param {{ fresh?: boolean, signal?: AbortSignal }} [o] */
-export const lookupFood = async (code, o = {}) => {
+/** Busca en la Librería (search_foods_v2): { rows, cached, stale } (stale: sin conexión, lo guardado de antes). `q` tiene que
+    valer (de 3 a 120 caracteres; si no, 'params' sin llamar) y `lang` es 'es' o 'en'. En `o`: signal, para cancelarla, y
+    category, la categoría (1–16) en la que se busca; sin ella, en todo el catálogo (p_category_id null: también lo que no
+    está clasificado). Sin más páginas: una sola llamada por lista.
+    @param {string} q @param {string} lang @param {{ signal?: AbortSignal, category?: number }} [o] */
+export const searchFoods = (q, lang, o = {}) => {
   checkOwner();
-  const key = [LIBRARY_API.version, DATA_REV, code14(code)].join('|');
+  const query = cleanQuery(q);
+  const category = o.category || 0;
+  if (query.length < QUERY_MIN || query.length > QUERY_MAX || !Number.isInteger(category) || category < 0 || category > 16)
+    return Promise.reject('params');
+  const key = ['s', LIBRARY_API.version, DATA_REV, lang, SEARCH_LIMIT, category, query.toLowerCase()].join('|');
+  return listed(key, LIBRARY_API.search, { p_query: query, p_lang: lang, p_limit: SEARCH_LIMIT, p_category_id: category || null }, j => ({ rows: parseSearch(j) }), o.signal);
+};
+/** Una página de la categoría `cat` (browse_category_v1, 1–16): { rows, n, cursor, end, cached, stale } (parseBrowse; end: es
+    la última, porque llegaron menos filas de las pedidas). Sin `o.after`, la primera; con él (el cursor de la página anterior,
+    tal como lo dio parseBrowse), la siguiente: sus tres campos juntos, nunca uno suelto ni inventado.
+    @param {number} cat @param {string} lang @param {{ signal?: AbortSignal, after?: { spain: boolean, bucket: number, pos: number } | null }} [o] */
+export const browseCategory = async (cat, lang, o = {}) => {
+  checkOwner();
+  const a = o.after || null;
+  if (!Number.isInteger(cat) || cat < 1 || cat > 16 || a && (typeof a.spain != 'boolean' || !Number.isInteger(a.bucket) || !Number.isInteger(a.pos)))
+    throw 'params';
+  /** @type {Record<string, any>} */
+  const body = { p_category_id: cat, p_lang: lang, p_limit: SEARCH_LIMIT };
+  if (a) {
+    body.p_after_spain = a.spain;
+    body.p_after_bucket = a.bucket;
+    body.p_after_pos = a.pos;
+  }
+  const key = ['b', LIBRARY_API.version, DATA_REV, lang, SEARCH_LIMIT, cat, a ? [a.spain, a.bucket, a.pos].join('/') : ''].join('|');
+  const r = await listed(key, LIBRARY_API.browse, body, j => parseBrowse(j, cat), o.signal);
+  return { ...r, end: r.n < SEARCH_LIMIT };
+};
+/** Una ficha (get_food_v1 o lookup_food_v1): de la caché de las últimas 24 h si está (solo para consultar); con `fresh`, del
+    servidor siempre (lo que se va a anotar se comprueba antes). Lo de `parse` y { cached, stale, at } (cuándo se pidió).
+    @param {string} key @param {string} fn @param {string} code @param {(j: any) => any} parse @param {{ fresh?: boolean, signal?: AbortSignal }} o */
+const record = async (key, fn, code, parse, o) => {
   const hit = !o.fresh && cacheGet(lookups, key, LOOKUP_TTL);
   if (hit)
     return { ...hit.v, cached: true, stale: false, at: hit.t };
   try {
-    const r = await shared((o.fresh ? 'f|' : 'l|') + key, () => post(LIBRARY_API.lookup, { p_code: code }, o.signal).then(parseLookup), o.signal);
+    const r = await shared((o.fresh ? 'f|' : '') + key, () => post(fn, { p_code: code }, o.signal).then(parse), o.signal);
     cachePut(lookups, key, r, LOOKUP_KEEP);
     return { ...r, cached: false, stale: false, at: Date.now() };
   }
@@ -286,4 +298,19 @@ export const lookupFood = async (code, o = {}) => {
       return { ...old.v, cached: true, stale: true, at: old.t };
     throw e;
   }
+};
+/** La ficha de una fila de cualquier lista (get_food_v1), con su código exacto: el texto de la fila tal cual (de 1 a 64 cifras;
+    si no, 'params' sin llamar). Lo de parseGet. @param {string} code @param {{ fresh?: boolean, signal?: AbortSignal }} [o] */
+export const getFood = (code, o = {}) => {
+  checkOwner();
+  if (!listCode(code))
+    return Promise.reject('params');
+  return record(['g', LIBRARY_API.version, DATA_REV, code].join('|'), LIBRARY_API.get, code, j => parseGet(j, code), o);
+};
+/** La ficha de un código leído o escrito (lookup_food_v1: de 8, 12, 13 o 14 cifras, ya comprobado), con los códigos
+    alternativos resueltos por el servidor. Lo de parseLookup. Solo el escáner: los códigos de las listas van por getFood.
+    @param {string} code @param {{ fresh?: boolean, signal?: AbortSignal }} [o] */
+export const lookupFood = (code, o = {}) => {
+  checkOwner();
+  return record(['l', LIBRARY_API.version, DATA_REV, code14(code)].join('|'), LIBRARY_API.lookup, code, parseLookup, o);
 };

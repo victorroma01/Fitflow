@@ -1,8 +1,11 @@
 /* ═══ nutrition/v5/state ═══
    Nutrición V5 (solo en la versión de pruebas). Lo que recuerda la hoja «Añadir alimento» mientras está abierta (la pestaña, la
    comida de destino, lo buscado, la ficha abierta…), a qué comida va lo que se añade y lo que se guarda de la Librería en la
-   cuenta: S.foodLib = { c: { <código leído>: { u, ok, rv, at } } (la referencia y la comprobación de cada código físico,
-   catalog.confirmation), h: [{ c, n, u, g, at }] (los elegidos hace poco) }. No guarda nada del catálogo ni de las búsquedas.
+   cuenta: S.foodLib = { c: { <código físico>: { u, ok, rv, fp, at } } (la referencia y la comprobación de la etiqueta de cada
+   código físico, el de la fila o el leído, con la huella de los datos que se confirmaron: catalog.confirmation), h: [{ c, n,
+   u, g, at, v }] (los elegidos hace poco; v: 'g' si se eligió de una lista, 's' si se escaneó o escribió) }. Va con el resto de
+   los datos privados de la cuenta (la parte core de S, en el móvil y en Firestore: users/{uid}/data/core, que solo lee y
+   escribe su cuenta), nunca en Supabase. No guarda nada del catálogo ni de las búsquedas.
    Define: st, ui, bodyScroll, isOpen, LAST_ADD_MS, lastAdd, noteAdd, mealCount, mealLabel, mealOptions, mealWithCount, dayMeal, defaultMeal, setMeal, libData, HISTORY_KEEP, CONFIRM_KEEP, confirmationOf, rememberPick, fmtNum, fmtVal, nutriScale, PATHS, ico
 */
 import { S, addState, nutriDate, setAddState } from '../../core/state.js';
@@ -12,11 +15,12 @@ import { mealName } from '../home.js';
 import { html, raw } from '../../core/html.js';
 /** La hoja: tab ('foods' Alimentos, 'lib' Librería, 'new' Nuevo, 'dishes' Platos guardados), view ('' las pestañas, 'pick' un
     alimento de Alimentos, 'detail' una ficha de la Librería o del escáner, 'save' guardar plato, 'scan' el escáner), meal (la
-    comida de destino), fq (lo buscado en Alimentos), q y cat (lo buscado y la tarjeta abierta de la Librería), res (sus
-    resultados), item (la ficha abierta), scroll (dónde estaba la lista al abrir una ficha), saveMeal (la comida que se guarda
-    como plato) y busy (anotando: un segundo toque no anota otra vez).
+    comida de destino), fq (lo buscado en Alimentos), q y cat (lo buscado y la tarjeta abierta de la Librería), res (lo
+    buscado y sus resultados), br (la lista de la categoría abierta: sus páginas ya cargadas y el cursor de la siguiente), item
+    (la ficha abierta), scroll (dónde estaba la lista al abrir una ficha), saveMeal (la comida que se guarda como plato) y busy
+    (anotando: un segundo toque no anota otra vez).
     @type {Record<string, any>} */
-export const st = { tab: 'foods', view: '', meal: 0, fq: '', q: '', cat: '', res: null, item: null, scroll: 0, saveMeal: 0, busy: false };
+export const st = { tab: 'foods', view: '', meal: 0, fq: '', q: '', cat: '', res: null, br: null, item: null, scroll: 0, saveMeal: 0, busy: false };
 /** Lo que pinta: lo pone sheet.js (así los demás módulos no lo importan). paint: la hoja entera (cabecera y contenido);
     results: solo los resultados de la Librería; reopen(tab, meal): abre otra vez la hoja en esa pestaña, sin la animación de
     abrirse (tras una acción de siempre que la cierra). @type {{ paint: () => void, results: () => void, reopen: (tab: string, meal: number) => void }} */
@@ -96,16 +100,16 @@ export const libData = () => {
 /** Cuántos elegidos y cuántos códigos se guardan como mucho. */
 const HISTORY_KEEP = 30;
 const CONFIRM_KEEP = 300;
-/** Lo que confirmó el usuario de ese código leído, o null. @param {string} code */
+/** Lo que confirmó el usuario de ese código físico, o null. @param {string} code */
 export const confirmationOf = code => {
   const d = S.foodLib && S.foodLib.c;
   const c = d && typeof d == 'object' && Object.prototype.hasOwnProperty.call(d, code) ? d[code] : null;
   return c && typeof c == 'object' ? c : null;
 };
 /** Apunta lo anotado: la confirmación de su código y, el primero, en los elegidos hace poco (sin repetirse).
-    @param {string} code  el código leído (el físico)
+    @param {string} code  el código físico (el de la fila, o el leído)
     @param {Record<string, any>} conf
-    @param {{ n: string, u: string, g: number }} pick */
+    @param {{ n: string, u: string, g: number, v: string }} pick */
 export const rememberPick = (code, conf, pick) => {
   const d = libData();
   delete d.c[code];
@@ -113,7 +117,7 @@ export const rememberPick = (code, conf, pick) => {
   const ks = Object.keys(d.c);
   if (ks.length > CONFIRM_KEEP)
     ks.slice(0, ks.length - CONFIRM_KEEP).forEach(k => delete d.c[k]);
-  d.h = [{ c: code, n: pick.n, u: pick.u, g: pick.g, at: conf.at }].concat(d.h.filter(x => x && x.c != code)).slice(0, HISTORY_KEEP);
+  d.h = [{ c: code, n: pick.n, u: pick.u, g: pick.g, at: conf.at, v: pick.v }].concat(d.h.filter(x => x && x.c != code)).slice(0, HISTORY_KEEP);
 };
 /** Un número para enseñarlo, en el formato del idioma de la app: con `d` decimales como mucho (1 si no se dice).
     @param {number} v @param {number} [d] */

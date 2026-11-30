@@ -1,37 +1,56 @@
 /* ═══ nutrition/v5/categories ═══
    Nutrición V5 (solo en la versión de pruebas). Las 16 tarjetas de la Librería del diseño aprobado (categorias.json del paquete
-   V5), en su orden y con sus identificadores, que no cambian, y su icono (src/img/nutrition/<id>.webp, en MEDIA.nutri).
-   Hoy son grupos de la interfaz, no del catálogo: la Librería de Supabase (API v1) no tiene categorías (comprobado el
-   29-11-2026), así que una tarjeta no filtra nada: abre búsquedas sugeridas, que buscan en todo el catálogo, y así lo dice.
-   El propietario prepara las 16 categorías reales y search_foods_v2, que filtrará por ellas: entonces se rellena CATEGORY_API
-   (la categoría real de cada tarjeta, según su contrato) y se activa el filtro en api.js (LIBRARY_API.category); la tarjeta,
-   su vista y el buscador ya piden la búsqueda con su categoría (library.js), así que la interfaz no cambia.
-   Define: CATEGORIES, CATEGORY_API, cardOf, apiCategory
+   V5), en su orden y con sus identificadores, que no cambian, y su icono (src/img/nutrition/<id>.webp, en MEDIA.nutri). Cada una
+   es una categoría real de la Librería de Supabase (anexo 9A, §4: de 1 a 16), con la que se navega (browse_category_v1) y se
+   busca dentro (search_foods_v2). Lo que no está clasificado no es de ninguna (tampoco de «Otros alimentos»): sale en la
+   búsqueda general. No se enseñan cuántos productos tiene cada una (es una foto de la importación, no un recuento).
+   Define: CATEGORIES, cardOf, apiCategory, categoryName
 */
-/** [id, nombre, búsquedas sugeridas]. Los nombres y las búsquedas van al inglés por el diccionario (i18n/en-nutricion5).
-    @type {[string, string, string[]][]} */
-export const CATEGORIES = [
-  ['carne-aves', 'Carne y aves', ['Pollo', 'Pavo', 'Ternera', 'Cerdo', 'Jamón', 'Hamburguesa']],
-  ['pescado-marisco', 'Pescado y marisco', ['Atún', 'Salmón', 'Merluza', 'Sardinas', 'Gambas', 'Bacalao']],
-  ['huevos-lacteos', 'Huevos y lácteos', ['Huevos', 'Leche', 'Yogur', 'Queso', 'Kéfir', 'Requesón']],
-  ['frutas', 'Frutas', ['Manzana', 'Plátano', 'Naranja', 'Fresas', 'Uvas', 'Piña']],
-  ['verduras-hortalizas', 'Verduras y hortalizas', ['Tomate', 'Espinacas', 'Brócoli', 'Zanahoria', 'Pimiento', 'Lechuga']],
-  ['cereales-derivados', 'Cereales y derivados', ['Arroz', 'Pasta', 'Avena', 'Cereales', 'Harina', 'Quinoa']],
-  ['legumbres', 'Legumbres', ['Garbanzos', 'Lentejas', 'Alubias', 'Soja', 'Guisantes', 'Hummus']],
-  ['frutos-secos-semillas', 'Frutos secos y semillas', ['Almendras', 'Nueces', 'Cacahuetes', 'Pistachos', 'Semillas de chía', 'Crema de cacahuete']],
-  ['panaderia-reposteria', 'Panadería y repostería', ['Pan', 'Pan integral', 'Tostadas', 'Magdalenas', 'Croissant', 'Galletas']],
-  ['aceites-grasas', 'Aceites y grasas', ['Aceite de oliva', 'Aceite de girasol', 'Mantequilla', 'Margarina']],
-  ['bebidas', 'Bebidas', ['Agua', 'Zumo', 'Café', 'Té verde', 'Refresco', 'Bebida de avena']],
-  ['platos-preparados', 'Platos preparados', ['Pizza', 'Lasaña', 'Tortilla', 'Croquetas', 'Ensalada', 'Sopa']],
-  ['salsas-condimentos', 'Salsas y condimentos', ['Tomate frito', 'Mayonesa', 'Kétchup', 'Mostaza', 'Salsa de soja', 'Vinagre']],
-  ['dulces-snacks', 'Dulces y snacks', ['Chocolate', 'Patatas fritas', 'Helado', 'Turrón', 'Gominolas', 'Bollería']],
-  ['nutricion-deportiva', 'Nutrición deportiva', ['Proteína', 'Barrita proteica', 'Creatina', 'Bebida isotónica', 'Gel energético']],
-  ['otros-alimentos', 'Otros alimentos', ['Edulcorante', 'Levadura', 'Caldo', 'Gelatina', 'Especias']]
-];
-/** La categoría real de la Librería de cada tarjeta (su id → el código que pida search_foods_v2). Vacía mientras la API no
-    tenga categorías: ninguna tarjeta filtra. @type {Readonly<Record<string, string>>} */
-const CATEGORY_API = Object.freeze({});
+import { trAs } from '../../core/i18n.js';
+/** [id de la tarjeta, categoría de la Librería (1–16)], en el orden del diseño (que es el de sus números).
+    @type {[string, number][]} */
+export const CATEGORIES = [['carne-aves', 1], ['pescado-marisco', 2], ['huevos-lacteos', 3], ['frutas', 4], ['verduras-hortalizas', 5], ['cereales-derivados', 6], ['legumbres', 7], ['frutos-secos-semillas', 8], ['panaderia-reposteria', 9], ['aceites-grasas', 10], ['bebidas', 11], ['platos-preparados', 12], ['salsas-condimentos', 13], ['dulces-snacks', 14], ['nutricion-deportiva', 15], ['otros-alimentos', 16]];
 /** La tarjeta de ese id, o null. @param {string} id */
 export const cardOf = id => CATEGORIES.find(c => c[0] == id) || null;
-/** La categoría real de la tarjeta `id` para filtrar la búsqueda, o '' si no la tiene (hoy, ninguna). @param {string} id */
-export const apiCategory = id => Object.prototype.hasOwnProperty.call(CATEGORY_API, id) ? CATEGORY_API[id] : '';
+/** La categoría de la Librería de la tarjeta `id` (1–16), o 0 si no es una tarjeta. @param {string} id */
+export const apiCategory = id => (c => c ? c[1] : 0)(cardOf(id));
+/** El nombre de la categoría `n` (1–16) en el idioma de la app, el de la tabla del anexo 9A (§4). En inglés no siempre es el de
+    los grupos de Alimentos («Platos preparados» es «Prepared dishes» allí y «Ready meals» aquí): por eso va con trAs, que busca
+    «categoría:…» en el diccionario. '' si no es una categoría. @param {number} n */
+export const categoryName = n => {
+  switch (n) {
+    case 1:
+      return trAs('categoría', 'Carne y aves');
+    case 2:
+      return trAs('categoría', 'Pescado y marisco');
+    case 3:
+      return trAs('categoría', 'Huevos y lácteos');
+    case 4:
+      return trAs('categoría', 'Frutas');
+    case 5:
+      return trAs('categoría', 'Verduras y hortalizas');
+    case 6:
+      return trAs('categoría', 'Cereales y derivados');
+    case 7:
+      return trAs('categoría', 'Legumbres');
+    case 8:
+      return trAs('categoría', 'Frutos secos y semillas');
+    case 9:
+      return trAs('categoría', 'Panadería y repostería');
+    case 10:
+      return trAs('categoría', 'Aceites y grasas');
+    case 11:
+      return trAs('categoría', 'Bebidas');
+    case 12:
+      return trAs('categoría', 'Platos preparados');
+    case 13:
+      return trAs('categoría', 'Salsas y condimentos');
+    case 14:
+      return trAs('categoría', 'Dulces y snacks');
+    case 15:
+      return trAs('categoría', 'Nutrición deportiva');
+    case 16:
+      return trAs('categoría', 'Otros alimentos');
+  }
+  return '';
+};

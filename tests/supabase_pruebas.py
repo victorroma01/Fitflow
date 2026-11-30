@@ -15,6 +15,11 @@ Firebase (securetoken.googleapis.com) también de prueba:
   queda en la pestaña, tampoco). «Borrar los resultados» los quita.
 - Lo que sale mal: un error que repite el token, el rol que no existe, una respuesta que no es JSON, el límite de llamadas y
   sin conexión.
+- La API v2 (anexo 9A, §6), con una cuenta normal y con la de admin: las tres tandas (búsqueda v2 y fichas; las 16
+  categorías; la página 2, el idioma y un cursor incompleto) llaman a lo que tienen que llamar, en orden, con sus parámetros
+  (los de la página 2, con el cursor de la última fila de la 1, tal cual) y sin el token en las de «sin sesión»; lo que no
+  cuadra con el contrato falla y lo dice; el límite (429) y su recuperación, aparte y preguntando; las comprobaciones, las
+  latencias (p50 y p95), las peticiones y el informe, sin tokens ni datos de la cuenta.
 - La app publicada (dist/stratafit.html) no lleva nada de esto, ni Supabase en su CSP.
 
   python3 build.py --pruebas && python3 tests/supabase_pruebas.py [dist/pruebas/index.html]
@@ -80,6 +85,39 @@ LOOKUP = {
     '00000000050968': {'status': 'pass', 'food': {'code': '02350965003997', 'display_name': 'Almendras'}, 'auto_registration_allowed': False},
     '00000000002820': {'status': 'hold', 'scanned_code': '00000000002820', 'canonical_code': '00000000002820', 'auto_registration_allowed': False},
 }
+# la v2: filas con el contrato de search_foods_v2 y browse_category_v1, y las fichas de get_food_v1 de la especificación
+def v2row(code, cat, name='Atún', lang='es', spain=True, bucket=None, pos=None, kcal=2450, ns=2):
+    r = {'code': code, 'display_name': (name + (' (en)' if lang == 'en' else '')), 'original_name': name, 'brand': None, 'in_spain': spain, 'quality_status': 'pass', 'basis': 0,
+         'basis_hint': 21, 'basis_group_flag': 0, 'auto_registration_allowed': False, 'kcal_x10': kcal, 'nutriscore': ns, 'category_id': cat}
+    if bucket is not None:
+        r.update({'cursor_bucket': bucket, 'cursor_pos': pos})
+    return r
+
+
+def browse(cat, lang):
+    # 45 filas por categoría, en el orden del servidor: 25 de España (bucket 900 y 800) y 20 de fuera (bucket 2047)
+    out = []
+    for i in range(45):
+        spain = i < 25
+        bucket, pos = (900, i + 1) if i < 15 else (800, i - 14) if i < 25 else (2047, i - 24)
+        out.append(v2row('%02d%06d' % (cat, i), cat, 'Producto %d' % i, lang, spain, bucket, pos, kcal=None if i % 9 == 0 else 100 + i, ns=None if i % 4 == 0 else i % 5 + 1))
+    return out
+
+
+def gfood(code, status='pass', cat=2, kcal=2600, ns=5):
+    f = {'code': code, 'name': 'Ficha', 'name_es': None, 'name_en': None, 'brand': None, 'in_spain': True, 'basis': 0, 'kcal_x10': kcal, 'nutriscore': ns, 'basis_hint': 21,
+         'basis_group_flag': 0, 'quality_status': status, 'auto_registration_allowed': False, 'category_id': cat}
+    return {'status': status, 'canonical_code': code, 'lookup_mode': 'internal_id', 'food': f, 'auto_registration_allowed': False}
+
+
+SEARCH = [v2row('08410090051363', 2, 'Atún claro', kcal=1980, ns=1), v2row('0843165611405', None, 'Atún raro', kcal=None, ns=None), v2row('236839950000100344002755', 9, 'Pa de pessic')]
+TOSTA = [v2row('08434165483965', None, 'TostaRica', kcal=4630, ns=None), v2row('08410014413604', 6, 'Tosta Rica')]
+GETS = {c: gfood(c) for c in ('00000050184453', '09051209', '236839950000100344002755')}
+GETS.update({c: gfood(c, 'review', 16) for c in ('00004467', '232849010000100320003202')})
+GETS.update({c: {'status': 'hold', 'canonical_code': c, 'auto_registration_allowed': False} for c in ('03270190117209', '14104228', '602200015115010803328')})
+for r in SEARCH + TOSTA:
+    GETS.setdefault(r['code'], gfood(r['code'], cat=r['category_id'], kcal=r['kcal_x10'], ns=r['nutriscore']))
+GETS['08410090051363'] = gfood('08410090051363', cat=2, kcal=1980, ns=1)
 CORS = {'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'apikey, authorization, content-type, content-profile', 'Access-Control-Allow-Methods': 'POST, OPTIONS'}
 
 
@@ -90,7 +128,7 @@ class Supabase:
     una sesión de Firebase)."""
 
     def __init__(self):
-        self.calls, self.mode = [], 'ok'
+        self.calls, self.mode, self.quota = [], 'ok', None
 
     def __call__(self, route):
         r = route.request
@@ -101,6 +139,16 @@ class Supabase:
         body = json.loads(r.post_data or 'null')
         self.calls.append({'fn': fn, 'method': r.method, 'h': {k: h.get(k) for k in ('apikey', 'authorization', 'content-type', 'content-profile')}, 'body': body})
         send = lambda st, o: route.fulfill(status=st, headers={**CORS, 'Content-Type': 'application/json'}, body=json.dumps(o))
+        if h.get('content-profile') != 'stratafit_api':
+            return send(406, {'code': 'PGRST106', 'details': None, 'hint': None, 'message': 'The schema must be one of the following: stratafit_api'})
+        if fn in ('search_foods_v2', 'browse_category_v1', 'get_food_v1') and h.get('authorization'):
+            # quota: las llamadas que quedan en el minuto (la prueba del límite); al acabarse, un 429 y, después, como un minuto nuevo
+            if self.quota is not None:
+                if self.quota <= 0:
+                    self.quota = None
+                    return send(429, {'code': 'PT429', 'details': None, 'hint': None, 'message': 'Too many requests'})
+                self.quota -= 1
+            return self.v2(fn, body, send)
         if self.mode == 'off':
             return route.abort()
         if self.mode == 'text':
@@ -118,6 +166,37 @@ class Supabase:
         if fn == 'lookup_food_v1':
             return send(200, LOOKUP.get(body.get('p_code'), {'status': 'not_found'}))
         return send(401, {'code': '42501', 'details': None, 'hint': None, 'message': 'permission denied for function search_foods'})
+
+
+    def v2(self, fn, body, send):
+        bad = lambda m: send(400, {'code': '22023', 'details': None, 'hint': None, 'message': m})
+        if fn == 'search_foods_v2':
+            cat, q = body.get('p_category_id'), (body.get('p_query') or '').strip()
+            if cat is not None and not (isinstance(cat, int) and 1 <= cat <= 16):
+                return bad('Invalid category')
+            if not 3 <= len(q) <= 120:
+                return send(200, [])
+            rows = TOSTA if q == 'tostarica' else SEARCH
+            rows = [dict(x, category_id=cat) for x in rows[:1]] if cat else rows
+            if self.mode == 'badrow':
+                rows = [dict(rows[0], kcal_x10='245')] + rows[1:]
+            return send(200, rows)
+        if fn == 'browse_category_v1':
+            cat = body.get('p_category_id')
+            cur = [body.get(k) for k in ('p_after_spain', 'p_after_bucket', 'p_after_pos')]
+            if not isinstance(cat, int) or not 1 <= cat <= 16:
+                return bad('Invalid category')
+            if sum(v is not None for v in cur) not in (0, 3):
+                return bad('Incomplete cursor')
+            rows = browse(cat, body.get('p_lang'))
+            if cur[0] is not None:
+                key = lambda x: (not x['in_spain'], -x['cursor_bucket'], x['cursor_pos'])
+                rows = [x for x in rows if key(x) > (not cur[0], -cur[1], cur[2])]
+            return send(200, rows[:body.get('p_limit') or 30])
+        code = body.get('p_code')
+        if not isinstance(code, str) or not re.fullmatch(r'[0-9]{1,64}', code):
+            return bad('Invalid food identifier')
+        return send(200, GETS.get(code, {'status': 'not_found'}))
 
 
 class Google:
@@ -341,6 +420,101 @@ def main(path):
         act('supaRun', 5)
         cs = cards()
         check('sin conexión, cada una lo dice', all('No se ha podido enviar' in c and 'HTTP —' in c for c in cs) and summary().endswith('0 de 7 pasan'), cs[0])
+        check('sin errores ni bloqueos de la CSP', not errs and not ev("window.__csp||[]"), str(errs[:3]) + str(ev("window.__csp||[]")))
+        pg.context.close()
+
+        print('La API v2 (anexo 9A, §6)')
+        supa, goog = Supabase(), Google()
+        user = token('v2normal')
+        pg = page(b, path, session(user, 'rt-secreto-6'), errs, logs, supa, goog)
+        ev = pg.evaluate
+        ev("document.querySelector('#pruebas button').click()")
+        pg.wait_for_timeout(400)
+        sum2 = lambda: ev("(e=>e?e.textContent.trim():'')(document.getElementById('supa-sum2'))")
+        cards2 = lambda: ev("[...document.querySelectorAll('[data-supa2]')].map(c=>c.innerText.replace(/\\s+/g,' ').trim())")
+        checks2 = lambda: dict(ev("[...document.querySelectorAll('#supa-checks2 > div')].map(e=>[e.children[0].textContent.trim(),e.children[1].textContent.trim()])"))
+
+        def tanda(v, n, name, total, ms=60000):
+            ev("document.querySelector('[data-a=supaTanda][data-v=%s]').click()" % v)
+            return until(pg, "(b=>!!b&&!b.disabled)(document.querySelector('[data-a=supaTanda]'))&&/^Tanda %d · %s: \\d+ de %d pasan/.test((document.getElementById('supa-sum2')||{}).textContent||'')" % (n, name, total), ms)
+
+        check('las tres tandas y la del límite, en su sitio, sin haber llamado a nada', ev("[...document.querySelectorAll('[data-a=supaTanda]')].map(b=>b.dataset.v).join()") == 'v2,cat,pag'
+              and ev("!!document.querySelector('[data-a=supaLimit]')") and not supa.calls)
+        check('tanda 1 (búsqueda v2 y fichas): termina', tanda('v2', 1, 'Búsqueda v2 y fichas', 26), sum2())
+        fns = [c['fn'] for c in supa.calls]
+        check('las 26 llamadas, en orden', fns == ['search_foods_v2'] * 6 + ['get_food_v1'] * 12 + ['lookup_food_v1'] * 3 + ['search_foods_v2', 'browse_category_v1', 'get_food_v1', 'search_foods', 'find_foods_fast'], str(fns))
+        bodies = [c['body'] for c in supa.calls]
+        check('con sus parámetros: la búsqueda general con p_category_id null, el filtro 2 y el 17, la corta, y las fichas con su código tal cual',
+              bodies[0] == {'p_query': 'atun', 'p_lang': 'es', 'p_limit': 30, 'p_category_id': None} and bodies[1]['p_category_id'] == 2 and bodies[4]['p_query'] == 'at' and bodies[5]['p_category_id'] == 17
+              and bodies[6] == {'p_code': '08410090051363'} and bodies[7] == {'p_code': '08434165483965'} and bodies[10] == {'p_code': '236839950000100344002755'} and bodies[16] == {'p_code': 'invalid-code'}
+              and bodies[17] == {'p_code': '9' * 64} and bodies[19] == {'p_code': '00000000050968'}, str(bodies[:8]))
+        hs = [c['h'] for c in supa.calls]
+        check('con el token de la sesión, salvo las tres de «sin sesión»; la del esquema off_2m, con ese Content-Profile',
+              all(x['authorization'] == 'Bearer ' + user for x in hs[:21] + hs[24:]) and all(x['authorization'] is None for x in hs[21:24]) and hs[25]['content-profile'] == 'off_2m'
+              and all(x['content-profile'] == 'stratafit_api' for x in hs[:25]), str([x['authorization'] and x['authorization'][:12] for x in hs]))
+        cs = cards2()
+        check('las 26 pasan con un Supabase que cumple el contrato', sum2() == 'Tanda 1 · Búsqueda v2 y fichas: 26 de 26 pasan' and all('Pasa' in c for c in cs), str([c for c in cs if 'Pasa' not in c][:2]))
+        check('cada una dice lo que tiene que dar y lo que ha dado: filas sin clasificar, 400 esperado, hold sin ficha, not_found, 406 del esquema',
+              '1 sin clasificar' in cs[0] and 'Tiene que dar un error 400 (22023)' in cs[5] and 'HTTP 400' in cs[5] and '22023 · Invalid category' in cs[5] and 'estado hold' in cs[13]
+              and 'estado not_found' in cs[17] and 'get_food_v1 · 64 nueves' in cs[17] and 'HTTP 406' in cs[25] and 'esquema off_2m' in cs[25], str([cs[0], cs[5], cs[25]]))
+        check('tanda 2 (las 16 categorías): termina', tanda('cat', 2, 'Las 16 categorías: primera página', 16), sum2())
+        bc = supa.calls[26:]
+        check('16 llamadas a browse_category_v1, una por categoría, con 30 filas; y pasan', [c['body'] for c in bc] == [{'p_category_id': i, 'p_lang': 'es', 'p_limit': 30} for i in range(1, 17)]
+              and sum2() == 'Tanda 2 · Las 16 categorías: primera página: 16 de 16 pasan', str([c['body'] for c in bc][:2]) + sum2())
+        check('tanda 3 (página 2, idioma y cursor incompleto): termina', tanda('pag', 3, 'Página 2, idioma y cursor incompleto', 8), sum2())
+        pc = [c['body'] for c in supa.calls[42:]]
+        check('la página 2, con el cursor de la última fila de la 1 tal como llegó (los tres campos); el inglés; y el cursor incompleto, solo con p_after_bucket',
+              len(pc) == 8 and pc[1] == {'p_category_id': 2, 'p_lang': 'es', 'p_limit': 30, 'p_after_spain': False, 'p_after_bucket': 2047, 'p_after_pos': 5} and pc[3]['p_category_id'] == 11
+              and pc[6] == {'p_category_id': 2, 'p_lang': 'en', 'p_limit': 30} and pc[7] == {'p_category_id': 2, 'p_lang': 'es', 'p_limit': 30, 'p_after_bucket': 2047}, str(pc))
+        cs = cards2()
+        check('y pasan: la 2 sin repetir la 1, el inglés con las mismas filas (y sus nombres) y el cursor incompleto, con su 400',
+              sum2() == 'Tanda 3 · Página 2, idioma y cursor incompleto: 8 de 8 pasan' and '30 nombres distintos en inglés' in cs[6] and 'Incomplete cursor' in cs[7], str(cs[6:]))
+        supa.mode = 'badrow'
+        tanda('v2', 4, 'Búsqueda v2 y fichas', 26)
+        cs = cards2()
+        check('lo que no cuadra con el contrato falla y lo dice (kcal_x10 como texto)', 'Falla' in cs[0] and 'No cuadra: kcal_x10 que no es un entero ni null (08410090051363)' in cs[0]
+              and sum2().startswith('Tanda 4 · Búsqueda v2 y fichas: 2') and sum2().endswith('de 26 pasan'), cs[0] + ' · ' + sum2())
+        supa.mode = 'ok'
+
+        print('El límite y su recuperación')
+        ev("window.__supaLimWait=300")
+        supa.quota = 7
+        n0 = len(supa.calls)
+        ev("document.querySelector('[data-a=supaLimit]').click()")
+        pg.wait_for_timeout(300)
+        check('pregunta antes', 'Límite y recuperación' in ev("document.getElementById('dg').innerText") and len(supa.calls) == n0)
+        ev("document.querySelector('#dg [data-v=supaLimitConfirmed]').click()")
+        check('termina', until(pg, "/^Tanda 5 · Límite de 60 por minuto y recuperación: \\d de 2 pasan/.test((document.getElementById('supa-sum2')||{}).textContent||'')", 30000), sum2())
+        lc = supa.calls[n0:]
+        check('llamadas seguidas (con el token) hasta el 429, y una más después, que pasa', len(lc) == 9 and all(c['body'] == {'p_code': '9' * 64} and c['h']['authorization'] == 'Bearer ' + user for c in lc)
+              and sum2() == 'Tanda 5 · Límite de 60 por minuto y recuperación: 2 de 2 pasan', str(len(lc)) + sum2())
+        ck = checks2()
+        check('las comprobaciones de la v2, con lo hecho por la cuenta normal y lo que falta', ck.get('Búsqueda v2 y fichas · cuenta normal', '').startswith('2') and ck.get('Búsqueda v2 y fichas · cuenta de admin') == 'sin hacer'
+              and ck.get('Las 16 categorías: primera página · cuenta normal') == '16 de 16 (tanda 2)' and ck.get('Sin sesión: las tres funciones nuevas') == 'denegado en las 3, HTTP 401 (tanda 4)'
+              and ck.get('Función privada y esquema off_2m') == 'denegado en las 2, HTTP 401 y 406 (tanda 4)' and ck.get('Límite (429) y recuperación', '').startswith('429 tras 7 llamadas bien; recuperada a los'), str(ck))
+        lat = ev("[...document.querySelectorAll('#supa-lat [data-fn]')].map(r=>[r.dataset.fn,r.children[1].textContent.trim(),r.children[2].textContent.trim()])")
+        check('las latencias de cada función: p50 / p95, en frío y en caliente, sin las del límite', [x[0] for x in lat] == ['browse_category_v1', 'get_food_v1', 'lookup_food_v1', 'search_foods_v2']
+              and all(re.fullmatch(r'(\d+ / \d+ ms \(\d+\)|—)', x[1]) and re.fullmatch(r'\d+ / \d+ ms \(\d+\)', x[2]) for x in lat) and lat[3][1].endswith('(1)'), str(lat))
+        cnt = ev("document.getElementById('supa-count').innerText")
+        check('y cuántas peticiones, cómo acabaron (las negativas esperadas aparte de los errores)', 'En total (con token)\n76 (70)' in cnt and '2xx · negativas esperadas\n' in cnt, cnt)
+
+        print('La v2 con la cuenta de admin, y el informe')
+        admin = token('v2admin', role='admin')
+        reload(pg, "localStorage.setItem('ffacct',%s);location.reload()" % json.dumps(json.dumps(session(admin, 'rt-secreto-7'))))
+        ev("document.querySelector('#pruebas button').click()")
+        pg.wait_for_timeout(400)
+        check('tras volver a entrar, las tandas siguen ahí', len(ev("[...document.querySelectorAll('#supa-tandas [data-tanda]')]")) == 5)
+        check('tanda 6 con la de admin: termina', tanda('v2', 6, 'Búsqueda v2 y fichas', 26))
+        ck = checks2()
+        check('las comprobaciones: la de admin y la sesión nueva', ck.get('Búsqueda v2 y fichas · cuenta de admin') == '26 de 26 (tanda 6)' and ck.get('Tras renovar el token o volver a entrar') == 'sesión nueva, cuenta de admin; 26 de 26 (tanda 6)', str(ck))
+        rep = ev("document.getElementById('supa-informe').textContent")
+        check('el informe, con la v2: sus comprobaciones, las latencias, las peticiones y cada tanda con sus pruebas',
+              '\nAPI v2 de la Librería (anexo 9A, §6)\nComprobaciones de la v2\n· Búsqueda v2 y fichas · cuenta de admin: 26 de 26 (tanda 6)\n' in rep
+              and re.search(r'\n· search_foods_v2: en frío (\d+ / \d+ ms \(\d+\)|—) · en caliente \d+ / \d+ ms \(\d+\)\n', rep) and '\nPeticiones: ' in rep
+              and '\nTanda 6 · Búsqueda v2 y fichas · ' in rep and re.search(r'\n  18\. get_food_v1 · 64 nueves: Pasa · HTTP 200 · \d+ ms · 0 resultados · estado not_found\n', rep), rep[-1500:])
+        store = ev("JSON.stringify(Object.keys(sessionStorage).map(k=>[k,sessionStorage.getItem(k)]))")
+        leaks = [x for x in SECRETS if x in rep or x in store]
+        check('ni el informe ni lo guardado llevan tokens, el uid, el usuario ni el correo', not leaks, str([x[:12] for x in leaks]))
         check('sin errores ni bloqueos de la CSP', not errs and not ev("window.__csp||[]"), str(errs[:3]) + str(ev("window.__csp||[]")))
         pg.context.close()
 

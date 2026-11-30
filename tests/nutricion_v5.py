@@ -1,5 +1,6 @@
 """Versión de pruebas: Nutrición V5 (src/js/nutrition/v5/README.md), con un Supabase de prueba (page.route) que contesta como la API
-v1 de la Librería y guarda lo que le llega, y la renovación del token de Firebase también de prueba.
+v2 de la Librería (search_foods_v2, browse_category_v1, get_food_v1 y, para el escáner, lookup_food_v1) y guarda lo que le llega,
+y la renovación del token de Firebase también de prueba.
 - El botón + (44 px, centrado encima de la barra, solo en Nutrición) y su menú: las tres acciones en abanico, la X roja girada
   −45°, y cerrarlo con la X, tocando fuera, con Escape y sin animación si se reducen; las comidas, sin botones («Añadir»,
   «Guardar plato» y «Scan» pasan al +; «Buscar» se quita).
@@ -7,15 +8,21 @@ v1 de la Librería y guarda lo que le llega, y la renovación del token de Fireb
   propone (la primera vacía; la de lo último añadido si fue hace poco).
 - Alimentos, con lo de siempre: un habitual con un toque, la lista y la ficha de un alimento con sus gramos (en esta hoja), y lo
   que se añade y se guarda en los habituales. Nuevo: lo que falta o no vale se dice; lo que vale se guarda en «Mis alimentos».
-- Librería: las 16 tarjetas en su orden, con su icono; la búsqueda (400 ms, 3 caracteres, una llamada aunque se escriba
-  deprisa, la caché, sin consultas por fila), con sus cabeceras y parámetros (sin categoría: la v1 no la tiene); una tarjeta
-  abre sus búsquedas sugeridas y lo dice; sin resultados, el límite de consultas y sin conexión.
-- La ficha: la referencia por confirmar (100 g, 100 ml o «no lo sé»), los nutrientes (con «—» sin dato), anotar (otra vez del
-  servidor antes), lo que se guarda (la copia y la confirmación de ese código), review, hold, un código que no está, un alias y
-  la ficha que cambia en el servidor.
+- Librería: las 16 categorías reales en su orden, con su icono; la búsqueda (400 ms, 3 caracteres, una llamada aunque se escriba
+  deprisa, la caché, sin consultas por fila), con sus cabeceras y parámetros (p_category_id null en la general, que trae también
+  lo no clasificado); kcal y Nutri-Score en las filas, con «referencia pendiente de confirmar»; una categoría: su primera
+  página, «Ver más» con el cursor de la última fila tal como llegó (los tres campos), sin repetir filas, sin dos cargas a la
+  vez, el error de una página sin perder lo cargado y su final; buscar dentro (con su categoría), volver a la lista al borrar y
+  buscar lo mismo en toda la Librería; sin resultados, el límite de consultas y sin conexión.
+- La ficha (get_food_v1 con el código exacto de la fila, también uno de 13 cifras sin clasificar): su categoría, los indicios
+  de la referencia (que no eligen nada), confirmar la etiqueta y la unidad la primera vez, los nutrientes (con «—» sin dato),
+  anotar (otra vez del servidor antes, por el mismo camino), lo que se guarda (la copia con su huella y la confirmación de ese
+  código), recordarla al volver a abrirla, review (cada vez), la ficha que cambia en el servidor (y la confirmación que deja de
+  valer), un código que no está, hold y un alias (escáner: lookup_food_v1, con el indicio del código leído).
 - El escáner (sin cámara: lo dice) con el código escrito; los platos guardados (guardar, añadir, borrar preguntando y deshacer).
 - En la pestaña, «ml» y «—» en lo anotado de la Librería y el aviso de totales incompletos.
-- En inglés, a 320 y 820 px de ancho y sin errores de página ni de la CSP. La app publicada (dist/stratafit.html) no lleva nada.
+- En inglés (los nombres de las categorías del anexo 9A), a 320 y 820 px de ancho y sin errores de página ni de la CSP. La app
+  publicada (dist/stratafit.html) no lleva nada.
 
   python3 build.py && python3 build.py --pruebas && python3 tests/nutricion_v5.py [dist/pruebas/index.html] [dist/stratafit.html]
 """
@@ -74,22 +81,54 @@ def food(code, scanned=None, status='pass', **o):
     return {'status': status, 'food': f, 'auto_registration_allowed': False}
 
 
-ROW = lambda code, name, brand, q='pass': {'code': code, 'display_name': name, 'original_name': name, 'brand': brand, 'in_spain': True, 'quality_status': q, 'basis': 0, 'basis_hint': 21,
-                                           'basis_group_flag': 0}
+ROW = lambda code, name, brand, q='pass', cat=2, kcal=2450, ns=2, hint=21: {'code': code, 'display_name': name, 'original_name': name, 'brand': brand, 'in_spain': True, 'quality_status': q,
+                                                                          'basis': 0, 'basis_hint': hint, 'basis_group_flag': 0, 'auto_registration_allowed': False, 'kcal_x10': kcal,
+                                                                          'nutriscore': ns, 'category_id': cat}
 TUNA, REVIEW, MILK, ALIAS, CANON, HOLD = '08410090051363', '08480000123459', '08400000000017', '00000000050968', '02350965003997', '00000000002820'
+# de 13 cifras y sin clasificar, como los hay en la Librería (la fila se abre con su código tal cual, sin rellenarlo a 14)
+ODD = '0843165611405'
+
+
+def got(lk, cat):
+    """La ficha de get_food_v1 a partir de la de lookup_food_v1: sin scanned_code ni scanned_basis_hint, con su categoría."""
+    if lk['status'] == 'hold':
+        return {'status': 'hold', 'canonical_code': lk['canonical_code'], 'auto_registration_allowed': False}
+    f = {k: v for k, v in lk['food'].items() if not k.startswith('scanned_')}
+    f['category_id'] = cat
+    return {'status': lk['status'], 'canonical_code': f['code'], 'lookup_mode': 'internal_id', 'food': f, 'auto_registration_allowed': False}
+
+
+def browse_rows(cat, lang):
+    """Las filas de una categoría, en el orden del servidor (España primero, bucket de mayor a menor, pos de menor a mayor). La 2
+    (Pescado y marisco) tiene 35: 20 de España y 15 de fuera; las demás, 3."""
+    out = []
+    n = 35 if cat == 2 else 3
+    for i in range(1, n + 1):
+        spain = i <= 20 if cat == 2 else True
+        bucket, pos = (900, i) if i <= 10 else (800, i - 10) if i <= 20 else (2047, i - 20) if i <= 30 else (1000, i - 30)
+        code = '%02d%011d' % (cat, i)
+        name = ('Canned food %d' if lang == 'en' else 'Conserva %d') % i if cat == 2 else 'Item %d-%d' % (cat, i)
+        r = ROW(code, name, None, cat=cat, kcal=i * 100, ns=None if i % 7 == 0 else i % 5 + 1, hint=0)
+        r.update({'in_spain': spain, 'cursor_bucket': bucket, 'cursor_pos': pos})
+        out.append(r)
+    return out
 
 
 class Library:
-    """La Librería de prueba: search_foods_v1 y lookup_food_v1 como la API v1 (también sin token: 401). mode: 'ok', 'off' (sin
-    conexión), 'limit' (429 con Retry-After) o 'server' (500)."""
+    """La Librería de prueba: search_foods_v2, browse_category_v1, get_food_v1 y lookup_food_v1 como la API v2 (también sin token:
+    401). mode: 'ok', 'off' (sin conexión), 'limit' (429 con Retry-After) o 'server' (500); fail_next: la página siguiente de una
+    categoría falla una vez (500)."""
 
     def __init__(self):
-        self.calls, self.mode = [], 'ok'
-        self.foods = {TUNA: food(TUNA), REVIEW: food(REVIEW, status='review', name='Atún al natural', brand='Hacendado', basis_hint=50),
-                      MILK: food(MILK, name='Leche semidesnatada', brand='Pascual', kcal_x10=460, protein_x100=310, fat_x100=None, carbs_x100=470, calcium_mg=120, basis_hint=22, nutriscore=None),
-                      ALIAS: food(CANON, scanned=ALIAS, name='Almendras', brand='Marcona', kcal_x10=5790),
+        self.calls, self.mode, self.fail_next = [], 'ok', False
+        self.foods = {TUNA: food(TUNA), REVIEW: food(REVIEW, status='review', name='Atún al natural', brand='Hacendado', basis_hint=50, scanned_basis_hint=50),
+                      MILK: food(MILK, name='Leche semidesnatada', brand='Pascual', kcal_x10=460, protein_x100=310, fat_x100=None, carbs_x100=470, calcium_mg=120, basis_hint=22, scanned_basis_hint=22,
+                                 nutriscore=None),
+                      ALIAS: food(CANON, scanned=ALIAS, name='Almendras', brand='Marcona', kcal_x10=5790, scanned_basis_hint=0),
                       CANON: food(CANON, name='Almendras', brand='Marcona', kcal_x10=5790),
                       HOLD: {'status': 'hold', 'scanned_code': HOLD, 'canonical_code': HOLD, 'auto_registration_allowed': False}}
+        self.gets = {TUNA: got(self.foods[TUNA], 2), REVIEW: got(self.foods[REVIEW], 2), MILK: got(self.foods[MILK], 3),
+                     ODD: got(food(ODD, name='Tosta Rica', brand='Cuétara', kcal_x10=4630, nutriscore=None), None)}
 
     def __call__(self, route):
         r = route.request
@@ -101,6 +140,7 @@ class Library:
         body = json.loads(r.post_data or 'null')
         self.calls.append({'fn': fn, 'h': {k: h.get(k) for k in ('apikey', 'authorization', 'content-type', 'content-profile')}, 'body': body})
         send = lambda st, o, extra={}: route.fulfill(status=st, headers={**cors, 'Content-Type': 'application/json', **extra}, body=json.dumps(o))
+        bad = lambda m: send(400, {'code': '22023', 'message': m})
         if self.mode == 'off':
             return route.abort()
         if not h.get('authorization'):
@@ -109,11 +149,41 @@ class Library:
             return send(429, {'code': 'PT429', 'message': 'Too many requests'}, {'Retry-After': '7', 'Access-Control-Expose-Headers': 'Retry-After'})
         if self.mode == 'server':
             return send(500, {'message': 'boom'})
-        if fn == 'search_foods_v1':
-            q = body.get('p_query', '')
-            if 'xyzw' in q:
+        if fn == 'search_foods_v2':
+            q, cat = body.get('p_query', ''), body.get('p_category_id')
+            if cat is not None and not 1 <= cat <= 16:
+                return bad('Invalid category')
+            if 'xyzw' in q or not 3 <= len(q.strip()) <= 120:
                 return send(200, [])
-            return send(200, [ROW(TUNA, 'Atún claro en aceite de oliva', 'Calvo'), ROW(REVIEW, 'Atún al natural', 'Hacendado', 'review'), ROW(MILK, 'Leche semidesnatada', 'Pascual')])
+            rows = [ROW(TUNA, 'Atún claro en aceite de oliva', 'Calvo'), ROW(REVIEW, 'Atún al natural', 'Hacendado', 'review', hint=50),
+                    ROW(MILK, 'Leche semidesnatada', 'Pascual', cat=3, kcal=460, ns=None, hint=22), ROW(ODD, 'Tosta Rica', 'Cuétara', cat=None, kcal=4630, ns=None)]
+            return send(200, [x for x in rows if cat is None or x['category_id'] == cat])
+        if fn == 'browse_category_v1':
+            cat = body.get('p_category_id')
+            cur = [body.get(k) for k in ('p_after_spain', 'p_after_bucket', 'p_after_pos')]
+            if not isinstance(cat, int) or not 1 <= cat <= 16:
+                return bad('Invalid category')
+            if sum(v is not None for v in cur) not in (0, 3):
+                return bad('Incomplete cursor')
+            rows = browse_rows(cat, body.get('p_lang'))
+            if cur[0] is not None:
+                if self.fail_next:
+                    self.fail_next = False
+                    return send(500, {'message': 'boom'})
+                key = lambda x: (not x['in_spain'], -x['cursor_bucket'], x['cursor_pos'])
+                after = (not cur[0], -cur[1], cur[2])
+                # y una fila repetida (la penúltima de la página anterior), que la app no tiene que enseñar dos veces
+                rows = [x for x in rows if key(x) > after]
+                rows = [browse_rows(cat, body.get('p_lang'))[28]] + rows if cat == 2 and rows else rows
+            return send(200, rows[:body.get('p_limit', 30)])
+        if fn == 'get_food_v1':
+            code = body.get('p_code')
+            if not isinstance(code, str) or not re.fullmatch(r'[0-9]{1,64}', code):
+                return bad('Invalid food identifier')
+            for x in browse_rows(int(code[:2]), 'es') if len(code) == 13 and code[:2].isdigit() and 1 <= int(code[:2]) <= 16 else []:
+                if x['code'] == code:
+                    return send(200, got(food(code, name=x['display_name'], brand=None, kcal_x10=x['kcal_x10'], nutriscore=x['nutriscore'], basis_hint=0), x['category_id']))
+            return send(200, self.gets.get(code, {'status': 'not_found'}))
         if fn == 'lookup_food_v1':
             return send(200, self.foods.get(str(body.get('p_code', '')).zfill(14), {'status': 'not_found'}))
         return send(404, {'message': 'no'})
@@ -172,7 +242,7 @@ def main(path, prod):
 
         print('La app publicada')
         html = open(prod, encoding='utf-8').read()
-        check('no lleva Nutrición V5 ni la Librería de Supabase', 'n5-fab' not in html and 'n5-sheet' not in html and SUPA not in html and 'search_foods_v1' not in html)
+        check('no lleva Nutrición V5 ni la Librería de Supabase', 'n5-fab' not in html and 'n5-sheet' not in html and SUPA not in html and 'search_foods_v' not in html and 'get_food_v1' not in html)
         lib = Library()
         pg = page(b, prod, lib, errs)
         ev = pg.evaluate
@@ -293,52 +363,98 @@ def main(path, prod):
         ev("document.querySelector('[data-a=n5Tab][data-v=lib]').click()")
         pg.wait_for_timeout(300)
         cards = ev("[...document.querySelectorAll('.n5-cat')].map(c=>[c.dataset.v,c.querySelector('b').textContent.trim(),c.querySelector('img').naturalWidth>0])")
-        check('las 16 tarjetas, en el orden de categorias.json, con su icono', [c[0] for c in cards] == CARDS and all(c[2] for c in cards) and cards[1][1] == 'Pescado y marisco', str(cards[:3]))
+        check('las 16 categorías, en el orden del diseño, con su icono y sus nombres', [c[0] for c in cards] == CARDS and all(c[2] for c in cards)
+              and [c[1] for c in cards][:3] == ['Carne y aves', 'Pescado y marisco', 'Huevos y lácteos'] and cards[15][1] == 'Otros alimentos', str(cards[:3]))
         check('el título es «Librería» y la atribución de Open Food Facts (ODbL 1.0) está', ev("document.querySelector('#n5body .n5-title').textContent") == 'Librería'
               and ev("[...document.querySelectorAll('.n5-attr a')].map(a=>a.href).join()") == 'https://world.openfoodfacts.org/data,https://opendatacommons.org/licenses/odbl/1-0/')
         typ = lambda v: ev("const i=document.getElementById('n5q');i.value=%s;i.dispatchEvent(new Event('input',{bubbles:true}))" % json.dumps(v))
+        res = lambda: ev("document.getElementById('n5res').innerText")
+        rows = lambda: ev("[...document.querySelectorAll('#n5res .n5-row')].map(r=>r.querySelector('b').textContent.trim())")
         typ('at')
         pg.wait_for_timeout(600)
-        check('con 2 letras no se busca: lo dice', not lib.calls and 'Escribe al menos 3 letras' in ev("document.getElementById('n5res').innerText"))
+        check('con 2 letras no se busca: lo dice', not lib.calls and 'Escribe al menos 3 letras' in res())
         typ('atu')
         pg.wait_for_timeout(150)
         typ('atun')
         pg.wait_for_timeout(250)
         early = len(lib.calls)
         searched(pg)
-        s = lib.of('search_foods_v1')
-        check('se busca al dejar de escribir (400 ms): una sola llamada, la última', early == 0 and len(s) == 1 and s[0]['body'] == {'p_query': 'atun', 'p_lang': 'es', 'p_limit': 30}, str(s))
+        s = lib.of('search_foods_v2')
+        check('se busca al dejar de escribir (400 ms): una sola llamada, la última, en todo el catálogo (p_category_id null)',
+              early == 0 and len(s) == 1 and s[0]['body'] == {'p_query': 'atun', 'p_lang': 'es', 'p_limit': 30, 'p_category_id': None}, str(s))
         check('con apikey, Authorization (Bearer y el token de la sesión), Content-Type y Content-Profile',
               s[0]['h']['apikey'] == KEY and s[0]['h']['authorization'].startswith('Bearer ey') and s[0]['h']['content-type'] == 'application/json' and s[0]['h']['content-profile'] == 'stratafit_api')
-        res = ev("document.getElementById('n5res').innerText")
-        check('los resultados (nombre y marca, «Revisar» en review), cuántos son, y sin una consulta por fila', 'Atún claro en aceite de oliva' in res and 'Hacendado' in res and 'Revisar' in res
-              and '3 coincidencias.' in res and not lib.of('lookup_food_v1') and 'kcal' not in res, res)
+        t = res()
+        check('los resultados (también lo no clasificado), cuántos son, «Revisar» en review, y sin una consulta por fila', 'Atún claro en aceite de oliva' in t and 'Hacendado' in t and 'Revisar' in t
+              and 'Tosta Rica' in t and '4 coincidencias.' in t and not lib.of('get_food_v1') and not lib.of('lookup_food_v1'), t)
+        kc = ev("[...document.querySelectorAll('#n5res .n5-row')].map(r=>[r.querySelector('.n5-kcal').textContent.replace(/\\s+/g,' ').trim(),(r.querySelector('.nutri-score')||{}).textContent||''])")
+        check('cada fila con sus kcal (por 100 de una referencia pendiente de confirmar) y su Nutri-Score; sin dato, «—» y sin Nutri-Score',
+              kc[0] == ['245 kcal · referencia pendiente de confirmar', 'B'] and kc[2] == ['46 kcal · referencia pendiente de confirmar', ''] and 'por 100 g' not in t, str(kc))
         typ('')
         typ('atun')
         pg.wait_for_timeout(700)
-        check('la misma búsqueda otra vez: de la caché, sin llamar', len(lib.of('search_foods_v1')) == 1)
+        check('la misma búsqueda otra vez: de la caché, sin llamar', len(lib.of('search_foods_v2')) == 1)
         typ('')
         pg.wait_for_timeout(100)
+
+        print('Una categoría')
         ev("document.querySelector('.n5-cat[data-v=pescado-marisco]').click()")
-        pg.wait_for_timeout(200)
+        until(pg, "document.querySelectorAll('#n5res .n5-row').length>0", 5000)
+        br = lib.of('browse_category_v1')
         t = ev("document.getElementById('n5body').innerText")
-        check('una tarjeta: su nombre, «volver», que aún no filtra y sus búsquedas sugeridas', 'Pescado y marisco' in t and 'Las categorías aún no filtran la Librería' in t
-              and ev("[...document.querySelectorAll('.n5-chips .chip')].map(c=>c.textContent.trim()).slice(0,3).join()") == 'Atún,Salmón,Merluza' and ev("!!document.querySelector('[data-a=n5CatBack]')"), t[:300])
-        ev("document.querySelector('.n5-chips .chip').click()")
+        check('una categoría: su nombre, «volver» y su primera página (browse_category_v1, la categoría 2, 30 filas), sin búsquedas sugeridas',
+              len(br) == 1 and br[0]['body'] == {'p_category_id': 2, 'p_lang': 'es', 'p_limit': 30} and len(rows()) == 30 and rows()[0] == 'Conserva 1'
+              and 'Pescado y marisco' in t and 'Primero, los productos de España.' in t and ev("!!document.querySelector('[data-a=n5CatBack]')") and not ev("!!document.querySelector('[data-a=n5Suggest]')"), str(br) + t[:300])
+        check('sus filas, con kcal y Nutri-Score, sin pedir ninguna ficha; y «Ver más» (la página está completa)', '10 kcal · referencia pendiente de confirmar' in t and not lib.of('get_food_v1')
+              and ev("!!document.querySelector('#n5res [data-a=n5More]')"), t[-400:])
+        lib.fail_next = True
+        ev("A.n5More();A.n5More()")
+        until(pg, "!/Cargando más/.test(document.getElementById('n5res').innerText)", 5000)
+        br = lib.of('browse_category_v1')
+        t = res()
+        check('«Ver más»: una sola carga aunque se pida dos veces, con el cursor de la última fila tal como llegó (los tres campos)',
+              len(br) == 2 and br[1]['body'] == {'p_category_id': 2, 'p_lang': 'es', 'p_limit': 30, 'p_after_spain': False, 'p_after_bucket': 2047, 'p_after_pos': 10}, str(br[1:]))
+        check('si falla la página siguiente, se dice, se puede reintentar y no se pierde lo cargado', len(rows()) == 30 and 'Reintentar' in t and 'problema' in t, t[-300:])
+        ev("document.querySelector('#n5res [data-a=n5More]').click()")
+        until(pg, "!/Cargando más/.test(document.getElementById('n5res').innerText)", 5000)
+        br = lib.of('browse_category_v1')
+        r = rows()
+        check('al reintentar, la misma página; sin repetir la fila que ya estaba y, como llegan menos de 30, es la última',
+              len(br) == 3 and br[2]['body'] == br[1]['body'] and len(r) == 35 and len(set(r)) == 35 and r[-1] == 'Conserva 35' and 'No hay más productos en esta categoría.' in res()
+              and not ev("!!document.querySelector('#n5res [data-a=n5More]')"), str([len(r), r[-3:]]))
+        check('tras «Ver más», el foco pasa a la primera fila nueva', ev("(a=>!!a&&a.dataset.v=='browse'&&a.dataset.i=='30')(document.activeElement)"))
+        typ('atun')
+        searched(pg)
+        s = lib.of('search_foods_v2')
+        t = res()
+        check('escribir dentro de la categoría busca en ella (search_foods_v2 con p_category_id 2) y ofrece buscar en toda la Librería',
+              s[-1]['body'] == {'p_query': 'atun', 'p_lang': 'es', 'p_limit': 30, 'p_category_id': 2} and rows() == ['Atún claro en aceite de oliva', 'Atún al natural']
+              and ev("!!document.querySelector('#n5res [data-a=n5SearchAll]')") and 'Buscar en Pescado y marisco' in ev("document.getElementById('n5q').placeholder"), str(s[-1]) + t)
+        n = len(lib.calls)
+        typ('')
         pg.wait_for_timeout(300)
-        s = lib.of('search_foods_v1')
-        check('una búsqueda sugerida busca en todo el catálogo (sin categoría: la v1 no la tiene)', s[-1]['body'] == {'p_query': 'Atún', 'p_lang': 'es', 'p_limit': 30} and ev("document.getElementById('n5q').value") == 'Atún', str(s[-1]))
-        ev("document.querySelector('[data-a=n5CatBack]').click()")
-        pg.wait_for_timeout(200)
-        check('«volver»: otra vez las tarjetas', ev("document.querySelectorAll('.n5-cat').length") == 16)
+        check('al borrar lo escrito, vuelve la lista de la categoría tal como estaba, sin volver a pedirla', len(rows()) == 35 and len(lib.calls) == n)
         typ('xyzw')
         searched(pg)
-        check('sin resultados: lo dice, y ofrece el buscador de antes', 'No hay nada para «xyzw»' in ev("document.getElementById('n5res').innerText") and ev("!!document.querySelector('#n5res [data-a=n5OldSearch]')"))
+        check('sin resultados en la categoría: lo dice (lo no clasificado solo sale en toda la Librería)', 'No hay nada para «xyzw» en Pescado y marisco' in res()
+              and ev("!!document.querySelector('#n5res [data-a=n5SearchAll]')"), res())
+        typ('atun')
+        pg.wait_for_timeout(600)
+        ev("document.querySelector('#n5res [data-a=n5SearchAll]').click()")
+        searched(pg)
+        check('«Buscar en toda la Librería»: lo mismo, sin la categoría (también lo no clasificado)', not ev("!!document.querySelector('[data-a=n5CatBack]')")
+              and 'Tosta Rica' in res() and ev("document.getElementById('n5q').value") == 'atun' and len(rows()) == 4, res())
+        typ('')
+        pg.wait_for_timeout(100)
+        check('sin texto y sin categoría: otra vez las tarjetas', ev("document.querySelectorAll('.n5-cat').length") == 16)
+        typ('xyzw')
+        searched(pg)
+        check('sin resultados: lo dice, y ofrece el buscador de antes', 'No hay nada para «xyzw» en la Librería' in res() and ev("!!document.querySelector('#n5res [data-a=n5OldSearch]')"))
         lib.mode = 'limit'
         typ('salmon')
         searched(pg)
         n = len(lib.calls)
-        t = ev("document.getElementById('n5res').innerText")
+        t = res()
         typ('merluza')
         searched(pg)
         check('el límite de consultas (429): lo dice, con lo que hay que esperar (Retry-After), y no se vuelve a llamar hasta entonces',
@@ -348,84 +464,125 @@ def main(path, prod):
         pg.wait_for_timeout(7500)
         typ('sardinas')
         searched(pg)
-        t = ev("document.getElementById('n5res').innerText")
+        t = res()
         check('sin conexión con la Librería: lo dice y se puede reintentar', ('conexión' in t or 'Sin conexión' in t) and 'Reintentar' in t, t)
         lib.mode = 'ok'
         ev("document.querySelector('[data-a=n5Retry]').click()")
         searched(pg)
-        check('«Reintentar» vuelve a buscar', 'coincidencias' in ev("document.getElementById('n5res').innerText"))
+        check('«Reintentar» vuelve a buscar', 'coincidencias' in res())
 
         print('La ficha de un producto')
-        before = len(lib.of('lookup_food_v1'))
+        typ('atun')
+        searched(pg)
+        ev("[...document.querySelectorAll('#n5res .n5-row')].find(r=>r.innerText.includes('Tosta Rica')).click()")
+        opened(pg)
+        g = lib.of('get_food_v1')
+        t = ev("document.getElementById('n5body').innerText")
+        check('una fila se abre con get_food_v1 y su código exacto (13 cifras, sin rellenar); sin categoría, no se inventa',
+              len(g) == 1 and g[0]['body'] == {'p_code': ODD} and not lib.of('lookup_food_v1') and 'Código ' + ODD in t and 'Pescado' not in t, str(g) + t[:300])
+        ev("document.querySelector('[data-a=n5Back]').click()")
+        pg.wait_for_timeout(200)
+        before = len(lib.of('get_food_v1'))
         ev("[...document.querySelectorAll('#n5res .n5-row')].find(r=>r.innerText.includes('Atún claro')).click()")
         opened(pg)
         t = ev("document.getElementById('n5body').innerText")
-        look = lib.of('lookup_food_v1')
+        g = lib.of('get_food_v1')
         check('un solo «Volver», en la cabecera fija', ev("document.querySelectorAll('#sh .n5-sheet .n5-back').length") == 1 and ev("!!document.querySelector('.n5-head [data-back]')"))
-        check('se pide su ficha (una consulta) y se enseña: nombre, marca, código y Nutri-Score', len(look) == before + 1 and look[-1]['body'] == {'p_code': TUNA}
-              and 'Atún claro en aceite de oliva' in t and 'Calvo' in t and 'Código 08410090051363' in t and ev("!!document.querySelector('.nutri-score-scale .ns-b.on')"), t[:400])
-        check('la referencia por confirmar: «Por 100 g», «Por 100 ml», «No lo sé», y sin elegirla no se puede añadir', 'Referencia nutricional pendiente de confirmar' in t and 'La fuente apunta a 100 g, sin confirmar.' in t
-              and ev("document.getElementById('n5add').disabled") and 'Elige a qué se refieren los valores de tu etiqueta.' in t, t)
-        rows = ev("Object.fromEntries([...document.querySelectorAll('.n5-table tr')].map(r=>[r.querySelector('th').textContent.trim(),r.querySelector('td').textContent.trim()]))")
+        check('se pide su ficha (una consulta) y se enseña: nombre, marca, código, su categoría real y Nutri-Score', len(g) == before + 1 and g[-1]['body'] == {'p_code': TUNA}
+              and 'Atún claro en aceite de oliva' in t and 'Calvo' in t and 'Código 08410090051363' in t and 'Pescado y marisco' in ev("document.querySelector('.n5-tags').innerText")
+              and ev("!!document.querySelector('.nutri-score-scale .ns-b.on')"), t[:400])
+        check('la referencia por confirmar: el indicio de la fuente (100 g), sin elegir nada; sin elegirla no se puede añadir',
+              'Referencia nutricional pendiente de confirmar' in t and 'Indicios de referencia en g; comprueba la etiqueta.' in t
+              and ev("[...document.querySelectorAll('[data-a=n5Unit]')].every(b=>b.getAttribute('aria-pressed')=='false')") and ev("document.getElementById('n5add').disabled")
+              and 'Elige a qué se refieren los valores de tu etiqueta.' in t and 'referencia pendiente de confirmar' in ev("document.querySelector('.n5-card-head').innerText"), t)
+        rows_t = ev("Object.fromEntries([...document.querySelectorAll('.n5-table tr')].map(r=>[r.querySelector('th').textContent.trim(),r.querySelector('td').textContent.trim()]))")
         check('los nutrientes por 100: 245 kcal, 24 g de proteínas, 0 g de hidratos (un 0 es 0) y «—» sin dato (azúcares, fibra)',
-              rows.get('Energía') == '245 kcal' and rows.get('Proteínas') == '24 g' and rows.get('Hidratos de carbono') == '0 g' and rows.get('de los cuales azúcares') == '—' and rows.get('Fibra') == '—'
-              and rows.get('Hierro') == '1,2 mg' and rows.get('Vitamina D') == '4 µg', str(rows))
+              rows_t.get('Energía') == '245 kcal' and rows_t.get('Proteínas') == '24 g' and rows_t.get('Hidratos de carbono') == '0 g' and rows_t.get('de los cuales azúcares') == '—' and rows_t.get('Fibra') == '—'
+              and rows_t.get('Hierro') == '1,2 mg' and rows_t.get('Vitamina D') == '4 µg', str(rows_t))
         ev("document.querySelector('[data-a=n5Unit][data-v=\"?\"]').click()")
         check('«No lo sé»: no se calcula ni se anota; ofrece crearlo a mano', not ev("!!document.getElementById('n5add')") and ev("!!document.querySelector('[data-a=n5Manual]')"))
         ev("document.querySelector('[data-a=n5Unit][data-v=g]').click()")
         ev("const q=document.getElementById('n5qty');q.value='150';q.dispatchEvent(new Event('input',{bubbles:true}))")
         pv = ev("document.getElementById('n5pv').innerText")
-        check('«Por 100 g» y 150 g: 368 kcal (245 × 1,5, redondeado solo al enseñarlo), y se puede añadir', '368 kcal' in pv and 'Proteínas 36 g' in pv and 'Hidratos 0 g' in pv
-              and not ev("document.getElementById('n5add').disabled"), pv)
-        n = len(lib.of('lookup_food_v1'))
+        t = ev("document.getElementById('n5body').innerText")
+        check('«Por 100 g» y 150 g: 368 kcal (245 × 1,5, redondeado solo al enseñarlo); la primera vez, hay que confirmar la etiqueta',
+              '368 kcal' in pv and 'Proteínas 36 g' in pv and 'Hidratos 0 g' in pv and ev("document.getElementById('n5add').disabled") and 'Marca que has comprobado' in t
+              and ev("!!document.querySelector('[data-a=n5Manual]')") and 'Los valores de mi etiqueta son distintos' in t, pv + t[-500:])
+        ev("document.querySelector('[data-c=n5Check]').click()")
+        check('con la etiqueta comprobada, se puede añadir', not ev("document.getElementById('n5add').disabled"))
+        n = len(lib.of('get_food_v1'))
         ev("document.getElementById('n5meal').value='2';document.getElementById('n5meal').dispatchEvent(new Event('change',{bubbles:true}))")
         ev("document.getElementById('n5add').click()")
         pg.wait_for_timeout(600)
         it = (ev("S.meals[%s]" % json.dumps(today)).get('2') or [{}])[-1]
-        check('antes de anotarlo, otra vez del servidor (sin caché)', len(lib.of('lookup_food_v1')) == n + 1)
-        check('lo anotado: en Cena, con nombre y marca, 150 g, sus valores por 100 (null sin dato) y de dónde sale',
+        check('antes de anotarlo, otra vez del servidor por el mismo camino (get_food_v1, sin caché)', len(lib.of('get_food_v1')) == n + 1 and not lib.of('lookup_food_v1'))
+        check('lo anotado: en Cena, con nombre y marca, 150 g, sus valores por 100 (null sin dato), de dónde sale y la huella de la ficha',
               it.get('n') == 'Atún claro en aceite de oliva (Calvo)' and it.get('g') == 150 and it.get('b') == [245, 0, 24, 17, None, 1] and it.get('src') == 'off'
-              and it.get('c') == TUNA and it.get('q') == 'pass' and it.get('ns') == 'b' and it.get('rv') == '7f75c003' and 'u' not in it and it.get('mi', {}).get('iron_mg') == 1.2, str(it))
-        check('dice a qué comida ha ido y vuelve a los resultados', ev("document.getElementById('tt').textContent").startswith('Añadido a Cena: Atún claro')
-              and 'coincidencias' in ev("document.getElementById('n5res').innerText"))
+              and it.get('c') == TUNA and it.get('q') == 'pass' and it.get('ns') == 'b' and it.get('rv') == '7f75c003' and re.fullmatch(r'[0-9a-f]{8}', it.get('fp') or '') and 'u' not in it and 'sc' not in it
+              and it.get('mi', {}).get('iron_mg') == 1.2, str(it))
+        check('dice a qué comida ha ido y vuelve a los resultados', ev("document.getElementById('tt').textContent").startswith('Añadido a Cena: Atún claro') and 'coincidencias' in res())
         typ('')
         conf = ev("S.foodLib.c[%s]" % json.dumps(TUNA))
-        check('se guarda la referencia que dijo el usuario para ese código (y esta versión de los datos) y sale en «Elegidos hace poco»',
-              conf and conf['u'] == 'g' and conf['ok'] == 0 and conf['rv'] == '7f75c003' and ev("S.foodLib.h[0].c") == TUNA
+        check('se guarda la confirmación de ese código (unidad, etiqueta comprobada, versión y huella de los datos) y sale en «Elegidos hace poco»',
+              conf and conf['u'] == 'g' and conf['ok'] == 1 and conf['rv'] == '7f75c003' and conf['fp'] == it.get('fp') and ev("S.foodLib.h[0].c") == TUNA and ev("S.foodLib.h[0].v") == 'g'
               and 'Elegidos hace poco' in ev("document.getElementById('n5body').innerText"), str(conf))
+        n = len(lib.of('get_food_v1'))
         ev("document.querySelector('[data-a=n5History]').click()")
         opened(pg)
-        check('al abrirlo otra vez, la referencia ya está elegida (la de ese código)', ev("document.querySelector('[data-a=n5Unit][data-v=g]').getAttribute('aria-pressed')") == 'true'
-              and not ev("document.getElementById('n5add').disabled"))
-        lib.foods[TUNA] = food(TUNA, kcal_x10=2600)
+        t = ev("document.getElementById('n5body').innerText")
+        check('al abrirlo otra vez (con get_food_v1, de la caché): la referencia y la comprobación ya están, y lo dice',
+              ev("document.querySelector('[data-a=n5Unit][data-v=g]').getAttribute('aria-pressed')") == 'true' and ev("document.querySelector('[data-c=n5Check]').checked")
+              and not ev("document.getElementById('n5add').disabled") and 'La última vez confirmaste que los valores de tu etiqueta son por 100 g.' in t and not lib.of('lookup_food_v1'), t[-600:])
+        lib.gets[TUNA] = got(food(TUNA, kcal_x10=2600), 2)
         ev("document.getElementById('n5add').click()")
         pg.wait_for_timeout(600)
-        check('si la ficha ha cambiado en el servidor, no se anota: se enseña la nueva y lo dice',
-              len((ev("S.meals[%s]" % json.dumps(today)).get('2') or [])) == 1 and 'La ficha ha cambiado en el servidor' in ev("document.getElementById('n5body').innerText")
-              and '260 kcal' in ev("document.getElementById('n5body').innerText"))
+        t = ev("document.getElementById('n5body').innerText")
+        check('si la ficha ha cambiado en el servidor, no se anota: se enseña la nueva, la confirmación ya no vale y lo dice',
+              len((ev("S.meals[%s]" % json.dumps(today)).get('2') or [])) == 1 and 'La ficha ha cambiado en el servidor' in t and '260 kcal' in t
+              and 'Los datos de esta ficha han cambiado desde tu última confirmación' in t and ev("document.getElementById('n5add').disabled")
+              and ev("[...document.querySelectorAll('[data-a=n5Unit]')].every(b=>b.getAttribute('aria-pressed')=='false')"), t[-700:])
         ev("document.querySelector('[data-a=n5Back]').click()")
         pg.wait_for_timeout(200)
         typ('atun')
         searched(pg)
         ev("[...document.querySelectorAll('#n5res .n5-row')].find(r=>r.innerText.includes('Hacendado')).click()")
         opened(pg)
+        t = ev("document.getElementById('n5body').innerText")
         ev("document.querySelector('[data-a=n5Unit][data-v=g]').click()")
         dis = ev("document.getElementById('n5add').disabled")
-        t = ev("document.getElementById('n5body').innerText")
+        t2 = ev("document.getElementById('n5body').innerText")
         ev("document.querySelector('[data-c=n5Check]').click()")
-        check('review: hay que marcar que se ha comprobado la etiqueta', dis and 'Revisar con la etiqueta' in t and 'Marca que has comprobado' in t and not ev("document.getElementById('n5add').disabled"), t[:500])
+        check('review: el aviso, sin indicio de referencia (la fuente no la dice), y hay que marcar que se ha comprobado la etiqueta',
+              dis and 'Revisar con la etiqueta' in t and 'Esta ficha tiene alguna alerta' in t and 'La Librería no sabe si estos valores son por 100 g o por 100 ml.' in t
+              and 'Indicios de referencia' not in t and 'Marca que has comprobado' in t2 and not ev("document.getElementById('n5add').disabled"), t[:500])
+        ev("document.getElementById('n5add').click()")
+        pg.wait_for_timeout(600)
+        typ('')
+        ev("document.querySelector('[data-a=n5History]').click()")
+        opened(pg)
+        check('review, al volver a abrirlo: recuerda la unidad, pero la comprobación de la etiqueta se pide otra vez',
+              ev("document.querySelector('[data-a=n5Unit][data-v=g]').getAttribute('aria-pressed')") == 'true' and not ev("document.querySelector('[data-c=n5Check]').checked")
+              and ev("document.getElementById('n5add').disabled"))
         ev("document.querySelector('[data-a=n5Back]').click()")
         pg.wait_for_timeout(200)
+        ev("(m=>{m.value='2';m.dispatchEvent(new Event('change',{bubbles:true}))})(document.getElementById('n5meal'))")
+        typ('atun')
+        searched(pg)
         ev("[...document.querySelectorAll('#n5res .n5-row')].find(r=>r.innerText.includes('Leche')).click()")
         opened(pg)
-        ev("document.querySelector('[data-a=n5Unit][data-v=ml]').click()")
-        ev("const q=document.getElementById('n5qty');q.value='250';q.dispatchEvent(new Event('input',{bubbles:true}))")
         t = ev("document.getElementById('n5body').innerText")
-        check('por 100 ml: la cantidad en ml y, si falta un valor (las grasas), lo avisa', 'Cantidad (ml)' in t and 'Faltan datos de este producto' in t and 'Grasas —' in ev("document.getElementById('n5pv').innerText"), t[:600])
+        ev("document.querySelector('[data-a=n5Unit][data-v=ml]').click()")
+        ev("document.querySelector('[data-c=n5Check]').click()")
+        ev("const q=document.getElementById('n5qty');q.value='250';q.dispatchEvent(new Event('input',{bubbles:true}))")
+        t2 = ev("document.getElementById('n5body').innerText")
+        check('el indicio de 100 ml, sin elegirla; por 100 ml: la cantidad en ml y, si falta un valor (las grasas), lo avisa',
+              'Indicios de referencia en ml; comprueba la etiqueta.' in t and 'Huevos y lácteos' in t and 'Cantidad (ml)' in t2 and 'Faltan datos de este producto' in t2
+              and 'Grasas —' in ev("document.getElementById('n5pv').innerText"), t2[:600])
         ev("document.getElementById('n5add').click()")
         pg.wait_for_timeout(600)
         milk = ev("S.meals[%s]['2'].slice(-1)[0]" % json.dumps(today))
         check('lo anotado en ml lleva u: ml y null en las grasas', milk['u'] == 'ml' and milk['g'] == 250 and milk['b'][3] is None and milk['b'][0] == 46, str(milk))
+        ev("(s=>{s.splice(s.findIndex(x=>x.n=='Atún al natural (Hacendado)'),1)})(S.meals[%s]['2'])" % json.dumps(today))
 
         print('El escáner, hold, un código que no está y un alias')
         ev("A.closeSheet()")
@@ -437,11 +594,13 @@ def main(path, prod):
               and 'Abriendo la cámara' not in ev("document.getElementById('f2sm').textContent") and ev("!!document.getElementById('f2ean')"), t)
         ev("document.getElementById('f2ean').value='12345';A.n5ScanTyped()")
         check('un código que no vale: lo dice', ev("document.getElementById('f2sm').textContent") == 'El código debe tener 8, 12, 13 o 14 cifras.')
+        n = len(lib.of('get_food_v1'))
         ev("document.getElementById('f2ean').value='2820';A.n5ScanTyped()")
         ev("document.getElementById('f2ean').value='00000000002820';A.n5ScanTyped()")
         pg.wait_for_timeout(500)
         t = ev("document.getElementById('n5body').innerText")
-        check('hold: no se puede anotar; ofrece crearlo a mano', 'No se puede anotar desde la Librería' in t and not ev("!!document.getElementById('n5add')") and ev("!!document.querySelector('[data-a=n5Manual]')"), t)
+        check('hold (lookup_food_v1, el del escáner, no get_food_v1): no se puede anotar; ofrece crearlo a mano', 'No se puede anotar desde la Librería' in t and not ev("!!document.getElementById('n5add')")
+              and ev("!!document.querySelector('[data-a=n5Manual]')") and lib.of('lookup_food_v1')[-1]['body'] == {'p_code': '00000000002820'} and len(lib.of('get_food_v1')) == n, t)
         ev("document.querySelector('[data-a=n5Back]').click()")
         pg.wait_for_timeout(400)
         check('«Escanear otro» vuelve al escáner', ev("!!document.querySelector('#n5body #f2v')"))
@@ -456,15 +615,17 @@ def main(path, prod):
         ev("document.getElementById('f2ean').value=%s;A.n5ScanTyped()" % json.dumps(ALIAS))
         pg.wait_for_timeout(500)
         t = ev("document.getElementById('n5body').innerText")
-        check('un alias: el código leído y su ficha (el canónico)', 'Código leído 00000000050968 · ficha 02350965003997' in t, t[:300])
+        check('un alias: el código leído y su ficha (el canónico), con el indicio del código leído (ninguno), no el del canónico',
+              'Código leído 00000000050968 · ficha 02350965003997' in t and 'Indicios de referencia' not in t and 'La Librería no sabe si estos valores' in t, t[:600])
         ev("document.querySelector('[data-a=n5Unit][data-v=g]').click()")
+        ev("document.querySelector('[data-c=n5Check]').click()")
         ev("document.getElementById('n5add').click()")
         pg.wait_for_timeout(600)
-        check('la referencia se guarda para el código leído, no para el canónico', ev("!!S.foodLib.c[%s]&&!S.foodLib.c[%s]" % (json.dumps(ALIAS), json.dumps(CANON))))
+        check('la referencia se guarda para el código leído, no para el canónico', ev("!!S.foodLib.c[%s]&&!S.foodLib.c[%s]&&S.foodLib.h[0].v=='s'" % (json.dumps(ALIAS), json.dumps(CANON))))
         ev("document.getElementById('f2ean').value=%s;A.n5ScanTyped()" % json.dumps(CANON))
         pg.wait_for_timeout(500)
         check('y el canónico no la hereda: hay que confirmarla otra vez', ev("[...document.querySelectorAll('[data-a=n5Unit]')].every(b=>b.getAttribute('aria-pressed')=='false')")
-              and ev("document.getElementById('n5add').disabled"))
+              and ev("document.getElementById('n5add').disabled") and 'La última vez confirmaste' not in ev("document.getElementById('n5body').innerText"))
         ev("A.closeSheet()")
 
         print('En la pestaña')
@@ -538,8 +699,9 @@ def main(path, prod):
             over = ev("(s=>s.scrollWidth>s.clientWidth+1)(document.getElementById('n5body'))")
             sheetw = ev("document.querySelector('#sh .n5-sheet').getBoundingClientRect().width")
             if lang == 'en':
-                check('en inglés: el menú, las pestañas y las tarjetas', acts == ['Add', 'Save dish', 'Scan'] and tabs == ['Foods', 'Library', 'New', 'Saved dishes']
-                      and names[:3] == ['Meat and poultry', 'Fish and seafood', 'Eggs and dairy'] and ev("document.getElementById('n5q').placeholder") == 'Search food, brand, or product…', str([acts, tabs, names[:3]]))
+                check('en inglés: el menú, las pestañas y las categorías (con los nombres del anexo 9A)', acts == ['Add', 'Save dish', 'Scan'] and tabs == ['Foods', 'Library', 'New', 'Saved dishes']
+                      and names[:3] == ['Meat & poultry', 'Fish & seafood', 'Eggs & dairy'] and names[11] == 'Ready meals' and ev("document.getElementById('n5q').placeholder") == 'Search food, brand, or product…',
+                      str([acts, tabs, names]))
                 # lo que se ve de Nutrición V5 en inglés (el menú, las cuatro pestañas y una tarjeta abierta): nada en español
                 seen = acts_text
                 for t in ('foods', 'new', 'dishes', 'lib'):
@@ -547,8 +709,9 @@ def main(path, prod):
                     pg.wait_for_timeout(150)
                     seen += ' ' + ev("document.querySelector('#sh .n5-sheet').innerText") + ' ' + ev("[...document.querySelectorAll('#sh .n5-sheet [aria-label],#sh .n5-sheet [placeholder]')].map(e=>(e.getAttribute('aria-label')||'')+' '+(e.getAttribute('placeholder')||'')).join(' ')")
                 ev("document.querySelector('.n5-cat').click()")
-                pg.wait_for_timeout(150)
+                until(pg, "document.querySelectorAll('#n5res .n5-row').length>0", 5000)
                 seen += ' ' + ev("document.querySelector('#sh .n5-sheet').innerText")
+                check('en inglés, la categoría se pide en inglés', (lib.of('browse_category_v1') or [{}])[-1].get('body') == {'p_category_id': 1, 'p_lang': 'en', 'p_limit': 30}, str(lib.calls[-1:]))
                 spanish = [w for w in ['Añadir', 'Librería', 'Alimentos', 'Nuevo', 'Platos', 'Guardar', 'Escanear', 'Buscar', 'Cerrar', 'categoría', 'sugeridas', 'Datos de', 'Todavía',
                                        'comida', 'Habituales', 'Desayuno', 'Carne', 'pollo', 'Mis alimentos', 'vacío', 'por 100 g'] if w in seen]
                 check('en inglés, nada de Nutrición V5 queda en español', not spanish, str(spanish) + seen[:400])

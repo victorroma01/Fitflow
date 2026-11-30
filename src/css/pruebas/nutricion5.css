@@ -521,20 +521,6 @@ body.n5-fab-on #app {
   display:grid;
   place-items:center;
 }
-.n5-chips {
-  display:flex;
-  flex-wrap:wrap;
-  gap:6px;
-  margin:8px 0 4px;
-}
-.n5-chips .chip {
-  margin:0;
-  border-radius:24px;
-  font-size:12px;
-  background:#131a36;
-  border-color:#2c3a74;
-  color:#c7d0ff;
-}
 .n5-list {
   display:flex;
   flex-direction:column;
@@ -799,11 +785,6 @@ body.n5-fab-on #app {
   :root:not([data-theme="dark"]) .n5-cat svg {
     color:var(--mu);
   }
-  :root:not([data-theme="dark"]) .n5-chips .chip {
-    background:#e6eaff;
-    border-color:#c5cdf5;
-    color:#26378a;
-  }
   :root:not([data-theme="dark"]) .n5-link {
     color:#26378a;
   }
@@ -870,11 +851,6 @@ body.n5-fab-on #app {
 :root[data-theme="light"] .n5-cat svg {
   color:var(--mu);
 }
-:root[data-theme="light"] .n5-chips .chip {
-  background:#e6eaff;
-  border-color:#c5cdf5;
-  color:#26378a;
-}
 :root[data-theme="light"] .n5-link {
   color:#26378a;
 }
@@ -902,16 +878,9 @@ body.n5-fab-on #app {
 :root[data-theme="light"] .n5-fab-act {
   box-shadow:0 0 0 1px #0000001f,0 4px 16px #0005;
 }
-/* las kcal de una fila de la Librería (solo si la API las da: la v1 no) */
-.n5-kcal {
-  flex:none;
+/* las kcal de una fila de la Librería, bajo su nombre y su marca (con «referencia pendiente de confirmar» al lado) */
+.n5-row-main .n5-kcal {
   font-size:11px;
-  color:#b6b6c0;
-  white-space:nowrap;
-}
-.n5-kcal small {
-  font-size:10px;
-  margin-left:1px;
 }
 /* «Cerrar» y «volver a las categorías» se ven de 36 px y responden en 44 × 44 */
 .n5-close,.n5-round {

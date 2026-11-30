@@ -44,10 +44,12 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
 
 ### Interno
 - Versión de pruebas: Nutrición V5, el rediseño de Nutrición con el botón +, la hoja «Añadir alimento» de cuatro pestañas
-  (Alimentos, Librería, Nuevo y Platos guardados), el escáner y la Librería de alimentos de Supabase (API v1, con la sesión de
-  Firebase de la app), para revisarlo allí antes de llevarlo a la app. Preparada para las categorías reales y la búsqueda v2.
+  (Alimentos, Librería, Nuevo y Platos guardados), el escáner y la Librería de alimentos de Supabase (API v2, con la sesión
+  de Firebase de la app: las 16 categorías reales con su lista por páginas, kcal y Nutri-Score en las listas, la ficha con
+  su código exacto y la confirmación de gramos o mililitros con la etiqueta), para revisarlo allí antes de llevarlo a la app.
   La app publicada solo lleva unos enganches vacíos y se pinta igual; qué hace y qué queda por decidir, en
-  [src/js/nutrition/v5/README.md](src/js/nutrition/v5/README.md).
+  [src/js/nutrition/v5/README.md](src/js/nutrition/v5/README.md). El diagnóstico de la versión de pruebas suma las tandas de
+  la API v2 (búsqueda y fichas, las 16 categorías, la página 2 y el límite de llamadas), con sus latencias.
 - Versión de pruebas temporal en `/pruebas/` de la web, con el diagnóstico de la integración entre Firebase Authentication y
   Supabase (la biblioteca de alimentos): en cada ronda, seis llamadas a la API con el token de la sesión y una sin él, con los
   tiempos en frío y en caliente, la renovación del token, rondas que siguen ahí al volver a entrar y un informe sin datos

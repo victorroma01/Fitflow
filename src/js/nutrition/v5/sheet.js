@@ -196,7 +196,7 @@ const paintBody = () => {
 export const openSheet = (tab, meal = null, view = '', still = false) => {
   libraryAbort();
   scanStop();
-  Object.assign(st, { tab: N5_TABS.some(t => t[0] == tab) ? tab : 'foods', view, fq: '', q: '', cat: '', res: null, item: null, scroll: 0, busy: false, grams: '100' });
+  Object.assign(st, { tab: N5_TABS.some(t => t[0] == tab) ? tab : 'foods', view, fq: '', q: '', cat: '', res: null, br: null, item: null, scroll: 0, busy: false, grams: '100' });
   setAddState({ m: 0, tab: 0 });
   setMeal(meal == null ? defaultMeal() : meal);
   if (view == 'save')
