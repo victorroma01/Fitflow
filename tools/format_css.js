@@ -2,7 +2,7 @@
 /* StrataFit · formateador de CSS (sin dependencias)
    Una regla por bloque, una declaración por línea y bloques anidados (@media, @keyframes…) sangrados.
    No cambia selectores ni valores: solo saltos de línea, sangría y el «;» final de cada bloque.
-   Uso:  node tools/format_css.js            (formatea src/css/*.css)
+   Uso:  node tools/format_css.js            (formatea src/css/*.css y src/css/pruebas/*.css)
          node tools/format_css.js --check    (falla si alguno no está formateado)
    La equivalencia se comprueba con canon(): el CSS sin comentarios ni espacios alrededor de { } ; debe ser idéntico. */
 const fs = require('fs'), path = require('path');
@@ -56,7 +56,10 @@ module.exports = { format, canon, comments };
 if (require.main === module) {
   const check = process.argv.includes('--check');
   let bad = 0;
-  for (const f of fs.readdirSync(DIR).filter(f => f.endsWith('.css')).sort()) {
+  /* también los de src/css/pruebas, que solo lleva la versión de pruebas (build.py) */
+  const sub = path.join(DIR, 'pruebas');
+  const files = fs.readdirSync(DIR).filter(f => f.endsWith('.css')).sort().concat(fs.existsSync(sub) ? fs.readdirSync(sub).filter(f => f.endsWith('.css')).sort().map(f => path.join('pruebas', f)) : []);
+  for (const f of files) {
     const p = path.join(DIR, f), src = fs.readFileSync(p, 'utf8'), out = format(src);
     if (canon(out) !== canon(src) || JSON.stringify(comments(out)) !== JSON.stringify(comments(src))) { console.error('el formato cambiaría el significado de ' + f + ': no se toca'); bad++; continue; }
     if (out !== src) { if (check) { console.log('sin formatear:', f); bad++; } else fs.writeFileSync(p, out); }

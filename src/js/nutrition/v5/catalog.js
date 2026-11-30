@@ -1,0 +1,303 @@
+/* ═══ nutrition/v5/catalog ═══
+   Nutrición V5 (solo en la versión de pruebas: src/js/nutrition/v5/README.md). Lo puro de la Librería: qué devuelve la API v2
+   de Supabase (stratafit_api: search_foods_v2, browse_category_v1 y get_food_v1; y lookup_food_v1, la del escáner),
+   comprobado campo a campo; los nutrientes en las unidades de la app; y cuándo se puede anotar un producto del catálogo. Sin
+   red, sin pantalla y sin estado: lo prueban tests/nutricion_v5.test.mjs.
+   Reglas (especificación del paso 9 y su anexo 9A.8–9A.12):
+   · null es «sin dato» y nunca se convierte en 0; un 0 explícito vale 0. No se redondea: solo al enseñar.
+   · El código de una fila de las listas y de get_food_v1 va siempre tal cual llega (de 1 a 64 cifras, como texto): sin
+     rellenarlo, recortarlo ni pasarlo a número. El escáner solo admite 8, 12, 13 o 14 cifras (lookup_food_v1).
+   · La referencia de los valores (basis) está sin confirmar en todo el catálogo (0): la primera vez que se anota un producto,
+     el usuario confirma que los valores de la ficha son los de su etiqueta y dice si son por 100 g o por 100 ml; si no lo
+     sabe o no coinciden, no se calcula ni se anota nada. Los indicios de la fuente (basis_hint) solo se enseñan: no eligen.
+   · Su confirmación vale para ese código físico (el de la fila, o el leído en el escáner), para esta versión de los datos
+     (DATA_REV) y para la huella de sus datos nutricionales y de calidad (foodPrint): si cambian, hay que confirmarla otra
+     vez. Un alias no hereda la de su código canónico, ni al revés.
+   · hold no se anota nunca desde el catálogo; review y un grupo con conflicto piden comprobar la etiqueta cada vez.
+   · g y ml no se convierten entre sí.
+   Define: API_VERSION, DATA_REV, QUERY_MIN, QUERY_MAX, SEARCH_LIMIT, CATEGORY_MAX, CODE_RE, LIST_RE, MACRO_FIELDS, VITAMINS, MINERALS, NUTRI_LETTERS, apiNum, apiInt, code14, cleanCode, listCode, cleanQuery, apiText, nutriLetter, categoryId, searchRow, parseSearch, parseBrowse, foodPrint, foodOf, parseLookup, parseGet, foodName, foodLabel, nutrients, BASIS_UNIT, hintUnit, confValid, unitFor, confirmedFor, checkNeeded, registerBlock, perAmount, QTY_MIN, QTY_MAX, validQty, snapshot, confirmation
+*/
+/** La versión de la API y la de los datos importados (la revisión de Open Food Facts de la importación): van en las claves de la
+    caché y en lo anotado, y una confirmación de unidad de otra versión ya no vale. */
+export const API_VERSION = 'v2';
+export const DATA_REV = '7f75c003';
+/** Lo que admite la búsqueda: de 3 a 120 caracteres (sin los espacios de los lados); 30 filas por lista (la búsqueda no tiene
+    más páginas; la navegación por categorías, sí). */
+export const QUERY_MIN = 3;
+export const QUERY_MAX = 120;
+export const SEARCH_LIMIT = 30;
+/** Las categorías de la Librería van de 1 a 16 (categories.js); null es «sin clasificar». */
+const CATEGORY_MAX = 16;
+/** Un código de barras del escáner (o escrito): 8, 12, 13 o 14 cifras, como texto (con sus ceros de delante). */
+const CODE_RE = /^(?:\d{8}|\d{12,14})$/;
+/** El identificador de una fila de las listas y de get_food_v1: de 1 a 64 cifras ASCII. */
+const LIST_RE = /^[0-9]{1,64}$/;
+/** Lo que trae cada ficha por 100 de su referencia: [clave de la app, campo de la API, divisor, unidad]. */
+const MACRO_FIELDS = [['kcal', 'kcal_x10', 10, 'kcal'], ['fat', 'fat_x100', 100, 'g'], ['sat', 'sat_x100', 100, 'g'], ['carbs', 'carbs_x100', 100, 'g'], ['sugar', 'sugar_x100', 100, 'g'], ['fiber', 'fiber_x100', 100, 'g'], ['protein', 'protein_x100', 100, 'g'], ['salt', 'salt_x100', 100, 'g']];
+/** Las 13 vitaminas y los 15 minerales: [campo de la API (en mg), nombre, unidad en la que se enseña]. En µg, el valor por 1000. */
+export const VITAMINS = [['vitamin_a_mg', 'Vitamina A', 'µg'], ['vitamin_b1_mg', 'Vitamina B1', 'mg'], ['vitamin_b2_mg', 'Vitamina B2', 'mg'], ['vitamin_pp_mg', 'Vitamina B3', 'mg'], ['pantothenic_acid_mg', 'Vitamina B5', 'mg'], ['vitamin_b6_mg', 'Vitamina B6', 'mg'], ['biotin_mg', 'Vitamina B7', 'µg'], ['vitamin_b9_mg', 'Vitamina B9', 'µg'], ['vitamin_b12_mg', 'Vitamina B12', 'µg'], ['vitamin_c_mg', 'Vitamina C', 'mg'], ['vitamin_d_mg', 'Vitamina D', 'µg'], ['vitamin_e_mg', 'Vitamina E', 'mg'], ['vitamin_k_mg', 'Vitamina K', 'µg']];
+export const MINERALS = [['calcium_mg', 'Calcio', 'mg'], ['iron_mg', 'Hierro', 'mg'], ['magnesium_mg', 'Magnesio', 'mg'], ['potassium_mg', 'Potasio', 'mg'], ['phosphorus_mg', 'Fósforo', 'mg'], ['zinc_mg', 'Zinc', 'mg'], ['sodium_mg', 'Sodio', 'mg'], ['copper_mg', 'Cobre', 'mg'], ['manganese_mg', 'Manganeso', 'mg'], ['selenium_mg', 'Selenio', 'µg'], ['iodine_mg', 'Yodo', 'µg'], ['fluoride_mg', 'Flúor', 'mg'], ['chloride_mg', 'Cloruro', 'mg'], ['chromium_mg', 'Cromo', 'µg'], ['molybdenum_mg', 'Molibdeno', 'µg']];
+/** Nutri-Score: 1 a 5 son A a E. */
+const NUTRI_LETTERS = ['', 'a', 'b', 'c', 'd', 'e'];
+/** Un número que vale: finito y no negativo; cualquier otra cosa (null, un texto, NaN) es «sin dato». @param {any} v */
+const apiNum = v => typeof v == 'number' && isFinite(v) && v >= 0 ? v : null;
+/** Un entero de la API, o 0 si no lo es (los indicios y las marcas de la referencia: 0 es «nada»). @param {any} v */
+const apiInt = v => Number.isInteger(v) ? v : 0;
+/** El código con 14 cifras, como lo guarda el servidor. @param {string} c */
+export const code14 = c => c.padStart(14, '0');
+/** El código escrito o leído, limpio: solo cifras y con un largo que vale; si no, ''. Nunca un número (perdería los ceros).
+    @param {any} v */
+export const cleanCode = v => {
+  const s = String(v == null ? '' : v).replace(/[\s-]/g, '');
+  return CODE_RE.test(s) ? s : '';
+};
+/** El código de una fila de las listas, si lo es (de 1 a 64 cifras, y un texto: un número no vale); si no, ''. Sin tocarlo.
+    @param {any} v */
+export const listCode = v => typeof v == 'string' && LIST_RE.test(v) ? v : '';
+/** Lo que se busca, como lo recibe el servidor: sin espacios repetidos ni a los lados. @param {any} q */
+export const cleanQuery = q => String(q == null ? '' : q).replace(/\s+/g, ' ').trim();
+/** Un texto de la ficha: sin espacios de más y con un largo razonable; '' si no es un texto. @param {any} v @param {number} max */
+const apiText = (v, max) => typeof v == 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '';
+/** La letra del Nutri-Score ('a'…'e') o '' si no lo tiene. @param {any} v */
+const nutriLetter = v => Number.isInteger(v) && v >= 1 && v <= 5 ? NUTRI_LETTERS[v] : '';
+/** La categoría de una fila o de una ficha: de 1 a 16, o 0 sin clasificar (null). @param {any} v */
+const categoryId = v => Number.isInteger(v) && v >= 1 && v <= CATEGORY_MAX ? v : 0;
+/** Una fila de una lista (search_foods_v2 o browse_category_v1), comprobada; null si le falta lo imprescindible (no se
+    enseña). Trae sus kcal (kcal_x10, por 100 de su referencia) y su Nutri-Score: null y '' si no los tiene (sin dato, no cero).
+    @param {any} r */
+const searchRow = r => {
+  if (!r || typeof r != 'object' || !listCode(r.code))
+    return null;
+  const name = apiText(r.display_name, 120) || apiText(r.original_name, 120);
+  if (!name || r.quality_status != 'pass' && r.quality_status != 'review')
+    return null;
+  const kcal = apiNum(r.kcal_x10);
+  return { code: r.code, name, orig: apiText(r.original_name, 120), brand: apiText(r.brand, 60), es: r.in_spain === true, q: r.quality_status, basis: [0, 1, 2].includes(r.basis) ? r.basis : 0, hint: apiInt(r.basis_hint), flag: apiInt(r.basis_group_flag), kcal: kcal == null ? null : kcal / 10, ns: nutriLetter(r.nutriscore), cat: categoryId(r.category_id) };
+};
+/** La respuesta de search_foods_v2: las filas que valen (un [] es «sin resultados»), sin repetir ninguna. Lanza 'bad' si no es
+    una lista. @param {any} j */
+export const parseSearch = j => {
+  if (!Array.isArray(j))
+    throw 'bad';
+  /** @type {any[]} */
+  const out = [];
+  const seen = new Set();
+  for (const r of j) {
+    const x = searchRow(r);
+    if (x && !seen.has(x.code)) {
+      seen.add(x.code);
+      out.push(x);
+    }
+  }
+  return out;
+};
+/** Una página de browse_category_v1: { rows (las que valen, de esa categoría y sin repetir), n (cuántas filas llegaron: si son
+    menos que las pedidas, es la última página), cursor }. El cursor de la página siguiente sale de la última fila tal como llegó
+    (sin ordenar ni quitar nada antes): in_spain, cursor_bucket y cursor_pos, los tres; si no los trae, lanza 'bad' (no se
+    inventa un cursor). @param {any} j @param {number} cat */
+export const parseBrowse = (j, cat) => {
+  const rows = parseSearch(j).filter(x => x.cat == cat);
+  const last = j.length ? j[j.length - 1] : null;
+  if (last && (typeof last.in_spain != 'boolean' || !Number.isInteger(last.cursor_bucket) || !Number.isInteger(last.cursor_pos)))
+    throw 'bad';
+  return { rows, n: j.length, cursor: last ? { spain: last.in_spain, bucket: last.cursor_bucket, pos: last.cursor_pos } : null };
+};
+/** La huella de lo que dice una ficha de sus datos nutricionales y de su calidad (estado, referencia, conflicto de grupo y todos
+    los valores): si cambia algo, la confirmación de la unidad ya no vale. 8 cifras hexadecimales (FNV-1a de 32 bits).
+    @param {any} f */
+const foodPrint = f => {
+  const s = JSON.stringify([f.status, f.basis, f.flag, MACRO_FIELDS.map(m => f[m[1]]), VITAMINS.concat(MINERALS).map(v => f[v[0]])]);
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++)
+    h = Math.imul(h ^ s.charCodeAt(i), 0x01000193) >>> 0;
+  return h.toString(16).padStart(8, '0');
+};
+/** La ficha, con los campos que se usan: status, code (el de la ficha), scanned (el código físico abierto: el de la fila o el
+    leído), name, name_es, name_en, brand, es, basis, hint (el indicio de la referencia de ese código físico), flag, ns, cat (la
+    categoría: solo la da get_food_v1), via ('get' o 'scan': por dónde se vuelve a pedir antes de anotarla), los valores por 100
+    (con su nombre de la API) y fp (foodPrint).
+    @param {any} f @param {string} status @param {string} scanned @param {any} hint @param {number} cat @param {string} via */
+const foodOf = (f, status, scanned, hint, cat, via) => {
+  /** @type {Record<string, any>} */
+  const food = { status, code: f.code, scanned, name: apiText(f.name, 120), name_es: apiText(f.name_es, 120), name_en: apiText(f.name_en, 120), brand: apiText(f.brand, 60), es: f.in_spain === true, basis: [0, 1, 2].includes(f.basis) ? f.basis : 0, hint: apiInt(hint), flag: apiInt(f.basis_group_flag), ns: nutriLetter(f.nutriscore), cat, via };
+  for (const m of MACRO_FIELDS)
+    food[m[1]] = apiNum(f[m[1]]);
+  for (const v of VITAMINS.concat(MINERALS))
+    food[v[0]] = apiNum(f[v[0]]);
+  food.fp = foodPrint(food);
+  return food;
+};
+/** La respuesta de lookup_food_v1 (el escáner), comprobada: { status: 'pass' | 'review', food } (la ficha: foodOf, con el
+    indicio de la referencia del código leído, scanned_basis_hint, sin heredar el del canónico), { status: 'hold', scanned,
+    canonical } (sin ficha) o { status: 'not_found' }. Cualquier otra cosa (un estado que no se conoce, una ficha rota o que no
+    cuadra con su estado) lanza 'bad': se falla sin enseñar nada.
+    @param {any} j */
+export const parseLookup = j => {
+  if (!j || typeof j != 'object' || Array.isArray(j))
+    throw 'bad';
+  if (j.status == 'not_found')
+    return { status: 'not_found' };
+  if (j.status == 'hold') {
+    const scanned = typeof j.scanned_code == 'string' && /^\d{14}$/.test(j.scanned_code) ? j.scanned_code : '';
+    const canonical = typeof j.canonical_code == 'string' && /^\d{14}$/.test(j.canonical_code) ? j.canonical_code : '';
+    if (!scanned || 'food' in j && j.food != null)
+      throw 'bad';
+    return { status: 'hold', scanned, canonical };
+  }
+  if (j.status != 'pass' && j.status != 'review')
+    throw 'bad';
+  const f = j.food;
+  if (!f || typeof f != 'object' || f.quality_status != j.status || typeof f.code != 'string' || !/^\d{14}$/.test(f.code) || typeof f.scanned_code != 'string' || !/^\d{14}$/.test(f.scanned_code))
+    throw 'bad';
+  if (!apiText(f.name, 120) && !apiText(f.name_es, 120) && !apiText(f.name_en, 120))
+    throw 'bad';
+  return { status: j.status, food: foodOf(f, j.status, f.scanned_code, f.scanned_basis_hint, 0, 'scan') };
+};
+/** La respuesta de get_food_v1 (una fila de una lista, abierta con su código tal cual: `code`), comprobada como parseLookup:
+    { status: 'pass' | 'review', food } (con su categoría y el indicio de su referencia, basis_hint), { status: 'hold', scanned,
+    canonical } (sin ficha) o { status: 'not_found' }; lo demás lanza 'bad'. Un 200 no es una ficha: lo es el estado y su ficha.
+    @param {any} j @param {string} code */
+export const parseGet = (j, code) => {
+  if (!j || typeof j != 'object' || Array.isArray(j))
+    throw 'bad';
+  if (j.status == 'not_found')
+    return { status: 'not_found' };
+  if (j.status == 'hold') {
+    if ('food' in j && j.food != null)
+      throw 'bad';
+    return { status: 'hold', scanned: code, canonical: listCode(j.canonical_code) };
+  }
+  if (j.status != 'pass' && j.status != 'review')
+    throw 'bad';
+  const f = j.food;
+  if (!f || typeof f != 'object' || f.quality_status != j.status || !listCode(f.code))
+    throw 'bad';
+  if (!apiText(f.name, 120) && !apiText(f.name_es, 120) && !apiText(f.name_en, 120))
+    throw 'bad';
+  return { status: j.status, food: foodOf(f, j.status, code, f.basis_hint, categoryId(f.category_id), 'get') };
+};
+/** El nombre de la ficha en el idioma de la app (el principal si no lo tiene en ese). @param {any} f @param {string} lang */
+export const foodName = (f, lang) => (lang == 'en' ? f.name_en || f.name || f.name_es : f.name_es || f.name || f.name_en) || '';
+/** El nombre con el que se anota: como los de Open Food Facts de siempre (nutrition/add), con la marca entre paréntesis.
+    @param {any} f @param {string} lang */
+const foodLabel = (f, lang) => {
+  const n = foodName(f, lang).slice(0, 60);
+  return n + (f.brand ? ' (' + f.brand.slice(0, 24) + ')' : '');
+};
+/** Los nutrientes de la ficha por 100 de su referencia, en las unidades de la app (kcal, g, mg, µg): { kcal, fat, sat, carbs,
+    sugar, fiber, protein, salt, vit: { campo: valor }, min: { campo: valor } }. null es «sin dato».
+    @param {any} f */
+export const nutrients = f => {
+  /** @type {Record<string, any>} */
+  const out = { vit: {}, min: {} };
+  for (const m of MACRO_FIELDS) {
+    const v = apiNum(f[m[1]]);
+    out[m[0]] = v == null ? null : v / /** @type {number} */ (m[2]);
+  }
+  for (const [list, key] of [[VITAMINS, 'vit'], [MINERALS, 'min']])
+    for (const v of /** @type {string[][]} */ (list)) {
+      const x = apiNum(f[v[0]]);
+      out[ /** @type {string} */(key)][v[0]] = x == null ? null : v[2] == 'µg' ? x * 1000 : x;
+    }
+  return out;
+};
+/** La unidad de la referencia confirmada por el servidor (1: 100 g, 2: 100 ml); 0 aún no lo está. */
+const BASIS_UNIT = ['', 'g', 'ml'];
+/** Hacia dónde apuntan los indicios de la fuente sobre la referencia de este código (basis_hint 11, 21 y 31: 100 g; 12, 22 y
+    32: 100 ml), solo si su grupo no tiene conflictos (basis_group_flag 0); si se contradicen, no hay indicios o hay conflicto,
+    ''. Solo se enseña: nunca elige la unidad. @param {any} f */
+export const hintUnit = f => f.flag ? '' : [11, 21, 31].includes(f.hint) ? 'g' : [12, 22, 32].includes(f.hint) ? 'ml' : '';
+/** ¿Vale lo que confirmó el usuario de este código para esta ficha? Su unidad, que comprobó la etiqueta, esta versión de los
+    datos y la misma huella (foodPrint). @param {any} f @param {any} conf */
+const confValid = (f, conf) => !!(f && conf && conf.rv == DATA_REV && conf.fp && conf.fp == f.fp && conf.ok === 1 && (conf.u == 'g' || conf.u == 'ml'));
+/** La unidad con la que se calcula: la del servidor si la ha confirmado; si no, la que confirmó el usuario para este código
+    físico (si aún vale: confValid); si no, '' (no se puede calcular).
+    @param {any} f
+    @param {any} conf  lo guardado de ese código: { u, ok, rv, fp, at } (confirmation) */
+const unitFor = (f, conf) => {
+  if (f && (f.basis == 1 || f.basis == 2))
+    return BASIS_UNIT[f.basis];
+  return confValid(f, conf) ? conf.u : '';
+};
+/** Lo que se recupera al abrir la ficha de lo que confirmó el usuario de ese código: u (la unidad, o ''), checked (si la
+    comprobación de la etiqueta ya está hecha: solo en pass sin conflicto; review y un conflicto la piden cada vez) y stale (había
+    una confirmación, pero de otros datos: cambiaron sus valores o su calidad, y hay que revisarla). @param {any} f @param {any} conf */
+export const confirmedFor = (f, conf) => {
+  const ok = confValid(f, conf);
+  const u = unitFor(f, conf);
+  return { u, checked: ok && u == conf.u && f.status == 'pass' && !f.flag, stale: !ok && !!(conf && conf.fp) };
+};
+/** ¿Hay que comprobar los valores con la etiqueta antes de anotarlo? Con la referencia sin confirmar por el servidor (todo el
+    catálogo hoy), en review y en un grupo con conflicto, sí. @param {any} f */
+export const checkNeeded = f => f.basis == 0 || f.status == 'review' || f.flag > 0;
+/** Por qué no se puede anotar aún (o '' si se puede): 'hold' nunca; 'unit' sin referencia confirmada; 'mismatch' si la elegida no
+    es la del servidor (g y ml no se convierten); 'check' si hay que comprobar la etiqueta y no se ha hecho.
+    @param {any} f  la ficha (parseGet().food o parseLookup().food), o { status: 'hold' }
+    @param {string} u  la unidad elegida ('g', 'ml' o '')
+    @param {boolean} checked  si el usuario ha comprobado que los valores son los de su etiqueta */
+export const registerBlock = (f, u, checked) => {
+  if (!f || f.status == 'hold')
+    return 'hold';
+  if (u != 'g' && u != 'ml')
+    return 'unit';
+  if ((f.basis == 1 || f.basis == 2) && BASIS_UNIT[f.basis] != u)
+    return 'mismatch';
+  if (checkNeeded(f) && !checked)
+    return 'check';
+  return '';
+};
+/** Lo que hay en `qty` (g o ml) de un valor por 100: null si no hay dato. @param {number | null} per100 @param {number} qty */
+export const perAmount = (per100, qty) => per100 == null ? null : per100 * qty / 100;
+/** Cantidades: de 0,1 a 5000 (como al anotar a mano: nutrition/add). */
+export const QTY_MIN = 0.1;
+export const QTY_MAX = 5000;
+/** La cantidad escrita si vale (admite la coma decimal); si no, NaN. @param {any} v */
+export const validQty = v => {
+  const s = String(v == null ? '' : v).trim().replace(',', '.');
+  if (!/^\d+(\.\d+)?$/.test(s))
+    return NaN;
+  const x = parseFloat(s);
+  return x >= QTY_MIN && x <= QTY_MAX ? x : NaN;
+};
+/** Lo que se anota en la comida: el alimento de siempre ({ n, g, b }, b por 100: kcal, hidratos, proteínas, grasas, fibra, sal,
+    con null si no hay dato) y lo que dice de dónde sale, para que lo anotado no cambie aunque cambie el catálogo: u ('ml' si se
+    midió en ml; si no, g), src ('off', Open Food Facts por la Librería), c (código de la ficha), sc (el leído, si era otro), q
+    (calidad al anotarlo), ns (Nutri-Score), mi (azúcares, saturadas, vitaminas y minerales que tenga, por 100), rv (versión de
+    los datos), fp (la huella de la ficha: foodPrint) y at (cuándo).
+    @param {any} f  la ficha (parseGet().food o parseLookup().food)
+    @param {string} u  'g' o 'ml'
+    @param {number} qty
+    @param {string} lang
+    @param {number} at */
+export const snapshot = (f, u, qty, lang, at) => {
+  const n = nutrients(f);
+  /** @type {Record<string, number>} */
+  const mi = {};
+  for (const k of ['sugar', 'sat'])
+    if (n[k] != null)
+      mi[k] = n[k];
+  for (const g of ['vit', 'min'])
+    for (const k in n[g])
+      if (n[g][k] != null)
+        mi[k] = n[g][k];
+  /** @type {Record<string, any>} */
+  const it = { n: foodLabel(f, lang), g: qty, b: [n.kcal, n.carbs, n.protein, n.fat, n.fiber, n.salt] };
+  if (u == 'ml')
+    it.u = 'ml';
+  it.src = 'off';
+  it.c = f.code;
+  if (f.scanned && f.scanned != f.code)
+    it.sc = f.scanned;
+  it.q = f.status;
+  if (f.ns)
+    it.ns = f.ns;
+  if (Object.keys(mi).length)
+    it.mi = mi;
+  it.rv = DATA_REV;
+  it.fp = f.fp;
+  it.at = at;
+  return it;
+};
+/** Lo que se guarda al anotar un código: la unidad que dijo el usuario, si comprobó que los valores son los de su etiqueta, la
+    versión de los datos, la huella de la ficha (foodPrint) y cuándo. @param {string} u @param {boolean} ok @param {string} fp @param {number} at */
+export const confirmation = (u, ok, fp, at) => ({ u, ok: ok ? 1 : 0, rv: DATA_REV, fp, at });

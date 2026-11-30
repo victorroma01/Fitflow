@@ -87,9 +87,24 @@ interface Food {
   ns?: string;
   ean?: string;
 }
-/** Un alimento de una comida: el alimento y sus gramos. */
+/** Un alimento de una comida: el alimento y sus gramos. Los de la Librería de Nutrición V5 (solo la versión de pruebas:
+    src/js/nutrition/v5/catalog.js, snapshot) llevan además de dónde salen, para que lo anotado no cambie aunque cambie el
+    catálogo; en `b`, null es «sin dato». */
 interface FoodItem extends Food {
   g: number;
+  /** 'ml' si la cantidad va en ml (si no, en g) */
+  u?: 'ml';
+  /** de dónde sale ('off': Open Food Facts, por la Librería), el código de su ficha y el leído (si era otro) */
+  src?: string;
+  c?: string;
+  sc?: string;
+  /** calidad al anotarlo ('pass' o 'review'), versión de los datos, huella de la ficha y cuándo se anotó (ms) */
+  q?: string;
+  rv?: string;
+  fp?: string;
+  at?: number;
+  /** azúcares, saturadas, vitaminas y minerales que tenía, por 100 (en g, mg o µg, como los enseña) */
+  mi?: Record<string, number>;
 }
 /** Las comidas de un día: la lista de alimentos de cada comida (0, 1, 2…). */
 type DayMeals = Record<string, FoodItem[]>;
@@ -188,6 +203,9 @@ interface State {
   frequentFoods?: Record<string, { c: number, t: number, b: number[], g?: number }>;
   water: Record<string, number>;
   barcodeCache?: Record<string, { n: string, b: number[], t: number, ns?: string }>;
+  /** Nutrición V5 (solo la versión de pruebas): de cada código leído de la Librería, la referencia que confirmó el usuario
+      ('g' o 'ml'), si comprobó la etiqueta (1 o 0), la versión de los datos y cuándo; y los elegidos hace poco */
+  foodLib?: { c: Record<string, { u: string, ok: number, rv: string, fp?: string, at: number }>, h: { c: string, n: string, u: string, g: number, at: number, v?: string }[] };
   /* ── apariencia y ajustes ── */
   theme: string;
   accent?: number;

@@ -1,6 +1,6 @@
 /* ═══ nutrition/home ═══
    Pestaña Nutrición: el día (con su tipo, entreno o descanso), resumen de macros y comidas con sus botones.
-   Define: MACRO_CLASSES, nutritionDayHead, nutritionTotals, macroBar, mealItemRow, mealButtons, mealCard, mealName, nutritionBase  · acciones/registros: 2
+   Define: NUTRI_HOOKS, MACRO_CLASSES, nutritionDayHead, nutritionTotals, macroBar, mealItemRow, mealButtons, mealCard, mealName, nutritionBase  · acciones/registros: 2
 */
 import { say, trAs } from '../core/i18n.js';
 import { clampNum, dayKey, fmtDate, round1, roundInt } from '../core/util.js';
@@ -15,6 +15,11 @@ import { dayType, templateCard } from './templates.js';
 import { html, raw } from '../core/html.js';
 import { itemMacros, mealItems, sumMacros } from '../core/calc.js';
 import { nutritionWeekCard } from './week.js';
+/** Enganches de Nutrición V5, que solo pone la versión de pruebas (src/js/nutrition/v5): en la app publicada están vacíos y
+    Nutrición se pinta como siempre. itemRow(it, i, j): la fila de un alimento anotado; afterTotals(m): lo que va tras el resumen
+    del día `m` (S.meals de ese día); mealButtons(i, nm): los botones de la comida `i` (que se llama `nm`).
+    @type {{ itemRow?: (it: any, i: number, j: number) => string, afterTotals?: (m: any) => string, mealButtons?: (i: number, nm: string) => string }} */
+export const NUTRI_HOOKS = {};
 /* las clases del color de cada macro: el texto (c-ctx…: más oscuro en el tema claro) y la barra, con el de siempre */
 const MACRO_CLASSES = { c: ['c-ctx', 'bg-c'], p: ['c-ptx', 'bg-p'], g: ['c-gtx', 'bg-g'] };
 /* la cabecera del día: «‹ día ›», si es de entreno o de descanso y «Mi nutrición» */
@@ -55,6 +60,8 @@ function macroBar(l, v, t, m) {
 }
 /* un alimento anotado: sus valores, sus gramos (que se pueden cambiar) y «✕» */
 const mealItemRow = (it, i, j) => {
+  if (NUTRI_HOOKS.itemRow)
+    return NUTRI_HOOKS.itemRow(it, i, j);
   const v = itemMacros(it);
   return html`
     <div class="item">
@@ -65,7 +72,7 @@ const mealItemRow = (it, i, j) => {
     </div>`;
 };
 /* los botones de una comida: añadir, guardarla como plato, buscar en internet y escanear */
-const mealButtons = (i, nm) => html`
+const mealButtons = (i, nm) => NUTRI_HOOKS.mealButtons ? NUTRI_HOOKS.mealButtons(i, nm) : html`
   <div class="meal-actions">
     <button class="meal-btn meal-btn-icon" data-a="openAddFood" data-i="${i}" aria-label="${say `Añadir alimento, ${nm}`}">
       ${icon('plus', 20)}
@@ -119,7 +126,12 @@ export function nutritionBase(water) {
   const mt = [...Array.from({ length: n.n }, (_, i) => i), ...extra].map(i => sumMacros(mealItems(m, i).map(itemMacros)));
   const tt = sumMacros(mt);
   const t = dayType(k);
-  let h = html`${nutritionDayHead(dt, t)}${nutritionTotals(tt, tg)}${raw(water || '')}${templateCard(k)}`;
+  let h = html`
+    ${nutritionDayHead(dt, t)}
+    ${nutritionTotals(tt, tg)}
+    ${raw(NUTRI_HOOKS.afterTotals ? NUTRI_HOOKS.afterTotals(m) : '')}
+    ${raw(water || '')}
+    ${templateCard(k)}`;
   for (let i = 0; i < n.n; i++)
     h += mealCard(m, i, mealName(i, n.n), mt[i], tg.map(v => v * w[i]));
   extra.forEach((i, x) => h += mealCard(m, i, say `Comida ${i + 1}`, mt[n.n + x], null));

@@ -1,0 +1,316 @@
+/* ═══ nutrition/v5/api ═══
+   Nutrición V5 (solo en la versión de pruebas: src/js/nutrition/v5/README.md). La Librería en Supabase, API v2 (stratafit_api,
+   anexo 9A.8–9A.12 de la especificación): search_foods_v2 (buscar por texto, en todo el catálogo o en una categoría),
+   browse_category_v1 (las páginas de una categoría), get_food_v1 (la ficha de una fila de cualquier lista, con su código tal
+   cual) y lookup_food_v1 (la del escáner y del código escrito, que resuelve los códigos alternativos). Por POST, con la sesión
+   de Firebase de la app (cloud/auth: idToken, que la renueva si le quedan menos de 5 minutos). Nada más: la dirección, el
+   esquema y las cuatro funciones son fijos.
+   · Cabeceras: apikey (la clave publicable, que no es secreta), Authorization (Bearer y el token), Content-Type y
+     Content-Profile. Sin cookies (credentials: omit), sin seguir redirecciones y sin caché del navegador. El token solo va en
+     esa cabecera: no se guarda, no se enseña y no sale en ningún registro ni en ningún error.
+   · Errores, cada uno con su nombre (los textos, en library.js): 'session' (sin sesión, o la API no la acepta), 'forbidden'
+     (403), 'schema' (404 o 406), 'params' (400: lo que la API no admite, como un cursor incompleto), 'limit' (429 del
+     servidor: se espera a lo que diga Retry-After o al minuto siguiente), 'busy' (el límite propio: LOCAL_MAX por minuto, las
+     cuatro funciones juntas, porque el de Supabase, 60 por minuto y cuenta, también es de todas juntas), 'server' (5xx),
+     'timeout', 'offline', 'net', 'bad' (una respuesta que no cuadra) y 'aborted' (cancelada, o de otra cuenta).
+   · Un 401 de token caducado se reintenta una vez con uno nuevo; un permiso denegado (42501) no se reintenta. Nada se reintenta
+     en bucle ni se precarga, y no se pide la ficha de cada fila: las kcal y el Nutri-Score llegan en las listas.
+   · Caché en memoria (nada en el móvil ni en el service worker, que no toca otros orígenes): listas (10 min) y fichas (24 h,
+     solo para consultar: antes de anotar se vuelve a pedir), las menos usadas fuera primero, con un tope de ~5 MB. Las claves
+     llevan la versión de la API y de los datos; al cambiar de cuenta se vacía, y sin conexión se enseña lo guardado, avisando.
+   Define: BASE, KEY, SCHEMA, LIBRARY_API, RPC, WAIT, LOCAL_MAX, SEARCH_TTL, LOOKUP_TTL, SEARCH_KEEP, LOOKUP_KEEP, CACHE_CHARS, sent, blockedUntil, owner, searches, lookups, chars, inflight, clearLibrary, apiWaitLeft, ownerNow, checkOwner, cacheDrop, prune, cacheGet, cachePut, errorOf, post, shared, listed, searchFoods, browseCategory, record, getFood, lookupFood
+*/
+import { idToken } from '../../cloud/auth.js';
+import { account, signedIn } from '../../cloud/session.js';
+import { isOffline } from '../../core/platform.js';
+import { API_VERSION, DATA_REV, QUERY_MAX, QUERY_MIN, SEARCH_LIMIT, cleanQuery, code14, listCode, parseBrowse, parseGet, parseLookup, parseSearch } from './catalog.js';
+const BASE = 'https://geczdfrycywzziphetfk.supabase.co/rest/v1/rpc/';
+const KEY = 'sb_publishable_44K3jEHMgy0xo57RyN91bA_qjDJk5aD';
+const SCHEMA = 'stratafit_api';
+/** Las funciones de la API v2 de la Librería: buscar, navegar por una categoría, la ficha de una fila y la del escáner. */
+const LIBRARY_API = Object.freeze({ version: API_VERSION, search: 'search_foods_v2', browse: 'browse_category_v1', get: 'get_food_v1', lookup: 'lookup_food_v1' });
+/** Las únicas funciones a las que se llama. @type {string[]} */
+const RPC = [LIBRARY_API.search, LIBRARY_API.browse, LIBRARY_API.get, LIBRARY_API.lookup];
+/** Lo que se espera a una respuesta (ms). */
+const WAIT = 15e3;
+/** Peticiones por minuto que se permite la app (el servidor deja 60 por cuenta, las cuatro funciones juntas): todo junto, en esta
+    pestaña. */
+const LOCAL_MAX = 45;
+const SEARCH_TTL = 6e5;
+const LOOKUP_TTL = 864e5;
+const SEARCH_KEEP = 150;
+const LOOKUP_KEEP = 300;
+/** El tope de las dos cachés juntas, en caracteres de su JSON (~5 MB). */
+const CACHE_CHARS = 25e5;
+/** Cuándo salió cada petición del último minuto (el límite propio). @type {number[]} */
+let sent = [];
+/** Hasta cuándo no se pide nada tras un 429. */
+let blockedUntil = 0;
+/** De qué cuenta son las cachés (su uid). */
+let owner = '';
+/** @type {Map<string, { v: any, t: number, sz: number }>} */
+const searches = new Map();
+/** @type {Map<string, { v: any, t: number, sz: number }>} */
+const lookups = new Map();
+let chars = 0;
+/** Peticiones iguales en marcha: la segunda espera a la primera (si la primera no se ha cancelado).
+    @type {Map<string, { p: Promise<any>, signal?: AbortSignal }>} */
+const inflight = new Map();
+/** Vacía las cachés y olvida los límites (al cambiar de cuenta). */
+const clearLibrary = () => {
+  searches.clear();
+  lookups.clear();
+  inflight.clear();
+  chars = 0;
+  sent = [];
+  blockedUntil = 0;
+};
+/** Segundos que faltan para poder pedir algo (0 si ya se puede). */
+export const apiWaitLeft = () => {
+  const now = Date.now();
+  const local = sent.length >= LOCAL_MAX ? sent[sent.length - LOCAL_MAX] + 6e4 - now : 0;
+  return Math.max(0, Math.ceil(Math.max(blockedUntil - now, local) / 1e3));
+};
+const ownerNow = () => account && account.uid || '';
+/* si la cuenta ya no es la de las cachés, se vacían */
+const checkOwner = () => {
+  const o = ownerNow();
+  if (o != owner) {
+    clearLibrary();
+    owner = o;
+  }
+};
+/** @param {Map<string, { v: any, t: number, sz: number }>} map */
+const cacheDrop = map => {
+  const k = map.keys().next().value;
+  if (k === undefined)
+    return;
+  chars -= /** @type {any} */ (map.get(k)).sz;
+  map.delete(k);
+};
+/* fuera lo caducado (lo de búsquedas, a los 10 min; lo de fichas, a las 24 h) */
+const prune = () => {
+  const now = Date.now();
+  for (const [map, ttl] of /** @type {[Map<string, any>, number][]} */ ([[searches, SEARCH_TTL], [lookups, LOOKUP_TTL]]))
+    for (const [k, e] of [...map])
+      if (now - e.t > ttl) {
+        chars -= e.sz;
+        map.delete(k);
+      }
+};
+/** Lo guardado con esa clave, si no ha caducado (o aunque lo haya, con `stale`); pasa a ser lo último usado.
+    @param {Map<string, { v: any, t: number, sz: number }>} map @param {string} key @param {number} ttl @param {boolean} [stale] */
+const cacheGet = (map, key, ttl, stale) => {
+  const e = map.get(key);
+  if (!e || !stale && Date.now() - e.t > ttl)
+    return null;
+  map.delete(key);
+  map.set(key, e);
+  return e;
+};
+/** @param {Map<string, { v: any, t: number, sz: number }>} map @param {string} key @param {any} v @param {number} max */
+const cachePut = (map, key, v, max) => {
+  const sz = JSON.stringify(v).length;
+  const old = map.get(key);
+  if (old) {
+    chars -= old.sz;
+    map.delete(key);
+  }
+  map.set(key, { v, t: Date.now(), sz });
+  chars += sz;
+  prune();
+  while (map.size > max)
+    cacheDrop(map);
+  while (chars > CACHE_CHARS && searches.size + lookups.size > 1)
+    cacheDrop(searches.size >= lookups.size ? searches : lookups);
+};
+/** El nombre del error de una respuesta que no es 2xx. @param {number} st @param {any} j */
+const errorOf = (st, j) => st == 401 ? 'session' : st == 403 ? 'forbidden' : st == 404 || st == 406 ? 'schema' : st == 400 || st == 422 ? 'params' : st == 429 ? 'limit' : st >= 500 ? 'server' : 'net';
+/** Una llamada a la API: el JSON de la respuesta o el nombre de su error.
+    @param {string} fn @param {Record<string, any>} body @param {AbortSignal} [signal] */
+const post = async (fn, body, signal) => {
+  if (!RPC.includes(fn))
+    throw 'bad';
+  if (!signedIn())
+    throw 'session';
+  if (isOffline())
+    throw 'offline';
+  if (signal && signal.aborted)
+    throw 'aborted';
+  const who = ownerNow();
+  /** @type {string} */
+  let tok;
+  try {
+    tok = await idToken();
+  }
+  catch (e) {
+    throw isOffline() ? 'offline' : 'session';
+  }
+  for (let round = 0;; round++) {
+    const now = Date.now();
+    if (now < blockedUntil)
+      throw 'limit';
+    sent = sent.filter(t => now - t < 6e4);
+    if (sent.length >= LOCAL_MAX)
+      throw 'busy';
+    sent.push(now);
+    const ctl = new AbortController();
+    const tm = setTimeout(() => ctl.abort(), WAIT);
+    const stop = () => ctl.abort();
+    if (signal)
+      signal.addEventListener('abort', stop, { once: true });
+    /** @type {Response} */
+    let res;
+    /** @type {any} */
+    let j = null;
+    let text = '';
+    try {
+      res = await fetch(BASE + fn, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json', 'Content-Profile': SCHEMA }, body: JSON.stringify(body), cache: 'no-store', credentials: 'omit', redirect: 'error', signal: ctl.signal });
+      text = await res.text();
+    }
+    catch (e) {
+      throw signal && signal.aborted ? 'aborted' : ctl.signal.aborted ? 'timeout' : isOffline() ? 'offline' : 'net';
+    }
+    finally {
+      clearTimeout(tm);
+      if (signal)
+        signal.removeEventListener('abort', stop);
+    }
+    /* lo que llega de otra cuenta (se cerró la sesión o se entró con otra mientras tanto) no vale */
+    if (ownerNow() != who)
+      throw 'aborted';
+    try {
+      j = text ? JSON.parse(text) : null;
+    }
+    catch (e) {
+      j = undefined;
+    }
+    if (res.ok) {
+      if (j === undefined)
+        throw 'bad';
+      return j;
+    }
+    if (res.status == 429) {
+      const ra = parseInt(res.headers.get('Retry-After') || '', 10);
+      const next = Math.ceil((Date.now() + 1) / 6e4) * 6e4 + 2e3;
+      blockedUntil = ra > 0 && ra < 3600 ? Date.now() + ra * 1e3 : next;
+      throw 'limit';
+    }
+    /* un token caducado: uno nuevo y otra vez, una sola. Un permiso denegado (42501) no es eso: no se reintenta */
+    const code = j && typeof j == 'object' && typeof j.code == 'string' ? j.code : '';
+    const msg = j && typeof j == 'object' ? String(j.message || j.msg || '') : '';
+    if (res.status == 401 && !round && code != '42501' && (/^PGRST30/.test(code) || /jwt|expired/i.test(msg)) && signedIn()) {
+      try {
+        tok = await idToken(true);
+      }
+      catch (e) {
+        throw isOffline() ? 'offline' : 'session';
+      }
+      continue;
+    }
+    throw errorOf(res.status, j);
+  }
+};
+/** La misma petición en marcha se comparte: no salen dos iguales a la vez. Una que ya se ha cancelado no se comparte (daría
+    «cancelada» a quien la pide de nuevo). @param {string} key @param {() => Promise<any>} run @param {AbortSignal} [signal] */
+const shared = (key, run, signal) => {
+  const e = inflight.get(key);
+  if (e && !(e.signal && e.signal.aborted))
+    return e.p;
+  const p = run();
+  const entry = { p, signal };
+  inflight.set(key, entry);
+  const done = () => {
+    if (inflight.get(key) === entry)
+      inflight.delete(key);
+  };
+  p.then(done, done);
+  return p;
+};
+/** Una lista (búsqueda o página de una categoría): de la caché si está (10 min); si no, del servidor, y se guarda. Sin conexión,
+    lo guardado de antes aunque haya caducado (stale). @param {string} key @param {string} fn @param {Record<string, any>} body
+    @param {(j: any) => any} parse @param {AbortSignal} [signal] */
+const listed = async (key, fn, body, parse, signal) => {
+  const hit = cacheGet(searches, key, SEARCH_TTL);
+  if (hit)
+    return { ...hit.v, cached: true, stale: false };
+  try {
+    const v = await shared(key, () => post(fn, body, signal).then(parse), signal);
+    cachePut(searches, key, v, SEARCH_KEEP);
+    return { ...v, cached: false, stale: false };
+  }
+  catch (e) {
+    const old = e == 'offline' && cacheGet(searches, key, SEARCH_TTL, true);
+    if (old)
+      return { ...old.v, cached: true, stale: true };
+    throw e;
+  }
+};
+/** Busca en la Librería (search_foods_v2): { rows, cached, stale } (stale: sin conexión, lo guardado de antes). `q` tiene que
+    valer (de 3 a 120 caracteres; si no, 'params' sin llamar) y `lang` es 'es' o 'en'. En `o`: signal, para cancelarla, y
+    category, la categoría (1–16) en la que se busca; sin ella, en todo el catálogo (p_category_id null: también lo que no
+    está clasificado). Sin más páginas: una sola llamada por lista.
+    @param {string} q @param {string} lang @param {{ signal?: AbortSignal, category?: number }} [o] */
+export const searchFoods = (q, lang, o = {}) => {
+  checkOwner();
+  const query = cleanQuery(q);
+  const category = o.category || 0;
+  if (query.length < QUERY_MIN || query.length > QUERY_MAX || !Number.isInteger(category) || category < 0 || category > 16)
+    return Promise.reject('params');
+  const key = ['s', LIBRARY_API.version, DATA_REV, lang, SEARCH_LIMIT, category, query.toLowerCase()].join('|');
+  return listed(key, LIBRARY_API.search, { p_query: query, p_lang: lang, p_limit: SEARCH_LIMIT, p_category_id: category || null }, j => ({ rows: parseSearch(j) }), o.signal);
+};
+/** Una página de la categoría `cat` (browse_category_v1, 1–16): { rows, n, cursor, end, cached, stale } (parseBrowse; end: es
+    la última, porque llegaron menos filas de las pedidas). Sin `o.after`, la primera; con él (el cursor de la página anterior,
+    tal como lo dio parseBrowse), la siguiente: sus tres campos juntos, nunca uno suelto ni inventado.
+    @param {number} cat @param {string} lang @param {{ signal?: AbortSignal, after?: { spain: boolean, bucket: number, pos: number } | null }} [o] */
+export const browseCategory = async (cat, lang, o = {}) => {
+  checkOwner();
+  const a = o.after || null;
+  if (!Number.isInteger(cat) || cat < 1 || cat > 16 || a && (typeof a.spain != 'boolean' || !Number.isInteger(a.bucket) || !Number.isInteger(a.pos)))
+    throw 'params';
+  /** @type {Record<string, any>} */
+  const body = { p_category_id: cat, p_lang: lang, p_limit: SEARCH_LIMIT };
+  if (a) {
+    body.p_after_spain = a.spain;
+    body.p_after_bucket = a.bucket;
+    body.p_after_pos = a.pos;
+  }
+  const key = ['b', LIBRARY_API.version, DATA_REV, lang, SEARCH_LIMIT, cat, a ? [a.spain, a.bucket, a.pos].join('/') : ''].join('|');
+  const r = await listed(key, LIBRARY_API.browse, body, j => parseBrowse(j, cat), o.signal);
+  return { ...r, end: r.n < SEARCH_LIMIT };
+};
+/** Una ficha (get_food_v1 o lookup_food_v1): de la caché de las últimas 24 h si está (solo para consultar); con `fresh`, del
+    servidor siempre (lo que se va a anotar se comprueba antes). Lo de `parse` y { cached, stale, at } (cuándo se pidió).
+    @param {string} key @param {string} fn @param {string} code @param {(j: any) => any} parse @param {{ fresh?: boolean, signal?: AbortSignal }} o */
+const record = async (key, fn, code, parse, o) => {
+  const hit = !o.fresh && cacheGet(lookups, key, LOOKUP_TTL);
+  if (hit)
+    return { ...hit.v, cached: true, stale: false, at: hit.t };
+  try {
+    const r = await shared((o.fresh ? 'f|' : '') + key, () => post(fn, { p_code: code }, o.signal).then(parse), o.signal);
+    cachePut(lookups, key, r, LOOKUP_KEEP);
+    return { ...r, cached: false, stale: false, at: Date.now() };
+  }
+  catch (e) {
+    const old = e == 'offline' && !o.fresh && cacheGet(lookups, key, LOOKUP_TTL, true);
+    if (old)
+      return { ...old.v, cached: true, stale: true, at: old.t };
+    throw e;
+  }
+};
+/** La ficha de una fila de cualquier lista (get_food_v1), con su código exacto: el texto de la fila tal cual (de 1 a 64 cifras;
+    si no, 'params' sin llamar). Lo de parseGet. @param {string} code @param {{ fresh?: boolean, signal?: AbortSignal }} [o] */
+export const getFood = (code, o = {}) => {
+  checkOwner();
+  if (!listCode(code))
+    return Promise.reject('params');
+  return record(['g', LIBRARY_API.version, DATA_REV, code].join('|'), LIBRARY_API.get, code, j => parseGet(j, code), o);
+};
+/** La ficha de un código leído o escrito (lookup_food_v1: de 8, 12, 13 o 14 cifras, ya comprobado), con los códigos
+    alternativos resueltos por el servidor. Lo de parseLookup. Solo el escáner: los códigos de las listas van por getFood.
+    @param {string} code @param {{ fresh?: boolean, signal?: AbortSignal }} [o] */
+export const lookupFood = (code, o = {}) => {
+  checkOwner();
+  return record(['l', LIBRARY_API.version, DATA_REV, code14(code)].join('|'), LIBRARY_API.lookup, code, parseLookup, o);
+};

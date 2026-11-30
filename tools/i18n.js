@@ -22,7 +22,8 @@
 
    Uso:  node tools/i18n.js --check            falla si falta una frase, si sobra una, si una traducción pierde un valor
                                                ({0}, #) o con uno de esos avisos
-         node tools/i18n.js --dump             el diccionario entero, en JSON (español → inglés), para las pruebas
+         node tools/i18n.js --dump             el diccionario de la app publicada, en JSON (español → inglés), para las pruebas;
+                                               con --pruebas, también el de la versión de pruebas (i18n/en-nutricion5)
          node tools/i18n.js --todo [módulo]    escribe las que faltan, numeradas, en /tmp/i18n/todo.txt (y sus claves en
                                                todo.json); con módulo (ui, library…), solo las suyas
          node tools/i18n.js --apply archivo módulo   añade al módulo las traducciones de «número<tab>inglés» (las de todo.txt);
@@ -30,7 +31,7 @@
          node tools/i18n.js --prune            quita del diccionario y de i18n-skip.json las frases que la app ya no busca
          node tools/i18n.js --stats            cuántas frases hay, de qué clase, y cuántas faltan */
 const fs = require('fs'), path = require('path');
-const { ROOT, JS, allModules } = require('./modules');
+const { ROOT, JS, allModules, pruebasTree } = require('./modules');
 const { flatten } = require('./templates');
 function loadTS() {
   const cands = [process.env.TS_PATH, 'typescript', path.join(__dirname, '../node_modules/typescript'), '/opt/npm-tools/node_modules/typescript'].filter(Boolean);
@@ -311,8 +312,16 @@ if (require.main === module) {
     fs.writeFileSync(SKIP, JSON.stringify([...st.skip].filter(k => !gone.has(k)).sort(), null, 1) + '\n');
     console.log(gone.size + ' frases que sobraban, quitadas');
   }
-  else if (args[0] == '--dump')
-    process.stdout.write(JSON.stringify(Object.fromEntries(st.all)));
+  else if (args[0] == '--dump') {
+    /* el de la app publicada: sin los módulos del inglés que solo carga la versión de pruebas (tools/modules.js, pruebasTree), que
+       la app publicada no tiene; con --pruebas, también ellos */
+    const test = new Set(args.includes('--pruebas') ? [] : pruebasTree().filter(m => /^i18n\/en-[\w-]+\.js$/.test(m)).map(m => m.slice(8, -3)));
+    const out = {};
+    for (const [name, d] of st.dicts)
+      if (!test.has(name))
+        for (const [k, v] of d) out[k] = v;
+    process.stdout.write(JSON.stringify(out));
+  }
   else if (args[0] == '--check') {
     st.missing.slice(0, 40).forEach(([k, v]) => console.error('ERROR: sin traducir (' + v.where + '): ' + JSON.stringify(k)));
     st.stale.slice(0, 40).forEach(([name, k]) => console.error('ERROR: sobra en ' + (name == 'skip' ? 'tools/i18n-skip.json' : 'en-' + name + '.js') + ' (la app ya no la busca): ' + JSON.stringify(k)));

@@ -1,8 +1,15 @@
 # Versión de pruebas (temporal)
 
-Una copia de la app con lo que hay en esta carpeta, para probar cosas sin tocar la app publicada. Hoy lleva una sola cosa: el
-**diagnóstico de la integración entre Firebase Authentication y Supabase** (la biblioteca de alimentos), pedido por el
-propietario el 29-11-2026. No sustituye al buscador de alimentos de la app.
+Una copia de la app con lo que hay en esta carpeta, para probar cosas sin tocar la app publicada. Hoy lleva dos cosas, pedidas
+por el propietario el 29-11-2026:
+
+- el **diagnóstico de la integración entre Firebase Authentication y Supabase** (la biblioteca de alimentos: `supabase.js`);
+- **Nutrición V5** (`nutricion.js`): el rediseño de Nutrición con el botón +, la hoja «Añadir alimento» de cuatro pestañas y la
+  **Librería** de alimentos de Supabase, para revisarlo aquí antes de llevarlo a la app. Su código está en
+  [src/js/nutrition/v5](../src/js/nutrition/v5/README.md), que dice qué hace, qué pide a Supabase y qué queda por decidir.
+
+Lo que se anota en Nutrición con la versión de pruebas va a la misma cuenta que la app: se ve también en la app publicada (lo
+de la Librería, con sus valores; lo que no tiene dato, como 0, que es como la app cuenta siempre lo que falta).
 
 - **Dónde:** <https://victorroma01.github.io/Fitflow/pruebas/>, en la misma web que la app. Por eso entra con la misma cuenta,
   App Check y la restricción de la clave de Firebase (`https://victorroma01.github.io/*`) la dejan pasar igual, y no hay que
@@ -59,11 +66,36 @@ consultada el 29-11-2026).
   lleva `role: admin` (así la reconoce la app, y las reglas de Firestore), así que en Supabase hay un rol de Postgres `admin`,
   creado por el propietario el 29-11-2026: sin privilegios administrativos, sin heredar de otros roles y con permiso solo para
   `search_foods_v1` y `lookup_food_v1` (comprobado ese día en el catálogo de Postgres, como que las funciones privadas y las
-  tablas siguen cerradas). Sin ese rol, Supabase rechazaría las llamadas de esa cuenta; el diagnóstico enseña el claim y lo
+  tablas siguen cerradas) y, desde la v2, también para `search_foods_v2`, `browse_category_v1` y `get_food_v1` (comprobado el
+  30-11-2026: las tres, con permiso para `admin`, `authenticated` y `anon`, que sin un token de Firebase válido rechazan). Sin ese rol, Supabase rechazaría las llamadas de esa cuenta; el diagnóstico enseña el claim y lo
   recuerda.
 - **No cambia nada:** ni App Check, ni la restricción de las claves, ni la entrada, ni las reglas de Firestore, ni los permisos
-  de Supabase, ni los datos de los usuarios. En Supabase, cada llamada a las funciones `_v1` cuenta para su límite. Firebase
-  sigue en el plan Spark y Supabase en el Free.
+  de Supabase, ni los datos de los usuarios. En Supabase, cada llamada a las funciones de la API (v1 y v2) cuenta para su
+  límite, todas juntas. Firebase sigue en el plan Spark y Supabase en el Free.
+- **La API v2 de la Librería** (anexo 9A.8–9A.12, §6), en tandas aparte de las rondas de la v1, una detrás de otra y sin
+  pasar de 50 llamadas con token por minuto (si hace falta, esperan y lo dicen):
+  - **Búsqueda v2 y fichas** (26 pruebas): `search_foods_v2` con `atun` en todo el catálogo y en la categoría 2, `almond` en
+    inglés, `tostarica` (un caso real con productos sin clasificar), una búsqueda corta (sin filas) y la categoría 17 (error
+    400); `get_food_v1` de la primera fila de la primera búsqueda y de la primera sin clasificar (sus kcal, Nutri-Score y
+    categoría tienen que ser los de la fila, también los null), los ejemplos del anexo (pass, review y hold, con su código tal
+    cual), `invalid-code` (400) y 64 nueves (not_found); `lookup_food_v1` (el código de barras, el alias y el hold); las tres
+    funciones nuevas sin sesión (401 o 403), una función privada y el esquema `off_2m` (no expuesto). De cada fila se mira el
+    contrato: el código como texto de 1 a 64 cifras, `kcal_x10` entero o null, `nutriscore` 1–5 o null, `category_id` 1–16 o
+    null, el estado y `auto_registration_allowed`.
+  - **Las 16 categorías** (16 pruebas): la primera página de cada una, con 30 filas de esa categoría, los tres campos del
+    cursor en cada fila, el orden del servidor (España primero, bucket de mayor a menor, pos de menor a mayor) y sin repetir.
+  - **Página 2, idioma y cursor incompleto** (8 pruebas): la página 2 de las categorías 2, 11 y 14, con el cursor de la última
+    fila de la 1 tal como llegó (sin repetir filas y empezando después de ella); la categoría 2 en inglés (las mismas filas, en
+    el mismo orden, con sus nombres); y un cursor con un solo campo, que tiene que dar 400.
+  - **Límite de 60 por minuto y recuperación** (aparte, pregunta antes): `get_food_v1` de un código que no está, una llamada
+    detrás de otra, hasta el 429 (`PT429`; 75 como mucho), y una más al minuto siguiente, que tiene que pasar. Gasta las 60
+    llamadas del minuto de esa cuenta: mientras, su Librería no responde.
+  - Lo que se ve y va al informe: cada prueba (lo que tiene que dar, el estado HTTP, el tiempo, cuántas filas, lo que no cuadra
+    con el contrato), las comprobaciones (cada tanda con la cuenta normal y con la de admin, sin sesión, lo privado, el límite
+    y si se hizo tras renovar el token o volver a entrar), las **latencias** de cada función (p50 y p95, en frío y en
+    caliente: de las rondas de la v1 y de las tandas, sin las del límite) y cuántas **peticiones** hubo y cómo acabaron (2xx,
+    negativas esperadas, errores no esperados, 429 y sin respuesta). Se guardan en `sessionStorage` (`ffpruebas-supabase-v2`,
+    60 tandas como mucho), igual que las rondas.
 
 Lo prueba `tests/supabase_pruebas.py` (en la batería: `tests/run.sh`), con un Supabase y una renovación del token de prueba
 que contestan como los de verdad, y también que la app publicada no lleva nada de esto.
@@ -79,10 +111,24 @@ En la misma pestaña de principio a fin (las rondas se guardan en ella):
 5. Si se quiere otra medida en frío: esperar más de 5 minutos sin llamadas y hacer otra ronda.
 6. «Copiar el informe» y mandarlo.
 
+## La validación de la API v2 (con la cuenta normal y con la de admin)
+
+En la misma pestaña (las tandas se guardan en ella), con cada una de las dos cuentas:
+
+1. Entrar, tocar «Pruebas · Supabase» y hacer las tres tandas, de una en una: «Búsqueda v2 y fichas», «Las 16 categorías» y
+   «Página 2, idioma y cursor incompleto» (la primera, en frío).
+2. Repetir «Búsqueda v2 y fichas» una o dos veces (en caliente).
+3. «Renovar el token y repetir» (la de la v1) y otra vez «Búsqueda v2 y fichas»; después, cerrar la sesión, volver a entrar y
+   repetirla.
+4. Con una de las dos, y aparte: «Límite de 60 por minuto y recuperación» (tarda alrededor de un minuto).
+5. Para la carga moderada: con 2 a 5 cuentas a la vez (cada una en su móvil o navegador), «Búsqueda v2 y fichas» al mismo tiempo.
+6. «Copiar el informe» y mandarlo.
+
 ## Cómo quitarla
 
+0. Nutrición V5, si no ha pasado a la app: lo que dice su [README](../src/js/nutrition/v5/README.md#cómo-quitarla).
 1. Borrar esta carpeta (`pruebas/`) y `tests/supabase_pruebas.py`.
 2. En `build.py`, la opción `--pruebas`: su línea de la cabecera, `PRUEBAS_DIR` y `PRUEBAS_CONNECT`, el parámetro `pruebas` de
    `stage` (y su bloque) y el de `main`. El parámetro `connect` de `csp_meta` y `page` puede quedarse.
-3. En `tests/run.sh`, las dos líneas de la versión de pruebas; en `.github/workflows/pruebas.yml`, el paso «Versión de pruebas».
+3. En `tests/run.sh`, las líneas de la versión de pruebas; en `.github/workflows/pruebas.yml`, el paso «Versión de pruebas».
 4. En `docs/tecnica/pruebas.md`, su fila. Con la siguiente publicación, `/pruebas/` deja de estar en la web.
