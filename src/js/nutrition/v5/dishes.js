@@ -15,6 +15,7 @@ import { say, tr } from '../../core/i18n.js';
 import { html, raw } from '../../core/html.js';
 import { itemMacros, sumMacros } from '../../core/calc.js';
 import { dayMeal, defaultMeal, fmtNum, fmtVal, ico, isOpen, mealCount, mealLabel, mealOptions, noteAdd, st, ui } from './state.js';
+import { guardCopy } from './reuse.js';
 /** Los platos guardados (S.savedDishes). */
 const dishes = () => Array.isArray(S.savedDishes) ? S.savedDishes : [];
 /** ¿Tiene forma de plato? (los de una copia dañada no se enseñan ni rompen la lista) @param {any} p */
@@ -139,17 +140,22 @@ A.n5Save = () => {
   ui.reopen('dishes', meal);
   toast(say `Plato «${n}» guardado`);
 };
-/* añadir el plato entero: con lo de siempre (A.addLibraryDish, que lo añade a addState.m y cierra la hoja) y decir a qué comida */
+/* añadir el plato entero: con lo de siempre (A.addLibraryDish, que lo añade a addState.m y cierra la hoja) y decir a qué comida;
+   antes, lo que lleva de la Librería se comprueba (reuse.js): si algo está bloqueado, no se añade */
 A.n5DishAdd = i => {
   const p = dishes()[i];
   if (!validDish(p))
-    return;
+    return Promise.resolve();
   const m = st.meal;
-  A.addLibraryDish(i);
-  if (!isOpen()) {
-    noteAdd(m);
-    toast(say `Plato «${p.n}» añadido a ${mealLabel(m)}`);
-  }
+  return guardCopy(p.it, () => {
+    if (dishes()[i] !== p)
+      return;
+    A.addLibraryDish(i);
+    if (!isOpen()) {
+      noteAdd(m);
+      toast(say `Plato «${p.n}» añadido a ${mealLabel(m)}`);
+    }
+  }, true);
 };
 /* borrar un plato: pregunta antes (y se puede deshacer) */
 let dishDel = -1;

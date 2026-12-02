@@ -269,3 +269,21 @@ test('los indicios de la fuente: hacia g (11, 21, 31) o ml (12, 22, 32) solo sin
   assert.equal(K.confirmedFor(f, null).u, '');
   assert.equal(K.registerBlock(f, '', true), 'unit');
 });
+test('UPC-E → UPC-A: la regla de GS1 con su cifra de control; los pares reales de la base (30-11-2026)', () => {
+  // ejemplo de GS1 (último dígito 0–2) y los otros tres casos (3, 4, 5–9)
+  assert.equal(K.upcA('04252614'), '042100005264');
+  assert.equal(K.upcA('01234565'), '012345000065');
+  assert.equal(K.upcA('04149002'), '041000004902'); // Lipton Ring-O-Noodle: está en la base con los dos códigos
+  assert.equal(K.upcA('03811009'), '038000001109'); // Kellogg's Corn Flakes
+  assert.equal(K.upcA('04976400'), '049000007640'); // Sprite
+  assert.equal(K.upcA('04112952'), '041129000052'); // Classico pesto: último dígito 5
+  // cifra de control que no cuadra, sistema que no es 0 ni 1, largo que no es 8: no es un UPC-E
+  assert.equal(K.upcA('04252615'), '');
+  assert.equal(K.upcA('24252614'), '');
+  assert.equal(K.upcA('0425261'), '');
+  assert.equal(K.upcA('042526144'), '');
+  assert.equal(K.upcA(42526144), '');
+  assert.equal(K.upcA(null), '');
+  // un EAN-8 español (84…) no es un UPC-E
+  assert.equal(K.upcA('84123457'), '');
+});

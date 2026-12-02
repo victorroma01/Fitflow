@@ -36,7 +36,8 @@ esa versión. La app publicada no lleva nada de esto: solo unos enganches vacío
     del menú +) elige una comida de ese día con alimentos, enseña lo que lleva, propone su nombre y guarda con lo de siempre.
 - **Escanear** (`scan.js`): la cámara y el lector de siempre (`extras/foods-online`, `scanCamera`), y el código, leído o
   escrito, se busca en la Librería con `lookup_food_v1` (que resuelve los códigos alternativos). Sin cámara o sin permiso, lo dice el lector de
-  siempre y queda el código escrito.
+  siempre y queda el código escrito. Un UPC-E (8 cifras, de envases de Estados Unidos y Canadá) se busca por su UPC-A y por
+  sus 8 cifras ([más abajo](#upc-e-y-los-códigos-de-8-cifras)).
 - **En la pestaña** (`rows.js`): lo anotado desde la Librería en ml lleva «ml» junto a su cantidad, lo que no tiene dato sale
   con «—» y, si a algo del día le faltan kcal, hidratos, proteínas o grasas, bajo el resumen se avisa de que los totales están
   incompletos.
@@ -54,6 +55,7 @@ esa versión. La app publicada no lleva nada de esto: solo unos enganches vacío
 | `categories.js` | Las 16 tarjetas, su categoría real (1–16) y su nombre en cada idioma. |
 | `dishes.js` | Platos guardados y «Guardar plato». |
 | `scan.js` | El escáner. |
+| `reuse.js` | Que lo bloqueado en la Librería no vuelva a anotarse por otro camino: las copias de lo ya anotado y lo que lleva código de barras. |
 | `fab.js` | El botón + y su menú. |
 | `rows.js` | Lo que cambia en la pestaña: los botones de cada comida, las filas de lo anotado y el aviso de totales incompletos. |
 
@@ -98,6 +100,8 @@ iguales.
   tiempo agotado y respuestas que no cuadran, cada uno con su texto; «Reintentar» donde tiene sentido (en una página de una
   categoría, sin perder las anteriores). Un 401 de token caducado se repite una vez con uno nuevo; uno de permiso (42501), no.
   Un 429 espera lo que diga `Retry-After` (si el servidor lo deja leer) o hasta el minuto siguiente.
+  Un 402, con el que Supabase contesta a todo si restringe el proyecto por pasarse de su cuota, se enseña como «La Librería
+  no está disponible ahora mismo», sin «Reintentar».
 - **Límite propio**: 45 consultas por minuto entre las cuatro funciones (el servidor deja 60 por cuenta, todas juntas).
 - **Búsqueda**: al dejar de escribir (400 ms, como la especificación del paso 9: el diseño decía 250–350, y manda la de la API,
   que cuida el límite), desde 3 caracteres; la anterior se cancela y lo que llega tarde se descarta. Dentro de una categoría,
@@ -125,6 +129,61 @@ iguales.
   parte core: en el móvil y en Firestore, `users/{uid}/data/core`, que solo su cuenta lee y escribe; las reglas no cambian),
   nunca en Supabase: la confirmación de cada código (`u`, `ok`, `rv`, `fp`, `at`; hasta 300) y los elegidos hace poco (30,
   con `v`: por dónde se abren otra vez). No va a los habituales: perderían la unidad y el «sin dato».
+- **Cuánto ocupa** (medido el 02-12-2026 con `catalog.snapshot` y `catalog.confirmation`):
+  - Una confirmación, 86 caracteres con un código de 14 cifras: las 300, unos 26 KB; con los 30 elegidos hace poco, unos
+    29 KB (47 KB si todos los códigos tuvieran 64 cifras). Van en la parte core, que la app no sube si pasa de 900.000
+    caracteres. Por encima de 300 se quitan las más antiguas por su `at` (no por el orden de las claves: un código de 8 cifras
+    sin ceros delante es una clave numérica, y JavaScript las pone siempre primero).
+  - Un alimento anotado desde la Librería, unos 218 caracteres (uno de la lista de siempre, unos 55); con todas sus vitaminas
+    y minerales, hasta 1.154. Las comidas van en una parte por mes (`meals/{año-mes}`), con el mismo tope: un mes con 30
+    alimentos al día son unos 203 KB.
+  - Anotar un alimento de la Librería toca la parte del mes y la core (los elegidos hace poco), las mismas dos que al anotar
+    uno de la lista (que apunta los habituales): no hay más escrituras en Firestore que antes.
+- **Entre dos móviles**: `S.foodLib` va entero en la parte core, que se une clave a clave y, si una clave cambió en los dos,
+  se queda la más reciente (`cloud/merge`). Si se confirman productos distintos en dos móviles antes de que sincronicen, las
+  confirmaciones de uno se pierden (se pide la unidad otra vez); lo anotado no, porque las comidas se unen por día.
+
+## Lo bloqueado en la Librería
+
+Un producto en `hold` no se anota nunca desde la Librería: sus datos tienen problemas o no es un alimento (comida de
+mascotas, aceites esenciales, productos de limpieza o de cosmética, tabaco, medicamentos, papelería y libros: los confirmados
+uno a uno el 30-11 y el 02-12-2026). El servidor no manda su ficha (`get_food_v1` y `lookup_food_v1` contestan `hold` con el
+código y nada más) y las listas no lo traen.
+
+- **La ficha**: «No se puede anotar desde la Librería», con el código y el motivo en general, y «Crear a mano en "Nuevo"»,
+  que abre el formulario vacío: no copia nada de la ficha (no ha llegado). Si el producto pasa a `hold` con su ficha ya abierta
+  y su unidad confirmada, al anotar se pide otra vez, llega sin datos y no se anota.
+- **Lo ya anotado** (`reuse.js`): un producto anotado antes de que lo bloquearan sigue en su día, y la app lo copiaba tal
+  cual con «Repetir comida de ayer», «Aplicar plantilla» y «Añadir plato». Ahora, antes de copiar, se pide al servidor la
+  ficha de cada producto de la Librería que va en la copia (`get_food_v1`, sin caché; 30 productos distintos como mucho, de
+  cuatro en cuatro). Si alguno está en `hold`, no se copia nada y se dice cuál; si no se puede comprobar (sin conexión, el
+  límite de consultas, un error), tampoco, y se pide repetirlo.
+- **Lo que lleva código de barras**: lo buscado en internet con el buscador de antes y lo de «Mis alimentos» que guarda su
+  código se miran en la Librería antes de añadirlos (`lookup_food_v1`, sin caché). En `hold`, no se añaden (ni pasan a «Mis
+  alimentos»); si la Librería no los tiene, se añaden como siempre.
+- **Lo que no se puede comprobar**: los habituales y lo creado a mano no llevan código. Sin sesión no hay Librería, y todo
+  sigue como siempre.
+
+## UPC-E y los códigos de 8 cifras
+
+Un UPC-E son 8 cifras: el sistema (0 o 1), seis cifras y la de control, que es la del UPC-A de 12 cifras del que sale
+(`catalog.upcA` lo recompone con la regla de GS1 y comprueba esa cifra). En el catálogo (02-12-2026):
+
+- 84.540 fichas tienen 8 cifras y todas pasan la cifra de control de un EAN-8; 15.946 son además un UPC-E válido. Por las
+  cifras solas no se sabe qué son.
+- De las 381.396 fichas con un UPC-A de los sistemas 0 y 1, 4.110 admiten UPC-E, y 3.997 no tienen además una ficha con
+  sus 8 cifras: un envase que lleve su UPC-E solo se encuentra recomponiendo el UPC-A.
+
+Por eso:
+
+- si la cámara dice que ha leído un UPC-E (`BarcodeDetector`), se busca su UPC-A y, si no está, sus 8 cifras;
+- 8 cifras escritas (o leídas sin formato) se buscan como están y, si no están y son un UPC-E válido, por su UPC-A;
+- la ficha se abre con el código que se encontró, y con ese se vuelve a pedir antes de anotar.
+
+**El lector de la cámara**: con `BarcodeDetector` (Chrome en Android) lee EAN-13, EAN-8, UPC-A y UPC-E. Sin él (Safari en el
+iPhone), el lector propio de la app (`extras/foods-online`) solo lee EAN-13 (y UPC-A, que es un EAN-13 con un 0 delante): un
+EAN-8 o un UPC-E hay que escribirlos. En el catálogo, 8.261 de las 247.022 fichas del mercado español tienen 8 cifras (sobre
+todo, marcas de Lidl y de Aldi). Ampliar el lector propio cambia un módulo de la app publicada: queda propuesto.
 
 ## Decisiones que revisar
 
@@ -138,13 +197,23 @@ iguales.
 - **La ficha de un producto de la Librería** es propia, no la de los alimentos de la lista: necesita la referencia, la
   comprobación de la etiqueta y el «sin dato», que la de siempre no tiene.
 - **Los totales** cuentan como 0 lo que no tiene dato (como siempre, `core/calc`): Nutrición lo avisa; el Dashboard, todavía no.
-- **UPC-E** no se convierte (no hay una regla comprobada con el catálogo): se pide el EAN.
+- **Sin conexión no se copia** lo que lleva productos de la Librería (la comida de ayer, una plantilla, un plato): no se puede
+  comprobar si siguen sin bloquear. Antes de llevarlo a la app hay que decidir si se copia igual y se comprueba al volver la
+  conexión.
+- **Las confirmaciones entre dos móviles**: unirlas código a código (en vez de quedarse con las del más reciente) pide tocar
+  `cloud/merge`, que es de la app publicada.
+- **EAN-8 y UPC-E con la cámara del iPhone**: pide ampliar el lector propio (`extras/foods-online`), de la app publicada.
+- **Lo que ocupa cada alimento anotado** desde la Librería (unas cuatro veces más que uno de la lista): se puede guardar más
+  corto (`mi`, `rv`, `fp`) si el espacio en Firestore lo pidiera.
 
 ## Pruebas
 
-- `tests/nutricion_v5.test.mjs` (sin navegador): las reglas del paso 9 y del anexo 9A en `catalog.js`.
+- `tests/nutricion_v5.test.mjs` (sin navegador): las reglas del paso 9 y del anexo 9A en `catalog.js`, y el UPC-A de un
+  UPC-E (seis casos de GS1 y lo que no lo es).
 - `tests/nutricion_v5.py` (con navegador, un Supabase y un Firebase de prueba): todo lo de arriba, en inglés, a 320 y 820 px,
-  y que la app publicada no lleva nada. Las dos, en `tests/run.sh`.
+  y que la app publicada no lleva nada; lo bloqueado (la ficha, el formulario vacío, las tres copias, sin conexión y «Mis
+  alimentos» con su código), el UPC-E escrito y leído por una cámara de prueba, y las 300 confirmaciones. Las dos, en
+  `tests/run.sh`.
 
 ## Cómo quitarla
 

@@ -9,7 +9,8 @@
      Content-Profile. Sin cookies (credentials: omit), sin seguir redirecciones y sin caché del navegador. El token solo va en
      esa cabecera: no se guarda, no se enseña y no sale en ningún registro ni en ningún error.
    · Errores, cada uno con su nombre (los textos, en library.js): 'session' (sin sesión, o la API no la acepta), 'forbidden'
-     (403), 'schema' (404 o 406), 'params' (400: lo que la API no admite, como un cursor incompleto), 'limit' (429 del
+     (403), 'schema' (404 o 406; y 402, con el que Supabase contesta a todo si restringe el proyecto por pasarse de su cuota),
+     'params' (400: lo que la API no admite, como un cursor incompleto), 'limit' (429 del
      servidor: se espera a lo que diga Retry-After o al minuto siguiente), 'busy' (el límite propio: LOCAL_MAX por minuto, las
      cuatro funciones juntas, porque el de Supabase, 60 por minuto y cuenta, también es de todas juntas), 'server' (5xx),
      'timeout', 'offline', 'net', 'bad' (una respuesta que no cuadra) y 'aborted' (cancelada, o de otra cuenta).
@@ -125,7 +126,7 @@ const cachePut = (map, key, v, max) => {
     cacheDrop(searches.size >= lookups.size ? searches : lookups);
 };
 /** El nombre del error de una respuesta que no es 2xx. @param {number} st @param {any} j */
-const errorOf = (st, j) => st == 401 ? 'session' : st == 403 ? 'forbidden' : st == 404 || st == 406 ? 'schema' : st == 400 || st == 422 ? 'params' : st == 429 ? 'limit' : st >= 500 ? 'server' : 'net';
+const errorOf = (st, j) => st == 401 ? 'session' : st == 403 ? 'forbidden' : st == 402 || st == 404 || st == 406 ? 'schema' : st == 400 || st == 422 ? 'params' : st == 429 ? 'limit' : st >= 500 ? 'server' : 'net';
 /** Una llamada a la API: el JSON de la respuesta o el nombre de su error.
     @param {string} fn @param {Record<string, any>} body @param {AbortSignal} [signal] */
 const post = async (fn, body, signal) => {

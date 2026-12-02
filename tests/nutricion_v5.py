@@ -87,6 +87,8 @@ ROW = lambda code, name, brand, q='pass', cat=2, kcal=2450, ns=2, hint=21: {'cod
 TUNA, REVIEW, MILK, ALIAS, CANON, HOLD = '08410090051363', '08480000123459', '08400000000017', '00000000050968', '02350965003997', '00000000002820'
 # de 13 cifras y sin clasificar, como los hay en la Librería (la fila se abre con su código tal cual, sin rellenarlo a 14)
 ODD = '0843165611405'
+# UPC-E 04149002 → UPC-A 041000004902; 03811009 → 038000001109 (pares reales de la base)
+UPCA_RING, EAN8_RING, UPCA_FLAKES = '00041000004902', '00000004149002', '00038000001109'
 
 
 def got(lk, cat):
@@ -114,9 +116,25 @@ def browse_rows(cat, lang):
     return out
 
 
+# ¿Puede este motor reproducir en un <video> lo que sale de un lienzo, como si fuera la cámara? Chromium y Firefox, sí. El WebKit
+# de Playwright en Linux tiene captureStream, pero el vídeo no llega a arrancar (y el escáner se queda en «Abriendo la cámara…»):
+# allí no hay cámara de prueba. Hace lo que el escáner, con un vídeo como el suyo (en la página, mudo y con autoplay): espera a
+# play() y a que el vídeo tenga imagen, con un tope de 3 s cada cosa.
+CAMERA = """(async()=>{let t=0,st=null,v=null;try{
+  if(typeof HTMLCanvasElement.prototype.captureStream!='function'||!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia))return false;
+  const c=document.createElement('canvas');c.width=32;c.height=24;const g=c.getContext('2d');let k=0;
+  t=setInterval(()=>{g.fillStyle=k++%2?'#888':'#999';g.fillRect(0,0,32,24)},60);
+  v=document.createElement('video');v.muted=true;v.playsInline=true;v.autoplay=true;document.body.appendChild(v);
+  st=c.captureStream(12);v.srcObject=st;
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  if(!await Promise.race([v.play().then(()=>true,()=>true),wait(3000).then(()=>false)]))return false;
+  for(let i=0;i<50;i++){if(v.readyState>=2&&v.videoWidth)return true;await wait(60)}
+  return false}catch(e){return false}finally{clearInterval(t);try{st&&st.getTracks().forEach(x=>x.stop())}catch(e){}if(v){v.srcObject=null;v.remove()}}})()"""
+
 class Library:
     """La Librería de prueba: search_foods_v2, browse_category_v1, get_food_v1 y lookup_food_v1 como la API v2 (también sin token:
-    401). mode: 'ok', 'off' (sin conexión), 'limit' (429 con Retry-After) o 'server' (500); fail_next: la página siguiente de una
+    401). mode: 'ok', 'off' (sin conexión), 'limit' (429 con Retry-After), 'server' (500) o 'quota' (402: el proyecto restringido
+    por su cuota); fail_next: la página siguiente de una
     categoría falla una vez (500)."""
 
     def __init__(self):
@@ -126,9 +144,13 @@ class Library:
                                  nutriscore=None),
                       ALIAS: food(CANON, scanned=ALIAS, name='Almendras', brand='Marcona', kcal_x10=5790, scanned_basis_hint=0),
                       CANON: food(CANON, name='Almendras', brand='Marcona', kcal_x10=5790),
-                      HOLD: {'status': 'hold', 'scanned_code': HOLD, 'canonical_code': HOLD, 'auto_registration_allowed': False}}
+                      HOLD: {'status': 'hold', 'scanned_code': HOLD, 'canonical_code': HOLD, 'auto_registration_allowed': False},
+                      # UPC-E (30-11-2026): el de Ring-O-Noodle está con su UPC-A y sus 8 cifras son las de un EAN-8 de otro producto;
+                      # el de Corn Flakes, solo con su UPC-A
+                      UPCA_RING: food(UPCA_RING, name='Ring-O-Noodle', brand='Lipton'), EAN8_RING: food(EAN8_RING, name='Producto EAN-8 de prueba', brand=None),
+                      UPCA_FLAKES: food(UPCA_FLAKES, name='Corn Flakes', brand="Kellogg's")}
         self.gets = {TUNA: got(self.foods[TUNA], 2), REVIEW: got(self.foods[REVIEW], 2), MILK: got(self.foods[MILK], 3),
-                     ODD: got(food(ODD, name='Tosta Rica', brand='Cuétara', kcal_x10=4630, nutriscore=None), None)}
+                     ODD: got(food(ODD, name='Tosta Rica', brand='Cuétara', kcal_x10=4630, nutriscore=None), None), HOLD: got(self.foods[HOLD], None)}
 
     def __call__(self, route):
         r = route.request
@@ -149,6 +171,8 @@ class Library:
             return send(429, {'code': 'PT429', 'message': 'Too many requests'}, {'Retry-After': '7', 'Access-Control-Expose-Headers': 'Retry-After'})
         if self.mode == 'server':
             return send(500, {'message': 'boom'})
+        if self.mode == 'quota':
+            return send(402, {'message': 'Service for this project is restricted'})
         if fn == 'search_foods_v2':
             q, cat = body.get('p_query', ''), body.get('p_category_id')
             if cat is not None and not 1 <= cat <= 16:
@@ -470,6 +494,12 @@ def main(path, prod):
         ev("document.querySelector('[data-a=n5Retry]').click()")
         searched(pg)
         check('«Reintentar» vuelve a buscar', 'coincidencias' in res())
+        lib.mode = 'quota'
+        typ('lubina')
+        searched(pg)
+        t = res()
+        check('el proyecto restringido por su cuota (402): la Librería no está disponible, y no se ofrece reintentar', 'no está disponible' in t and 'Reintentar' not in t, t)
+        lib.mode = 'ok'
 
         print('La ficha de un producto')
         typ('atun')
@@ -599,7 +629,8 @@ def main(path, prod):
         ev("document.getElementById('f2ean').value='00000000002820';A.n5ScanTyped()")
         pg.wait_for_timeout(500)
         t = ev("document.getElementById('n5body').innerText")
-        check('hold (lookup_food_v1, el del escáner, no get_food_v1): no se puede anotar; ofrece crearlo a mano', 'No se puede anotar desde la Librería' in t and not ev("!!document.getElementById('n5add')")
+        check('hold (lookup_food_v1, el del escáner, no get_food_v1): no se puede anotar; dice por qué puede ser y ofrece crearlo a mano', 'No se puede anotar desde la Librería' in t and not ev("!!document.getElementById('n5add')")
+              and 'está bloqueada: sus datos tienen problemas o el producto no es un alimento.' in t and 'Si es un alimento y tienes el envase' in t
               and ev("!!document.querySelector('[data-a=n5Manual]')") and lib.of('lookup_food_v1')[-1]['body'] == {'p_code': '00000000002820'} and len(lib.of('get_food_v1')) == n, t)
         ev("document.querySelector('[data-a=n5Back]').click()")
         pg.wait_for_timeout(400)
@@ -622,6 +653,20 @@ def main(path, prod):
         ev("document.getElementById('n5add').click()")
         pg.wait_for_timeout(600)
         check('la referencia se guarda para el código leído, no para el canónico', ev("!!S.foodLib.c[%s]&&!S.foodLib.c[%s]&&S.foodLib.h[0].v=='s'" % (json.dumps(ALIAS), json.dumps(CANON))))
+        # el tope de 300 confirmaciones: fuera la más antigua por su fecha, aunque las claves de 8 cifras sin ceros delante
+        # (numéricas para JavaScript) vayan primero en el objeto
+        ev("(d=>{d.c={};for(let i=0;i<299;i++)d.c[String(10000000+i)]={u:'g',ok:1,rv:'7f75c003',fp:'x',at:1e12+i};d.c['00000000000001']={u:'g',ok:1,rv:'7f75c003',fp:'x',at:1}})(S.foodLib)")
+        ev("document.getElementById('f2ean').value=%s;A.n5ScanTyped()" % json.dumps(ALIAS))
+        opened(pg)
+        ev("document.querySelector('[data-a=n5Unit][data-v=g]').click()")
+        ev("document.querySelector('[data-c=n5Check]').click()")
+        ev("document.getElementById('n5add').click()")
+        pg.wait_for_timeout(600)
+        check('300 confirmaciones como mucho: sale la más antigua (por su fecha), no la primera clave',
+              ev("Object.keys(S.foodLib.c).length") == 300 and not ev("'00000000000001' in S.foodLib.c") and ev("'10000000' in S.foodLib.c") and ev("%s in S.foodLib.c" % json.dumps(ALIAS)),
+              str(ev("Object.keys(S.foodLib.c).length")))
+        # (lo anotado otra vez para esta comprobación sale de la comida: lo que sigue cuenta lo de antes)
+        ev("(m=>{for(const k in m){const l=m[k];if(Array.isArray(l)&&l.filter(x=>x.c==%s).length>1){l.pop();return}}})(S.meals[%s])" % (json.dumps(CANON), json.dumps(today)))
         ev("document.getElementById('f2ean').value=%s;A.n5ScanTyped()" % json.dumps(CANON))
         pg.wait_for_timeout(500)
         check('y el canónico no la hereda: hay que confirmarla otra vez', ev("[...document.querySelectorAll('[data-a=n5Unit]')].every(b=>b.getAttribute('aria-pressed')=='false')")
@@ -657,9 +702,13 @@ def main(path, prod):
         check('su tarjeta: kcal y cuántos alimentos, cuáles, sus macros, el aviso de datos que faltan y «Añadir»', '3 alimentos' in card and 'Leche semidesnatada (Pascual) · 250 ml' in card
               and 'A algún alimento le faltan datos' in card and 'Añadir plato a' in card, card)
         ev("document.getElementById('n5meal').value='0';document.getElementById('n5meal').dispatchEvent(new Event('change',{bubbles:true}))")
+        g0 = len(lib.of('get_food_v1'))
         ev("document.querySelector('[data-a=n5DishAdd]').click()")
-        pg.wait_for_timeout(300)
+        until(pg, "!document.querySelector('#sh .n5-sheet')", 5000)
+        pg.wait_for_timeout(200)
         m0 = ev("S.meals[%s]['0']" % json.dumps(today))
+        check('antes de copiar el plato, lo que lleva de la Librería se comprueba (get_food_v1 sin caché, un código cada uno)',
+              sorted(c['body']['p_code'] for c in lib.of('get_food_v1')[g0:]) == sorted({x['c'] for x in d['it'] if x.get('src') == 'off'}), str(lib.of('get_food_v1')[g0:]))
         check('«Añadir plato»: una copia en la comida elegida (Desayuno), la hoja se cierra y lo dice', len(m0) == 3 and [x.get('u') for x in m0 if x['n'].startswith('Leche')] == ['ml'] and not ev("!!document.querySelector('#sh .n5-sheet')")
               and ev("document.getElementById('tt').textContent") == 'Plato «Cena ligera» añadido a Desayuno', str(m0)[:300])
         ev("A.n5FabAdd()")
@@ -674,6 +723,142 @@ def main(path, prod):
         pg.wait_for_timeout(200)
         check('lo borra y se puede deshacer', gone and ev("S.savedDishes.some(d=>d.n=='Cena ligera')") and 'Cena ligera' in ev("document.getElementById('n5body').innerText"))
         ev("A.closeSheet()")
+
+        print('Lo bloqueado en la Librería no vuelve por otro camino')
+        toast = lambda: ev("document.getElementById('tt').textContent")
+        blocked = 'No se ha copiado nada: Pienso de prueba ya no se puede anotar desde la Librería (está bloqueado).'
+        pienso = {'n': 'Pienso de prueba', 'g': 100, 'b': [350, 40, 25, 12, 3, 1], 'src': 'off', 'c': HOLD, 'q': 'pass', 'rv': '7f75c003', 'fp': 'x', 'at': 1}
+        atun = {'n': 'Atún claro en aceite de oliva (Calvo)', 'g': 80, 'b': [200, 0, 25, 11, 0, 1], 'src': 'off', 'c': TUNA, 'q': 'pass', 'rv': '7f75c003', 'fp': 'x', 'at': 1}
+        yday = ev("(d=>{d.setDate(d.getDate()-1);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)})(new Date())")
+        # crear a mano desde una ficha en hold: el formulario vacío (no copia el nombre, los valores ni el código)
+        ev("A.n5FabScan()")
+        pg.wait_for_timeout(300)
+        ev("document.getElementById('f2ean').value=%s;A.n5ScanTyped()" % json.dumps(HOLD))
+        opened(pg)
+        ev("document.querySelector('[data-a=n5Manual]').click()")
+        pg.wait_for_timeout(200)
+        check('crear a mano desde una ficha en hold: Nuevo, con el formulario vacío (no copia nada de la ficha)',
+              ev("document.querySelector('[data-a=n5Tab][data-v=new]').getAttribute('aria-selected')") == 'true'
+              and ev("[...document.querySelectorAll('#n5body #n0, #n5body input[id^=n_]')].every(e=>e.value==='')"))
+        ev("A.closeSheet()")
+        # un producto que pasa a hold con su ficha abierta y su unidad confirmada: al anotar se pide otra vez y ya no se anota
+        ev("A.n5FabAdd()")
+        ev("document.querySelector('[data-a=n5Tab][data-v=lib]').click()")
+        pg.wait_for_timeout(200)
+        typ('atun')
+        searched(pg)
+        ev("[...document.querySelectorAll('#n5res .n5-row')].find(r=>r.innerText.includes('Atún claro')).click()")
+        opened(pg)
+        if ev("document.querySelector('[data-a=n5Unit][data-v=g]').getAttribute('aria-pressed')") != 'true':
+            ev("document.querySelector('[data-a=n5Unit][data-v=g]').click()")
+        if not ev("document.querySelector('[data-c=n5Check]').checked"):
+            ev("document.querySelector('[data-c=n5Check]').click()")
+        pg.wait_for_timeout(150)
+        was = lib.gets[TUNA]
+        lib.gets[TUNA] = {'status': 'hold', 'canonical_code': TUNA, 'auto_registration_allowed': False}
+        before = json.dumps(ev("S.meals[%s]" % json.dumps(today)), sort_keys=True)
+        can = ev("(b=>!!b&&!b.disabled)(document.getElementById('n5add'))")
+        ev("document.getElementById('n5add').click()")
+        until(pg, "document.getElementById('n5body').innerText.includes('No se puede anotar desde la Librería')", 5000)
+        t = ev("document.getElementById('n5body').innerText")
+        check('un producto que pasa a hold con su ficha abierta y su unidad confirmada: al anotar se pide otra vez, no se anota y dice que está bloqueado',
+              can and 'No se puede anotar desde la Librería' in t and 'bloqueada' in t and json.dumps(ev("S.meals[%s]" % json.dumps(today)), sort_keys=True) == before, t[:300])
+        lib.gets[TUNA] = was
+        ev("A.closeSheet()")
+        # un plato con un producto que ahora está en hold: no se copia nada y se dice cuál
+        ev("S.savedDishes.push({n:'Plato con pienso',it:[%s,%s]})" % (json.dumps(pienso), json.dumps(atun)))
+        before = json.dumps(ev("S.meals[%s]" % json.dumps(today)), sort_keys=True)
+        ev("A.n5FabAdd()")
+        ev("document.querySelector('[data-a=n5Tab][data-v=dishes]').click()")
+        pg.wait_for_timeout(200)
+        g0 = len(lib.of('get_food_v1'))
+        ev("[...document.querySelectorAll('.n5-plate')].find(p=>p.innerText.includes('Plato con pienso')).querySelector('[data-a=n5DishAdd]').click()")
+        until(pg, "document.getElementById('tt').textContent.startsWith('No se ha copiado')", 5000)
+        check('un plato con un producto en hold: no se añade nada, la hoja sigue abierta y dice cuál',
+              toast() == blocked and json.dumps(ev("S.meals[%s]" % json.dumps(today)), sort_keys=True) == before and ev("!!document.querySelector('#sh .n5-sheet')")
+              and {'p_code': HOLD} in [c['body'] for c in lib.of('get_food_v1')[g0:]], toast())
+        ev("A.closeSheet()")
+        ev("S.savedDishes.pop()")
+        # la comida de ayer: con el pienso no se copia; con el atún (pass), sí
+        ev("S.meals[%s]={'0':[%s]}" % (json.dumps(yday), json.dumps(pienso)))
+        ev("A.n5FabAdd()")
+        ev("document.getElementById('n5meal').value='0';document.getElementById('n5meal').dispatchEvent(new Event('change',{bubbles:true}))")
+        n0 = len(ev("S.meals[%s]['0']" % json.dumps(today)))
+        ev("document.querySelector('[data-a=copyYesterday]').click()")
+        until(pg, "document.getElementById('tt').textContent.startsWith('No se ha copiado')", 5000)
+        check('«Repetir comida de ayer» con un producto en hold: no se copia y lo dice', toast() == blocked and len(ev("S.meals[%s]['0']" % json.dumps(today))) == n0, toast())
+        lib.mode = 'off'
+        ev("S.meals[%s]['0']=[%s]" % (json.dumps(yday), json.dumps(atun)))
+        ev("document.querySelector('[data-a=copyYesterday]').click()")
+        until(pg, "document.getElementById('tt').textContent.startsWith('No se ha podido')", 5000)
+        check('sin poder comprobarlo (sin conexión): tampoco se copia, y se pide repetirlo', toast() == 'No se ha podido comprobar en la Librería lo que vas a copiar. Inténtalo de nuevo con conexión.'
+              and len(ev("S.meals[%s]['0']" % json.dumps(today))) == n0, toast())
+        lib.mode = 'ok'
+        ev("document.querySelector('[data-a=copyYesterday]').click()")
+        until(pg, "!document.querySelector('#sh .n5-sheet')", 5000)
+        check('con todo en pass: se copia como siempre (y la hoja se cierra)', len(ev("S.meals[%s]['0']" % json.dumps(today))) == n0 + 1 and toast() == 'Comida de ayer añadida', toast())
+        ev("delete S.meals[%s]" % json.dumps(yday))
+        # «Aplicar plantilla» con el pienso: no se aplica; sin él, sí
+        saved = ev("JSON.stringify(S.meals[%s])" % json.dumps(today))
+        ev("S.meals[%s]={};S.mealTemplates={t:{'0':[%s]},r:{'0':[%s]}}" % (json.dumps(today), json.dumps(pienso), json.dumps(pienso)))
+        ev("A.templateApply()")
+        until(pg, "document.getElementById('tt').textContent.startsWith('No se ha copiado')", 5000)
+        check('«Aplicar plantilla» con un producto en hold: no se aplica y lo dice', toast() == blocked and ev("Object.keys(S.meals[%s]).length" % json.dumps(today)) == 0, toast())
+        ev("S.mealTemplates={t:{'0':[%s]},r:{'0':[%s]}}" % (json.dumps(atun), json.dumps(atun)))
+        ev("A.templateApply()")
+        until(pg, "document.getElementById('tt').textContent.startsWith('Plantilla aplicada')", 5000)
+        check('y sin él, se aplica como siempre', (ev("S.meals[%s]['0']" % json.dumps(today)) or [{}])[0].get('c') == TUNA, toast())
+        ev("S.meals[%s]=JSON.parse(%s);S.mealTemplates={}" % (json.dumps(today), json.dumps(saved)))
+        # lo de «Mis alimentos» con código de barras (el buscador de antes lo guarda ahí): si está en hold, no se añade
+        ev("S.myFoods.push({n:'Croquettes chat (prueba)',b:[350,30,30,12,2,1],ean:%s},{n:'Atún guardado (prueba)',b:[200,0,25,11,0,1],ean:%s})" % (json.dumps(HOLD), json.dumps(TUNA)))
+        n1 = len(ev("S.meals[%s]['1']" % json.dumps(today)))
+        for nm, ok in (('Croquettes chat (prueba)', False), ('Atún guardado (prueba)', True)):
+            ev("A.n5FabAdd()")
+            ev("document.getElementById('n5meal').value='1';document.getElementById('n5meal').dispatchEvent(new Event('change',{bubbles:true}))")
+            ev("const i=document.querySelector('#n5body input[data-u=foodSearch]');i.value=%s;i.dispatchEvent(new Event('input',{bubbles:true}))" % json.dumps(nm))
+            pg.wait_for_timeout(200)
+            ev("document.querySelector('#rs .item').click()")
+            pg.wait_for_timeout(200)
+            l0 = len(lib.of('lookup_food_v1'))
+            ev("document.querySelector('[data-a=n5AddFood]').click()")
+            until(pg, "!document.querySelector('#sh .n5-sheet')||document.getElementById('tt').textContent.startsWith('No se puede')", 5000)
+            pg.wait_for_timeout(100)
+            asked = [c['body'] for c in lib.of('lookup_food_v1')[l0:]]
+            if ok:
+                check('uno de «Mis alimentos» con código en pass: se añade como siempre (tras mirarlo en la Librería)',
+                      len(ev("S.meals[%s]['1']" % json.dumps(today))) == n1 + 1 and asked == [{'p_code': TUNA}], str(asked) + toast())
+            else:
+                check('uno de «Mis alimentos» con código en hold: no se añade y lo dice',
+                      toast() == 'No se puede añadir Croquettes chat (prueba): en la Librería está bloqueado (sus datos tienen problemas o no es un alimento).'
+                      and len(ev("S.meals[%s]['1']" % json.dumps(today))) == n1 and asked == [{'p_code': HOLD}], str(asked) + toast())
+                ev("A.closeSheet()")
+        ev("S.myFoods=S.myFoods.filter(f=>!/\\(prueba\\)$/.test(f.n))")
+
+        print('UPC-E')
+        ev("A.n5FabScan()")
+        pg.wait_for_timeout(300)
+        l0 = len(lib.of('lookup_food_v1'))
+        ev("document.getElementById('f2ean').value='03811009';A.n5ScanTyped()")
+        opened(pg)
+        t = ev("document.getElementById('n5body').innerText")
+        check('8 cifras escritas que no están: se prueba su UPC-A (si es un UPC-E válido) y se abre esa ficha',
+              [c['body'] for c in lib.of('lookup_food_v1')[l0:]] == [{'p_code': '03811009'}, {'p_code': '038000001109'}] and 'Corn Flakes' in t, str(lib.of('lookup_food_v1')[l0:]) + t[:200])
+        ev("A.closeSheet()")
+        if ev(CAMERA):
+            # la cámara de prueba: un lienzo que cambia y un lector que dice «UPC-E 04149002» (como BarcodeDetector en Android)
+            ev("""(()=>{const c=document.createElement('canvas');c.width=320;c.height=240;const g=c.getContext('2d');let k=0;
+              setInterval(()=>{g.fillStyle=k++%2?'#888':'#999';g.fillRect(0,0,320,240)},80);
+              navigator.mediaDevices.getUserMedia=async()=>c.captureStream(12);
+              window.BarcodeDetector=class{async detect(){return [{rawValue:'04149002',format:'upc_e'}]}}})()""")
+            l0 = len(lib.of('lookup_food_v1'))
+            ev("A.n5FabScan()")
+            until(pg, "/Ring-O-Noodle|EAN-8/.test((document.getElementById('n5body')||{}).innerText||'')", 8000)
+            t = ev("document.getElementById('n5body').innerText")
+            check('la cámara lee un UPC-E: se busca primero su UPC-A (no el EAN-8 con las mismas cifras, que es otro producto)',
+                  'Ring-O-Noodle' in t and 'EAN-8' not in t and [c['body'] for c in lib.of('lookup_food_v1')[l0:]][:1] == [{'p_code': '041000004902'}], str(lib.of('lookup_food_v1')[l0:]) + t[:200])
+            ev("A.closeSheet()")
+        else:
+            print('  (este motor no reproduce un lienzo como si fuera la cámara: la lectura de un UPC-E por la cámara se prueba en Chromium y en Firefox)')
         check('sin errores de página ni de la CSP', not errs and not ev("window.__csp||0"), str(errs[:5]) + str(ev("window.__csp||0")))
         pg.context.close()
 

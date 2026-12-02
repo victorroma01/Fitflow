@@ -96,6 +96,21 @@ consultada el 29-11-2026).
     caliente: de las rondas de la v1 y de las tandas, sin las del límite) y cuántas **peticiones** hubo y cómo acabaron (2xx,
     negativas esperadas, errores no esperados, 429 y sin respuesta). Se guardan en `sessionStorage` (`ffpruebas-supabase-v2`,
     60 tandas como mucho), igual que las rondas.
+- **Concurrencia, de 2 a 5 cuentas a la vez** (aparte, desde el 30-11-2026): cada cuenta, en su móvil o navegador, pone la
+  misma hora de inicio (HH:MM) y pulsa «Esperar y empezar». A esa hora de su reloj hace dos minutos de llamadas mezcladas,
+  como las de alguien que usa la Librería: 48 por minuto (el servidor deja 60 a cada cuenta) y 96 en total, que son 32
+  búsquedas (8 dentro de una categoría), 24 listas de categoría (las 16 primeras páginas y 8 páginas 2, con el cursor de su
+  página 1), 32 fichas (`get_food_v1`, de 16 productos reales) y 8 del escáner (un código normal, un alias, uno en `hold` y
+  uno que no está). Cada llamada sale a su hora, una cada 1,25 s, aunque la anterior no haya contestado; a los 37,5 s de
+  cada minuto salen cuatro juntas.
+  - De cada llamada se guarda la función, cuándo salió y con cuánto retraso, lo que tardó, el estado HTTP, los bytes
+    recibidos (sin comprimir) y cómo acabó: bien, 429, otro error HTTP, sin respuesta o una respuesta que no es JSON.
+  - El informe da, de cada carga, el p50 y el p95 de todas las llamadas y de cada función, los errores, lo recibido en KB,
+    cuántas llamadas hubo a la vez como mucho en ese móvil y el retraso de salida (p95). Lleva una marca anónima de la
+    cuenta (6 cifras del SHA-256 de su uid, que no lo descubren): si dos cargas llevan la misma, eran la misma cuenta y
+    compartían el límite.
+  - La pantalla se mantiene encendida si el navegador lo permite (`wakeLock`), y la página tiene que quedarse delante. Las
+    cargas se guardan en `sessionStorage` (`ffpruebas-supabase-carga`, 10 como mucho), sin el token ni datos de la cuenta.
 
 Lo prueba `tests/supabase_pruebas.py` (en la batería: `tests/run.sh`), con un Supabase y una renovación del token de prueba
 que contestan como los de verdad, y también que la app publicada no lleva nada de esto.
@@ -121,8 +136,21 @@ En la misma pestaña (las tandas se guardan en ella), con cada una de las dos cu
 3. «Renovar el token y repetir» (la de la v1) y otra vez «Búsqueda v2 y fichas»; después, cerrar la sesión, volver a entrar y
    repetirla.
 4. Con una de las dos, y aparte: «Límite de 60 por minuto y recuperación» (tarda alrededor de un minuto).
-5. Para la carga moderada: con 2 a 5 cuentas a la vez (cada una en su móvil o navegador), «Búsqueda v2 y fichas» al mismo tiempo.
-6. «Copiar el informe» y mandarlo.
+5. «Copiar el informe» y mandarlo.
+
+## La prueba de concurrencia (de 2 a 5 cuentas)
+
+1. Reunir de 2 a 5 móviles o navegadores, cada uno con una **cuenta distinta**, la sesión iniciada en
+   <https://victorroma01.github.io/Fitflow/pruebas/> y «Pruebas · Supabase» abierto. Mejor si no están todos en la misma
+   wifi (alguno, con los datos del móvil).
+2. Acordar una hora de inicio a 2 o 3 minutos vista (la página propone una) y escribirla **igual en todos**. En cada uno,
+   «Esperar y empezar»: la cuenta atrás va con el reloj de ese móvil.
+3. Dejar la pantalla encendida y la página delante los dos minutos, sin usar la Librería con esas cuentas mientras tanto
+   (gastaría llamadas del mismo minuto).
+4. Al terminar, «Copiar el informe» en cada uno y mandarlos todos, con la hora de inicio.
+5. Lo del servidor (el tiempo de la base de datos, las peticiones y los errores de sus registros, las conexiones) se mira en
+   Supabase con esa hora: [docs/tecnica/pruebas.md](../docs/tecnica/pruebas.md#concurrencia-de-la-librería-de-2-a-5-cuentas).
+   En el plan Free los registros duran un día: hay que mirarlos antes de 24 horas.
 
 ## Cómo quitarla
 

@@ -6,7 +6,8 @@
    Reglas (especificación del paso 9 y su anexo 9A.8–9A.12):
    · null es «sin dato» y nunca se convierte en 0; un 0 explícito vale 0. No se redondea: solo al enseñar.
    · El código de una fila de las listas y de get_food_v1 va siempre tal cual llega (de 1 a 64 cifras, como texto): sin
-     rellenarlo, recortarlo ni pasarlo a número. El escáner solo admite 8, 12, 13 o 14 cifras (lookup_food_v1).
+     rellenarlo, recortarlo ni pasarlo a número. El escáner solo admite 8, 12, 13 o 14 cifras (lookup_food_v1); un UPC-E (8
+     cifras) se busca también por su UPC-A (upcA), con la regla de GS1 y su cifra de control.
    · La referencia de los valores (basis) está sin confirmar en todo el catálogo (0): la primera vez que se anota un producto,
      el usuario confirma que los valores de la ficha son los de su etiqueta y dice si son por 100 g o por 100 ml; si no lo
      sabe o no coinciden, no se calcula ni se anota nada. Los indicios de la fuente (basis_hint) solo se enseñan: no eligen.
@@ -15,7 +16,7 @@
      vez. Un alias no hereda la de su código canónico, ni al revés.
    · hold no se anota nunca desde el catálogo; review y un grupo con conflicto piden comprobar la etiqueta cada vez.
    · g y ml no se convierten entre sí.
-   Define: API_VERSION, DATA_REV, QUERY_MIN, QUERY_MAX, SEARCH_LIMIT, CATEGORY_MAX, CODE_RE, LIST_RE, MACRO_FIELDS, VITAMINS, MINERALS, NUTRI_LETTERS, apiNum, apiInt, code14, cleanCode, listCode, cleanQuery, apiText, nutriLetter, categoryId, searchRow, parseSearch, parseBrowse, foodPrint, foodOf, parseLookup, parseGet, foodName, foodLabel, nutrients, BASIS_UNIT, hintUnit, confValid, unitFor, confirmedFor, checkNeeded, registerBlock, perAmount, QTY_MIN, QTY_MAX, validQty, snapshot, confirmation
+   Define: API_VERSION, DATA_REV, QUERY_MIN, QUERY_MAX, SEARCH_LIMIT, CATEGORY_MAX, CODE_RE, LIST_RE, MACRO_FIELDS, VITAMINS, MINERALS, NUTRI_LETTERS, apiNum, apiInt, code14, cleanCode, upcA, listCode, cleanQuery, apiText, nutriLetter, categoryId, searchRow, parseSearch, parseBrowse, foodPrint, foodOf, parseLookup, parseGet, foodName, foodLabel, nutrients, BASIS_UNIT, hintUnit, confValid, unitFor, confirmedFor, checkNeeded, registerBlock, perAmount, QTY_MIN, QTY_MAX, validQty, snapshot, confirmation
 */
 /** La versión de la API y la de los datos importados (la revisión de Open Food Facts de la importación): van en las claves de la
     caché y en lo anotado, y una confirmación de unidad de otra versión ya no vale. */
@@ -50,6 +51,22 @@ export const code14 = c => c.padStart(14, '0');
 export const cleanCode = v => {
   const s = String(v == null ? '' : v).replace(/[\s-]/g, '');
   return CODE_RE.test(s) ? s : '';
+};
+/** El UPC-A (12 cifras) de un código UPC-E de 8 (sistema 0 o 1, seis cifras y la de control), o '' si no lo es: la regla de
+    GS1 para descomprimirlo, y su cifra de control tiene que ser la del UPC-A. En la base (30-11-2026) un producto con UPC-E
+    está con sus 8 cifras (como las guarda quien lo escanea), con su UPC-A o con los dos: por eso el escáner prueba los dos.
+    @param {any} v */
+export const upcA = v => {
+  const s = String(v == null ? '' : v);
+  if (!/^[01]\d{7}$/.test(s))
+    return '';
+  const d = s.slice(1, 7);
+  const x = d[5];
+  const body = s[0] + (x <= '2' ? d.slice(0, 2) + x + '0000' + d.slice(2, 5) : x == '3' ? d.slice(0, 3) + '00000' + d.slice(3, 5) : x == '4' ? d.slice(0, 4) + '00000' + d[4] : d.slice(0, 5) + '0000' + x);
+  let sum = 0;
+  for (let i = 0; i < 11; i++)
+    sum += (i % 2 ? 1 : 3) * +body[i];
+  return (10 - sum % 10) % 10 == +s[7] ? body + s[7] : '';
 };
 /** El código de una fila de las listas, si lo es (de 1 a 64 cifras, y un texto: un número no vale); si no, ''. Sin tocarlo.
     @param {any} v */

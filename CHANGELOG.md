@@ -43,6 +43,14 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   escribiéndolos, y la cuenta atrás se elige con un toque.
 
 ### Interno
+- Versión de pruebas (02-12-2026), sin cambios en la app publicada: lo bloqueado en la Librería no vuelve a anotarse por otro
+  camino (antes de repetir la comida de ayer, aplicar una plantilla o añadir un plato se comprueba en el servidor lo que viene
+  de la Librería, y también lo que lleva código de barras del buscador de antes y de «Mis alimentos»); el escáner busca un
+  UPC-E por su UPC-A y por sus 8 cifras; las 300 confirmaciones de la Librería quitan la más antigua por su fecha; un 402 de
+  Supabase (el proyecto restringido por su cuota) se enseña como «no disponible», y el diagnóstico suma la prueba de
+  concurrencia, de 2 a 5 cuentas a la vez (96 llamadas en dos minutos por cuenta, con p50, p95, errores y lo recibido). El
+  detalle, en [src/js/nutrition/v5/README.md](src/js/nutrition/v5/README.md) y en
+  [docs/tecnica/pruebas.md](docs/tecnica/pruebas.md#concurrencia-de-la-librería-de-2-a-5-cuentas).
 - Versión de pruebas: Nutrición V5, el rediseño de Nutrición con el botón +, la hoja «Añadir alimento» de cuatro pestañas
   (Alimentos, Librería, Nuevo y Platos guardados), el escáner y la Librería de alimentos de Supabase (API v2, con la sesión
   de Firebase de la app: las 16 categorías reales con su lista por páginas, kcal y Nutri-Score en las listas, la ficha con

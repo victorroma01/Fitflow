@@ -515,6 +515,39 @@ def main(path):
         store = ev("JSON.stringify(Object.keys(sessionStorage).map(k=>[k,sessionStorage.getItem(k)]))")
         leaks = [x for x in SECRETS if x in rep or x in store]
         check('ni el informe ni lo guardado llevan tokens, el uid, el usuario ni el correo', not leaks, str([x[:12] for x in leaks]))
+
+        print('La prueba de concurrencia (de 2 a 5 cuentas a la vez)')
+        sum3 = lambda: ev("(document.getElementById('supa-sum3')||{}).textContent||''")
+        check('su parte: qué hace, la hora de inicio propuesta (un minuto en punto, a más de 2 min) y «Esperar y empezar»',
+              'Concurrencia (de 2 a 5 cuentas a la vez)' in ev("document.getElementById('supa').innerText") and re.fullmatch(r'\d\d:\d\d', ev("document.getElementById('supa-hora').value") or '')
+              and ev("!!document.querySelector('[data-a=supaLoad]')"))
+        ev("document.getElementById('supa-hora').value='25:99'")
+        n0 = len(supa.calls)
+        ev("document.querySelector('[data-a=supaLoad]').click()")
+        pg.wait_for_timeout(200)
+        check('una hora que no vale: lo dice y no empieza', ev("document.getElementById('tt').textContent") == 'Escribe la hora de inicio como HH:MM.' and len(supa.calls) == n0 and not sum3())
+        ev("window.__supaLoadIn=1500;window.__supaLoadSlot=15")
+        ev("document.querySelector('[data-a=supaLoad]').click()")
+        pg.wait_for_timeout(300)
+        check('espera a la hora: la cuenta atrás, y las demás pruebas, desactivadas mientras', sum3().startswith('Empieza a las ') and ev("document.querySelector('[data-a=supaTanda]').disabled") and len(supa.calls) == n0, sum3())
+        check('termina: las 96, bien', until(pg, "/^Carga 1: 96 de 96 bien/.test((document.getElementById('supa-sum3')||{}).textContent||'')", 30000), sum3())
+        lc = supa.calls[n0:]
+        fns = {}
+        for c in lc:
+            fns[c['fn']] = fns.get(c['fn'], 0) + 1
+        p2 = [c['body'] for c in lc if c['fn'] == 'browse_category_v1' and 'p_after_spain' in c['body']]
+        check('96 llamadas con el token: 32 búsquedas (8 en una categoría), 24 de categorías (8 páginas 2, con el cursor de la 1), 32 fichas y 8 del escáner',
+              fns == {'search_foods_v2': 32, 'browse_category_v1': 24, 'get_food_v1': 32, 'lookup_food_v1': 8} and all(c['h']['authorization'] == 'Bearer ' + admin for c in lc)
+              and len(p2) == 8 and all(set(b) == {'p_category_id', 'p_lang', 'p_limit', 'p_after_spain', 'p_after_bucket', 'p_after_pos'} for b in p2)
+              and len([c for c in lc if c['fn'] == 'search_foods_v2' and c['body'].get('p_category_id')]) == 8, str(fns) + str(p2[:1]))
+        rep = ev("document.getElementById('supa-informe').textContent")
+        check('el informe: la carga con su hora, la cuenta (una marca de 6 cifras, no el uid), las llamadas, p50 / p95 por función y lo recibido',
+              '\nConcurrencia (de 2 a 5 cuentas a la vez)\n' in rep and re.search(r'\nCarga 1 · empezó a las \d\d:\d\d:\d\d \(pedida a las \d\d:\d\d:\d\d\) · cuenta de admin · cuenta [0-9a-f]{6} · ', rep)
+              and '\n  Llamadas: 96 · bien 96 · 429 0 · otros errores HTTP 0 · sin respuesta 0 · respuestas que no son JSON 0 · a la vez como mucho (este móvil) ' in rep
+              and re.search(r'\n  · search_foods_v2: \d+ / \d+ ms \(32\) de 32 · recibido [\d,]+ KB\n', rep) and re.search(r'\n  · lookup_food_v1: \d+ / \d+ ms \(8\) de 8 · recibido', rep), rep[-900:])
+        store = ev("JSON.stringify(Object.keys(sessionStorage).map(k=>[k,sessionStorage.getItem(k)]))")
+        leaks = [x for x in SECRETS + [admin] if x in rep or x in store]
+        check('y sin tokens, el uid, el usuario ni el correo (tampoco lo guardado de la carga)', not leaks and 'ffpruebas-supabase-carga' in store, str([x[:12] for x in leaks]))
         check('sin errores ni bloqueos de la CSP', not errs and not ev("window.__csp||[]"), str(errs[:3]) + str(ev("window.__csp||[]")))
         pg.context.close()
 

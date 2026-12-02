@@ -15,8 +15,9 @@
    · Cada fila trae sus kcal y su Nutri-Score, sin pedir la ficha de cada una: las kcal van con «referencia pendiente de
      confirmar» mientras el servidor no confirme si son por 100 g o por 100 ml; sin dato, «—».
    · Abrir una fila de una lista pide su ficha con su código exacto (get_food_v1); el escáner y el código escrito, con
-     lookup_food_v1. Antes de anotar, la ficha se pide otra vez por el mismo camino: si ha cambiado, se enseña la nueva y no se
-     anota.
+     lookup_food_v1 (un UPC-E, también por su UPC-A). Antes de anotar, la ficha se pide otra vez por el mismo camino: si ha
+     cambiado, se enseña la nueva y no se anota. Una ficha en hold no llega (el servidor no la manda): se dice que está bloqueada
+     (sus datos tienen problemas o no es un alimento) y crearlo a mano no copia nada de ella.
    · Anotar (anexo 9A, §5): la primera vez, el usuario confirma que los valores de la ficha son los de su etiqueta y dice si son
      por 100 g o por 100 ml (los indicios de la fuente solo se enseñan: no eligen nada); si no lo sabe o no coinciden, se le
      ofrece crearlo a mano. Lo confirmado se recuerda para ese código físico y esos datos (catalog.confirmedFor); review y un
@@ -35,7 +36,7 @@ import { isOffline } from '../../core/platform.js';
 import { html } from '../../core/html.js';
 import { MEDIA } from '../../data/media.js';
 import { CATEGORIES, apiCategory, cardOf, categoryName } from './categories.js';
-import { MINERALS, QTY_MAX, QTY_MIN, QUERY_MAX, QUERY_MIN, SEARCH_LIMIT, VITAMINS, checkNeeded, cleanCode, cleanQuery, confirmation, confirmedFor, foodName, hintUnit, listCode, nutrients, perAmount, registerBlock, snapshot, validQty } from './catalog.js';
+import { MINERALS, QTY_MAX, QTY_MIN, QUERY_MAX, QUERY_MIN, SEARCH_LIMIT, VITAMINS, checkNeeded, cleanCode, cleanQuery, confirmation, confirmedFor, foodName, hintUnit, listCode, nutrients, perAmount, registerBlock, snapshot, upcA, validQty } from './catalog.js';
 import { apiWaitLeft, browseCategory, getFood, lookupFood, searchFoods } from './api.js';
 import { nutriScoreBadge } from '../add.js';
 import { bodyScroll, confirmationOf, fmtNum, fmtVal, ico, libData, mealLabel, noteAdd, nutriScale, rememberPick, st, ui } from './state.js';
@@ -328,30 +329,42 @@ const applyConfirmation = (it, f) => {
 };
 /** Abre la ficha del código `code` (de una lista, de los elegidos hace poco o del escáner: `from`), que se pide por `via`:
     'get' (get_food_v1, el código exacto de una fila) o 'scan' (lookup_food_v1, un código leído o escrito). Del servidor, o de la
-    caché de las últimas 24 h solo para consultarla. @param {string} code @param {string} from @param {string} via */
-const openFood = async (code, from, via) => {
+    caché de las últimas 24 h solo para consultarla. Con `alt` (solo el escáner: el otro código de un UPC-E, libScanFound), si
+    `code` no está, se prueba con `alt` y, si está, la ficha queda abierta con él (y con él se vuelve a pedir antes de anotar).
+    `shown` es el código que se enseña si no está ninguno (el leído). @param {string} code @param {string} from @param {string} via
+    @param {string} [alt] @param {string} [shown] */
+const openFood = async (code, from, via, alt = '', shown = '') => {
   if (st.view == '')
     st.scroll = bodyScroll();
   if (detailCtl)
     detailCtl.abort();
   const ctl = detailCtl = new AbortController();
-  st.item = { code, from, via, state: 'loading', r: null, err: '', u: '', checked: false, qty: '100', unsure: false, known: '', reconfirm: false, note: '' };
+  const it = st.item = { code, alt, shown: shown || code, from, via, state: 'loading', r: null, err: '', u: '', checked: false, qty: '100', unsure: false, known: '', reconfirm: false, note: '' };
   st.view = 'detail';
   ui.paint();
   try {
-    const r = await (via == 'scan' ? lookupFood(code, { signal: ctl.signal }) : getFood(code, { signal: ctl.signal }));
-    if (!st.item || st.item.code != code || detailCtl !== ctl)
+    let r = await (via == 'scan' ? lookupFood(code, { signal: ctl.signal }) : getFood(code, { signal: ctl.signal }));
+    if (st.item !== it || detailCtl !== ctl)
       return;
-    st.item.r = r;
-    st.item.state = 'done';
+    if (r.status == 'not_found' && via == 'scan' && alt && alt != code) {
+      const r2 = await lookupFood(alt, { signal: ctl.signal });
+      if (st.item !== it || detailCtl !== ctl)
+        return;
+      if (r2.status != 'not_found') {
+        r = r2;
+        it.code = alt;
+      }
+    }
+    it.r = r;
+    it.state = 'done';
     if (r.food)
-      applyConfirmation(st.item, r.food);
+      applyConfirmation(it, r.food);
   }
   catch (e) {
-    if (e == 'aborted' || !st.item || st.item.code != code)
+    if (e == 'aborted' || st.item !== it)
       return;
-    st.item.state = 'error';
-    st.item.err = e;
+    it.state = 'error';
+    it.err = e;
   }
   ui.paint();
 };
@@ -486,14 +499,17 @@ export const libraryDetail = () => {
     return html`
       <h2 class="n5-title">No está en la Librería</h2>
       <p class="n5-note">
-        ${say `El código ${it.code} no está en el catálogo. Puedes crear el alimento a mano con los valores de su etiqueta.`}
+        ${say `El código ${it.shown || it.code} no está en el catálogo. Puedes crear el alimento a mano con los valores de su etiqueta.`}
       </p>
       <button class="w-full" data-a="n5Manual">Crear a mano en «Nuevo»</button>`;
+  /* hold: sin la ficha (el servidor no la manda) y sin nada que la desbloquee; crearlo a mano no copia nada de ella */
   if (r.status == 'hold')
     return html`
       <h2 class="n5-title">No se puede anotar desde la Librería</h2>
-      <p class="n5-msg n5-err">${say `La ficha del código ${r.scanned} tiene problemas detectados en sus datos y está bloqueada.`}</p>
-      <p class="n5-note">Si tienes el envase, puedes crear el alimento a mano con los valores de su etiqueta.</p>
+      <p class="n5-msg n5-err">
+        ${say `La ficha del código ${r.scanned} está bloqueada: sus datos tienen problemas o el producto no es un alimento.`}
+      </p>
+      <p class="n5-note">Si es un alimento y tienes el envase, puedes crearlo a mano con los valores de su etiqueta.</p>
       <button class="w-full" data-a="n5Manual">Crear a mano en «Nuevo»</button>`;
   return detailBlock(it);
 };
@@ -578,8 +594,9 @@ A.n5Back = () => {
   bodyScroll(st.scroll);
 };
 A.n5DetailRetry = () => {
-  if (st.item)
-    openFood(st.item.code, st.item.from, st.item.via);
+  const it = st.item;
+  if (it)
+    openFood(it.code, it.from, it.via, it.alt, it.shown);
 };
 A.n5Unit = (i, b) => {
   const it = st.item;
@@ -682,11 +699,19 @@ const scanText = t => {
   if (e)
     e.textContent = tr(t);
 };
-/** El código que lee la cámara (o se escribe): si vale, su ficha; un UPC-E no se convierte (aún no hay una regla comprobada).
+/** El código que lee la cámara (o se escribe): si vale, su ficha. Un UPC-E (la cámara dice su formato) se busca por su UPC-A y,
+    si no está, por sus 8 cifras: así no se confunde con un EAN-8 de otro producto con las mismas cifras. Unas 8 cifras escritas
+    (o leídas sin formato) se buscan como están y, si no están y son un UPC-E válido, por su UPC-A (catalog.upcA).
     @param {string} code @param {string} [format] */
 export const libScanFound = (code, format) => {
   if (format == 'upc_e') {
-    scanText('Ese código es UPC-E y la Librería aún no lo admite. Escribe el código EAN del envase, si lo tiene.');
+    const raw = String(code == null ? '' : code);
+    const a = upcA(raw);
+    if (!a) {
+      scanText('Ese código UPC-E no se ha leído bien. Prueba otra vez o escríbelo.');
+      return;
+    }
+    openFood(a, 'scan', 'scan', raw, raw);
     return;
   }
   const c = cleanCode(code);
@@ -694,5 +719,5 @@ export const libScanFound = (code, format) => {
     scanText('El código debe tener 8, 12, 13 o 14 cifras.');
     return;
   }
-  openFood(c, 'scan', 'scan');
+  openFood(c, 'scan', 'scan', c.length == 8 ? upcA(c) : '');
 };
