@@ -112,11 +112,12 @@ export const confirmationOf = code => {
     @param {{ n: string, u: string, g: number, v: string }} pick */
 export const rememberPick = (code, conf, pick) => {
   const d = libData();
-  delete d.c[code];
   d.c[code] = conf;
+  /* por encima del tope, fuera las confirmaciones más antiguas (por su `at`, no por el orden de las claves: un código de 8
+     cifras sin ceros delante es una clave numérica, y JavaScript las pone siempre primero) */
   const ks = Object.keys(d.c);
   if (ks.length > CONFIRM_KEEP)
-    ks.slice(0, ks.length - CONFIRM_KEEP).forEach(k => delete d.c[k]);
+    ks.sort((a, b) => (+(d.c[a] && d.c[a].at) || 0) - (+(d.c[b] && d.c[b].at) || 0)).slice(0, ks.length - CONFIRM_KEEP).forEach(k => delete d.c[k]);
   d.h = [{ c: code, n: pick.n, u: pick.u, g: pick.g, at: conf.at, v: pick.v }].concat(d.h.filter(x => x && x.c != code)).slice(0, HISTORY_KEEP);
 };
 /** Un número para enseñarlo, en el formato del idioma de la app: con `d` decimales como mucho (1 si no se dice).

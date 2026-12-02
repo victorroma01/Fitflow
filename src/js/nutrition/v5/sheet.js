@@ -312,11 +312,12 @@ U.n5Grams = v => {
     <small class="n5-note">${say `Fibra ${fmtVal(t[4], 'g')} · Sal ${fmtVal(t[5], 'g')}`}</small>
     ${g !== typed ? html`<p class="n5-msg n5-warn">${say `Escribe de 0,1 a 5000 g. Si no, se añaden ${fmtVal(g, 'g')}.`}</p>` : ''}`;
 };
-/* «Añadir»: lo de siempre y, si se ha añadido (la hoja se ha cerrado), a qué comida */
-A.n5AddFood = () => {
+/* «Añadir»: lo de siempre (que antes mira su código en la Librería si lo tiene: reuse.js) y, si se ha añadido (la hoja se ha
+   cerrado), a qué comida */
+A.n5AddFood = async () => {
   const f = addState && addState.pick;
   const m = st.meal;
-  A.addFood();
+  await A.addFood();
   if (f && !isOpen()) {
     noteAdd(m);
     toast(say `Añadido a ${mealLabel(m)}: ${tr(f.n)}`);
