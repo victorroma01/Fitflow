@@ -116,6 +116,21 @@ def browse_rows(cat, lang):
     return out
 
 
+# ¿Puede este motor reproducir en un <video> lo que sale de un lienzo, como si fuera la cámara? Chromium y Firefox, sí. El WebKit
+# de Playwright en Linux tiene captureStream, pero el vídeo no llega a arrancar (y el escáner se queda en «Abriendo la cámara…»):
+# allí no hay cámara de prueba. Hace lo que el escáner, con un vídeo como el suyo (en la página, mudo y con autoplay): espera a
+# play() y a que el vídeo tenga imagen, con un tope de 3 s cada cosa.
+CAMERA = """(async()=>{let t=0,st=null,v=null;try{
+  if(typeof HTMLCanvasElement.prototype.captureStream!='function'||!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia))return false;
+  const c=document.createElement('canvas');c.width=32;c.height=24;const g=c.getContext('2d');let k=0;
+  t=setInterval(()=>{g.fillStyle=k++%2?'#888':'#999';g.fillRect(0,0,32,24)},60);
+  v=document.createElement('video');v.muted=true;v.playsInline=true;v.autoplay=true;document.body.appendChild(v);
+  st=c.captureStream(12);v.srcObject=st;
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  if(!await Promise.race([v.play().then(()=>true,()=>true),wait(3000).then(()=>false)]))return false;
+  for(let i=0;i<50;i++){if(v.readyState>=2&&v.videoWidth)return true;await wait(60)}
+  return false}catch(e){return false}finally{clearInterval(t);try{st&&st.getTracks().forEach(x=>x.stop())}catch(e){}if(v){v.srcObject=null;v.remove()}}})()"""
+
 class Library:
     """La Librería de prueba: search_foods_v2, browse_category_v1, get_food_v1 y lookup_food_v1 como la API v2 (también sin token:
     401). mode: 'ok', 'off' (sin conexión), 'limit' (429 con Retry-After), 'server' (500) o 'quota' (402: el proyecto restringido
@@ -829,7 +844,7 @@ def main(path, prod):
         check('8 cifras escritas que no están: se prueba su UPC-A (si es un UPC-E válido) y se abre esa ficha',
               [c['body'] for c in lib.of('lookup_food_v1')[l0:]] == [{'p_code': '03811009'}, {'p_code': '038000001109'}] and 'Corn Flakes' in t, str(lib.of('lookup_food_v1')[l0:]) + t[:200])
         ev("A.closeSheet()")
-        if ev("typeof HTMLCanvasElement.prototype.captureStream=='function'&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)"):
+        if ev(CAMERA):
             # la cámara de prueba: un lienzo que cambia y un lector que dice «UPC-E 04149002» (como BarcodeDetector en Android)
             ev("""(()=>{const c=document.createElement('canvas');c.width=320;c.height=240;const g=c.getContext('2d');let k=0;
               setInterval(()=>{g.fillStyle=k++%2?'#888':'#999';g.fillRect(0,0,320,240)},80);
@@ -843,7 +858,7 @@ def main(path, prod):
                   'Ring-O-Noodle' in t and 'EAN-8' not in t and [c['body'] for c in lib.of('lookup_food_v1')[l0:]][:1] == [{'p_code': '041000004902'}], str(lib.of('lookup_food_v1')[l0:]) + t[:200])
             ev("A.closeSheet()")
         else:
-            print('  (este motor no tiene cámara de prueba: la lectura de un UPC-E por la cámara se prueba en Chromium)')
+            print('  (este motor no reproduce un lienzo como si fuera la cámara: la lectura de un UPC-E por la cámara se prueba en Chromium y en Firefox)')
         check('sin errores de página ni de la CSP', not errs and not ev("window.__csp||0"), str(errs[:5]) + str(ev("window.__csp||0")))
         pg.context.close()
 
