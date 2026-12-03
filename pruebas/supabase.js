@@ -122,6 +122,9 @@ const errText = (j, tok) => {
   const m = j.message || j.msg || j.error_description || j.error || '';
   return clean([j.code, m, j.hint && 'pista: ' + j.hint, j.details && 'detalle: ' + j.details].filter(Boolean).join(' · '), tok);
 };
+/** Lo que quiere decir un 429 de Supabase: el límite del minuto o, si su detalle es «concurrent» (desde el 03-12-2026),
+    demasiadas llamadas de la cuenta en curso a la vez. @param {any} j @param {boolean} wait */
+const why429 = (j, wait) => j && typeof j == 'object' && j.details == 'concurrent' ? ' (demasiadas llamadas de esta cuenta a la vez: Supabase deja 6 en curso)' : ' (el límite de Supabase: 60 llamadas por minuto y cuenta' + (wait ? '; espera al minuto siguiente' : '') + ')';
 /** ¿Ha dado lo que tenía que dar? true, false o null (no se puede decir: un error distinto al esperado, o el límite de llamadas).
     @param {any} t @param {any} r */
 const verdict = (t, r) => {
@@ -164,7 +167,7 @@ const call = async (t, tok) => {
     if (j === undefined)
       r.err = 'La respuesta no es JSON: ' + clean(text, tok);
     else if (!res.ok)
-      r.err = (errText(j, tok) || 'HTTP ' + res.status) + (res.status == 429 ? ' (el límite de Supabase: 60 llamadas por minuto y cuenta; espera al minuto siguiente)' : '');
+      r.err = (errText(j, tok) || 'HTTP ' + res.status) + (res.status == 429 ? why429(j, true) : '');
     else if (Array.isArray(j))
       r.n = j.length;
     else if (j && typeof j == 'object') {
@@ -605,7 +608,7 @@ const call2 = async (t, args, tok) => {
     if (j === undefined)
       r.err = 'La respuesta no es JSON: ' + clean(text, tok);
     else if (!res.ok)
-      r.err = (errText(j, tok) || 'HTTP ' + res.status) + (res.status == 429 ? ' (el límite de Supabase: 60 llamadas por minuto y cuenta)' : '');
+      r.err = (errText(j, tok) || 'HTTP ' + res.status) + (res.status == 429 ? why429(j, false) : '');
     else if (Array.isArray(j))
       r.n = j.length;
     else if (j && typeof j == 'object') {
@@ -947,7 +950,14 @@ const view2 = () => {
    comprimir) y cómo acabó. El informe lo resume por función (p50 y p95) con los errores y lo recibido, y lleva una marca
    anónima de la cuenta (6 cifras del SHA-256 de su uid, que no lo descubren) para ver que cada móvil usa una distinta: dos con
    la misma comparten el límite y darían 429. Lo del servidor (tiempo de base de datos, conexiones, peticiones y errores en los
-   registros de Supabase) se mira después en Supabase: docs/tecnica/pruebas.md. */
+   registros de Supabase) se mira después en Supabase: docs/tecnica/pruebas.md.
+   Desde el 04-12-2026 (la prueba del 03-12: 32 llamadas de 288 no llegaron a Supabase porque la red de cada móvil se cortó
+   de 10 a 15 s, dos de ellos al cambiar de red), el informe dice qué se quedó sin respuesta y cuándo: cada tramo de llamadas
+   seguidas, con su hora, si las cortó la red o pasaron 20 s sin contestar y lo que esperaron, y lo que avisó el navegador
+   (sin conexión, la página oculta). Esas llamadas, y las páginas 2 que por eso no se pudieron pedir, se repiten una vez al
+   acabar, cuando ya cuentan en un minuto nuevo del límite (las de una ráfaga, juntas), y se cuentan aparte. De cada ráfaga
+   dice cuánto pasó hasta su última respuesta, y los 429 van separados: los del límite del minuto y los de ir demasiadas a la
+   vez (detalle «concurrent»: el servidor deja 6 en curso por cuenta desde el 03-12-2026). */
 /** Dónde se guardan las pruebas de carga (sessionStorage) y cuántas como mucho. */
 const STORE3 = 'ffpruebas-supabase-carga';
 const KEEP3 = 10;
@@ -955,6 +965,10 @@ const KEEP3 = 10;
 const LOAD_MIN = 2;
 const LOAD_SLOT = 1250;
 const LOAD_BURST = [30, 31, 32, 33];
+/** Las que se quedan sin respuesta se repiten una vez al acabar: estas como mucho (con más, la carga entera está mal). */
+const LOAD_AGAIN_MAX = 40;
+/** Cuántos avisos del navegador (sin conexión, página oculta) se guardan de una carga. */
+const LOAD_EVENTS = 40;
 /** Lo que se abre (get_food_v1): 16 fichas reales de la Librería (pass, del mercado español, de varias categorías y sin
     clasificar; 30-11-2026); las búsquedas (24, y 8 dentro de una categoría) y los códigos del escáner (pass, un alias, hold y
     uno que no está). */
@@ -989,8 +1003,11 @@ const loadPlan = m => {
 const loadArgs = (x, cur) => x.f == 's' ? { p_query: x.q, p_lang: 'es', p_limit: 30, p_category_id: x.cat || null } : x.f == 'b' ? x.p2 ? cur[x.cat] ? { p_category_id: x.cat, p_lang: 'es', p_limit: 30, ...cur[x.cat] } : null : { p_category_id: x.cat, p_lang: 'es', p_limit: 30 } : { p_code: x.code };
 /** Las pruebas de carga hechas: n, plan (la hora pedida), at (cuándo empezó de verdad), acct, tag (la marca de la cuenta), dev
     (sistema y navegador) y calls: [{ f, k (su número), t (cuándo salió desde el inicio), late (cuánto tarde respecto a su
-    hora), ms, http, b (bytes recibidos), st (estado de la ficha), e ('' bien; 'limit' 429; 'http' otro error; 'timeout'; 'net';
-    'json'; 'skip' sin cursor) }]. Nada del token ni de la cuenta. */
+    hora), ms, http, b (bytes recibidos), st (estado de la ficha), e ('' bien; 'limit' 429 del minuto; 'crowd' 429 por ir
+    demasiadas a la vez; 'http' otro error; 'timeout' 20 s sin contestar; 'net' la red la cortó o no la dejó salir; 'json';
+    'skip' sin cursor) y, si se repitió al acabar, r: { t, ms, http, b, st, e } }]; ev: lo que avisó el navegador ([{ k:
+    'off' sin conexión, 'on' con ella otra vez, 'hid' la página oculta, 'vis' delante otra vez; t }]) y more (las que
+    quedaron sin repetir). Nada del token ni de la cuenta. */
 let loads = (() => {
   try {
     const a = JSON.parse(sessionStorage.getItem(STORE3) || '[]');
@@ -1008,8 +1025,9 @@ const save3 = () => {
     /* sin sessionStorage (o lleno): siguen en la página */
   }
 };
-/** La prueba de carga en marcha o esperando: la hora pedida, si ya empezó, cuántas han salido y han vuelto, cuántas van mal y
-    cuántas a la vez como mucho. @type {{ plan: number, run: boolean, sent: number, done: number, bad: number, peak: number, stop: boolean, left: number } | null} */
+/** La prueba de carga en marcha o esperando: la hora pedida, si ya empezó, cuántas han salido y han vuelto, cuántas van mal,
+    cuántas a la vez como mucho y, al acabar, cuántas se repiten y cuántas de esas han vuelto.
+    @type {{ plan: number, run: boolean, sent: number, done: number, bad: number, peak: number, stop: boolean, left: number, again: number, back: number } | null} */
 let busy3 = null;
 /** ¿Hay algo en marcha (una ronda, una tanda o la carga)? */
 const anyBusy = () => !!(busy || busy2 || busy3);
@@ -1067,7 +1085,7 @@ const loadCall = async (f, args, tok, k, t0, due) => {
     catch (e) {
       j = undefined;
     }
-    c.e = res.status == 429 ? 'limit' : !res.ok ? 'http' : j === undefined ? 'json' : '';
+    c.e = res.status == 429 ? j && typeof j == 'object' && j.details == 'concurrent' ? 'crowd' : 'limit' : !res.ok ? 'http' : j === undefined ? 'json' : '';
     if (!c.e && j && !Array.isArray(j) && typeof j == 'object')
       c.st = clean(j.status, tok).slice(0, 12);
   }
@@ -1085,7 +1103,7 @@ const loadCall = async (f, args, tok, k, t0, due) => {
 const runLoad = async plan => {
   if (anyBusy() || !signedIn())
     return;
-  busy3 = { plan, run: false, sent: 0, done: 0, bad: 0, peak: 0, stop: false, left: Math.ceil((plan - Date.now()) / 1e3) };
+  busy3 = { plan, run: false, sent: 0, done: 0, bad: 0, peak: 0, stop: false, left: Math.ceil((plan - Date.now()) / 1e3), again: 0, back: 0 };
   err = '';
   repaint();
   /* que el móvil no apague la pantalla mientras tanto (si lo deja: Safari 16.4 o más, Chrome) */
@@ -1131,6 +1149,31 @@ const runLoad = async plan => {
   }
   b.run = true;
   repaint();
+  /* lo que avise el navegador mientras dura: que se queda sin conexión o la recupera, y que la página deja de estar delante
+     o vuelve (entonces, la pantalla encendida otra vez: el navegador suelta el bloqueo al ocultarse la página) */
+  /** @type {{ k: string, t: number }[]} */
+  const evs = [];
+  /** @param {string} k */
+  const note = k => {
+    if (evs.length < LOAD_EVENTS)
+      evs.push({ k, t: Date.now() - plan });
+  };
+  const onOff = () => note('off');
+  const onOn = () => note('on');
+  const onVis = () => {
+    note(document.hidden ? 'hid' : 'vis');
+    if (!document.hidden && 'wakeLock' in navigator)
+      /** @type {any} */ (navigator).wakeLock.request('screen').then((/** @type {any} */ l) => {
+        lock = l;
+      }, () => { });
+  };
+  if (navigator.onLine === false)
+    note('off');
+  if (document.hidden)
+    note('hid');
+  addEventListener('offline', onOff);
+  addEventListener('online', onOn);
+  document.addEventListener('visibilitychange', onVis);
   const prev = loads[loads.length - 1];
   const s = sessionOf(tok, null);
   const r = { n: (prev ? prev.n : 0) + 1, plan, at: Date.now(), acct: s.acct, tag, dev: browser(), calls: /** @type {any[]} */ ([]) };
@@ -1170,12 +1213,59 @@ const runLoad = async plan => {
     }
   }
   await Promise.all(pending);
+  r.calls.sort((x, y) => x.k - y.k);
+  /* las que se quedaron sin respuesta, y las páginas 2 que por eso no se pudieron pedir, otra vez: cuando ha pasado el último
+     minuto de la carga (así cuentan en un minuto nuevo del límite), una por hueco y las de una ráfaga juntas */
+  const lost = b.stop ? [] : r.calls.filter(c => c.e == 'timeout' || c.e == 'net' || c.e == 'skip');
+  const again = lost.slice(0, LOAD_AGAIN_MAX);
+  if (again.length) {
+    b.again = again.length;
+    repaint3();
+    const from = plan + LOAD_MIN * 48 * slot + 2 * slot;
+    if (Date.now() < from)
+      await sleep(from - Date.now());
+    /** @type {Promise<void>[]} */
+    const pending2 = [];
+    let group = '';
+    for (const c of again) {
+      if (b.stop)
+        break;
+      const m = Math.floor((c.k - 1) / 48);
+      const i = (c.k - 1) % 48;
+      const x = loadPlan(m)[i];
+      const g = LOAD_BURST.includes(i) ? 'r' + m : 'k' + c.k;
+      if (group && g != group)
+        await sleep(slot);
+      group = g;
+      /* una página 2 lleva el cursor de su página 1: si esa también se repite, se espera a que vuelva */
+      if (x.f == 'b' && x.p2 && !cur[x.cat])
+        await Promise.all(pending2);
+      const args = loadArgs(x, cur);
+      if (!args) {
+        c.r = { t: Date.now() - plan, ms: 0, http: 0, b: 0, st: '', e: 'skip' };
+        b.back++;
+        continue;
+      }
+      pending2.push(loadCall(x.f, args, tok, c.k, plan, Date.now()).then(({ c: c2, j }) => {
+        if (x.f == 'b' && !x.p2 && !c2.e)
+          cur[x.cat] = cursorOf(j);
+        c.r = { t: c2.t, ms: c2.ms, http: c2.http, b: c2.b, st: c2.st, e: c2.e };
+        b.back++;
+        repaint3();
+      }));
+    }
+    await Promise.all(pending2);
+  }
+  removeEventListener('offline', onOff);
+  removeEventListener('online', onOn);
+  document.removeEventListener('visibilitychange', onVis);
   tok = '';
   if (lock)
     lock.release().catch(() => { });
-  r.calls.sort((x, y) => x.k - y.k);
   /** @type {any} */ (r).peak = b.peak;
   /** @type {any} */ (r).stopped = b.stop;
+  /** @type {any} */ (r).ev = evs;
+  /** @type {any} */ (r).more = lost.length - again.length;
   loads = loads.concat([r]).slice(-KEEP3);
   save3();
   busy3 = null;
@@ -1194,14 +1284,99 @@ const loadSum = r => {
     e.b += c.b || 0;
     if (!c.e)
       e.ms.push(c.ms);
-    else if (c.e == 'limit')
+    else if (c.e == 'limit' || c.e == 'crowd')
       e.lim++;
     else
       e.bad++;
   }
   const all = r.calls.filter((/** @type {any} */ c) => c.e != 'skip');
   const lates = all.map((/** @type {any} */ c) => c.late || 0);
-  return { by, n: all.length, ok: all.filter((/** @type {any} */ c) => !c.e).length, lim: all.filter((/** @type {any} */ c) => c.e == 'limit').length, http: all.filter((/** @type {any} */ c) => c.e == 'http').length, none: all.filter((/** @type {any} */ c) => c.e == 'timeout' || c.e == 'net').length, json: all.filter((/** @type {any} */ c) => c.e == 'json').length, skip: r.calls.length - all.length, b: all.reduce((/** @type {number} */ s, /** @type {any} */ c) => s + (c.b || 0), 0), late95: lates.length ? pct(lates, 0.95) : 0, ms: all.filter((/** @type {any} */ c) => !c.e).map((/** @type {any} */ c) => c.ms) };
+  /** @param {string[]} es */
+  const count = es => all.filter((/** @type {any} */ c) => es.includes(c.e)).length;
+  /* las repetidas al acabar: cuántas, cuántas fueron bien y lo que tardaron esas */
+  const again = r.calls.filter((/** @type {any} */ c) => c.r);
+  const back = again.filter((/** @type {any} */ c) => !c.r.e);
+  return { by, n: all.length, ok: count(['']), lim: count(['limit']), crowd: count(['crowd']), http: count(['http']), none: count(['timeout', 'net']), json: count(['json']), skip: r.calls.length - all.length, b: all.reduce((/** @type {number} */ s, /** @type {any} */ c) => s + (c.b || 0), 0), late95: lates.length ? pct(lates, 0.95) : 0, ms: all.filter((/** @type {any} */ c) => !c.e).map((/** @type {any} */ c) => c.ms), again: again.length, back: back.length, ms2: back.map((/** @type {any} */ c) => c.r.ms) };
+};
+/** Los cortes de una carga: cada tramo de llamadas seguidas (por su número; las que no se hicieron no lo parten) que se quedó
+    sin respuesta. n, cuántas; net, a cuántas las cortó la red (a las demás les pasaron 20 s sin contestar); a y z, cuándo
+    salieron la primera y la última (ms desde la hora de inicio); lo y hi, lo que menos y lo que más esperaron (ms).
+    @param {any} r */
+const loadCuts = r => {
+  /** @type {{ n: number, net: number, a: number, z: number, lo: number, hi: number }[]} */
+  const out = [];
+  /** @type {any} */
+  let cut = null;
+  for (const c of r.calls) {
+    if (c.e == 'skip')
+      continue;
+    if (c.e != 'timeout' && c.e != 'net') {
+      cut = null;
+      continue;
+    }
+    if (!cut)
+      out.push(cut = { n: 0, net: 0, a: c.t, z: c.t, lo: c.ms, hi: c.ms });
+    cut.n++;
+    cut.net += c.e == 'net' ? 1 : 0;
+    cut.z = c.t;
+    cut.lo = Math.min(cut.lo, c.ms);
+    cut.hi = Math.max(cut.hi, c.ms);
+  }
+  return out;
+};
+/** Segundos con una cifra decimal: «0,4». @param {number} ms */
+const secs = ms => (ms / 1e3).toLocaleString('es-ES', { maximumFractionDigits: 1 });
+/** Lo que esperaron las llamadas de un corte antes de fallar: «al momento», «tras esperar 9,8 s» o «tras esperar de 0,4 a
+    10,2 s». @param {any} c */
+const cutWait = c => c.hi < 100 ? 'al momento' : 'tras esperar ' + (secs(c.lo) == secs(c.hi) ? '' : 'de ' + secs(c.lo) + ' a ') + secs(c.hi) + ' s';
+/** Un corte, en texto: cuántas, de qué hora a qué hora, y si las cortó la red (y lo que esperaron) o pasaron 20 s sin contestar.
+    @param {any} r @param {any} c */
+const cutText = (r, c) => (c.n == 1 ? '1 llamada, a las ' + clock(r.plan + c.a) : c.n + ' seguidas, de las ' + clock(r.plan + c.a) + ' a las ' + clock(r.plan + c.z))
+  + ' (' + (!c.net ? '20 s sin contestar' : (c.net == c.n ? c.n == 1 ? 'cortada por la red' : 'cortadas por la red' : c.net + ' cortadas por la red y ' + (c.n - c.net) + ' con 20 s sin contestar') + ', ' + cutWait(c)) + ')';
+/** Las ráfagas de una carga (las que salen juntas en cada minuto): de cada una, cuántas se pidieron, cuántas contestó el
+    servidor y lo que pasó desde que salió la primera hasta que llegó la última respuesta (ms). En fila, eso es la suma de
+    lo que tarda cada una; a la vez, lo que tarda la más lenta. @param {any} r */
+const loadBursts = r => Array.from({ length: LOAD_MIN }, (_, m) => {
+  const cs = r.calls.filter((/** @type {any} */ c) => c.e != 'skip' && Math.floor((c.k - 1) / 48) == m && LOAD_BURST.includes((c.k - 1) % 48));
+  const got = cs.filter((/** @type {any} */ c) => c.http > 0);
+  return { n: cs.length, got: got.length, ms: got.length ? Math.max(...got.map((/** @type {any} */ c) => c.t + c.ms)) - Math.min(...cs.map((/** @type {any} */ c) => c.t)) : 0 };
+});
+/** Lo que avisó el navegador durante una carga: los ratos sin conexión y con la página oculta. @param {any} r @returns {string[]} */
+const loadEvents = r => {
+  /** @type {string[]} */
+  const out = [];
+  for (const [a, z, name] of [['off', 'on', 'sin conexión'], ['hid', 'vis', 'la página oculta']]) {
+    /** @type {number | null} */
+    let from = null;
+    for (const e of r.ev || [])
+      if (e.k == a && from === null)
+        from = e.t;
+      else if (e.k == z && from !== null) {
+        out.push(name + ' de las ' + clock(r.plan + from) + ' a las ' + clock(r.plan + e.t));
+        from = null;
+      }
+    if (from !== null)
+      out.push(name + ' desde las ' + clock(r.plan + from));
+  }
+  return out;
+};
+/** Lo que hay que saber de una carga además de sus números: lo que se quedó sin respuesta y cuándo, lo que se repitió al
+    acabar, lo que avisó el navegador y las ráfagas. @param {any} r @param {any} s @returns {string[]} */
+const loadNotes = (r, s) => {
+  /** @type {string[]} */
+  const out = [];
+  const cuts = loadCuts(r);
+  if (cuts.length)
+    out.push('Sin respuesta: ' + cuts.slice(0, 4).map(c => cutText(r, c)).join('; ') + (cuts.length > 4 ? '; y ' + (cuts.length - 4) + ' tramos más' : ''));
+  if (s.again)
+    out.push('Repetidas al acabar: ' + s.again + ' · bien ' + s.back + ' · ' + p5095(s.ms2) + (r.more ? ' · sin repetir ' + r.more : '') + ' · con ellas, bien ' + (s.ok + s.back) + ' de ' + r.calls.length);
+  const evs = loadEvents(r);
+  if (evs.length)
+    out.push('El navegador avisó: ' + evs.join('; '));
+  const bursts = loadBursts(r).map((x, m) => x.n ? 'minuto ' + (m + 1) + ', ' + x.got + ' de ' + x.n + ' contestadas' + (x.got ? ' en ' + x.ms + ' ms' : '') : '').filter(Boolean);
+  if (bursts.length)
+    out.push('Ráfagas (' + LOAD_BURST.length + ' a la vez): ' + bursts.join('; '));
+  return out;
 };
 /** KB con una cifra decimal. @param {number} b */
 const kb = b => (b / 1024).toLocaleString('es-ES', { maximumFractionDigits: 1 }) + ' KB';
@@ -1209,11 +1384,13 @@ const kb = b => (b / 1024).toLocaleString('es-ES', { maximumFractionDigits: 1 })
 const loadText = r => 'Carga ' + r.n + ' · empezó a las ' + clock(r.at) + ' (pedida a las ' + clock(r.plan) + ') · ' + acctOf(r) + ' · cuenta ' + r.tag + ' · ' + r.dev + (r.stopped ? ' · parada a mano' : '');
 /** Las líneas del informe de la carga. @returns {string[]} */
 const report3 = () => {
-  const out = ['', 'Concurrencia (de 2 a 5 cuentas a la vez)', 'Por función: p50 / p95 en ms de las que fueron bien (y cuántas fueron), errores y lo recibido (sin comprimir). «Cuenta» es una marca anónima: si dos cargas llevan la misma, eran la misma cuenta.'];
+  const out = ['', 'Concurrencia (de 2 a 5 cuentas a la vez)', 'Por función: p50 / p95 en ms de las que fueron bien (y cuántas fueron), errores y lo recibido (sin comprimir). «Cuenta» es una marca anónima: si dos cargas llevan la misma, eran la misma cuenta. «Sin respuesta»: la red la cortó o pasaron 20 s sin contestar; esas se repiten una vez al acabar y se cuentan aparte.'];
   for (const r of loads) {
     const s = loadSum(r);
     out.push(loadText(r));
-    out.push('  Llamadas: ' + s.n + ' · bien ' + s.ok + ' · 429 ' + s.lim + ' · otros errores HTTP ' + s.http + ' · sin respuesta ' + s.none + ' · respuestas que no son JSON ' + s.json + (s.skip ? ' · sin hacer ' + s.skip : '') + ' · a la vez como mucho (este móvil) ' + (r.peak || 0) + ' · salida con retraso (p95) ' + s.late95 + ' ms');
+    out.push('  Llamadas: ' + s.n + ' · bien ' + s.ok + ' · 429 del minuto ' + s.lim + ' · 429 por ir a la vez ' + s.crowd + ' · otros errores HTTP ' + s.http + ' · sin respuesta ' + s.none + ' · respuestas que no son JSON ' + s.json + (s.skip ? ' · sin hacer ' + s.skip : '') + ' · a la vez como mucho (este móvil) ' + (r.peak || 0) + ' · salida con retraso (p95) ' + s.late95 + ' ms');
+    for (const l of loadNotes(r, s))
+      out.push('  ' + l);
     out.push('  Todas: ' + p5095(s.ms) + ' · recibido ' + kb(s.b));
     for (const f of ['s', 'b', 'g', 'l']) {
       const e = s.by[f];
@@ -1227,7 +1404,7 @@ const report3 = () => {
 const sum3 = () => {
   const last = loads[loads.length - 1];
   const s = last ? loadSum(last) : null;
-  return busy3 ? busy3.run ? 'Probando… carga: ' + busy3.done + ' de ' + LOAD_MIN * 48 + ' han vuelto (' + busy3.bad + ' mal) · ' + busy3.peak + ' a la vez como mucho' : 'Empieza a las ' + clock(busy3.plan) + ' · faltan ' + busy3.left + ' s' : last && s ? 'Carga ' + last.n + ': ' + s.ok + ' de ' + s.n + ' bien · ' + p5095(s.ms) : '';
+  return busy3 ? busy3.run ? busy3.again ? 'Probando… carga: se repiten las ' + busy3.again + ' que se quedaron sin respuesta o sin hacer (' + busy3.back + ' han vuelto)' : 'Probando… carga: ' + busy3.done + ' de ' + LOAD_MIN * 48 + ' han vuelto (' + busy3.bad + ' mal) · ' + busy3.peak + ' a la vez como mucho' : 'Empieza a las ' + clock(busy3.plan) + ' · faltan ' + busy3.left + ' s' : last && s ? 'Carga ' + last.n + ': ' + s.ok + ' de ' + s.n + ' bien · ' + p5095(s.ms) + (s.none ? ' · ' + s.none + ' sin respuesta' : '') + (s.again ? ' · repetidas al acabar: ' + s.back + ' de ' + s.again + ' bien' : '') : '';
 };
 /** Mientras espera o llama, solo cambia la línea de cómo va (pintar la página entera retrasaría las llamadas). */
 const repaint3 = () => {
@@ -1243,12 +1420,12 @@ const view3 = () => {
   const sum = sum3();
   return html`
     <h2 class="supa-h">Concurrencia (de 2 a 5 cuentas a la vez)</h2>
-    <p class="muted">En cada móvil o navegador, una cuenta distinta (con la misma comparten el límite de 60 llamadas por minuto y salen 429). Pon en todos la misma hora y pulsa «Esperar y empezar»: a esa hora, dos minutos de búsquedas, categorías, fichas y escáner, 48 llamadas por minuto, como alguien que usa la Librería. Deja la pantalla encendida y esta página delante hasta que termine. Después, copia el informe de cada uno.</p>
+    <p class="muted">En cada móvil o navegador, una cuenta distinta (con la misma comparten el límite de 60 llamadas por minuto y salen 429). Pon en todos la misma hora y pulsa «Esperar y empezar»: a esa hora, dos minutos de búsquedas, categorías, fichas y escáner, 48 llamadas por minuto, como alguien que usa la Librería. Deja la pantalla encendida y esta página delante hasta que termine, y cada móvil en una sola red: con wifi, los datos apagados; con datos, la wifi apagada. Si la red se corta, lo que se quede sin respuesta se repite al acabar y el informe dice cuándo fue. Después, copia el informe de cada uno.</p>
     <label for="supa-hora" class="d-block mt-8">Hora de inicio (HH:MM, la misma en todos)</label>
     <input id="supa-hora" inputmode="numeric" autocomplete="off" maxlength="5" value="${hhmm(loadDefault())}"${off}>
     ${busy3 ? html`<button class="w-full mt-8" data-a="supaLoadStop">${busy3.run ? 'Parar la carga' : 'Cancelar'}</button>` : html`<button class="w-full mt-8" data-a="supaLoad"${off}>Esperar y empezar</button>`}
     ${sum ? html`<p class="supa-sum" id="supa-sum3">${sum}</p>` : ''}
-    ${loads.length ? html`<div class="card supa-box mt-10" id="supa-cargas">${loads.map(r => html`<div class="supa-line" data-carga="${raw(r.n)}">${loadText(r)}</div>`)}</div>` : ''}`;
+    ${loads.length ? html`<div class="card supa-box mt-10" id="supa-cargas">${loads.map(r => html`<div class="supa-line" data-carga="${raw(r.n)}">${loadText(r)}${loadNotes(r, loadSum(r)).map(l => html`<br><small class="muted">${l}</small>`)}</div>`)}</div>` : ''}`;
 };
 A.supaLoad = () => {
   if (!signedIn() || anyBusy())

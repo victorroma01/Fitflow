@@ -135,10 +135,11 @@ class Library:
     """La Librería de prueba: search_foods_v2, browse_category_v1, get_food_v1 y lookup_food_v1 como la API v2 (también sin token:
     401). mode: 'ok', 'off' (sin conexión), 'limit' (429 con Retry-After), 'server' (500) o 'quota' (402: el proyecto restringido
     por su cuota); fail_next: la página siguiente de una
-    categoría falla una vez (500)."""
+    categoría falla una vez (500); crowd: cuántas de las próximas llamadas reciben el 429 de ir demasiadas a la vez (PT429 con
+    el detalle «concurrent»: el servidor deja 6 en curso por cuenta desde el 03-12-2026)."""
 
     def __init__(self):
-        self.calls, self.mode, self.fail_next = [], 'ok', False
+        self.calls, self.mode, self.fail_next, self.crowd = [], 'ok', False, 0
         self.foods = {TUNA: food(TUNA), REVIEW: food(REVIEW, status='review', name='Atún al natural', brand='Hacendado', basis_hint=50, scanned_basis_hint=50),
                       MILK: food(MILK, name='Leche semidesnatada', brand='Pascual', kcal_x10=460, protein_x100=310, fat_x100=None, carbs_x100=470, calcium_mg=120, basis_hint=22, scanned_basis_hint=22,
                                  nutriscore=None),
@@ -167,6 +168,9 @@ class Library:
             return route.abort()
         if not h.get('authorization'):
             return send(401, {'code': '42501', 'message': 'Firebase authentication required'})
+        if self.crowd:
+            self.crowd -= 1
+            return send(429, {'code': 'PT429', 'details': 'concurrent', 'hint': None, 'message': 'Too many requests'})
         if self.mode == 'limit':
             return send(429, {'code': 'PT429', 'message': 'Too many requests'}, {'Retry-After': '7', 'Access-Control-Expose-Headers': 'Retry-After'})
         if self.mode == 'server':
@@ -860,6 +864,35 @@ def main(path, prod):
         else:
             print('  (este motor no reproduce un lienzo como si fuera la cámara: la lectura de un UPC-E por la cámara se prueba en Chromium y en Firefox)')
         check('sin errores de página ni de la CSP', not errs and not ev("window.__csp||0"), str(errs[:5]) + str(ev("window.__csp||0")))
+        pg.context.close()
+
+        print('Demasiadas consultas en curso a la vez (el 429 con el detalle «concurrent»)')
+        # en una página nueva: el límite propio de la app (45 consultas por minuto) va por página, y la de arriba ya ha hecho las suyas
+        lib = Library()
+        pg = page(b, path, lib, errs)
+        ev = pg.evaluate
+        ev("S.tab=1;R()")
+        pg.wait_for_timeout(300)
+        ev("document.getElementById('n5fab').click()")
+        pg.wait_for_timeout(500)
+        ev("document.querySelector('[data-a=n5FabAdd]').click()")
+        pg.wait_for_timeout(300)
+        ev("document.querySelector('[data-a=n5Tab][data-v=lib]').click()")
+        pg.wait_for_timeout(300)
+        lib.crowd = 1
+        typ('bonito')
+        searched(pg)
+        check('no es el límite del minuto: la consulta se repite sola y salen los resultados', len(lib.calls) == 2 and 'coincidencias' in res() and 'Espera' not in res(), str(len(lib.calls)) + ' ' + res())
+        lib.crowd = 3
+        typ('caballa')
+        searched(pg)
+        t = res()
+        check('si sigue igual tras repetirla dos veces: lo dice, con una espera de 2 s y no hasta el minuto siguiente',
+              len(lib.calls) == 5 and re.search(r'Espera [12] s', t) and 'Reintentar' in t, str(len(lib.calls)) + ' ' + t)
+        pg.wait_for_timeout(2200)
+        ev("document.querySelector('[data-a=n5Retry]').click()")
+        searched(pg)
+        check('y pasados esos 2 s, «Reintentar» busca', len(lib.calls) == 6 and 'coincidencias' in res(), str(len(lib.calls)) + ' ' + res())
         pg.context.close()
 
         print('En inglés, a 320 y a 360 px, y a 820 px')

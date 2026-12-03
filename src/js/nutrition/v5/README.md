@@ -99,7 +99,11 @@ iguales.
 - **Errores**: sin sesión, permisos, esquema, parámetros (400: también un cursor que el servidor no acepta), 5xx, sin conexión,
   tiempo agotado y respuestas que no cuadran, cada uno con su texto; «Reintentar» donde tiene sentido (en una página de una
   categoría, sin perder las anteriores). Un 401 de token caducado se repite una vez con uno nuevo; uno de permiso (42501), no.
-  Un 429 espera lo que diga `Retry-After` (si el servidor lo deja leer) o hasta el minuto siguiente.
+  Un 429 espera lo que diga `Retry-After` (si el servidor lo deja leer) o hasta el minuto siguiente. Si el 429 es por
+  tener demasiadas consultas en curso a la vez (desde el 03-12-2026 el servidor deja 6 por cuenta y a la séptima contesta
+  `PT429` con el detalle `concurrent`), no es el límite del minuto: la app espera 0,4 s y la repite sola, y si hace falta
+  otra vez a los 0,8 s; si sigue igual, lo dice y deja reintentar a los 2 s. Sin esto, escribir deprisa con el servidor
+  lento dejaría la Librería parada hasta el minuto siguiente.
   Un 402, con el que Supabase contesta a todo si restringe el proyecto por pasarse de su cuota, se enseña como «La Librería
   no está disponible ahora mismo», sin «Reintentar».
 - **Límite propio**: 45 consultas por minuto entre las cuatro funciones (el servidor deja 60 por cuenta, todas juntas).
