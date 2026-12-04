@@ -14,7 +14,8 @@ el código, y typescript, con el que tools/templates.js lee las plantillas html`
   python3 build.py --pruebas       → dist/pruebas/index.html: la versión de pruebas, el archivo único con lo de pruebas/ (el
                                      diagnóstico de Supabase y Nutrición V5, src/js/nutrition/v5, con sus estilos de
                                      src/css/pruebas y sus iconos de src/img/nutrition); GitHub Pages la publica en /pruebas/ y la
-                                     app publicada no lleva nada de eso (pruebas/README.md)
+                                     app publicada no lleva nada de eso (pruebas/README.md). Con ella, dist/pruebas/version.json:
+                                     su huella, que también lleva la página (<meta name="ff-pruebas">), para avisar de una nueva
 
 Estructura (todo vive en src/):
   src/index.html          plantilla (@@CSS@@ y @@JS@@ se sustituyen al compilar)
@@ -723,6 +724,8 @@ APPCHECK_CONNECT = 'https://content-firebaseappcheck.googleapis.com https://www.
 # CSP deja llamar
 PRUEBAS_DIR = os.path.join(ROOT, 'pruebas')
 PRUEBAS_CONNECT = 'https://geczdfrycywzziphetfk.supabase.co'
+# el nombre de la <meta> con la huella de la versión de pruebas (la lee pruebas/supabase.js)
+PRUEBAS_ID = 'ff-pruebas'
 # lo que solo lleva la versión de pruebas además de pruebas/: los estilos de src/css/pruebas (compile_css no entra en
 # subcarpetas) y los iconos de las categorías de la Librería de Nutrición V5 (src/img/nutrition, en MEDIA.nutri)
 PRUEBAS_CSS = os.path.join(SRC, 'css', 'pruebas')
@@ -892,11 +895,21 @@ def main():
         html = page(tpl, pcss, js, connect=PRUEBAS_CONNECT)
         # que no salga en los buscadores, y que se vea en la pestaña que es la de pruebas
         html = html.replace('<title>StrataFit</title>', '<title>StrataFit · pruebas</title>\n<meta name="robots" content="noindex, nofollow">', 1)
+        # su huella (PRUEBAS_ID): las 10 primeras cifras del SHA-256 de la página, la misma si no cambia nada. Va en la página y
+        # en version.json, que GitHub Pages publica a su lado: si no coinciden, la que se ve es una copia vieja (la que guarda el
+        # service worker de la app publicada, o el navegador) y el panel lo avisa (pruebas/supabase.js, «La versión del panel»)
+        pid = hashlib.sha256(html.encode('utf-8')).hexdigest()[:10]
+        robots = '<meta name="robots" content="noindex, nofollow">'
+        if html.count(robots) != 1 or ('<meta name="%s"' % PRUEBAS_ID) in html:
+            die('la versión de pruebas no tiene dónde llevar su huella')
+        html = html.replace(robots, robots + '\n<meta name="%s" content="%s">' % (PRUEBAS_ID, pid), 1)
         static_checks(js, html)
         node_check(js, 'versión de pruebas')
         os.makedirs(os.path.join(DIST, 'pruebas'), exist_ok=True)
         write(os.path.join(DIST, 'pruebas', 'index.html'), html)
+        write(os.path.join(DIST, 'pruebas', 'version.json'), json.dumps({'id': pid}) + '\n')
         print('  dist/pruebas/index.html  (versión de pruebas: el archivo único con lo de pruebas/; GitHub Pages la publica en /pruebas/)')
+        print('  dist/pruebas/version.json  (su huella: %s)' % pid)
         return
     if a.appcheck:
         st = stage({MEDIA_MODULE: media_js(m, inline=True), RELEASE_MODULE: rel_js, FIG3D_MODULE: m3}, deploy=False, appcheck=True)

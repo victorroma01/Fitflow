@@ -216,12 +216,14 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           python3 build.py --only app
-      # la versión de pruebas (pruebas/README.md: temporal), en /pruebas/ de la misma web: la app publicada no la lleva
+      # la versión de pruebas (pruebas/README.md: temporal), en /pruebas/ de la misma web: la app publicada no la lleva. Con su
+      # version.json (su huella), para que el panel avise si la página que se ve es una copia vieja
       - name: Versión de pruebas
         run: |
           python3 build.py --pruebas
           mkdir -p dist/app/pruebas
           cp dist/pruebas/index.html dist/app/pruebas/index.html
+          cp dist/pruebas/version.json dist/app/pruebas/version.json
       - name: Paquete para GitHub Pages
         uses: actions/upload-pages-artifact@v5
         with:

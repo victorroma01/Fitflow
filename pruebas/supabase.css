@@ -31,6 +31,27 @@ body.n5-fab-on .pruebas-cinta {
 body:has(.n5-fab-menu) .pruebas-cinta {
   visibility:hidden;
 }
+/* si la página es una copia vieja (pruebas/supabase.js, «La versión del panel»), al lado «Versión nueva · recargar», que
+   destaca, y arriba del panel, el aviso con «Recargar» */
+.pruebas-cinta:has(.pruebas-nueva) {
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  max-width:calc(100vw - 32px);
+}
+.pruebas-cinta .pruebas-nueva {
+  background:var(--wnx);
+  color:var(--bg);
+}
+.supa-nueva {
+  border:1px solid var(--wnx);
+  margin:4px 0 12px;
+}
+.supa-nueva small {
+  color:var(--wnx);
+  font-size:12px;
+  line-height:1.4;
+}
 .supa-box {
   display:flex;
   flex-direction:column;

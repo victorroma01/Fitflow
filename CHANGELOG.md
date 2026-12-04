@@ -43,6 +43,12 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   escribiéndolos, y la cuenta atrás se elige con un toque.
 
 ### Interno
+- Versión de pruebas (04-12-2026, noche), sin cambios en la app publicada ni en Supabase: el panel avisa si la página que se ve
+  es una copia vieja. El service worker de la app publicada también guarda la página de pruebas y la enseña antes de
+  descargar la nueva, sin avisar: así, el 04-12-2026, Chrome hizo una prueba con el panel anterior. Ahora la página lleva su
+  huella y, a su lado, se publica `version.json` con la de la última; si no coinciden, la cinta y el panel dicen «Versión
+  nueva» con «Recargar», y la prueba de concurrencia no empieza. El informe dice con qué versión del panel se hizo cada
+  carga. El service worker no cambia. El detalle, en [pruebas/README.md](pruebas/README.md#la-versión-del-panel).
 - Versión de pruebas (04-12-2026, tarde), sin cambios en la app publicada ni en Supabase: la Librería de Nutrición V5 despierta
   la API al enseñarse. En las pruebas con dispositivos, la primera consulta tras un rato sin uso tardaba de 1 a 1,3 s, porque
   la API abría su conexión con la base de datos; ahora, al abrir la Librería o el escáner, si la página lleva 5 minutos sin

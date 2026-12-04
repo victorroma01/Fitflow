@@ -130,6 +130,28 @@ consultada el 29-11-2026).
 Lo prueba `tests/supabase_pruebas.py` (en la batería: `tests/run.sh`), con un Supabase y una renovación del token de prueba
 que contestan como los de verdad, y también que la app publicada no lleva nada de esto.
 
+## La versión del panel
+
+Desde el 04-12-2026. La app publicada tiene un service worker cuyo alcance, `/Fitflow/`, incluye `/pruebas/`: en un navegador
+donde se ha abierto la app, guarda también esta página y la enseña al momento mientras descarga la nueva, sin avisar (la
+nueva sale al recargar otra vez). Así, el 04-12-2026, Chrome hizo una prueba de concurrencia con el panel anterior. Sin
+service worker, el navegador también puede tenerla guardada: GitHub Pages le deja hacerlo 10 minutos.
+
+- `build.py --pruebas` pone en la página su **huella** (`<meta name="ff-pruebas">`: las 10 primeras cifras del SHA-256 de la
+  página, la misma si no cambia nada) y la escribe en `dist/pruebas/version.json`; la publicación lo copia a
+  `/pruebas/version.json`, al lado de la página.
+- El panel pide `version.json` sin caché (el service worker no lo toca: lo deja ir a la red) al abrir la página, al volver a
+  ella o abrir el panel (una vez por minuto como mucho, y no con una prueba en marcha) y al pulsar «Esperar y empezar».
+- Si la publicada no es esta, la cinta lleva al lado «Versión nueva · recargar»; arriba del panel sale un aviso con las dos
+  huellas y «Recargar»; y la prueba de concurrencia no empieza (si se sabe mientras espera su hora, no llega a empezar). Las
+  rondas y las tandas no se bloquean.
+- **«Recargar»**: con el service worker de la app, antes pide la página a la red con `?fresh=`, que él guarda en lugar de la
+  vieja (lo que hace «Actualizar» en la app); después recarga. Con una prueba en marcha, no recarga.
+- En el panel, «Versión del panel» da la huella y «la última», «hay una nueva» o «sin comprobar» (sin conexión con GitHub
+  Pages: ni aviso ni bloqueo). El informe lo dice en su segunda línea, y cada carga, con qué huella se hizo.
+- El service worker de la app publicada (`static/sw.js`) no cambia: es producción. Que deje de guardar `/pruebas/` se haría,
+  con autorización, en la próxima publicación de la app.
+
 ## La validación con una cuenta normal
 
 En la misma pestaña de principio a fin (las rondas se guardan en ella):
@@ -157,7 +179,8 @@ En la misma pestaña (las tandas se guardan en ella), con cada una de las dos cu
 
 1. Reunir de 2 a 5 móviles o navegadores, cada uno con una **cuenta distinta**, la sesión iniciada en
    <https://victorroma01.github.io/Fitflow/pruebas/> y «Pruebas · Supabase» abierto. Mejor si no están todos en la misma
-   wifi (alguno, con los datos del móvil).
+   wifi (alguno, con los datos del móvil). Si la cinta o el panel dicen «Versión nueva», «Recargar» antes de seguir; en el
+   panel, «Versión del panel» tiene que decir «la última».
 2. **Cada móvil, en una sola red**, desde un minuto antes: el que va con wifi, con los datos móviles apagados; el que va
    con datos, con la wifi apagada. Un móvil que cambia de red a mitad (al despertar pasa de datos a wifi, o va y viene
    con poca cobertura de wifi) pierde de 10 a 15 s de llamadas, que no llegan a Supabase.
@@ -176,7 +199,8 @@ En la misma pestaña (las tandas se guardan en ella), con cada una de las dos cu
 
 0. Nutrición V5, si no ha pasado a la app: lo que dice su [README](../src/js/nutrition/v5/README.md#cómo-quitarla).
 1. Borrar esta carpeta (`pruebas/`) y `tests/supabase_pruebas.py`.
-2. En `build.py`, la opción `--pruebas`: su línea de la cabecera, `PRUEBAS_DIR` y `PRUEBAS_CONNECT`, el parámetro `pruebas` de
-   `stage` (y su bloque) y el de `main`. El parámetro `connect` de `csp_meta` y `page` puede quedarse.
-3. En `tests/run.sh`, las líneas de la versión de pruebas; en `.github/workflows/pruebas.yml`, el paso «Versión de pruebas».
+2. En `build.py`, la opción `--pruebas`: su línea de la cabecera, `PRUEBAS_DIR`, `PRUEBAS_CONNECT` y `PRUEBAS_ID`, el parámetro
+   `pruebas` de `stage` (y su bloque) y el de `main`. El parámetro `connect` de `csp_meta` y `page` puede quedarse.
+3. En `tests/run.sh`, las líneas de la versión de pruebas; en `.github/workflows/pruebas.yml`, el paso «Versión de pruebas»
+   (copia la página y su `version.json`).
 4. En `docs/tecnica/pruebas.md`, su fila. Con la siguiente publicación, `/pruebas/` deja de estar en la web.
