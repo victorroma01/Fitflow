@@ -20,6 +20,10 @@ Firebase (securetoken.googleapis.com) también de prueba:
   (los de la página 2, con el cursor de la última fila de la 1, tal cual) y sin el token en las de «sin sesión»; lo que no
   cuadra con el contrato falla y lo dice; el límite (429) y su recuperación, aparte y preguntando; las comprobaciones, las
   latencias (p50 y p95), las peticiones y el informe, sin tokens ni datos de la cuenta.
+- La versión del panel: la página lleva la huella de su version.json; si la publicada es otra (una copia vieja, como la que
+  enseña el service worker de la app publicada), la cinta y el panel lo avisan con «Recargar», la carga no empieza (tampoco
+  si se sabe mientras espera su hora) y el informe lo dice; «Recargar», con un service worker, pide antes la página con
+  ?fresh=; sin poder saberlo, ni aviso ni bloqueo.
 - La app publicada (dist/stratafit.html) no lleva nada de esto, ni Supabase en su CSP.
 
   python3 build.py --pruebas && python3 tests/supabase_pruebas.py [dist/pruebas/index.html]
@@ -269,6 +273,9 @@ def reload(pg, js):
 
 def main(path):
     errs, logs = [], []
+    # la huella de la página (build.py --pruebas: también en su <meta name="ff-pruebas">), en version.json, a su lado
+    vj = os.path.join(os.path.dirname(path), 'version.json')
+    pid = json.load(open(vj, encoding='utf-8')).get('id', '') if os.path.exists(vj) else ''
     with sync_playwright() as p:
         b = launch(p)
 
@@ -554,6 +561,8 @@ def main(path):
               '\nConcurrencia (de 2 a 5 cuentas a la vez)\n' in rep and re.search(r'\nCarga 1 · empezó a las \d\d:\d\d:\d\d \(pedida a las \d\d:\d\d:\d\d\) · cuenta de admin · cuenta [0-9a-f]{6} · ', rep)
               and '\n  Llamadas: 96 · bien 96 · 429 del minuto 0 · 429 por ir a la vez 0 · otros errores HTTP 0 · sin respuesta 0 · respuestas que no son JSON 0 · a la vez como mucho (este móvil) ' in rep
               and re.search(r'\n  · search_foods_v2: \d+ / \d+ ms \(32\) de 32 · recibido [\d,]+ KB\n', rep) and re.search(r'\n  · lookup_food_v1: \d+ / \d+ ms \(8\) de 8 · recibido', rep), rep[-900:])
+        check('y con qué versión del panel se hizo (su huella), que el informe da por la última',
+              re.search(r'\nCarga 1 · [^\n]* · panel ' + re.escape(pid) + r'\n', rep) and re.search(r'^[^\n]*\nInforme del [^\n]* · panel ' + re.escape(pid) + r' · la última · ', rep), rep[:300])
         check('y las dos ráfagas, con lo que pasó hasta su última respuesta; sin cortes, nada se repite',
               re.search(r'\n  Ráfagas \(4 a la vez\): minuto 1, 4 de 4 contestadas en \d+ ms; minuto 2, 4 de 4 contestadas en \d+ ms\n', rep)
               and 'Sin respuesta: ' not in rep and 'Repetidas al acabar' not in rep and 'El navegador avisó' not in rep and len(lc) == 96, rep[-900:])
@@ -593,12 +602,88 @@ def main(path):
         check('sin errores ni bloqueos de la CSP', not errs and not ev("window.__csp||[]"), str(errs[:3]) + str(ev("window.__csp||[]")))
         pg.context.close()
 
+        print('La versión del panel')
+        # una copia vieja de la página (la que enseña el service worker de la app publicada mientras descarga la nueva): el
+        # version.json publicado lleva otra huella
+        other = 'e' * 10 if pid == 'f' * 10 else 'f' * 10
+        stale_msg = 'Hay una versión nueva de esta página: recarga antes de empezar'
+        published = lambda v: lambda r: r.fulfill(status=200, headers={'Content-Type': 'application/json'}, body=json.dumps({'id': v}))
+        vjson = re.compile(r'/version\.json(\?|$)')
+        supa, goog = Supabase(), Google()
+        pg = page(b, path, session(token('version'), 'rt-secreto-6'), errs, logs, supa, goog)
+        ev = pg.evaluate
+        seen = []
+        pg.on('request', lambda r: seen.append(r.url) if 'version.json' in r.url or 'fresh=' in r.url else None)
+        pills = lambda: ev("[...document.querySelectorAll('#pruebas button')].map(b=>b.textContent.trim())")
+        vrow = lambda: ev("(e=>e?e.textContent.trim():'')(document.querySelector('#supa-version b'))")
+        toast_now = lambda: ev("(document.getElementById('tt')||{}).textContent||''")
+        opened = lambda: ev("document.querySelector('#pruebas button[data-a=openSupabaseDiag]').click()") or pg.wait_for_timeout(400)
+        check('la página lleva su huella, la de su version.json', re.fullmatch(r'[0-9a-f]{10}', pid or '') and ev("document.querySelector('meta[name=\"ff-pruebas\"]').content") == pid, pid)
+        opened()
+        check('es la publicada: el panel lo dice («la última»), sin aviso, y la cinta no lleva «Versión nueva»',
+              until(pg, "/· la última$/.test((document.querySelector('#supa-version b')||{}).textContent||'')", 5000) and vrow() == pid + ' · la última'
+              and not ev("!!document.getElementById('supa-nueva')") and pills() == ['Pruebas · Supabase'], vrow() + ' ' + str(pills()))
+        pg.context.route(vjson, published(other))
+        reload(pg, "location.reload()")
+        check('con otra publicada: la cinta, «Versión nueva · recargar», que recarga',
+              until(pg, "document.querySelectorAll('#pruebas button').length==2", 5000) and pills() == ['Pruebas · Supabase', 'Versión nueva · recargar']
+              and ev("document.querySelectorAll('#pruebas button')[1].dataset.a") == 'supaReload', str(pills()))
+        opened()
+        box = ev("(e=>e?e.innerText.replace(/\\s+/g,' ').trim():'')(document.getElementById('supa-nueva'))")
+        check('y arriba del panel, el aviso con las dos huellas y «Recargar»; su versión, «hay una nueva»',
+              box.startswith('Hay una versión nueva de esta página Esta es la ' + pid + ', y la publicada, la ' + other + '. Recarga antes de hacer pruebas')
+              and box.endswith('Recargar') and ev("!!document.querySelector('#supa-nueva [data-a=supaReload]')") and vrow() == pid + ' · hay una nueva, la ' + other, box + ' | ' + vrow())
+        n0 = len(supa.calls)
+        ev("window.__supaLoadIn=1500;window.__supaLoadSlot=15")
+        ev("document.querySelector('[data-a=supaLoad]').click()")
+        pg.wait_for_timeout(2500)
+        check('«Esperar y empezar» no empieza: lo dice y no llama a nada', toast_now() == stale_msg and len(supa.calls) == n0 and not sum3(), toast_now() + ' · ' + str(len(supa.calls) - n0))
+        check('ronda 1 (las demás pruebas no se bloquean)', act('supaRun', 1))
+        rep = ev("document.getElementById('supa-informe').textContent")
+        check('el informe dice que el panel no era el publicado', re.search(r'^[^\n]*\nInforme del [^\n]* · panel ' + pid + ' · hay una nueva, la ' + other + ' · ', rep), rep[:300])
+        # con el service worker de la app (aquí, su controller de mentira), «Recargar» pide antes la página con ?fresh=
+        ev("(()=>{try{Object.defineProperty(navigator.serviceWorker,'controller',{configurable:true,get:()=>({})})}catch(e){Object.defineProperty(navigator,'serviceWorker',{configurable:true,value:{controller:{}}})}})()")
+        del seen[:]
+        reload(pg, "document.querySelector('#supa-nueva [data-a=supaReload]').click()")
+        fresh = [u for u in seen if 'fresh=' in u]
+        check('«Recargar»: con el service worker, pide antes la página con ?fresh= (él la guarda en lugar de la vieja) y recarga',
+              len(fresh) == 1 and re.search(r'/index\.html\?fresh=\d+$', fresh[0]) and seen.index(fresh[0]) < len(seen) - 1, str(seen))
+        pg.context.unroute(vjson)
+        reload(pg, "location.reload()")
+        opened()
+        check('ya publicada la que se ve: sin aviso, y «la última»',
+              until(pg, "/· la última$/.test((document.querySelector('#supa-version b')||{}).textContent||'')", 5000) and pills() == ['Pruebas · Supabase'] and not ev("!!document.getElementById('supa-nueva')"), vrow() + ' ' + str(pills()))
+        # se publica otra mientras la carga espera su hora: se vuelve a mirar al pulsar, y no llega a empezar
+        pg.context.route(vjson, published(other))
+        n0 = len(supa.calls)
+        ev("window.__supaLoadIn=3000;window.__supaLoadSlot=15")
+        ev("document.querySelector('[data-a=supaLoad]').click()")
+        check('si se publica otra mientras espera la hora, la carga no llega a empezar: lo dice y sale el aviso',
+              until(pg, "!!document.getElementById('supa-nueva')&&!(document.getElementById('supa-sum3')||{}).textContent", 5000) and toast_now() == stale_msg, toast_now() + ' · ' + sum3())
+        pg.wait_for_timeout(3000)
+        check('y no llama a nada, tampoco a su hora', len(supa.calls) == n0, str(len(supa.calls) - n0))
+        # sin poder saber cuál es la publicada (sin conexión con GitHub Pages), ni aviso ni bloqueo
+        pg.context.unroute(vjson)
+        pg.context.route(vjson, lambda r: r.abort())
+        reload(pg, "location.reload()")
+        opened()
+        check('sin saber cuál es la publicada: «sin comprobar», sin aviso', until(pg, "/· sin comprobar$/.test((document.querySelector('#supa-version b')||{}).textContent||'')", 5000) and pills() == ['Pruebas · Supabase'] and not ev("!!document.getElementById('supa-nueva')"), vrow())
+        ev("window.__supaLoadIn=8000;window.__supaLoadSlot=15")
+        ev("document.querySelector('[data-a=supaLoad]').click()")
+        pg.wait_for_timeout(500)
+        check('y la carga empieza a esperar su hora', sum3().startswith('Empieza a las '), sum3())
+        ev("document.querySelector('[data-a=supaLoadStop]').click()")
+        check('(cancelada)', until(pg, "!(document.getElementById('supa-sum3')||{}).textContent&&!!document.querySelector('[data-a=supaLoad]')", 5000), sum3())
+        check('sin errores ni bloqueos de la CSP', not errs and not ev("window.__csp||[]"), str(errs[:3]) + str(ev("window.__csp||[]")))
+        pg.context.close()
+
         print('La app publicada')
         app = os.path.join(ROOT, 'dist', 'stratafit.html')
         pg = page(b, app, session(token('publicada', role='admin'), 'rt-secreto-5'), errs, logs, Supabase(), Google())
         ev = pg.evaluate
         check('no lleva la cinta, ni el diagnóstico, ni Supabase en su CSP',
-              not ev("!!document.getElementById('pruebas')") and ev("typeof A.openSupabaseDiag") == 'undefined' and 'supabase.co' not in ev("document.querySelector('meta[http-equiv=Content-Security-Policy]').content"))
+              not ev("!!document.getElementById('pruebas')") and ev("typeof A.openSupabaseDiag") == 'undefined' and 'supabase.co' not in ev("document.querySelector('meta[http-equiv=Content-Security-Policy]').content")
+              and not ev("!!document.querySelector('meta[name=\"ff-pruebas\"]')"))
         check('sin errores', not errs, str(errs[:3]))
         b.close()
     print('\n%d comprobaciones, %d fallos' % (len(passes) + len(fails), len(fails)))

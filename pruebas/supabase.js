@@ -22,6 +22,8 @@
    Las rondas y las tandas se guardan en sessionStorage (solo en esta pestaña; sin el token ni nada de la cuenta salvo si es la
    de admin y las horas de su sesión y de su token): así siguen ahí al cerrar la sesión y volver a entrar, y el informe las
    junta todas.
+   Desde el 04-12-2026, la versión del panel: si la página que se ve es una copia vieja (el service worker de la app publicada
+   la guarda y la enseña antes de descargar la nueva), la cinta y el panel lo avisan con «Recargar» y la carga no empieza.
    Qué hace y cómo quitarlo: pruebas/README.md.
 */
 import { A } from '../core/registry.js';
@@ -274,7 +276,7 @@ const browser = () => {
 };
 /** El informe, en texto: sin tokens, contraseñas ni datos personales (de cada cuenta, solo si es la de admin o una normal). */
 const report = () => {
-  const out = ['StrataFit · diagnóstico de Firebase Authentication con Supabase (versión de pruebas)', 'Informe del ' + new Date().toLocaleString('es-ES') + ' · app ' + APPV + ' · ' + browser(), 'Supabase geczdfrycywzziphetfk, esquema ' + SUPABASE.schema + ' · Firebase ' + FIREBASE_PROJECT, 'Sin tokens, contraseñas ni datos personales: de cada cuenta, solo si es la de admin o una normal.', '', 'Comprobaciones'];
+  const out = ['StrataFit · diagnóstico de Firebase Authentication con Supabase (versión de pruebas)', 'Informe del ' + new Date().toLocaleString('es-ES') + ' · app ' + APPV + ' · panel ' + versionText() + ' · ' + browser(),'Supabase geczdfrycywzziphetfk, esquema ' + SUPABASE.schema + ' · Firebase ' + FIREBASE_PROJECT, 'Sin tokens, contraseñas ni datos personales: de cada cuenta, solo si es la de admin o una normal.', '', 'Comprobaciones'];
   for (const c of checks())
     out.push('· ' + c[0] + ': ' + c[1]);
   out.push('', 'Tiempos: mediana en ms y, entre paréntesis, cuántas rondas');
@@ -354,10 +356,12 @@ const view = () => {
   return html`
     <div class="supa-panel" id="supa">
       ${pgHead('Supabase · diagnóstico')}
+      ${versionView()}
       <p class="muted m-n6-0-10">Versión de pruebas. En cada ronda, siete llamadas a la API de la biblioteca de alimentos: seis con la sesión de Firebase de esta cuenta y una sin ella. Mientras duren las pruebas, se abre con cualquier cuenta. No cambia nada en Firebase ni en Supabase, y el token no se enseña ni se guarda.</p>
       <div class="card supa-box">
         <div class="supa-kv"><span>Supabase</span><b>geczdfrycywzziphetfk · ${SUPABASE.schema}</b></div>
         <div class="supa-kv"><span>Firebase</span><b>${FIREBASE_PROJECT}</b></div>
+        <div class="supa-kv" id="supa-version"><span>Versión del panel</span><b>${versionText()}</b></div>
         ${tokenView()}
       </div>
       ${err ? html`<p class="supa-err">${err}</p>` : ''}
@@ -1176,7 +1180,7 @@ const runLoad = async plan => {
   document.addEventListener('visibilitychange', onVis);
   const prev = loads[loads.length - 1];
   const s = sessionOf(tok, null);
-  const r = { n: (prev ? prev.n : 0) + 1, plan, at: Date.now(), acct: s.acct, tag, dev: browser(), calls: /** @type {any[]} */ ([]) };
+  const r = { n: (prev ? prev.n : 0) + 1, plan, at: Date.now(), acct: s.acct, tag, dev: browser(), panel: PAGE_ID, calls: /** @type {any[]} */ ([]) };
   /** el cursor de la primera página de cada categoría (para su página 2) @type {Record<number, any>} */
   const cur = {};
   /** @type {Promise<void>[]} */
@@ -1381,7 +1385,7 @@ const loadNotes = (r, s) => {
 /** KB con una cifra decimal. @param {number} b */
 const kb = b => (b / 1024).toLocaleString('es-ES', { maximumFractionDigits: 1 }) + ' KB';
 /** Una prueba de carga, en una línea. @param {any} r */
-const loadText = r => 'Carga ' + r.n + ' · empezó a las ' + clock(r.at) + ' (pedida a las ' + clock(r.plan) + ') · ' + acctOf(r) + ' · cuenta ' + r.tag + ' · ' + r.dev + (r.stopped ? ' · parada a mano' : '');
+const loadText = r => 'Carga ' + r.n + ' · empezó a las ' + clock(r.at) + ' (pedida a las ' + clock(r.plan) + ') · ' + acctOf(r) + ' · cuenta ' + r.tag + ' · ' + r.dev + (r.panel ? ' · panel ' + r.panel : '') + (r.stopped ? ' · parada a mano' : '');
 /** Las líneas del informe de la carga. @returns {string[]} */
 const report3 = () => {
   const out = ['', 'Concurrencia (de 2 a 5 cuentas a la vez)', 'Por función: p50 / p95 en ms de las que fueron bien (y cuántas fueron), errores y lo recibido (sin comprimir). «Cuenta» es una marca anónima: si dos cargas llevan la misma, eran la misma cuenta. «Sin respuesta»: la red la cortó o pasaron 20 s sin contestar; esas se repiten una vez al acabar y se cuentan aparte.'];
@@ -1430,6 +1434,11 @@ const view3 = () => {
 A.supaLoad = () => {
   if (!signedIn() || anyBusy())
     return;
+  /* con una copia vieja de la página, la carga saldría con el panel anterior */
+  if (stale()) {
+    toast(STALE_MSG);
+    return;
+  }
   const testIn = /** @type {any} */ (window).__supaLoadIn;
   const v = String(( /** @type {HTMLInputElement | null} */(document.getElementById('supa-hora')) || { value: '' }).value);
   const t = typeof testIn == 'number' ? Date.now() + testIn : loadWhen(v);
@@ -1438,6 +1447,14 @@ A.supaLoad = () => {
     return;
   }
   runLoad(t);
+  /* se vuelve a mirar mientras espera la hora (por si se ha publicado otra desde que se abrió la página): si esta es vieja, la
+     carga no llega a empezar. runLoad pide ya, al tocar el botón, que la pantalla no se apague: esto no lo retrasa */
+  checkVersion().then(() => {
+    if (stale() && busy3 && !busy3.run && !busy3.stop) {
+      busy3.stop = true;
+      toast(STALE_MSG);
+    }
+  });
 };
 A.supaLoadStop = () => {
   if (busy3)
@@ -1525,6 +1542,8 @@ A.openSupabaseDiag = () => {
     return;
   }
   fullPage(view());
+  if (!anyBusy() && Date.now() - pubAt > PUB_EVERY)
+    checkVersion();
 };
 A.supaRun = async () => {
   if (signedIn() && !anyBusy())
@@ -1565,8 +1584,87 @@ A.supaClearConfirmed = () => {
   repaint();
   toast('Resultados borrados');
 };
-/** La cinta «Versión de pruebas» (abajo, sobre la barra de pestañas); con la sesión iniciada, es el botón del diagnóstico. Se
-    rehace al pintarse la app (al entrar o salir de la cuenta). */
+/* — La versión del panel (desde el 04-12-2026) — la página que se ve puede ser una copia vieja: el service worker de la app
+   publicada (su alcance, /Fitflow/, incluye /pruebas/) la guarda y la enseña al momento mientras descarga la nueva, sin
+   avisar, y el navegador también la guarda (GitHub Pages deja 10 minutos). El 04-12-2026, Chrome hizo así una prueba con el
+   panel anterior. Por eso build.py pone en la página su huella (<meta name="ff-pruebas">: las 10 primeras cifras del SHA-256
+   de la página) y publica a su lado version.json con la misma: si la publicada no es esta, la cinta y el panel lo avisan con
+   «Recargar», y la carga no empieza. version.json no pasa por el service worker (static/sw.js lo deja ir a la red) y se pide
+   sin caché. Se mira al abrir la página, al volver a ella o abrir el panel (una vez por minuto como mucho, y no con una
+   prueba en marcha) y al pulsar «Esperar y empezar». */
+/** La huella de esta página: '' si no la lleva (la compila build.py --pruebas). */
+const PAGE_ID = (() => {
+  const c = (document.querySelector('meta[name="ff-pruebas"]') || { getAttribute: () => '' }).getAttribute('content') || '';
+  return /^[0-9a-f]{10}$/.test(c) ? c : '';
+})();
+/** La huella de la publicada ('' mientras no se sepa: sin conexión o sin version.json) y cuándo se miró por última vez. */
+let pubId = '';
+let pubAt = 0;
+/** Cada cuánto, como mucho, se vuelve a mirar al volver a la página o al abrir el panel (ms). */
+const PUB_EVERY = 6e4;
+/** Lo que se espera a version.json (ms). */
+const PUB_WAIT = 4e3;
+const STALE_MSG = 'Hay una versión nueva de esta página: recarga antes de empezar';
+/** ¿Es esta página una copia vieja? Solo si se ha podido saber. */
+const stale = () => !!(PAGE_ID && pubId && pubId != PAGE_ID);
+/** Mira la huella de la publicada y, si cambia lo que se sabe, rehace la cinta y el panel (este, sin una prueba en marcha). */
+const checkVersion = async () => {
+  if (!PAGE_ID)
+    return;
+  pubAt = Date.now();
+  const before = pubId;
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), PUB_WAIT);
+  try {
+    const r = await fetch('version.json', { cache: 'no-store', signal: ctl.signal });
+    const j = r.ok ? await r.json() : null;
+    if (j && typeof j.id == 'string' && /^[0-9a-f]{10}$/.test(j.id))
+      pubId = j.id;
+  }
+  catch (e) {
+    /* sin conexión o sin respuesta: se queda lo que se sabía */
+  }
+  finally {
+    clearTimeout(t);
+  }
+  if (pubId != before) {
+    ribbon();
+    if (!anyBusy())
+      repaint();
+  }
+};
+/** La versión del panel, en una línea (la página y el informe). */
+const versionText = () => !PAGE_ID ? 'sin huella' : PAGE_ID + (stale() ? ' · hay una nueva, la ' + pubId : pubId ? ' · la última' : ' · sin comprobar');
+/** El aviso de arriba del panel, si esta página es una copia vieja. */
+const versionView = () => stale() ? html`
+  <div class="card supa-box supa-nueva" id="supa-nueva">
+    <b>Hay una versión nueva de esta página</b>
+    <small>Esta es la ${PAGE_ID}, y la publicada, la ${pubId}. Recarga antes de hacer pruebas: con esta, saldrían con el panel anterior.</small>
+    <button class="primary w-full" data-a="supaReload"${raw(anyBusy() ? ' disabled' : '')}>Recargar</button>
+  </div>` : '';
+/** Recargar con la página nueva. Con el service worker de la app (la página está en su alcance), antes se pide a la red con
+    ?fresh=, que él guarda en lugar de la vieja (como «Actualizar» en la app); sin él, recargar ya la pide al servidor. */
+A.supaReload = async (i, b) => {
+  if (anyBusy()) {
+    toast('Espera a que termine la prueba en marcha');
+    return;
+  }
+  if (b) {
+    b.disabled = true;
+    b.textContent = 'Recargando…';
+  }
+  try {
+    if ('serviceWorker' in navigator && navigator.serviceWorker.controller)
+      await fetch(location.pathname + '?fresh=' + Date.now(), { cache: 'reload' });
+  }
+  catch (e) {
+    /* sin red: se recarga igual */
+  }
+  location.reload();
+};
+/** La cinta «Versión de pruebas» (abajo, sobre la barra de pestañas); con la sesión iniciada, es el botón del diagnóstico. Si
+    la página es una copia vieja, a su lado, «Versión nueva · recargar». Se rehace al pintarse la app (al entrar o salir de la
+    cuenta) y al saberse si hay una versión nueva. */
 const ribbon = () => {
   let el = document.getElementById('pruebas');
   if (!el) {
@@ -1575,19 +1673,24 @@ const ribbon = () => {
     el.className = 'pruebas-cinta';
     document.body.appendChild(el);
   }
-  const on = String(signedIn());
+  const on = String(signedIn()) + (stale() ? ' nueva' : '');
   if (el.dataset.on === on)
     return;
   el.dataset.on = on;
-  el.innerHTML = on == 'true'
+  el.innerHTML = html`${signedIn()
     ? html`<button data-a="openSupabaseDiag" aria-label="Diagnóstico de Supabase (versión de pruebas)">Pruebas · Supabase</button>`
-    : html`<span>Versión de pruebas</span>`;
+    : html`<span>Versión de pruebas</span>`}${stale() ? html`<button class="pruebas-nueva" data-a="supaReload">Versión nueva · recargar</button>` : ''}`;
 };
 const start = () => {
   ribbon();
   const app = document.getElementById('app');
   if (app)
     new MutationObserver(ribbon).observe(app, { childList: true });
+  checkVersion();
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState == 'visible' && !anyBusy() && Date.now() - pubAt > PUB_EVERY)
+      checkVersion();
+  });
 };
 if (document.readyState == 'loading')
   document.addEventListener('DOMContentLoaded', start);
