@@ -105,7 +105,8 @@ consultada el 29-11-2026).
   cada minuto salen cuatro juntas.
   - De cada llamada se guarda la función, cuándo salió y con cuánto retraso, lo que tardó, el estado HTTP, los bytes
     recibidos (sin comprimir) y cómo acabó: bien, 429 del límite del minuto, 429 por ir demasiadas a la vez (desde el
-    03-12-2026 el servidor deja 6 llamadas en curso por cuenta y a la séptima contesta con el detalle `concurrent`), otro
+    03-12-2026 el servidor deja 6 llamadas en curso por cuenta y a la séptima contesta con el detalle `concurrent`), 429 del
+    cupo del día (desde el 04-12-2026: 600 llamadas por día de Madrid, 3.000 la cuenta de admin; detalle `daily`), otro
     error HTTP, sin respuesta (la red la cortó o no la dejó salir, o pasaron 20 s sin contestar) o una respuesta que no es
     JSON.
   - El informe da, de cada carga, el p50 y el p95 de todas las llamadas y de cada función, los errores, lo recibido en KB,
