@@ -107,6 +107,15 @@ iguales.
   Un 402, con el que Supabase contesta a todo si restringe el proyecto por pasarse de su cuota, se enseña como «La Librería
   no está disponible ahora mismo», sin «Reintentar».
 - **Límite propio**: 45 consultas por minuto entre las cuatro funciones (el servidor deja 60 por cuenta, todas juntas).
+- **Despertar** (desde el 04-12-2026): tras un rato sin consultas, la primera tarda de 1 a 1,3 s más, porque la API abre su
+  conexión con la base de datos y prepara la búsqueda. Se vio en las cuatro pruebas con dispositivos del 02-12 al 04-12-2026:
+  la primera llamada de cada dispositivo tardó de 1 a 1,25 s en la pasarela de Supabase, y la primera búsqueda en una
+  conexión recién abierta, de 0,4 a 0,5 s en el servidor (después, unos 0,15 s). Por eso, al enseñarse la Librería o el
+  escáner, si la página lleva 5 minutos sin consultar, sale una búsqueda mínima: `search_foods_v2` con una fila de «zzqx», una
+  palabra que no da resultados, que recorre en el servidor el mismo camino que una búsqueda de verdad y casi no cuesta. La
+  primera consulta de verdad que salga mientras tanto la espera, 1,5 s como mucho, y así usa la conexión ya abierta. Cuenta
+  como una consulta más, en el límite propio y en el del servidor; no enseña ni guarda nada, y si falla no se dice. Sin
+  sesión, sin conexión o con el límite encima, no sale. Supabase no cambia.
 - **Búsqueda**: al dejar de escribir (400 ms, como la especificación del paso 9: el diseño decía 250–350, y manda la de la API,
   que cuida el límite), desde 3 caracteres; la anterior se cancela y lo que llega tarde se descarta. Dentro de una categoría,
   busca en ella y ofrece «Buscar … en toda la Librería» (lo no clasificado no está en ninguna); al borrar lo escrito, vuelve la

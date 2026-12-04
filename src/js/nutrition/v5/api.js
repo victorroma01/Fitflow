@@ -19,10 +19,17 @@
      con el detalle «concurrent») no es el límite del minuto: se espera un momento y se repite sola, CROWD_TRIES veces como
      mucho; si sigue igual, 'limit' con una espera corta (CROWD_BLOCK). Nada más se reintenta, nada en bucle y nada se
      precarga, y no se pide la ficha de cada fila: las kcal y el Nutri-Score llegan en las listas.
+   · Despertar (warmLibrary, desde el 04-12-2026): tras un rato sin consultas, la primera tarda de 1 a 1,3 s más, porque la API
+     abre su conexión con la base de datos y prepara la búsqueda (las pruebas con dispositivos del 02-12 al 04-12-2026). Al
+     enseñarse la Librería o el escáner, si esta página lleva WARM_GAP sin consultar, sale una búsqueda mínima (WARM_BODY: una
+     fila de una palabra que no da resultados) para que ese coste lo pague ella; la primera consulta de verdad que salga mientras
+     tanto la espera, WARM_HOLD como mucho, y así usa la conexión ya abierta. Cuenta como una consulta más (en el límite propio y
+     en el del servidor), no enseña ni guarda nada, y si falla no se dice. Sin sesión, sin conexión o con el límite encima, no
+     sale.
    · Caché en memoria (nada en el móvil ni en el service worker, que no toca otros orígenes): listas (10 min) y fichas (24 h,
      solo para consultar: antes de anotar se vuelve a pedir), las menos usadas fuera primero, con un tope de ~5 MB. Las claves
      llevan la versión de la API y de los datos; al cambiar de cuenta se vacía, y sin conexión se enseña lo guardado, avisando.
-   Define: BASE, KEY, SCHEMA, LIBRARY_API, RPC, WAIT, LOCAL_MAX, CROWD_TRIES, CROWD_WAIT, CROWD_BLOCK, SEARCH_TTL, LOOKUP_TTL, SEARCH_KEEP, LOOKUP_KEEP, CACHE_CHARS, sent, blockedUntil, owner, searches, lookups, chars, inflight, clearLibrary, apiWaitLeft, ownerNow, checkOwner, cacheDrop, prune, cacheGet, cachePut, crowdPause, errorOf, post, shared, listed, searchFoods, browseCategory, record, getFood, lookupFood
+   Define: BASE, KEY, SCHEMA, LIBRARY_API, RPC, WAIT, LOCAL_MAX, CROWD_TRIES, CROWD_WAIT, CROWD_BLOCK, WARM_GAP, WARM_HOLD, WARM_BODY, SEARCH_TTL, LOOKUP_TTL, SEARCH_KEEP, LOOKUP_KEEP, CACHE_CHARS, sent, blockedUntil, owner, searches, lookups, chars, lastCall, warming, inflight, clearLibrary, apiWaitLeft, ownerNow, checkOwner, cacheDrop, prune, cacheGet, cachePut, libPause, errorOf, post, warmLibrary, shared, listed, searchFoods, browseCategory, record, getFood, lookupFood
 */
 import { idToken } from '../../cloud/auth.js';
 import { account, signedIn } from '../../cloud/session.js';
@@ -45,6 +52,12 @@ const LOCAL_MAX = 45;
 const CROWD_TRIES = 2;
 const CROWD_WAIT = 400;
 const CROWD_BLOCK = 2e3;
+/** El despertar (warmLibrary): cuánto tiempo sin consultar lo pide, cuánto le espera como mucho la primera consulta de verdad
+    (ms) y lo que manda: una búsqueda de una fila con una palabra que no da resultados, que recorre el mismo camino que una de
+    verdad en el servidor y casi no cuesta. */
+const WARM_GAP = 3e5;
+const WARM_HOLD = 1500;
+const WARM_BODY = Object.freeze({ p_query: 'zzqx', p_lang: 'es', p_limit: 1, p_category_id: null });
 const SEARCH_TTL = 6e5;
 const LOOKUP_TTL = 864e5;
 const SEARCH_KEEP = 150;
@@ -62,6 +75,10 @@ const searches = new Map();
 /** @type {Map<string, { v: any, t: number, sz: number }>} */
 const lookups = new Map();
 let chars = 0;
+/* cuándo salió la última consulta (Date.now(); el despertar la mira) y el despertar en marcha (nunca falla: se calla) */
+let lastCall = 0;
+/** @type {Promise<void> | null} */
+let warming = null;
 /** Peticiones iguales en marcha: la segunda espera a la primera (si la primera no se ha cancelado).
     @type {Map<string, { p: Promise<any>, signal?: AbortSignal }>} */
 const inflight = new Map();
@@ -134,7 +151,7 @@ const cachePut = (map, key, v, max) => {
     cacheDrop(searches.size >= lookups.size ? searches : lookups);
 };
 /** Una espera que acaba antes si la petición se cancela. @param {number} ms @param {AbortSignal} [signal] */
-const crowdPause = (ms, signal) => new Promise(res => {
+const libPause = (ms, signal) => new Promise(res => {
   const end = () => {
     clearTimeout(tm);
     if (signal)
@@ -159,6 +176,12 @@ const post = async (fn, body, signal) => {
   if (signal && signal.aborted)
     throw 'aborted';
   const who = ownerNow();
+  /* con el despertar en marcha, esta espera a que acabe (WARM_HOLD como mucho): así usa la conexión que él ha abierto */
+  if (warming && body !== WARM_BODY) {
+    await Promise.race([warming, libPause(WARM_HOLD, signal)]);
+    if (signal && signal.aborted)
+      throw 'aborted';
+  }
   /** @type {string} */
   let tok;
   try {
@@ -178,6 +201,7 @@ const post = async (fn, body, signal) => {
     if (sent.length >= LOCAL_MAX)
       throw 'busy';
     sent.push(now);
+    lastCall = now;
     const ctl = new AbortController();
     const tm = setTimeout(() => ctl.abort(), WAIT);
     const stop = () => ctl.abort();
@@ -218,7 +242,7 @@ const post = async (fn, body, signal) => {
       /* demasiadas en curso a la vez: no es el límite del minuto. Un momento y otra vez; si sigue igual, una espera corta */
       if (j && typeof j == 'object' && j.details == 'concurrent') {
         if (crowd < CROWD_TRIES) {
-          await crowdPause(CROWD_WAIT * ++crowd, signal);
+          await libPause(CROWD_WAIT * ++crowd, signal);
           if (signal && signal.aborted || ownerNow() != who)
             throw 'aborted';
           continue;
@@ -246,6 +270,22 @@ const post = async (fn, body, signal) => {
     }
     throw errorOf(res.status, j);
   }
+};
+/** Despierta la Librería si esta página lleva WARM_GAP sin consultarla: una búsqueda mínima (WARM_BODY), sin enseñar ni guardar
+    nada y sin decir nada si falla. Se llama al enseñarse la Librería o el escáner (sheet.js); con el despertar ya en marcha, sin
+    sesión, sin conexión o con el límite encima, no hace nada. */
+export const warmLibrary = () => {
+  if (warming || Date.now() - lastCall < WARM_GAP || Date.now() < blockedUntil || !signedIn() || isOffline())
+    return;
+  checkOwner();
+  const p = post(LIBRARY_API.search, WARM_BODY).then(() => {
+  }, () => {
+  });
+  warming = p;
+  p.then(() => {
+    if (warming === p)
+      warming = null;
+  });
 };
 /** La misma petición en marcha se comparte: no salen dos iguales a la vez. Una que ya se ha cancelado no se comparte (daría
     «cancelada» a quien la pide de nuevo). @param {string} key @param {() => Promise<any>} run @param {AbortSignal} [signal] */
