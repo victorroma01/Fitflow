@@ -67,12 +67,13 @@ const ERRORS = {
   params: 'La Librería no ha aceptado esta consulta.',
   server: 'La Librería tiene un problema ahora mismo. Inténtalo en un momento.',
   net: 'No se ha podido consultar la Librería. Comprueba la conexión.',
-  bad: 'La Librería ha devuelto algo que no se puede usar. Inténtalo más tarde.'
+  bad: 'La Librería ha devuelto algo que no se puede usar. Inténtalo más tarde.',
+  daily: 'Has llegado al límite de consultas de hoy de la Librería. Mañana vuelve a funcionar; tus alimentos de «Alimentos» siguen disponibles.'
 };
 /** El texto de un error de la API (los de límite, con lo que falta para poder seguir). @param {any} e */
 const errorText = e => e == 'limit' || e == 'busy' ? say `Has hecho muchas consultas seguidas. Espera ${Math.max(1, apiWaitLeft())} s y vuelve a probar.` : tr(ERRORS[ /** @type {keyof ERRORS} */(e)] || ERRORS.net);
-/** ¿Tiene sentido «Reintentar»? (no con la sesión, los permisos o el esquema: repetir no lo arregla) @param {any} e */
-const retryable = e => !['session', 'forbidden', 'schema', 'params'].includes(e);
+/** ¿Tiene sentido «Reintentar»? (no con la sesión, los permisos, el esquema ni el cupo del día: repetir no lo arregla) @param {any} e */
+const retryable = e => !['session', 'forbidden', 'schema', 'params', 'daily'].includes(e);
 /** Un error, con «Reintentar» (la acción `act`) si tiene sentido. @param {any} e @param {string} act */
 const errorBlock = (e, act) => html`
   <p class="n5-msg n5-err" role="alert">${errorText(e)}</p>
@@ -176,7 +177,7 @@ const searchHtml = (r, attribution) => {
         ${r.cat ? say `No hay nada para «${r.q}» en ${categoryName(r.cat)}. Lo que no está clasificado solo sale buscando en toda la Librería.` : say `No hay nada para «${r.q}» en la Librería. Prueba con otra palabra, con la marca o con el código de barras.`}
       </p>
       ${all}
-      <button class="n5-link" data-a="n5OldSearch">Buscarlo en internet con el buscador de antes (Open Food Facts)</button>`;
+      <button class="n5-link" data-a="n5OldSearch">Buscarlo en internet, en Open Food Facts</button>`;
   return html`${staleLine(r)}<p class="n5-note">${countNote(r)}</p>${rowsHtml(r.rows, 'search')}${all}${attribution}`;
 };
 /** La lista de la categoría abierta (st.br): cargando, el error, sus filas y, mientras lleguen páginas completas, «Ver más» (o
@@ -206,7 +207,7 @@ const resultsHtml = () => {
   return html`
     ${categoryCards()}
     ${historyList()}
-    <button class="n5-link" data-a="n5OldSearch">¿No está? Búscalo en internet con el buscador de antes (Open Food Facts)</button>
+    <button class="n5-link" data-a="n5OldSearch">¿No está? Búscalo en internet, en Open Food Facts</button>
     ${attribution}`;
 };
 /** Vuelve a pintar solo los resultados (así no se pierde el foco del buscador). */

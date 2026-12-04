@@ -106,6 +106,9 @@ iguales.
   lento dejaría la Librería parada hasta el minuto siguiente.
   Un 402, con el que Supabase contesta a todo si restringe el proyecto por pasarse de su cuota, se enseña como «La Librería
   no está disponible ahora mismo», sin «Reintentar».
+  El cupo del día (decisión 9, desde el 04-12-2026): el servidor deja a cada cuenta 600 consultas por día de Madrid (3.000 a
+  la de admin) y a la siguiente contesta `PT429` con el detalle `daily`. La app no pide nada más hasta las 00:00 de Madrid y
+  dice «Has llegado al límite de consultas de hoy de la Librería. Mañana vuelve a funcionar…», sin «Reintentar».
 - **Límite propio**: 45 consultas por minuto entre las cuatro funciones (el servidor deja 60 por cuenta, todas juntas).
 - **Despertar** (desde el 04-12-2026): tras un rato sin consultas, la primera tarda de 1 a 1,3 s más, porque la API abre su
   conexión con la base de datos y prepara la búsqueda. Se vio en las cuatro pruebas con dispositivos del 02-12 al 04-12-2026:
@@ -169,11 +172,20 @@ código y nada más) y las listas no lo traen.
 - **Lo ya anotado** (`reuse.js`): un producto anotado antes de que lo bloquearan sigue en su día, y la app lo copiaba tal
   cual con «Repetir comida de ayer», «Aplicar plantilla» y «Añadir plato». Ahora, antes de copiar, se pide al servidor la
   ficha de cada producto de la Librería que va en la copia (`get_food_v1`, sin caché; 30 productos distintos como mucho, de
-  cuatro en cuatro). Si alguno está en `hold`, no se copia nada y se dice cuál; si no se puede comprobar (sin conexión, el
-  límite de consultas, un error), tampoco, y se pide repetirlo.
-- **Lo que lleva código de barras**: lo buscado en internet con el buscador de antes y lo de «Mis alimentos» que guarda su
+  cuatro en cuatro). Si alguno está en `hold`, no se copia nada y se dice cuál.
+- **Sin poder comprobarlo** (decisión 7, desde el 04-12-2026): sin conexión, con el límite de consultas o el cupo del día, o
+  sin respuesta de la Librería, se copia igual y se apunta para comprobarlo después (`S.foodLib.p`, con la cuenta: el día al
+  que se copió, los códigos y sus nombres). Se comprueba al volver la conexión, al volver a la app y al enseñarse Nutrición,
+  una vez por minuto como mucho. Si todo está bien, se olvida; si algo está bloqueado, Nutrición lo dice en ese día, con
+  «Quitar de este día» (quita de ese día lo anotado de la Librería con esos códigos, y se puede deshacer) y «Dejarlo».
+  Mientras no se ha comprobado, Nutrición también lo dice. Lo apuntado dura 30 días como mucho.
+- **Lo que lleva código de barras**: lo buscado en internet en Open Food Facts y lo de «Mis alimentos» que guarda su
   código se miran en la Librería antes de añadirlos (`lookup_food_v1`, sin caché). En `hold`, no se añaden (ni pasan a «Mis
-  alimentos»); si la Librería no los tiene, se añaden como siempre.
+  alimentos»); si la Librería no los tiene, se añaden como siempre. Si no se pueden mirar (sin conexión, por ejemplo), no se
+  añaden y se pide repetirlo: esto no lo cambió la decisión 7, que es de las copias.
+- **El buscador de Open Food Facts** (el de antes; decisión 8, del 04-12-2026): sigue en V5 como respaldo, para lo que no
+  está en la Librería («¿No está? Búscalo en internet, en Open Food Facts»). Pregunta a Open Food Facts desde el móvil, por eso
+  la política de privacidad tiene que decirlo; sus datos no pasan los filtros de la Librería, salvo el de su código.
 - **Lo que no se puede comprobar**: los habituales y lo creado a mano no llevan código. Sin sesión no hay Librería, y todo
   sigue como siempre.
 
@@ -210,9 +222,6 @@ todo, marcas de Lidl y de Aldi). Ampliar el lector propio cambia un módulo de l
 - **La ficha de un producto de la Librería** es propia, no la de los alimentos de la lista: necesita la referencia, la
   comprobación de la etiqueta y el «sin dato», que la de siempre no tiene.
 - **Los totales** cuentan como 0 lo que no tiene dato (como siempre, `core/calc`): Nutrición lo avisa; el Dashboard, todavía no.
-- **Sin conexión no se copia** lo que lleva productos de la Librería (la comida de ayer, una plantilla, un plato): no se puede
-  comprobar si siguen sin bloquear. Antes de llevarlo a la app hay que decidir si se copia igual y se comprueba al volver la
-  conexión.
 - **Las confirmaciones entre dos móviles**: unirlas código a código (en vez de quedarse con las del más reciente) pide tocar
   `cloud/merge`, que es de la app publicada.
 - **EAN-8 y UPC-E con la cámara del iPhone**: pide ampliar el lector propio (`extras/foods-online`), de la app publicada.
@@ -224,8 +233,10 @@ todo, marcas de Lidl y de Aldi). Ampliar el lector propio cambia un módulo de l
 - `tests/nutricion_v5.test.mjs` (sin navegador): las reglas del paso 9 y del anexo 9A en `catalog.js`, y el UPC-A de un
   UPC-E (seis casos de GS1 y lo que no lo es).
 - `tests/nutricion_v5.py` (con navegador, un Supabase y un Firebase de prueba): todo lo de arriba, en inglés, a 320 y 820 px,
-  y que la app publicada no lleva nada; lo bloqueado (la ficha, el formulario vacío, las tres copias, sin conexión y «Mis
-  alimentos» con su código), el UPC-E escrito y leído por una cámara de prueba, y las 300 confirmaciones. Las dos, en
+  y que la app publicada no lleva nada; lo bloqueado (la ficha, el formulario vacío, las tres copias y «Mis alimentos» con su
+  código); lo copiado sin poder comprobarlo (sin respuesta, sin conexión y con el cupo del día: se copia, se apunta y al volver
+  la conexión se comprueba; «Quitar de este día», con deshacer, y «Dejarlo»); el cupo del día en la Librería; el UPC-E escrito
+  y leído por una cámara de prueba, y las 300 confirmaciones. Las dos, en
   `tests/run.sh`.
 
 ## Cómo quitarla

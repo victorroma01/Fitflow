@@ -43,6 +43,15 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   escribiéndolos, y la cuenta atrás se elige con un toque.
 
 ### Interno
+- Versión de pruebas (04-12-2026, última hora), sin cambios en la app publicada: las decisiones 7, 8 y 9 del propietario en
+  Nutrición V5. 7: lo que se copia con productos de la Librería («Repetir comida de ayer», una plantilla, un plato) se copia
+  aunque no se pueda comprobar en ese momento (sin conexión, sin respuesta, con el cupo del día) y se comprueba después; si
+  algo resulta bloqueado, Nutrición lo dice en ese día, con «Quitar de este día» y «Dejarlo». 8: el buscador de Open Food
+  Facts sigue como respaldo, ahora con ese nombre en el enlace («¿No está? Búscalo en internet, en Open Food Facts»). 9: la
+  app y el panel de pruebas entienden el 429 del cupo del día de Supabase (detalle `daily`; 600 consultas por día de Madrid y
+  3.000 la cuenta de admin): la Librería deja de consultar hasta las 00:00 de Madrid y lo dice, y el panel lo cuenta aparte.
+  El cupo lo pone el SQL del punto 9 en Supabase, que se aplica después. El detalle, en
+  [src/js/nutrition/v5/README.md](src/js/nutrition/v5/README.md#lo-bloqueado-en-la-librería).
 - Versión de pruebas (04-12-2026, noche), sin cambios en la app publicada ni en Supabase: el panel avisa si la página que se ve
   es una copia vieja. El service worker de la app publicada también guarda la página de pruebas y la enseña antes de
   descargar la nueva, sin avisar: así, el 04-12-2026, Chrome hizo una prueba con el panel anterior. Ahora la página lleva su

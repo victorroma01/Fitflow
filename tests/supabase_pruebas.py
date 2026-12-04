@@ -130,12 +130,12 @@ class Supabase:
     'off' sin conexión, 'text' con una respuesta que no es JSON, 'role' como con un rol de Postgres que no existe, 'echo' con un
     error que repite el token y 'limit' como al pasar del límite de llamadas. Sin token, como el de verdad: 401 (la función pide
     una sesión de Firebase). Para la carga: `cut`, las llamadas con token (por su orden de llegada desde que se pone, la primera
-    es la 1) que se cortan como si el móvil se quedara sin red, y `crowd`, las que reciben el 429 de ir demasiadas a la vez
-    (PT429 con el detalle «concurrent»)."""
+    es la 1) que se cortan como si el móvil se quedara sin red, `crowd`, las que reciben el 429 de ir demasiadas a la vez
+    (PT429 con el detalle «concurrent»), y `daily`, las que reciben el del cupo del día (con el detalle «daily»)."""
 
     def __init__(self):
         self.calls, self.mode, self.quota = [], 'ok', None
-        self.cut, self.crowd, self.seen = set(), set(), 0
+        self.cut, self.crowd, self.daily, self.seen = set(), set(), set(), 0
 
     def __call__(self, route):
         r = route.request
@@ -146,12 +146,14 @@ class Supabase:
         body = json.loads(r.post_data or 'null')
         self.calls.append({'fn': fn, 'method': r.method, 'h': {k: h.get(k) for k in ('apikey', 'authorization', 'content-type', 'content-profile')}, 'body': body})
         send = lambda st, o: route.fulfill(status=st, headers={**CORS, 'Content-Type': 'application/json'}, body=json.dumps(o))
-        if (self.cut or self.crowd) and h.get('authorization'):
+        if (self.cut or self.crowd or self.daily) and h.get('authorization'):
             self.seen += 1
             if self.seen in self.cut:
                 return route.abort()
             if self.seen in self.crowd:
                 return send(429, {'code': 'PT429', 'details': 'concurrent', 'hint': None, 'message': 'Too many requests'})
+            if self.seen in self.daily:
+                return send(429, {'code': 'PT429', 'details': 'daily', 'hint': None, 'message': 'Too many requests'})
         if h.get('content-profile') != 'stratafit_api':
             return send(406, {'code': 'PGRST106', 'details': None, 'hint': None, 'message': 'The schema must be one of the following: stratafit_api'})
         if fn in ('search_foods_v2', 'browse_category_v1', 'get_food_v1') and h.get('authorization'):
@@ -559,7 +561,7 @@ def main(path):
         rep = ev("document.getElementById('supa-informe').textContent")
         check('el informe: la carga con su hora, la cuenta (una marca de 6 cifras, no el uid), las llamadas, p50 / p95 por función y lo recibido',
               '\nConcurrencia (de 2 a 5 cuentas a la vez)\n' in rep and re.search(r'\nCarga 1 · empezó a las \d\d:\d\d:\d\d \(pedida a las \d\d:\d\d:\d\d\) · cuenta de admin · cuenta [0-9a-f]{6} · ', rep)
-              and '\n  Llamadas: 96 · bien 96 · 429 del minuto 0 · 429 por ir a la vez 0 · otros errores HTTP 0 · sin respuesta 0 · respuestas que no son JSON 0 · a la vez como mucho (este móvil) ' in rep
+              and '\n  Llamadas: 96 · bien 96 · 429 del minuto 0 · 429 por ir a la vez 0 · 429 del día 0 · otros errores HTTP 0 · sin respuesta 0 · respuestas que no son JSON 0 · a la vez como mucho (este móvil) ' in rep
               and re.search(r'\n  · search_foods_v2: \d+ / \d+ ms \(32\) de 32 · recibido [\d,]+ KB\n', rep) and re.search(r'\n  · lookup_food_v1: \d+ / \d+ ms \(8\) de 8 · recibido', rep), rep[-900:])
         check('y con qué versión del panel se hizo (su huella), que el informe da por la última',
               re.search(r'\nCarga 1 · [^\n]* · panel ' + re.escape(pid) + r'\n', rep) and re.search(r'^[^\n]*\nInforme del [^\n]* · panel ' + re.escape(pid) + r' · la última · ', rep), rep[:300])
@@ -589,13 +591,29 @@ def main(path):
         rep = ev("document.getElementById('supa-informe').textContent")
         tail = rep[rep.index('\nCarga 2 · '):]
         check('el informe: lo que se quedó sin respuesta y cuándo, lo repetido, lo que avisó el navegador, las ráfagas y el 429 por ir a la vez, aparte del del minuto',
-              '\n  Llamadas: 94 · bien 84 · 429 del minuto 0 · 429 por ir a la vez 1 · otros errores HTTP 0 · sin respuesta 9 · respuestas que no son JSON 0 · sin hacer 2 · a la vez como mucho (este móvil) ' in tail
+              '\n  Llamadas: 94 · bien 84 · 429 del minuto 0 · 429 por ir a la vez 1 · 429 del día 0 · otros errores HTTP 0 · sin respuesta 9 · respuestas que no son JSON 0 · sin hacer 2 · a la vez como mucho (este móvil) ' in tail
               and re.search(r'\n  Sin respuesta: 9 seguidas, de las \d\d:\d\d:\d\d a las \d\d:\d\d:\d\d \(cortadas por la red, (al momento|tras esperar (de [\d,]+ a )?[\d,]+ s)\)\n', tail)
               and re.search(r'\n  Repetidas al acabar: 11 · bien 11 · \d+ / \d+ ms \(11\) · con ellas, bien 95 de 96\n', tail)
               and re.search(r'\n  El navegador avisó: sin conexión de las \d\d:\d\d:\d\d a las \d\d:\d\d:\d\d\n', tail)
               and re.search(r'\n  Ráfagas \(4 a la vez\): minuto 1, 3 de 3 contestadas en \d+ ms; minuto 2, 4 de 4 contestadas en \d+ ms\n', tail)
               and re.search(r'\n  · search_foods_v2: \d+ / \d+ ms \(28\) de 32 · 429 1 · errores 3 · recibido', tail), tail)
         check('y en la página, bajo la carga, lo mismo en pequeño', ev("(e=>!!e&&/Sin respuesta: 9 seguidas/.test(e.textContent)&&/Repetidas al acabar: 11 · bien 11/.test(e.textContent))(document.querySelector('#supa-cargas [data-carga=\"2\"]'))"))
+        # el cupo del día (desde el 04-12-2026): la llamada 5 recibe el 429 con el detalle «daily»; se cuenta aparte y no se repite
+        supa.seen, supa.daily = 0, {5}
+        ev("window.__supaLoadIn=1200;window.__supaLoadSlot=25")
+        ev("document.querySelector('[data-a=supaLoad]').click()")
+        check('una carga con un 429 del cupo del día: termina con 95 de 96 bien, sin repetirlo',
+              until(pg, "/^Carga 3: 95 de 96 bien/.test((document.getElementById('supa-sum3')||{}).textContent||'')", 30000), sum3())
+        supa.daily = set()
+        rep3 = ev("document.getElementById('supa-informe').textContent")
+        tail3 = rep3[rep3.index('\nCarga 3 · '):]
+        check('el informe cuenta aparte el 429 del cupo del día', '\n  Llamadas: 96 · bien 95 · 429 del minuto 0 · 429 por ir a la vez 0 · 429 del día 1 · otros errores HTTP 0 · ' in tail3
+              and 'Repetidas al acabar' not in tail3, tail3[:400])
+        supa.seen, supa.daily = 0, {1}
+        ev("document.querySelector('[data-a=supaRun]').click()")
+        ok = until(pg, "((document.getElementById('supa-informe')||{}).textContent||'').includes('el cupo del día de esta cuenta en Supabase: 600 llamadas, o 3.000 la de admin; vuelve a las 00:00 de Madrid')", 15000)
+        supa.daily = set()
+        check('y en una ronda, el 429 del cupo del día se explica aparte', ok)
         store = ev("JSON.stringify(Object.keys(sessionStorage).map(k=>[k,sessionStorage.getItem(k)]))")
         leaks = [x for x in SECRETS + [admin] if x in rep or x in store]
         check('y sin tokens, el uid, el usuario ni el correo (tampoco lo guardado de la carga)', not leaks and 'ffpruebas-supabase-carga' in store, str([x[:12] for x in leaks]))

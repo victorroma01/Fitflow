@@ -11,7 +11,9 @@
    · Errores, cada uno con su nombre (los textos, en library.js): 'session' (sin sesión, o la API no la acepta), 'forbidden'
      (403), 'schema' (404 o 406; y 402, con el que Supabase contesta a todo si restringe el proyecto por pasarse de su cuota),
      'params' (400: lo que la API no admite, como un cursor incompleto), 'limit' (429 del
-     servidor: se espera a lo que diga Retry-After o al minuto siguiente), 'busy' (el límite propio: LOCAL_MAX por minuto, las
+     servidor: se espera a lo que diga Retry-After o al minuto siguiente), 'daily' (429 con el detalle «daily»: el cupo del día de
+     la cuenta en el servidor, desde el 04-12-2026 600 consultas, o 3.000 la de admin, por día de Madrid; no se pide nada hasta
+     las 00:00 de Madrid, madridMidnight), 'busy' (el límite propio: LOCAL_MAX por minuto, las
      cuatro funciones juntas, porque el de Supabase, 60 por minuto y cuenta, también es de todas juntas), 'server' (5xx),
      'timeout', 'offline', 'net', 'bad' (una respuesta que no cuadra) y 'aborted' (cancelada, o de otra cuenta).
    · Un 401 de token caducado se reintenta una vez con uno nuevo; un permiso denegado (42501) no se reintenta. Un 429 por
@@ -29,7 +31,7 @@
    · Caché en memoria (nada en el móvil ni en el service worker, que no toca otros orígenes): listas (10 min) y fichas (24 h,
      solo para consultar: antes de anotar se vuelve a pedir), las menos usadas fuera primero, con un tope de ~5 MB. Las claves
      llevan la versión de la API y de los datos; al cambiar de cuenta se vacía, y sin conexión se enseña lo guardado, avisando.
-   Define: BASE, KEY, SCHEMA, LIBRARY_API, RPC, WAIT, LOCAL_MAX, CROWD_TRIES, CROWD_WAIT, CROWD_BLOCK, WARM_GAP, WARM_HOLD, WARM_BODY, SEARCH_TTL, LOOKUP_TTL, SEARCH_KEEP, LOOKUP_KEEP, CACHE_CHARS, sent, blockedUntil, owner, searches, lookups, chars, lastCall, warming, inflight, clearLibrary, apiWaitLeft, ownerNow, checkOwner, cacheDrop, prune, cacheGet, cachePut, libPause, errorOf, post, warmLibrary, shared, listed, searchFoods, browseCategory, record, getFood, lookupFood
+   Define: BASE, KEY, SCHEMA, LIBRARY_API, RPC, WAIT, LOCAL_MAX, CROWD_TRIES, CROWD_WAIT, CROWD_BLOCK, WARM_GAP, WARM_HOLD, WARM_BODY, SEARCH_TTL, LOOKUP_TTL, SEARCH_KEEP, LOOKUP_KEEP, CACHE_CHARS, sent, blockedUntil, blockedWhy, owner, searches, lookups, chars, lastCall, warming, inflight, clearLibrary, apiWaitLeft, madridMidnight, ownerNow, checkOwner, cacheDrop, prune, cacheGet, cachePut, libPause, errorOf, post, warmLibrary, shared, listed, searchFoods, browseCategory, record, getFood, lookupFood
 */
 import { idToken } from '../../cloud/auth.js';
 import { account, signedIn } from '../../cloud/session.js';
@@ -66,8 +68,9 @@ const LOOKUP_KEEP = 300;
 const CACHE_CHARS = 25e5;
 /** Cuándo salió cada petición del último minuto (el límite propio). @type {number[]} */
 let sent = [];
-/** Hasta cuándo no se pide nada tras un 429. */
+/** Hasta cuándo no se pide nada tras un 429, y por qué ('limit': el del minuto o el de ir a la vez; 'daily': el cupo del día). */
 let blockedUntil = 0;
+let blockedWhy = 'limit';
 /** De qué cuenta son las cachés (su uid). */
 let owner = '';
 /** @type {Map<string, { v: any, t: number, sz: number }>} */
@@ -90,12 +93,26 @@ const clearLibrary = () => {
   chars = 0;
   sent = [];
   blockedUntil = 0;
+  blockedWhy = 'limit';
 };
 /** Segundos que faltan para poder pedir algo (0 si ya se puede). */
 export const apiWaitLeft = () => {
   const now = Date.now();
   const local = sent.length >= LOCAL_MAX ? sent[sent.length - LOCAL_MAX] + 6e4 - now : 0;
   return Math.max(0, Math.ceil(Math.max(blockedUntil - now, local) / 1e3));
+};
+/** Cuándo empieza el día siguiente en Madrid (ms), que es cuando el servidor vuelve a contar el cupo del día. Los dos días
+    del año que cambia la hora puede errar en una hora: si se pide antes de tiempo, el servidor vuelve a decir «daily» y se
+    vuelve a esperar. Sin el huso de Madrid en el navegador, una hora. @param {number} [now] */
+const madridMidnight = (now = Date.now()) => {
+  try {
+    const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', hourCycle: 'h23', hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(new Date(now));
+    const v = (/** @type {string} */ t) => +((p.find(x => x.type == t) || { value: '0' }).value);
+    return now - now % 1e3 - ((v('hour') * 60 + v('minute')) * 60 + v('second')) * 1e3 + 864e5;
+  }
+  catch (e) {
+    return now + 36e5;
+  }
 };
 const ownerNow = () => account && account.uid || '';
 /* si la cuenta ya no es la de las cachés, se vacían */
@@ -196,7 +213,7 @@ const post = async (fn, body, signal) => {
   for (;;) {
     const now = Date.now();
     if (now < blockedUntil)
-      throw 'limit';
+      throw blockedWhy;
     sent = sent.filter(t => now - t < 6e4);
     if (sent.length >= LOCAL_MAX)
       throw 'busy';
@@ -248,11 +265,19 @@ const post = async (fn, body, signal) => {
           continue;
         }
         blockedUntil = Date.now() + CROWD_BLOCK;
+        blockedWhy = 'limit';
         throw 'limit';
+      }
+      /* el cupo del día de la cuenta (detalle «daily»): nada hasta que empiece otro día en Madrid */
+      if (j && typeof j == 'object' && j.details == 'daily') {
+        blockedUntil = madridMidnight() + 2e3;
+        blockedWhy = 'daily';
+        throw 'daily';
       }
       const ra = parseInt(res.headers.get('Retry-After') || '', 10);
       const next = Math.ceil((Date.now() + 1) / 6e4) * 6e4 + 2e3;
       blockedUntil = ra > 0 && ra < 3600 ? Date.now() + ra * 1e3 : next;
+      blockedWhy = 'limit';
       throw 'limit';
     }
     /* un token caducado: uno nuevo y otra vez, una sola. Un permiso denegado (42501) no es eso: no se reintenta */

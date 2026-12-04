@@ -891,3 +891,17 @@ body.n5-fab-on #app {
   position:absolute;
   inset:-4px;
 }
+/* lo copiado sin comprobar que resulta bloqueado en la Librería (nutrition/v5/reuse: pendingView), bajo el resumen del día */
+.n5-pend {
+  margin:-4px 2px 12px;
+}
+.n5-pend p {
+  margin:0 0 8px;
+}
+.n5-pend-acts {
+  display:flex;
+  gap:8px;
+}
+.n5-pend-acts button {
+  flex:1;
+}

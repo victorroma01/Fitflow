@@ -133,7 +133,8 @@ CAMERA = """(async()=>{let t=0,st=null,v=null;try{
 
 class Library:
     """La Librería de prueba: search_foods_v2, browse_category_v1, get_food_v1 y lookup_food_v1 como la API v2 (también sin token:
-    401). mode: 'ok', 'off' (sin conexión), 'limit' (429 con Retry-After), 'server' (500) o 'quota' (402: el proyecto restringido
+    401). mode: 'ok', 'off' (sin conexión), 'limit' (429 con Retry-After), 'daily' (429 con el detalle «daily»: el cupo del día de
+    la cuenta, desde el 04-12-2026), 'server' (500) o 'quota' (402: el proyecto restringido
     por su cuota); fail_next: la página siguiente de una
     categoría falla una vez (500); crowd: cuántas de las próximas llamadas reciben el 429 de ir demasiadas a la vez (PT429 con
     el detalle «concurrent»: el servidor deja 6 en curso por cuenta desde el 03-12-2026). El despertar de la Librería (la
@@ -183,6 +184,8 @@ class Library:
             return send(429, {'code': 'PT429', 'details': 'concurrent', 'hint': None, 'message': 'Too many requests'})
         if self.mode == 'limit':
             return send(429, {'code': 'PT429', 'message': 'Too many requests'}, {'Retry-After': '7', 'Access-Control-Expose-Headers': 'Retry-After'})
+        if self.mode == 'daily':
+            return send(429, {'code': 'PT429', 'details': 'daily', 'hint': None, 'message': 'Too many requests'})
         if self.mode == 'server':
             return send(500, {'message': 'boom'})
         if self.mode == 'quota':
@@ -812,16 +815,55 @@ def main(path, prod):
         ev("document.querySelector('[data-a=copyYesterday]').click()")
         until(pg, "document.getElementById('tt').textContent.startsWith('No se ha copiado')", 5000)
         check('«Repetir comida de ayer» con un producto en hold: no se copia y lo dice', toast() == blocked and len(ev("S.meals[%s]['0']" % json.dumps(today))) == n0, toast())
-        lib.mode = 'off'
         ev("S.meals[%s]['0']=[%s]" % (json.dumps(yday), json.dumps(atun)))
-        ev("document.querySelector('[data-a=copyYesterday]').click()")
-        until(pg, "document.getElementById('tt').textContent.startsWith('No se ha podido')", 5000)
-        check('sin poder comprobarlo (sin conexión): tampoco se copia, y se pide repetirlo', toast() == 'No se ha podido comprobar en la Librería lo que vas a copiar. Inténtalo de nuevo con conexión.'
-              and len(ev("S.meals[%s]['0']" % json.dumps(today))) == n0, toast())
-        lib.mode = 'ok'
         ev("document.querySelector('[data-a=copyYesterday]').click()")
         until(pg, "!document.querySelector('#sh .n5-sheet')", 5000)
         check('con todo en pass: se copia como siempre (y la hoja se cierra)', len(ev("S.meals[%s]['0']" % json.dumps(today))) == n0 + 1 and toast() == 'Comida de ayer añadida', toast())
+        # sin poder comprobarlo (decisión 7, 04-12-2026): se copia igual, se apunta y se comprueba después
+        pend = lambda: ev("(S.foodLib&&S.foodLib.p||[]).map(e=>({d:e.d,c:e.c,f:e.f||null}))")
+        has_hold = lambda: ev("Object.values(S.meals[%s]||{}).flat().some(x=>x&&x.c==%s)" % (json.dumps(today), json.dumps(HOLD)))
+        reopen = lambda: ev("A.n5FabAdd();document.getElementById('n5meal').value='0';document.getElementById('n5meal').dispatchEvent(new Event('change',{bubbles:true}))")
+        reopen()
+        lib.mode = 'off'
+        g0 = len(lib.of('get_food_v1'))
+        ev("document.querySelector('[data-a=copyYesterday]').click()")
+        until(pg, "document.getElementById('tt').textContent.startsWith('Copiado sin comprobar')", 5000)
+        check('si la Librería no contesta: se copia igual, lo dice y lo apunta para comprobarlo después (con la cuenta: S.foodLib.p)',
+              toast() == 'Copiado sin comprobar: la Librería no ha contestado. Se comprobará más tarde.' and len(ev("S.meals[%s]['0']" % json.dumps(today))) == n0 + 2
+              and pend() == [{'d': today, 'c': [TUNA], 'f': None}], toast() + ' ' + str(pend()))
+        check('y Nutrición lo dice en ese día', until(pg, "!!document.getElementById('n5pend')", 3000)
+              and ev("document.getElementById('n5pend').textContent.trim()") == 'Lo copiado sin comprobar se comprobará en la Librería en cuanto se pueda.')
+        lib.mode = 'ok'
+        ev("window.dispatchEvent(new Event('online'))")
+        check('al volver la conexión se comprueba (get_food_v1): todo bien, se olvida y el aviso se va',
+              until(pg, "!(S.foodLib&&S.foodLib.p)&&!document.getElementById('n5pend')", 6000) and {'p_code': TUNA} in [c['body'] for c in lib.of('get_food_v1')[g0:]], str(pend()))
+        # sin conexión de verdad: no se pregunta a la Librería; al volver, el pienso resulta bloqueado
+        ev("S.meals[%s]['0']=[%s]" % (json.dumps(yday), json.dumps(pienso)))
+        reopen()
+        g0 = len(lib.of('get_food_v1'))
+        pg.context.set_offline(True)
+        ev("document.querySelector('[data-a=copyYesterday]').click()")
+        until(pg, "document.getElementById('tt').textContent.startsWith('Copiado sin conexión')", 5000)
+        check('sin conexión: se copia sin preguntar a la Librería y lo dice', toast() == 'Copiado sin conexión: se comprobará en la Librería cuando vuelva.'
+              and has_hold() and len(lib.of('get_food_v1')) == g0 and pend() == [{'d': today, 'c': [HOLD], 'f': None}], toast())
+        pg.context.set_offline(False)
+        ok = until(pg, "!!document.getElementById('n5pendwarn')", 8000)
+        w = ev("(e=>e?e.innerText.replace(/\\s+/g,' ').trim():'')(document.getElementById('n5pendwarn'))")
+        check('al volver la conexión: está bloqueado, lo dice y Nutrición lo avisa en ese día con «Quitar de este día» y «Dejarlo»',
+              ok and w == 'Pienso de prueba: lo copiaste sin comprobar y en la Librería está bloqueado (sus datos tienen problemas o no es un alimento). Quitar de este día Dejarlo'
+              and toast() == 'Lo que copiaste sin comprobar lleva algo bloqueado en la Librería: míralo en Nutrición.' and pend() == [{'d': today, 'c': [HOLD], 'f': [HOLD]}], w + ' | ' + toast())
+        ev("document.querySelector('#n5pendwarn [data-a=n5PendRemove]').click()")
+        pg.wait_for_timeout(200)
+        check('«Quitar de este día»: lo quita de ese día y el aviso se va', not has_hold() and toast().startswith('Quitado: Pienso de prueba') and pend() == []
+              and not ev("!!document.getElementById('n5pendwarn')"), toast())
+        ev("document.querySelector('#tt .toast-undo').click()")
+        pg.wait_for_timeout(200)
+        check('y se puede deshacer', has_hold())
+        ev("S.foodLib.p=[{at:Date.now(),d:%s,c:[%s],n:{%s:'Pienso de prueba'},f:[%s]}];R()" % (json.dumps(today), json.dumps(HOLD), json.dumps(HOLD), json.dumps(HOLD)))
+        until(pg, "!!document.getElementById('n5pendwarn')", 3000)
+        ev("document.querySelector('#n5pendwarn [data-a=n5PendKeep]').click()")
+        pg.wait_for_timeout(200)
+        check('«Dejarlo»: el aviso se va y lo anotado se queda', not ev("!!document.getElementById('n5pendwarn')") and has_hold() and pend() == [])
         ev("delete S.meals[%s]" % json.dumps(yday))
         # «Aplicar plantilla» con el pienso: no se aplica; sin él, sí
         saved = ev("JSON.stringify(S.meals[%s])" % json.dumps(today))
@@ -971,6 +1013,41 @@ def main(path, prod):
         lib.drop()
         pg.wait_for_timeout(400)
         check('y que el despertar falle no se dice: la búsqueda sigue a la vista, sin errores', 'coincidencias' in res() and 'No se ha podido' not in res() and not errs, res()[:160] + str(errs[:3]))
+        pg.context.close()
+
+        print('El cupo del día (el 429 con el detalle «daily», desde el 04-12-2026)')
+        lib = Library()
+        pg = page(b, path, lib, errs)
+        ev = pg.evaluate
+        ev("S.tab=1;R()")
+        pg.wait_for_timeout(300)
+        ev("A.n5FabAdd()")
+        ev("document.querySelector('[data-a=n5Tab][data-v=lib]').click()")
+        pg.wait_for_timeout(300)
+        lib.mode = 'daily'
+        typ('salmon')
+        searched(pg)
+        t = res()
+        n = len(lib.calls)
+        check('el cupo del día: lo dice, sin «Reintentar»', 'Has llegado al límite de consultas de hoy de la Librería. Mañana vuelve a funcionar' in t and 'Reintentar' not in t, t)
+        typ('merluza')
+        searched(pg)
+        check('y no se vuelve a llamar hasta las 00:00 de Madrid', len(lib.calls) == n and 'límite de consultas de hoy' in res(), str(len(lib.calls) - n))
+        ev("A.closeSheet()")
+        atun = {'n': 'Atún claro en aceite de oliva (Calvo)', 'g': 80, 'b': [200, 0, 25, 11, 0, 1], 'src': 'off', 'c': TUNA, 'q': 'pass', 'rv': '7f75c003', 'fp': 'x', 'at': 1}
+        today = ev("(d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10))(new Date())")
+        ev("S.savedDishes.push({n:'Plato de atún',it:[%s]})" % json.dumps(atun))
+        ev("A.n5FabAdd()")
+        ev("document.querySelector('[data-a=n5Tab][data-v=dishes]').click()")
+        pg.wait_for_timeout(200)
+        ev("[...document.querySelectorAll('.n5-plate')].find(p=>p.innerText.includes('Plato de atún')).querySelector('[data-a=n5DishAdd]').click()")
+        until(pg, "document.getElementById('tt').textContent.startsWith('Copiado sin comprobar')", 5000)
+        t = ev("document.getElementById('tt').textContent")
+        check('un plato con el cupo del día gastado: se añade igual, lo dice y se comprobará mañana',
+              t == 'Copiado sin comprobar: has llegado al límite de consultas de hoy de la Librería. Se comprobará mañana.'
+              and ev("Object.values(S.meals[%s]||{}).flat().some(x=>x&&x.c==%s)" % (json.dumps(today), json.dumps(TUNA)))
+              and ev("(S.foodLib.p||[]).length") == 1 and len(lib.calls) == n, t)
+        check('sin errores', not errs, str(errs[:3]))
         pg.context.close()
 
         print('En inglés, a 320 y a 360 px, y a 820 px')

@@ -3,7 +3,8 @@
    comida de destino, lo buscado, la ficha abierta…), a qué comida va lo que se añade y lo que se guarda de la Librería en la
    cuenta: S.foodLib = { c: { <código físico>: { u, ok, rv, fp, at } } (la referencia y la comprobación de la etiqueta de cada
    código físico, el de la fila o el leído, con la huella de los datos que se confirmaron: catalog.confirmation), h: [{ c, n,
-   u, g, at, v }] (los elegidos hace poco; v: 'g' si se eligió de una lista, 's' si se escaneó o escribió) }. Va con el resto de
+   u, g, at, v }] (los elegidos hace poco; v: 'g' si se eligió de una lista, 's' si se escaneó o escribió), p: [{ at, d, c, n,
+   f }] (lo copiado sin poder comprobarlo en la Librería, para comprobarlo después: reuse.js) }. Va con el resto de
    los datos privados de la cuenta (la parte core de S, en el móvil y en Firestore: users/{uid}/data/core, que solo lee y
    escribe su cuenta), nunca en Supabase. No guarda nada del catálogo ni de las búsquedas.
    Define: st, ui, bodyScroll, isOpen, LAST_ADD_MS, lastAdd, noteAdd, mealCount, mealLabel, mealOptions, mealWithCount, dayMeal, defaultMeal, setMeal, libData, HISTORY_KEEP, CONFIRM_KEEP, confirmationOf, rememberPick, fmtNum, fmtVal, nutriScale, PATHS, ico

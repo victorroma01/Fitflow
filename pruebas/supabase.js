@@ -126,7 +126,9 @@ const errText = (j, tok) => {
 };
 /** Lo que quiere decir un 429 de Supabase: el límite del minuto o, si su detalle es «concurrent» (desde el 03-12-2026),
     demasiadas llamadas de la cuenta en curso a la vez. @param {any} j @param {boolean} wait */
-const why429 = (j, wait) => j && typeof j == 'object' && j.details == 'concurrent' ? ' (demasiadas llamadas de esta cuenta a la vez: Supabase deja 6 en curso)' : ' (el límite de Supabase: 60 llamadas por minuto y cuenta' + (wait ? '; espera al minuto siguiente' : '') + ')';
+const why429 = (j, wait) => j && typeof j == 'object' && j.details == 'concurrent' ? ' (demasiadas llamadas de esta cuenta a la vez: Supabase deja 6 en curso)'
+  : j && typeof j == 'object' && j.details == 'daily' ? ' (el cupo del día de esta cuenta en Supabase: 600 llamadas, o 3.000 la de admin; vuelve a las 00:00 de Madrid)'
+  : ' (el límite de Supabase: 60 llamadas por minuto y cuenta' + (wait ? '; espera al minuto siguiente' : '') + ')';
 /** ¿Ha dado lo que tenía que dar? true, false o null (no se puede decir: un error distinto al esperado, o el límite de llamadas).
     @param {any} t @param {any} r */
 const verdict = (t, r) => {
@@ -1008,7 +1010,7 @@ const loadArgs = (x, cur) => x.f == 's' ? { p_query: x.q, p_lang: 'es', p_limit:
 /** Las pruebas de carga hechas: n, plan (la hora pedida), at (cuándo empezó de verdad), acct, tag (la marca de la cuenta), dev
     (sistema y navegador) y calls: [{ f, k (su número), t (cuándo salió desde el inicio), late (cuánto tarde respecto a su
     hora), ms, http, b (bytes recibidos), st (estado de la ficha), e ('' bien; 'limit' 429 del minuto; 'crowd' 429 por ir
-    demasiadas a la vez; 'http' otro error; 'timeout' 20 s sin contestar; 'net' la red la cortó o no la dejó salir; 'json';
+    demasiadas a la vez; 'daily' 429 del cupo del día, desde el 04-12-2026; 'http' otro error; 'timeout' 20 s sin contestar; 'net' la red la cortó o no la dejó salir; 'json';
     'skip' sin cursor) y, si se repitió al acabar, r: { t, ms, http, b, st, e } }]; ev: lo que avisó el navegador ([{ k:
     'off' sin conexión, 'on' con ella otra vez, 'hid' la página oculta, 'vis' delante otra vez; t }]) y more (las que
     quedaron sin repetir). Nada del token ni de la cuenta. */
@@ -1089,7 +1091,7 @@ const loadCall = async (f, args, tok, k, t0, due) => {
     catch (e) {
       j = undefined;
     }
-    c.e = res.status == 429 ? j && typeof j == 'object' && j.details == 'concurrent' ? 'crowd' : 'limit' : !res.ok ? 'http' : j === undefined ? 'json' : '';
+    c.e = res.status == 429 ? j && typeof j == 'object' && j.details == 'concurrent' ? 'crowd' : j && typeof j == 'object' && j.details == 'daily' ? 'daily' : 'limit' : !res.ok ? 'http' : j === undefined ? 'json' : '';
     if (!c.e && j && !Array.isArray(j) && typeof j == 'object')
       c.st = clean(j.status, tok).slice(0, 12);
   }
@@ -1288,7 +1290,7 @@ const loadSum = r => {
     e.b += c.b || 0;
     if (!c.e)
       e.ms.push(c.ms);
-    else if (c.e == 'limit' || c.e == 'crowd')
+    else if (c.e == 'limit' || c.e == 'crowd' || c.e == 'daily')
       e.lim++;
     else
       e.bad++;
@@ -1300,7 +1302,7 @@ const loadSum = r => {
   /* las repetidas al acabar: cuántas, cuántas fueron bien y lo que tardaron esas */
   const again = r.calls.filter((/** @type {any} */ c) => c.r);
   const back = again.filter((/** @type {any} */ c) => !c.r.e);
-  return { by, n: all.length, ok: count(['']), lim: count(['limit']), crowd: count(['crowd']), http: count(['http']), none: count(['timeout', 'net']), json: count(['json']), skip: r.calls.length - all.length, b: all.reduce((/** @type {number} */ s, /** @type {any} */ c) => s + (c.b || 0), 0), late95: lates.length ? pct(lates, 0.95) : 0, ms: all.filter((/** @type {any} */ c) => !c.e).map((/** @type {any} */ c) => c.ms), again: again.length, back: back.length, ms2: back.map((/** @type {any} */ c) => c.r.ms) };
+  return { by, n: all.length, ok: count(['']), lim: count(['limit']), crowd: count(['crowd']), day: count(['daily']), http: count(['http']), none: count(['timeout', 'net']), json: count(['json']), skip: r.calls.length - all.length, b: all.reduce((/** @type {number} */ s, /** @type {any} */ c) => s + (c.b || 0), 0), late95: lates.length ? pct(lates, 0.95) : 0, ms: all.filter((/** @type {any} */ c) => !c.e).map((/** @type {any} */ c) => c.ms), again: again.length, back: back.length, ms2: back.map((/** @type {any} */ c) => c.r.ms) };
 };
 /** Los cortes de una carga: cada tramo de llamadas seguidas (por su número; las que no se hicieron no lo parten) que se quedó
     sin respuesta. n, cuántas; net, a cuántas las cortó la red (a las demás les pasaron 20 s sin contestar); a y z, cuándo
@@ -1392,7 +1394,7 @@ const report3 = () => {
   for (const r of loads) {
     const s = loadSum(r);
     out.push(loadText(r));
-    out.push('  Llamadas: ' + s.n + ' · bien ' + s.ok + ' · 429 del minuto ' + s.lim + ' · 429 por ir a la vez ' + s.crowd + ' · otros errores HTTP ' + s.http + ' · sin respuesta ' + s.none + ' · respuestas que no son JSON ' + s.json + (s.skip ? ' · sin hacer ' + s.skip : '') + ' · a la vez como mucho (este móvil) ' + (r.peak || 0) + ' · salida con retraso (p95) ' + s.late95 + ' ms');
+    out.push('  Llamadas: ' + s.n + ' · bien ' + s.ok + ' · 429 del minuto ' + s.lim + ' · 429 por ir a la vez ' + s.crowd + ' · 429 del día ' + s.day + ' · otros errores HTTP ' + s.http + ' · sin respuesta ' + s.none + ' · respuestas que no son JSON ' + s.json + (s.skip ? ' · sin hacer ' + s.skip : '') + ' · a la vez como mucho (este móvil) ' + (r.peak || 0) + ' · salida con retraso (p95) ' + s.late95 + ' ms');
     for (const l of loadNotes(r, s))
       out.push('  ' + l);
     out.push('  Todas: ' + p5095(s.ms) + ' · recibido ' + kb(s.b));
