@@ -43,6 +43,15 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   escribiéndolos, y la cuenta atrás se elige con un toque.
 
 ### Interno
+- Versión de pruebas (04-12-2026), sin cambios en la app publicada: la prueba de concurrencia del diagnóstico dice qué
+  llamadas se quedaron sin respuesta y cuándo (cada tramo, con su hora, si lo cortó la red o pasaron 20 s sin contestar, y lo
+  que avisó el navegador), las repite al acabar y las cuenta aparte; de cada ráfaga de cuatro, lo que pasó hasta su última
+  respuesta; y separa los 429 del límite del minuto de los de ir demasiadas a la vez. Sale de la prueba del 03-12-2026 con
+  tres dispositivos: 32 de 288 llamadas no llegaron a Supabase porque la red de cada uno se cortó de 10 a 15 s. En Nutrición
+  V5, un 429 por tener demasiadas consultas en curso a la vez (el servidor deja 6 por cuenta desde el 03-12-2026) ya no deja
+  la Librería parada hasta el minuto siguiente: la consulta se repite sola. El detalle, en
+  [pruebas/README.md](pruebas/README.md) y en
+  [docs/tecnica/pruebas.md](docs/tecnica/pruebas.md#concurrencia-de-la-librería-de-2-a-5-cuentas).
 - Versión de pruebas (02-12-2026), sin cambios en la app publicada: lo bloqueado en la Librería no vuelve a anotarse por otro
   camino (antes de repetir la comida de ayer, aplicar una plantilla o añadir un plato se comprueba en el servidor lo que viene
   de la Librería, y también lo que lleva código de barras del buscador de antes y de «Mis alimentos»); el escáner busca un

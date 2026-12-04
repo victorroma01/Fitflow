@@ -104,13 +104,28 @@ consultada el 29-11-2026).
   uno que no está). Cada llamada sale a su hora, una cada 1,25 s, aunque la anterior no haya contestado; a los 37,5 s de
   cada minuto salen cuatro juntas.
   - De cada llamada se guarda la función, cuándo salió y con cuánto retraso, lo que tardó, el estado HTTP, los bytes
-    recibidos (sin comprimir) y cómo acabó: bien, 429, otro error HTTP, sin respuesta o una respuesta que no es JSON.
+    recibidos (sin comprimir) y cómo acabó: bien, 429 del límite del minuto, 429 por ir demasiadas a la vez (desde el
+    03-12-2026 el servidor deja 6 llamadas en curso por cuenta y a la séptima contesta con el detalle `concurrent`), otro
+    error HTTP, sin respuesta (la red la cortó o no la dejó salir, o pasaron 20 s sin contestar) o una respuesta que no es
+    JSON.
   - El informe da, de cada carga, el p50 y el p95 de todas las llamadas y de cada función, los errores, lo recibido en KB,
     cuántas llamadas hubo a la vez como mucho en ese móvil y el retraso de salida (p95). Lleva una marca anónima de la
     cuenta (6 cifras del SHA-256 de su uid, que no lo descubren): si dos cargas llevan la misma, eran la misma cuenta y
     compartían el límite.
-  - La pantalla se mantiene encendida si el navegador lo permite (`wakeLock`), y la página tiene que quedarse delante. Las
-    cargas se guardan en `sessionStorage` (`ffpruebas-supabase-carga`, 10 como mucho), sin el token ni datos de la cuenta.
+  - **Los cortes de red** (desde el 04-12-2026). En la prueba del 03-12-2026, 32 de 288 llamadas no llegaron a Supabase: la
+    red de cada móvil se cortó de 10 a 15 s (en dos, al cambiar de red), y el servidor contestó bien las 254 que le
+    llegaron. Desde entonces el informe dice qué se quedó sin respuesta y cuándo: cada tramo de llamadas seguidas, con su
+    hora, si las cortó la red o pasaron 20 s sin contestar y lo que esperaron; y lo que avisó el navegador mientras tanto
+    (sin conexión, la página oculta). Esas llamadas, y las páginas 2 que por eso no se pudieron pedir, **se repiten una
+    vez al acabar** (40 como mucho), cuando ya cuentan en un minuto nuevo del límite, una cada 1,25 s y las de una ráfaga
+    juntas; van aparte, con su p50 y su p95, y no entran en los de la carga.
+  - **Las ráfagas**: de las cuatro que salen juntas en cada minuto, cuántas contestó el servidor y lo que pasó desde que
+    salió la primera hasta que llegó la última respuesta. Si el servidor las atendiera en fila (como hasta el 03-12-2026,
+    por el bloqueo del contador del límite), eso sería la suma de lo que tarda cada una; a la vez, lo que tarda la más
+    lenta.
+  - La pantalla se mantiene encendida si el navegador lo permite (`wakeLock`; si la página deja de estar delante y vuelve,
+    se pide otra vez), y la página tiene que quedarse delante. Las cargas se guardan en `sessionStorage`
+    (`ffpruebas-supabase-carga`, 10 como mucho), sin el token ni datos de la cuenta.
 
 Lo prueba `tests/supabase_pruebas.py` (en la batería: `tests/run.sh`), con un Supabase y una renovación del token de prueba
 que contestan como los de verdad, y también que la app publicada no lleva nada de esto.
@@ -143,12 +158,17 @@ En la misma pestaña (las tandas se guardan en ella), con cada una de las dos cu
 1. Reunir de 2 a 5 móviles o navegadores, cada uno con una **cuenta distinta**, la sesión iniciada en
    <https://victorroma01.github.io/Fitflow/pruebas/> y «Pruebas · Supabase» abierto. Mejor si no están todos en la misma
    wifi (alguno, con los datos del móvil).
-2. Acordar una hora de inicio a 2 o 3 minutos vista (la página propone una) y escribirla **igual en todos**. En cada uno,
-   «Esperar y empezar»: la cuenta atrás va con el reloj de ese móvil.
-3. Dejar la pantalla encendida y la página delante los dos minutos, sin usar la Librería con esas cuentas mientras tanto
-   (gastaría llamadas del mismo minuto).
-4. Al terminar, «Copiar el informe» en cada uno y mandarlos todos, con la hora de inicio.
-5. Lo del servidor (el tiempo de la base de datos, las peticiones y los errores de sus registros, las conexiones) se mira en
+2. **Cada móvil, en una sola red**, desde un minuto antes: el que va con wifi, con los datos móviles apagados; el que va
+   con datos, con la wifi apagada. Un móvil que cambia de red a mitad (al despertar pasa de datos a wifi, o va y viene
+   con poca cobertura de wifi) pierde de 10 a 15 s de llamadas, que no llegan a Supabase.
+3. Acordar una hora de inicio a 2 o 3 minutos vista (la página propone una) y escribirla **igual en todos**. En cada uno,
+   «Esperar y empezar»: la cuenta atrás va con el reloj de ese móvil. Si en alguno no da tiempo, se cancela en todos y se
+   pone otra hora: las ráfagas solo coinciden si todos empiezan en el mismo minuto.
+4. Dejar la pantalla encendida y la página delante hasta que termine, sin usar la Librería con esas cuentas mientras tanto
+   (gastaría llamadas del mismo minuto). Son los dos minutos y, si alguna llamada se quedó sin respuesta, unos segundos
+   más mientras se repiten.
+5. Al terminar, «Copiar el informe» en cada uno y mandarlos todos, con la hora de inicio.
+6. Lo del servidor (el tiempo de la base de datos, las peticiones y los errores de sus registros, las conexiones) se mira en
    Supabase con esa hora: [docs/tecnica/pruebas.md](../docs/tecnica/pruebas.md#concurrencia-de-la-librería-de-2-a-5-cuentas).
    En el plan Free los registros duran un día: hay que mirarlos antes de 24 horas.
 

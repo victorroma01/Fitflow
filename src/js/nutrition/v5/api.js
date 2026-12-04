@@ -14,12 +14,15 @@
      servidor: se espera a lo que diga Retry-After o al minuto siguiente), 'busy' (el límite propio: LOCAL_MAX por minuto, las
      cuatro funciones juntas, porque el de Supabase, 60 por minuto y cuenta, también es de todas juntas), 'server' (5xx),
      'timeout', 'offline', 'net', 'bad' (una respuesta que no cuadra) y 'aborted' (cancelada, o de otra cuenta).
-   · Un 401 de token caducado se reintenta una vez con uno nuevo; un permiso denegado (42501) no se reintenta. Nada se reintenta
-     en bucle ni se precarga, y no se pide la ficha de cada fila: las kcal y el Nutri-Score llegan en las listas.
+   · Un 401 de token caducado se reintenta una vez con uno nuevo; un permiso denegado (42501) no se reintenta. Un 429 por
+     tener demasiadas consultas en curso a la vez (desde el 03-12-2026 el servidor deja 6 por cuenta y a la séptima contesta
+     con el detalle «concurrent») no es el límite del minuto: se espera un momento y se repite sola, CROWD_TRIES veces como
+     mucho; si sigue igual, 'limit' con una espera corta (CROWD_BLOCK). Nada más se reintenta, nada en bucle y nada se
+     precarga, y no se pide la ficha de cada fila: las kcal y el Nutri-Score llegan en las listas.
    · Caché en memoria (nada en el móvil ni en el service worker, que no toca otros orígenes): listas (10 min) y fichas (24 h,
      solo para consultar: antes de anotar se vuelve a pedir), las menos usadas fuera primero, con un tope de ~5 MB. Las claves
      llevan la versión de la API y de los datos; al cambiar de cuenta se vacía, y sin conexión se enseña lo guardado, avisando.
-   Define: BASE, KEY, SCHEMA, LIBRARY_API, RPC, WAIT, LOCAL_MAX, SEARCH_TTL, LOOKUP_TTL, SEARCH_KEEP, LOOKUP_KEEP, CACHE_CHARS, sent, blockedUntil, owner, searches, lookups, chars, inflight, clearLibrary, apiWaitLeft, ownerNow, checkOwner, cacheDrop, prune, cacheGet, cachePut, errorOf, post, shared, listed, searchFoods, browseCategory, record, getFood, lookupFood
+   Define: BASE, KEY, SCHEMA, LIBRARY_API, RPC, WAIT, LOCAL_MAX, CROWD_TRIES, CROWD_WAIT, CROWD_BLOCK, SEARCH_TTL, LOOKUP_TTL, SEARCH_KEEP, LOOKUP_KEEP, CACHE_CHARS, sent, blockedUntil, owner, searches, lookups, chars, inflight, clearLibrary, apiWaitLeft, ownerNow, checkOwner, cacheDrop, prune, cacheGet, cachePut, crowdPause, errorOf, post, shared, listed, searchFoods, browseCategory, record, getFood, lookupFood
 */
 import { idToken } from '../../cloud/auth.js';
 import { account, signedIn } from '../../cloud/session.js';
@@ -37,6 +40,11 @@ const WAIT = 15e3;
 /** Peticiones por minuto que se permite la app (el servidor deja 60 por cuenta, las cuatro funciones juntas): todo junto, en esta
     pestaña. */
 const LOCAL_MAX = 45;
+/** Un 429 por demasiadas consultas a la vez (detalle «concurrent»): cuántas veces se repite sola, lo que espera antes de la
+    primera (antes de la segunda, el doble) y, si sigue igual, lo que se espera antes de dejar pedir otra (ms). */
+const CROWD_TRIES = 2;
+const CROWD_WAIT = 400;
+const CROWD_BLOCK = 2e3;
 const SEARCH_TTL = 6e5;
 const LOOKUP_TTL = 864e5;
 const SEARCH_KEEP = 150;
@@ -125,6 +133,18 @@ const cachePut = (map, key, v, max) => {
   while (chars > CACHE_CHARS && searches.size + lookups.size > 1)
     cacheDrop(searches.size >= lookups.size ? searches : lookups);
 };
+/** Una espera que acaba antes si la petición se cancela. @param {number} ms @param {AbortSignal} [signal] */
+const crowdPause = (ms, signal) => new Promise(res => {
+  const end = () => {
+    clearTimeout(tm);
+    if (signal)
+      signal.removeEventListener('abort', end);
+    res(undefined);
+  };
+  const tm = setTimeout(end, ms);
+  if (signal)
+    signal.addEventListener('abort', end, { once: true });
+});
 /** El nombre del error de una respuesta que no es 2xx. @param {number} st @param {any} j */
 const errorOf = (st, j) => st == 401 ? 'session' : st == 403 ? 'forbidden' : st == 402 || st == 404 || st == 406 ? 'schema' : st == 400 || st == 422 ? 'params' : st == 429 ? 'limit' : st >= 500 ? 'server' : 'net';
 /** Una llamada a la API: el JSON de la respuesta o el nombre de su error.
@@ -147,7 +167,10 @@ const post = async (fn, body, signal) => {
   catch (e) {
     throw isOffline() ? 'offline' : 'session';
   }
-  for (let round = 0;; round++) {
+  /* lo que se repite: con un token caducado, una vez (renewed); con el 429 por ir demasiadas a la vez, CROWD_TRIES (crowd) */
+  let renewed = false;
+  let crowd = 0;
+  for (;;) {
     const now = Date.now();
     if (now < blockedUntil)
       throw 'limit';
@@ -192,6 +215,17 @@ const post = async (fn, body, signal) => {
       return j;
     }
     if (res.status == 429) {
+      /* demasiadas en curso a la vez: no es el límite del minuto. Un momento y otra vez; si sigue igual, una espera corta */
+      if (j && typeof j == 'object' && j.details == 'concurrent') {
+        if (crowd < CROWD_TRIES) {
+          await crowdPause(CROWD_WAIT * ++crowd, signal);
+          if (signal && signal.aborted || ownerNow() != who)
+            throw 'aborted';
+          continue;
+        }
+        blockedUntil = Date.now() + CROWD_BLOCK;
+        throw 'limit';
+      }
       const ra = parseInt(res.headers.get('Retry-After') || '', 10);
       const next = Math.ceil((Date.now() + 1) / 6e4) * 6e4 + 2e3;
       blockedUntil = ra > 0 && ra < 3600 ? Date.now() + ra * 1e3 : next;
@@ -200,7 +234,8 @@ const post = async (fn, body, signal) => {
     /* un token caducado: uno nuevo y otra vez, una sola. Un permiso denegado (42501) no es eso: no se reintenta */
     const code = j && typeof j == 'object' && typeof j.code == 'string' ? j.code : '';
     const msg = j && typeof j == 'object' ? String(j.message || j.msg || '') : '';
-    if (res.status == 401 && !round && code != '42501' && (/^PGRST30/.test(code) || /jwt|expired/i.test(msg)) && signedIn()) {
+    if (res.status == 401 && !renewed && code != '42501' && (/^PGRST30/.test(code) || /jwt|expired/i.test(msg)) && signedIn()) {
+      renewed = true;
       try {
         tok = await idToken(true);
       }
