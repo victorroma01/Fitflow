@@ -43,6 +43,11 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   escribiéndolos, y la cuenta atrás se elige con un toque.
 
 ### Interno
+- Versión de pruebas (04-12-2026, tarde), sin cambios en la app publicada ni en Supabase: la Librería de Nutrición V5 despierta
+  la API al enseñarse. En las pruebas con dispositivos, la primera consulta tras un rato sin uso tardaba de 1 a 1,3 s, porque
+  la API abría su conexión con la base de datos; ahora, al abrir la Librería o el escáner, si la página lleva 5 minutos sin
+  consultar, sale una búsqueda mínima que paga ese coste, y la primera búsqueda de verdad la espera (1,5 s como mucho) para
+  usar esa conexión. El detalle, en [src/js/nutrition/v5/README.md](src/js/nutrition/v5/README.md).
 - Versión de pruebas (04-12-2026), sin cambios en la app publicada: la prueba de concurrencia del diagnóstico dice qué
   llamadas se quedaron sin respuesta y cuándo (cada tramo, con su hora, si lo cortó la red o pasaron 20 s sin contestar, y lo
   que avisó el navegador), las repite al acabar y las cuenta aparte; de cada ráfaga de cuatro, lo que pasó hasta su última

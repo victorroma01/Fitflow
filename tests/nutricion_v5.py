@@ -136,10 +136,14 @@ class Library:
     401). mode: 'ok', 'off' (sin conexión), 'limit' (429 con Retry-After), 'server' (500) o 'quota' (402: el proyecto restringido
     por su cuota); fail_next: la página siguiente de una
     categoría falla una vez (500); crowd: cuántas de las próximas llamadas reciben el 429 de ir demasiadas a la vez (PT429 con
-    el detalle «concurrent»: el servidor deja 6 en curso por cuenta desde el 03-12-2026)."""
+    el detalle «concurrent»: el servidor deja 6 en curso por cuenta desde el 03-12-2026). El despertar de la Librería (la
+    búsqueda mínima con la que la app abre la conexión al enseñar la Librería o el escáner: una fila de «zzqx») va aparte, en
+    warm y no en calls, y contesta [] sin pasar por mode ni crowd; con hold_warm se queda sin contestar (en held) hasta
+    release() o drop()."""
 
     def __init__(self):
         self.calls, self.mode, self.fail_next, self.crowd = [], 'ok', False, 0
+        self.warm, self.hold_warm, self.held = [], False, []
         self.foods = {TUNA: food(TUNA), REVIEW: food(REVIEW, status='review', name='Atún al natural', brand='Hacendado', basis_hint=50, scanned_basis_hint=50),
                       MILK: food(MILK, name='Leche semidesnatada', brand='Pascual', kcal_x10=460, protein_x100=310, fat_x100=None, carbs_x100=470, calcium_mg=120, basis_hint=22, scanned_basis_hint=22,
                                  nutriscore=None),
@@ -161,7 +165,13 @@ class Library:
         fn = r.url.split('/rpc/')[-1]
         h = r.all_headers()
         body = json.loads(r.post_data or 'null')
-        self.calls.append({'fn': fn, 'h': {k: h.get(k) for k in ('apikey', 'authorization', 'content-type', 'content-profile')}, 'body': body})
+        call = {'fn': fn, 'h': {k: h.get(k) for k in ('apikey', 'authorization', 'content-type', 'content-profile')}, 'body': body, 't': time.time()}
+        if fn == 'search_foods_v2' and isinstance(body, dict) and body.get('p_query') == 'zzqx' and body.get('p_limit') == 1:
+            self.warm.append(call)
+            if self.hold_warm:
+                return self.held.append(route)
+            return route.fulfill(status=200, headers={**cors, 'Content-Type': 'application/json'}, body='[]')
+        self.calls.append(call)
         send = lambda st, o, extra={}: route.fulfill(status=st, headers={**cors, 'Content-Type': 'application/json', **extra}, body=json.dumps(o))
         bad = lambda m: send(400, {'code': '22023', 'message': m})
         if self.mode == 'off':
@@ -218,6 +228,17 @@ class Library:
 
     def of(self, fn):
         return [c for c in self.calls if c['fn'] == fn]
+
+    def release(self):
+        """Contesta los despertares retenidos, como el servidor: []."""
+        cors = {'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'apikey, authorization, content-type, content-profile', 'Access-Control-Allow-Methods': 'POST, OPTIONS'}
+        while self.held:
+            self.held.pop(0).fulfill(status=200, headers={**cors, 'Content-Type': 'application/json'}, body='[]')
+
+    def drop(self):
+        """Corta los despertares retenidos, como si se fuera la red."""
+        while self.held:
+            self.held.pop(0).abort()
 
 
 def until(pg, expr, ms=15000):
@@ -893,6 +914,63 @@ def main(path, prod):
         ev("document.querySelector('[data-a=n5Retry]').click()")
         searched(pg)
         check('y pasados esos 2 s, «Reintentar» busca', len(lib.calls) == 6 and 'coincidencias' in res(), str(len(lib.calls)) + ' ' + res())
+        pg.context.close()
+
+        print('El despertar de la Librería (una búsqueda mínima al enseñarla, tras 5 minutos sin consultas)')
+        # en dos páginas nuevas: la primera vez que se enseña la Librería en una página no ha habido ninguna consulta
+        opener = lambda: [ev("S.tab=1;R()"), pg.wait_for_timeout(300), ev("document.getElementById('n5fab').click()"), pg.wait_for_timeout(500),
+                          ev("document.querySelector('[data-a=n5FabAdd]').click()"), pg.wait_for_timeout(300)]
+        lib = Library()
+        lib.hold_warm = True
+        pg = page(b, path, lib, errs)
+        ev = pg.evaluate
+        opener()
+        check('con la hoja en Alimentos, no sale nada', not lib.warm and not lib.calls, str(lib.warm))
+        ev("document.querySelector('[data-a=n5Tab][data-v=lib]').click()")
+        ok = any(pg.wait_for_timeout(100) or lib.warm for _ in range(30))
+        w = lib.warm[0] if lib.warm else {}
+        check('al enseñar la Librería sale una búsqueda mínima con la sesión: search_foods_v2, una fila, «zzqx», en todo el catálogo',
+              ok and len(lib.warm) == 1 and w['body'] == {'p_query': 'zzqx', 'p_lang': 'es', 'p_limit': 1, 'p_category_id': None}
+              and w['h']['authorization'].startswith('Bearer ey') and w['h']['authorization'].endswith('firman5' * 4) and w['h']['content-profile'] == 'stratafit_api' and not lib.calls, str(lib.warm))
+        check('y no se nota: la Librería enseña sus categorías, sin «Buscando…»', 'Buscando' not in res() and ev("!!document.querySelector('#n5res [data-a=n5Cat]')"), res()[:200])
+        t0 = time.time()
+        typ('atún')
+        pg.wait_for_timeout(1000)
+        check('la primera búsqueda espera al despertar, que sigue en marcha: pasados 400 ms y 0,6 s más, aún no ha salido', not lib.calls, str(lib.calls))
+        lib.release()
+        searched(pg)
+        sent_after = lib.calls[0]['t'] - t0 if lib.calls else 0
+        check('al contestar el despertar, sale la búsqueda y llegan sus resultados', len(lib.calls) == 1 and lib.calls[0]['body']['p_query'] == 'atún' and 'coincidencias' in res() and 1.0 <= sent_after < 1.5,
+              str(round(sent_after, 2)) + ' ' + res()[:120])
+        ev("document.querySelector('[data-a=n5Tab][data-v=foods]').click()")
+        pg.wait_for_timeout(200)
+        ev("document.querySelector('[data-a=n5Tab][data-v=lib]').click()")
+        pg.wait_for_timeout(300)
+        ev("A.closeSheet()")
+        pg.wait_for_timeout(300)
+        opener()
+        ev("document.querySelector('[data-a=n5Tab][data-v=lib]').click()")
+        pg.wait_for_timeout(400)
+        check('volver a la Librería poco después, o cerrar la hoja y abrirla, no despierta otra vez', len(lib.warm) == 1, str(len(lib.warm)))
+        check('sin errores de página', not errs, str(errs[:3]))
+        pg.context.close()
+        lib = Library()
+        lib.hold_warm = True
+        pg = page(b, path, lib, errs)
+        ev = pg.evaluate
+        opener()
+        ev("document.querySelector('[data-a=n5Tab][data-v=lib]').click()")
+        any(pg.wait_for_timeout(100) or lib.warm for _ in range(30))
+        t0 = time.time()
+        typ('caballa')
+        ok = any(pg.wait_for_timeout(100) or lib.calls for _ in range(40))
+        waited = lib.calls[0]['t'] - t0 if lib.calls else 0
+        searched(pg)
+        check('si el despertar no contesta, la búsqueda sale igual: 400 ms y 1,5 s de espera como mucho, y salen sus resultados',
+              ok and len(lib.warm) == 1 and 1.7 <= waited < 2.6 and 'coincidencias' in res(), str(round(waited, 2)) + ' ' + res()[:120])
+        lib.drop()
+        pg.wait_for_timeout(400)
+        check('y que el despertar falle no se dice: la búsqueda sigue a la vista, sin errores', 'coincidencias' in res() and 'No se ha podido' not in res() and not errs, res()[:160] + str(errs[:3]))
         pg.context.close()
 
         print('En inglés, a 320 y a 360 px, y a 820 px')

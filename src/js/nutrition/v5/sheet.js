@@ -21,6 +21,7 @@ import { habitsCard } from '../templates.js';
 import { ADD_HOOKS, groupNames } from '../add.js';
 import { bodyScroll, defaultMeal, fmtVal, ico, isOpen, mealLabel, mealOptions, noteAdd, nutriScale, setMeal, st, ui } from './state.js';
 import { libraryAbort, libraryDetail, libraryTab } from './library.js';
+import { warmLibrary } from './api.js';
 import { dishesTab, prepareSave, saveView } from './dishes.js';
 import { scanStart, scanStop, scanView } from './scan.js';
 /** Las pestañas, en el orden del diseño. */
@@ -132,8 +133,11 @@ const refocus = k => {
   else
     s.focus({ preventScroll: true });
 };
-/* lo que hay que hacer al pintar: la lista de Alimentos, lo que llevan los gramos escritos y la cámara del escáner */
+/* lo que hay que hacer al pintar: la lista de Alimentos, lo que llevan los gramos escritos y la cámara del escáner; y, con la
+   Librería o el escáner a la vista, despertar la API si lleva un rato sin consultas (api.js: warmLibrary) */
 const after = () => {
+  if (st.view == '' && st.tab == 'lib' || st.view == 'scan')
+    warmLibrary();
   if (st.view == '' && st.tab == 'foods')
     U.foodSearch(st.fq);
   if (st.view == 'pick')
