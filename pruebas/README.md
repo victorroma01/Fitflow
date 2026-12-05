@@ -106,8 +106,10 @@ consultada el 29-11-2026).
   - De cada llamada se guarda la función, cuándo salió y con cuánto retraso, lo que tardó, el estado HTTP, los bytes
     recibidos (sin comprimir) y cómo acabó: bien, 429 del límite del minuto, 429 por ir demasiadas a la vez (desde el
     03-12-2026 el servidor deja 6 llamadas en curso por cuenta y a la séptima contesta con el detalle `concurrent`), 429 del
-    cupo del día (desde el 04-12-2026: 600 llamadas por día de Madrid, 3.000 la cuenta de admin; detalle `daily`), otro
-    error HTTP, sin respuesta (la red la cortó o no la dejó salir, o pasaron 20 s sin contestar) o una respuesta que no es
+    cupo del día (desde el 04-12-2026: 600 llamadas por día de Madrid, 3.000 la cuenta de admin; detalle `daily`), 429 del
+    tope de todas las cuentas o del de la conexión (desde el 05-12-2026: 25.000 llamadas por día de Madrid entre todas, y 300
+    por minuto y 3.000 por día por IP, sin la cuenta de admin; detalles `global` e `ip`; el informe los cuenta aparte si los
+    hay), otro error HTTP, sin respuesta (la red la cortó o no la dejó salir, o pasaron 20 s sin contestar) o una respuesta que no es
     JSON.
   - El informe da, de cada carga, el p50 y el p95 de todas las llamadas y de cada función, los errores, lo recibido en KB,
     cuántas llamadas hubo a la vez como mucho en ese móvil y el retraso de salida (p95). Lleva una marca anónima de la

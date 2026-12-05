@@ -242,7 +242,8 @@ export const guardCopy = async (items, go, sheet = false) => {
     if (e == 'aborted' || sheet && !isOpen())
       return;
     return later(items, codes, go, e == 'daily' ? tr('Copiado sin comprobar: has llegado al límite de consultas de hoy de la Librería. Se comprobará mañana.')
-      : e == 'offline' ? tr('Copiado sin conexión: se comprobará en la Librería cuando vuelva.') : tr('Copiado sin comprobar: la Librería no ha contestado. Se comprobará más tarde.'));
+      : e == 'global' ? tr('Copiado sin comprobar: la Librería ha llegado hoy a su límite de consultas. Se comprobará mañana.')
+        : e == 'offline' ? tr('Copiado sin conexión: se comprobará en la Librería cuando vuelva.') : tr('Copiado sin comprobar: la Librería no ha contestado. Se comprobará más tarde.'));
   }
   if (sheet && !isOpen())
     return;

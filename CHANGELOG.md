@@ -49,6 +49,13 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   valiendo y el consentimiento se pide otra vez, con un aviso de que los textos han cambiado; la segunda casilla dice lo que
   pide el consentimiento 1.1. Faltan datos del titular (nombre legal, contacto directo, datos identificativos y la dirección
   de la copia de la base): las pruebas no dejan publicarlos sin ellos.
+- Versión de pruebas (05-12-2026), sin cambios en la app publicada: la Librería, más ligera y con los topes nuevos de
+  Supabase (punto 21). Las listas traen 20 filas en vez de 30 y solo las columnas que se usan (el `select` de PostgREST; si el
+  servidor no lo acepta, se repite una vez sin él), y las listas se guardan en memoria 30 minutos en vez de 10. Una ficha que
+  llegó del servidor hace menos de 2 minutos vale para anotar sin volver a pedirla. La app y el panel entienden los topes
+  nuevos: el de todas las cuentas juntas (429 `global`: hasta las 00:00 de Madrid), el de la conexión (429 `ip`: al minuto
+  siguiente) y la cuenta bloqueada (403 `blocked`). El SQL del punto 21 se aplica en Supabase después. El detalle, en
+  [src/js/nutrition/v5/README.md](src/js/nutrition/v5/README.md#la-librería).
 - Versión de pruebas (04-12-2026, última hora), sin cambios en la app publicada: las decisiones 7, 8 y 9 del propietario en
   Nutrición V5. 7: lo que se copia con productos de la Librería («Repetir comida de ayer», una plantilla, un plato) se copia
   aunque no se pueda comprobar en ese momento (sin conexión, sin respuesta, con el cupo del día) y se comprueba después; si

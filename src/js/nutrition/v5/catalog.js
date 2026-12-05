@@ -22,11 +22,12 @@
     caché y en lo anotado, y una confirmación de unidad de otra versión ya no vale. */
 export const API_VERSION = 'v2';
 export const DATA_REV = '7f75c003';
-/** Lo que admite la búsqueda: de 3 a 120 caracteres (sin los espacios de los lados); 30 filas por lista (la búsqueda no tiene
-    más páginas; la navegación por categorías, sí). */
+/** Lo que admite la búsqueda: de 3 a 120 caracteres (sin los espacios de los lados); 20 filas por lista (desde el 05-12-2026,
+    antes 30: un tercio menos de datos por lista, y el servidor no da más; la búsqueda no tiene más páginas, la navegación por
+    categorías sí). */
 export const QUERY_MIN = 3;
 export const QUERY_MAX = 120;
-export const SEARCH_LIMIT = 30;
+export const SEARCH_LIMIT = 20;
 /** Las categorías de la Librería van de 1 a 16 (categories.js); null es «sin clasificar». */
 const CATEGORY_MAX = 16;
 /** Un código de barras del escáner (o escrito): 8, 12, 13 o 14 cifras, como texto (con sus ceros de delante). */
