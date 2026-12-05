@@ -38,7 +38,7 @@ During the testing phase, the service is free of charge, for personal and non-co
 
 The service is under development. Some features may be experimental, incomplete, or subject to change. Errors, interruptions, incompatibilities, synchronization problems, or data loss may occur. We do not guarantee uninterrupted availability or the complete absence of errors. We will take reasonable and legally required measures to maintain security, fix issues, and reduce risks.
 
-We recommend exporting independent copies of your important records. We may carry out maintenance and changes for technical, legal, security, or improvement reasons; we will communicate material changes or the end of testing with reasonable advance notice where appropriate and possible. The testing phase does not remove legal obligations or non-waivable rights.
+We recommend exporting independent copies of your important records. We may carry out maintenance and changes for technical, legal, security, or improvement reasons; we will communicate significant changes or the end of testing with reasonable advance notice where appropriate and possible. The testing phase does not remove legal obligations or non-waivable rights.
 
 ## 5. Account and security
 
@@ -96,11 +96,11 @@ The [Privacy policy](#privacy) describes the purposes, data, providers, and righ
 
 ## 14. Suspension or termination
 
-We may restrict or suspend access for material breaches, security incidents, legal obligations, or the protection of the rights of others. Measures will be proportionate and communicated where appropriate, unless prevented by law or for security reasons. Suspension does not remove your rights over your data or authorize its unlawful deletion. The direct contact remains available to exercise them.
+We may restrict or suspend access for serious breaches, security incidents, legal obligations, or the protection of the rights of others. Measures will be proportionate and communicated where appropriate, unless prevented by law or for security reasons. Suspension does not remove your rights over your data or authorize its unlawful deletion. The direct contact remains available to exercise them.
 
 ## 15. Updates and commercial evolution
 
-We may update these terms for technical, functional, organizational, or legal changes. We will inform you of material changes, their date, and their version, and we will request acceptance where necessary. If we offer paid features in the future, we will inform you of the total price, duration, renewal, cancellation, withdrawal, and refunds where applicable, and we will require express contracting. Using the free phase does not imply accepting future charges.
+We may update these terms for technical, functional, organizational, or legal changes. We will inform you of significant changes, their date, and their version, and we will request acceptance where necessary. If we offer paid features in the future, we will inform you of the total price, duration, renewal, cancellation, withdrawal, and refunds where applicable, and we will require express contracting. Using the free phase does not imply accepting future charges.
 
 ## 16. Applicable law, complaints, and jurisdiction
 
@@ -243,7 +243,7 @@ StrataFit is intended for people 16 or older. Age is declared at registration; n
 
 ## 19. Changes
 
-We update this policy when features, technologies, security, regulations, or processing change. We will inform you of material changes before applying them and will ask for new consent only when necessary. The current version is available in Privacy and can be read without an account from the sign-in screen.
+We update this policy when features, technologies, security, regulations, or processing change. We will inform you of significant changes before applying them and will ask for new consent only when necessary. The current version is available in Privacy and can be read without an account from the sign-in screen.
 
 ## 20. Our commitment
 
@@ -260,7 +260,7 @@ This is the explicit consent you give by checking the separate, unchecked box â€
 
 ## 1. What you consent to
 
-You expressly consent to the processing of the data about your health that you choose to provide, and of the data derived from it, to manage your personal physical, sports, and nutrition tracking. You do not authorize advertising, the sale of data, or its inclusion in the public Library.
+You expressly consent to the processing of the data about your health that you choose to provide, and of the data derived from it, to manage your personal physical, sports, and nutrition tracking. You do not authorize advertising, selling data, or its inclusion in the public Library.
 
 ## 2. What data it covers
 
