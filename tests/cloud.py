@@ -324,7 +324,7 @@ def main(path):
         check('al crear la cuenta se crea su perfil con el usuario (y nada personal)', prof.get('u') == 'Ana_1' and set(prof) <= {'u', 'sx', 'pr', 'ca', 'm', 'os', 'cs'}, str(prof))
         cs = prof.get('cs') or {}
         check('y en él queda anotado lo aceptado: la versión de las condiciones y la del consentimiento, con su momento',
-              set(cs) == {'t', 'h'} and cs['t'].get('v') == '1.0' and cs['h'].get('v') == '1.0' and cs['h'].get('st') == 1 and abs(cs['t'].get('at', 0) - time.time() * 1000) < 300000 and cs['t'].get('at') == cs['h'].get('at'), str(cs))
+              set(cs) == {'t', 'h'} and cs['t'].get('v') == '1.1' and cs['h'].get('v') == '1.1' and cs['h'].get('st') == 1 and abs(cs['t'].get('at', 0) - time.time() * 1000) < 300000 and cs['t'].get('at') == cs['h'].get('at'), str(cs))
         check('en el móvil ya no queda nada por subir de lo aceptado', p1.evaluate("account.cs.h.st === 1 && !account.csu"), str(p1.evaluate('account.cs')))
         check('y se suben el índice y el núcleo', fb.data('users/%s/data/index' % uid) is not None and fb.part('users/%s/data/core' % uid) is not None)
         check('Perfil enseña el usuario', 'Ana_1' in p1.inner_text('#app') or p1.evaluate("(S.tab=3,R(),document.querySelector('.profile-name').textContent)") == 'Ana_1')
@@ -1148,7 +1148,7 @@ def main(path):
         wait(p5, APP)
         st = sync(p5)
         cs = (fb.data('users/' + leo) or {}).get('cs') or {}
-        check('al aceptar se entra, con los datos que había, y lo aceptado se anota en el perfil de la cuenta', st == 'ok' and p5.evaluate('S.logs.length') == 1 and cs.get('t', {}).get('v') == '1.0'
+        check('al aceptar se entra, con los datos que había, y lo aceptado se anota en el perfil de la cuenta', st == 'ok' and p5.evaluate('S.logs.length') == 1 and cs.get('t', {}).get('v') == '1.1'
               and cs.get('h', {}).get('st') == 1 and abs(cs['h'].get('at', 0) - time.time() * 1000) < 300000 and (fb.part('users/%s/data/core' % leo) or {}).get('wl', [{}])[-1].get('w') == 77, '%s %s' % (st, cs))
         p6.reload()
         wait(p6, APP, 30000)
@@ -1174,7 +1174,7 @@ def main(path):
         wait(p6, APP, 30000)
         st = sync(p6)
         seen = ((fb.data('users/' + leo) or {}).get('cs') or {}).get('t', {})
-        check('y al aceptarlas queda anotada la versión de ahora, con los datos donde estaban', st == 'ok' and seen.get('v') == '1.0' and p6.evaluate('S.weightLog.length') == 2, '%s %s' % (st, seen))
+        check('y al aceptarlas queda anotada la versión de ahora, con los datos donde estaban', st == 'ok' and seen.get('v') == '1.1' and p6.evaluate('S.weightLog.length') == 2, '%s %s' % (st, seen))
 
         # ── un móvil que acaba de entrar en una cuenta sin lo aceptado no ha bajado nada: «Exportar una copia» baja de la nube
         # lo de la cuenta solo para el archivo; y si la app se cierra en esa pantalla, al aceptar después baja lo de la cuenta
@@ -1250,7 +1250,7 @@ def main(path):
         cs = prof.get('cs') or {}
         check('con conexión: fuera de la nube los registros, la foto y la copia; quedan el perfil y el aviso enviado', left == sorted(['users/' + leo, 'reports/' + pid]), str(left))
         check('en el perfil queda anotada la retirada, con su momento y el de cuando se dio; las condiciones siguen aceptadas',
-              cs.get('h', {}).get('st') == 0 and cs['h'].get('ga', 0) > 0 and cs['h'].get('at', 0) >= cs['h']['ga'] and cs.get('t', {}).get('v') == '1.0' and prof.get('sx') == '' and prof.get('u') == 'Leo_9', str(prof))
+              cs.get('h', {}).get('st') == 0 and cs['h'].get('ga', 0) > 0 and cs['h'].get('at', 0) >= cs['h']['ga'] and cs.get('t', {}).get('v') == '1.1' and prof.get('sx') == '' and prof.get('u') == 'Leo_9', str(prof))
         check('en el móvil no queda ningún registro ni copia, y la app pide el consentimiento de nuevo',
               p5.evaluate("S.logs.length == 0 && !(S.weightLog || []).length && !S.profile.img") and p5.evaluate("snapList().then(a => a.length)") == 0 and 'Has retirado tu consentimiento' in p5.inner_text('#lgw .login-card')
               and p5.evaluate("!document.querySelector('#lgw [data-a=gateExport]') && !!document.querySelector('#lgw [data-a=openDeleteAccount]')"))
