@@ -30,7 +30,7 @@ StrataFit helps you organize workouts, look up exercises, log food, track body m
 
 ## 3. Access and terms of use
 
-You must use StrataFit in accordance with these terms and applicable law. You can read them before accepting them. To create an account, you must be 16 or older and expressly accept these terms, with the capacity to accept them or with the assistance of your legal representatives where required. We keep the accepted version and its date and time.
+You must use StrataFit in accordance with these terms and applicable law. You can read them before accepting them. To create an account, you must be 18 or older and expressly accept these terms, with the capacity to accept them. We keep the accepted version and its date and time.
 
 During the testing phase, the service is free of charge, for personal and non-commercial use, through the official channels. Using it creates no payment obligation. This restriction on the use of the app does not restrict the rights in the open database described in section 9. You may stop using the service at any time, without prejudice to your rights.
 
@@ -60,7 +60,7 @@ Third-party trademarks, libraries, images, fonts, and data are governed by their
 
 ## 8. Training, health, and nutrition
 
-Routines, exercises, illustrations, animations, goals, calculations, and recommendations are for guidance, may contain simplifications or errors, and may not suit your circumstances. Consult a qualified professional before starting or changing a program, especially if you have injuries, illnesses, pregnancy, allergies, intolerances, or medical treatments. If you are a minor, avoid calorie restriction or weight-change goals without professional guidance.
+Routines, exercises, illustrations, animations, goals, calculations, and recommendations are for guidance, may contain simplifications or errors, and may not suit your circumstances. Consult a qualified professional before starting or changing a program, especially if you have injuries, illnesses, pregnancy, allergies, intolerances, or medical treatments.
 
 Adapt technique, intensity, diet, and rest to your health and experience. If you experience unusual pain, dizziness, severe breathing difficulty, or other worrying symptoms, stop the activity and seek help; in an emergency, call the emergency services. Estimates are not clinical measurements and do not guarantee physical results. Visual references do not replace technical supervision when it is needed. Do not use StrataFit as the only source for decisions that may affect your health.
 
@@ -239,7 +239,7 @@ You can view and correct your records, export a CSV or a reusable copy, withdraw
 
 ## 18. Minors
 
-StrataFit is intended for people 16 or older. Age is declared at registration; no ID document or date of birth is requested to verify it. If we learn that an account belongs to someone under 16, we will take the necessary measures to stop the processing and delete it in accordance with the law. Where the assistance or authorization of legal representatives is required, it must be obtained before the corresponding processing or contracting. Appropriate safeguards apply to minor users, and the information must be understandable.
+StrataFit is intended for people 18 or older. Age is declared at registration; no ID document or date of birth is requested to verify it. If we learn that an account belongs to someone under 18, we will take the necessary measures to stop the processing and delete it in accordance with the law.
 
 ## 19. Changes
 

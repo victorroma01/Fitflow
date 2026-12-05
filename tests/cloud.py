@@ -312,7 +312,7 @@ def main(path):
         # sin marcar las casillas no se crea la cuenta: ni sin las dos ni con una sola
         p1.fill('#lgu', 'Ana_1'); p1.fill('#lgp2', 'contraseña-1')
         p1.click('[data-a=loginSubmit]')
-        check('sin aceptar las condiciones no se crea la cuenta', '16 años' in p1.inner_text('#lge') and not fb.has_account('Ana_1'), p1.inner_text('#lge'))
+        check('sin aceptar las condiciones no se crea la cuenta', '18 años' in p1.inner_text('#lge') and not fb.has_account('Ana_1'), p1.inner_text('#lge'))
         p1.evaluate("document.getElementById('lgc1').click()")
         p1.click('[data-a=loginSubmit]')
         check('ni sin el consentimiento para los datos de salud', 'consentimiento' in p1.inner_text('#lge') and not fb.has_account('Ana_1'), p1.inner_text('#lge'))
@@ -1141,7 +1141,7 @@ def main(path):
         copy = json.load(open(dl.value.path(), encoding='utf-8'))
         check('«Exportar una copia» da el archivo con los datos del móvil, sin aceptar nada', len(copy.get('logs', [])) == 1 and copy.get('_sf', {}).get('app') == 'StrataFit', str(sorted(copy))[:200])
         p5.click('[data-a=consentAccept]')
-        check('sin marcar las casillas no se entra', '16 años' in p5.inner_text('#lge') and p5.evaluate('!account.cs'), p5.inner_text('#lge'))
+        check('sin marcar las casillas no se entra', '18 años' in p5.inner_text('#lge') and p5.evaluate('!account.cs'), p5.inner_text('#lge'))
         tick(p5)
         with p5.expect_navigation(timeout=30000):
             p5.click('[data-a=consentAccept]')

@@ -158,7 +158,7 @@ def main(path):
           return { id: i.id, type: i.type, on: i.checked, label: i.labels.length == 1 && i.labels[0] === l, text: l.textContent.replace(/\\s+/g, ' ').trim(), size: parseFloat(s.fontSize), box: Math.round(r.width) }; })""")
         check('al crear cuenta, dos casillas sin marcar: las condiciones (con la edad) y el consentimiento para los datos de salud',
               [x['id'] for x in boxes] == ['lgc1', 'lgc2'] and all(x['type'] == 'checkbox' and not x['on'] and x['label'] for x in boxes)
-              and boxes[0]['text'] == 'Tengo 16 años o más y acepto las Condiciones de uso.' and boxes[1]['text'] == 'Consiento expresamente el tratamiento de mis datos de salud para el seguimiento físico, deportivo y nutricional descrito en el consentimiento informado de StrataFit. Sé que puedo retirarlo en cualquier momento.', str(boxes))
+              and boxes[0]['text'] == 'Tengo 18 años o más y acepto las Condiciones de uso.' and boxes[1]['text'] == 'Consiento expresamente el tratamiento de mis datos de salud para el seguimiento físico, deportivo y nutricional descrito en el consentimiento informado de StrataFit. Sé que puedo retirarlo en cualquier momento.', str(boxes))
         check('pequeñas: letra de menos de 14 px y casilla de 18', all(x['size'] < 14 and x['box'] == 18 for x in boxes), str([(x['size'], x['box']) for x in boxes]))
         check('al entrar no hay casillas', pg.evaluate("(A.loginMode(0,{dataset:{v:'in'}}), !document.querySelector('#lgw .consent-check'))"))
         pg.evaluate("A.loginMode(0,{dataset:{v:'up'}})")
@@ -240,7 +240,7 @@ def main(path):
                   and k['theme'] == 'dark' and k['over'] <= 0 and k['cardBox'][0] >= 0 and k['cardBox'][2] <= w and k['btn'][2] <= w and not bad, str(g) + ' ' + '; '.join(sorted(set(bad))[:4]))
             if (w, h) == (393, 852):
                 pg.click('[data-a=consentAccept]')
-                check('sin marcar las casillas no se entra: dice cuál falta', '16 años' in pg.inner_text('#lge') and pg.evaluate("!!document.getElementById('lgc1')"), pg.inner_text('#lge'))
+                check('sin marcar las casillas no se entra: dice cuál falta', '18 años' in pg.inner_text('#lge') and pg.evaluate("!!document.getElementById('lgc1')"), pg.inner_text('#lge'))
                 pg.evaluate("document.getElementById('lgc1').click()")
                 pg.click('[data-a=consentAccept]')
                 check('con una sola, tampoco', 'consentimiento' in pg.inner_text('#lge') and pg.evaluate("!account.cs"), pg.inner_text('#lge'))

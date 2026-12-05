@@ -36,7 +36,7 @@ StrataFit permite organizar entrenamientos, consultar ejercicios, registrar alim
 
 ## 3. Acceso y condiciones de uso
 
-Debes utilizar StrataFit conforme a estas condiciones y a la legislación aplicable. Puedes consultarlas antes de aceptarlas. Para crear una cuenta es necesario tener 16 años o más y aceptar expresamente estas condiciones, con capacidad para aceptarlas o con la asistencia de tus representantes cuando sea necesaria. Conservamos la versión aceptada y su fecha y hora.
+Debes utilizar StrataFit conforme a estas condiciones y a la legislación aplicable. Puedes consultarlas antes de aceptarlas. Para crear una cuenta es necesario tener 18 años o más y aceptar expresamente estas condiciones, con capacidad para aceptarlas. Conservamos la versión aceptada y su fecha y hora.
 
 Durante la fase de pruebas, el servicio es gratuito, para uso personal y no comercial, a través de los canales oficiales. El mero uso no genera obligación de pago. Esta limitación de uso de la aplicación no restringe los derechos sobre la base abierta descritos en el apartado 9. Puedes dejar de utilizar el servicio en cualquier momento, sin perjuicio de tus derechos.
 
@@ -66,7 +66,7 @@ Las marcas, bibliotecas, imágenes, tipografías y datos de terceros se rigen po
 
 ## 8. Entrenamiento, salud y nutrición
 
-Las rutinas, ejercicios, ilustraciones, animaciones, objetivos, cálculos y recomendaciones son orientativos, pueden contener simplificaciones o errores y no tienen por qué adaptarse a tus circunstancias. Consulta a un profesional cualificado antes de iniciar o modificar un programa, especialmente si tienes lesiones, enfermedades, embarazo, alergias, intolerancias o tratamientos médicos. Si eres menor de edad, evita los objetivos de restricción calórica o de cambio de peso sin orientación profesional.
+Las rutinas, ejercicios, ilustraciones, animaciones, objetivos, cálculos y recomendaciones son orientativos, pueden contener simplificaciones o errores y no tienen por qué adaptarse a tus circunstancias. Consulta a un profesional cualificado antes de iniciar o modificar un programa, especialmente si tienes lesiones, enfermedades, embarazo, alergias, intolerancias o tratamientos médicos.
 
 Adapta la técnica, la intensidad, la alimentación y los descansos a tu salud y a tu experiencia. Ante dolor anormal, mareo, dificultad respiratoria intensa u otros síntomas preocupantes, interrumpe la actividad y pide ayuda; en una emergencia, llama a los servicios de emergencia. Las estimaciones no son mediciones clínicas ni garantizan resultados físicos. Las referencias visuales no sustituyen la supervisión técnica cuando sea necesaria. No uses StrataFit como única fuente para decisiones que puedan afectar a tu salud.
 
@@ -243,7 +243,7 @@ Puedes consultar y corregir tus registros, exportar un CSV o una copia reutiliza
 
 ## 18. Menores
 
-StrataFit está dirigida a personas de 16 años o más. La edad se declara al registrarse; no se pide documento de identidad ni fecha de nacimiento para comprobarla. Si sabemos que una cuenta corresponde a una persona menor de 16 años, adoptaremos las medidas necesarias para detener el tratamiento y suprimirla conforme a la ley. Cuando sea necesaria la asistencia o la autorización de los representantes legales, deberá obtenerse antes del tratamiento o de la contratación correspondientes. Para los usuarios menores de edad se aplican las salvaguardas apropiadas y la información debe ser comprensible.
+StrataFit está dirigida a personas de 18 años o más. La edad se declara al registrarse; no se pide documento de identidad ni fecha de nacimiento para comprobarla. Si sabemos que una cuenta corresponde a una persona menor de 18 años, adoptaremos las medidas necesarias para detener el tratamiento y suprimirla conforme a la ley.
 
 ## 19. Cambios
 

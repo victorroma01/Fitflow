@@ -3,7 +3,7 @@
 //   node --test tests/legal.test.mjs
 // · Ningún dato pendiente: ni un marcador entre corchetes de los borradores, ni un correo, una dirección postal o un NIF que el
 //   titular no ha confirmado.
-// · Lo decidido está escrito: 16 años, dos años sin actividad, sin delegado de protección de datos, y reCAPTCHA sin remitir a
+// · Lo decidido está escrito: 18 años, dos años sin actividad, sin delegado de protección de datos, y reCAPTCHA sin remitir a
 //   las condiciones de Google (Google lo trata por encargo desde el 2 de abril de 2026 y pide no nombrarlas). Y el
 //   consentimiento informado para los datos de salud: el texto entero de la segunda casilla, que dice lo mismo que ella.
 // · El inglés es el mismo texto: los mismos apartados, con los mismos párrafos, listas y enlaces, y dice que vale el español.
@@ -116,8 +116,8 @@ test('los enlaces: a las pantallas de la app y a direcciones https conocidas', (
 test('lo decidido por el titular está escrito', () => {
   const terms = ES.terms;
   const privacy = ES.privacy;
-  assert.match(terms, /tener 16 años o más y aceptar expresamente estas condiciones/);
-  assert.match(privacy, /personas de 16 años o más/);
+  assert.match(terms, /tener 18 años o más y aceptar expresamente estas condiciones/);
+  assert.match(privacy, /personas de 18 años o más/);
   assert.match(privacy, /Si pasan dos años sin actividad, la cuenta y todos sus datos se eliminan automáticamente/);
   assert.match(terms, /dos años sin actividad se eliminan automáticamente/);
   assert.match(privacy, /no tiene designado un delegado de protección de datos/);
@@ -175,7 +175,7 @@ test('el inglés es el mismo texto: mismos apartados, bloques y enlaces, y dice 
     assert.deepEqual(EN[k].match(/[áéíóúñ¿¡«»]/gi), null, k);
   }
   assert.deepEqual(EN.cards.match(/[áéíóúñ¿¡«»]/gi), null);
-  assert.match(EN.terms, /be 16 or older/);
+  assert.match(EN.terms, /be 18 or older/);
   assert.match(EN.privacy, /If two years pass without activity/);
 });
 
