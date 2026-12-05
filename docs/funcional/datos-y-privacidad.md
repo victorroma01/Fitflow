@@ -8,7 +8,7 @@ son esos.
 
 Desde la V1.0.4:
 
-- **Para crear una cuenta** hay que marcar dos casillas, que salen sin marcar: «Tengo 16 años o más y acepto las Condiciones de
+- **Para crear una cuenta** hay que marcar dos casillas, que salen sin marcar: «Tengo 18 años o más y acepto las Condiciones de
   uso» y «Acepto el tratamiento de mis datos de salud por StrataFit según el Consentimiento informado». Sin las dos no se crea.
   Cada casilla enlaza su texto entero: el Aviso legal y el **consentimiento informado**, que explica qué datos de salud son
   (entrenos, comidas, medidas, peso…), para qué se usan, quién los ve, qué pasa si no lo das y cómo retirarlo.

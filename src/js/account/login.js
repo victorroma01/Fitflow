@@ -5,7 +5,7 @@
    Tras cinco intentos fallidos, una espera que se dobla en cada fallo (de 5 s a 5 min), además del bloqueo de Firebase.
    Al entrar: si los datos del móvil son de otra cuenta se borran, se bajan los de la cuenta (cloud/sync) y la app se abre
    de nuevo con ellos.
-   Para crear la cuenta hay que marcar dos casillas, que salen sin marcar: aceptar las condiciones de uso (con 16 años o más) y
+   Para crear la cuenta hay que marcar dos casillas, que salen sin marcar: aceptar las condiciones de uso (con 18 años o más) y
    consentir el tratamiento de los datos de salud (consentChecks); lo aceptado se anota con la cuenta (cloud/consent). Una cuenta
    que no lo tiene (las anteriores a la V1.0.4, o tras retirar el consentimiento) ve, en lugar de la app, la pantalla que lo pide
    (consentView): hasta que acepte, la app no baja, sube ni enseña sus datos, y desde ahí puede exportarlos, borrarlos, eliminar
@@ -31,7 +31,7 @@ import { account, acctSave, wipeAccountData } from '../cloud/session.js';
 import { authMessage, changePassword, passProblem, signIn, signUp, userProblem } from '../cloud/auth.js';
 import { commitWrites, getDoc, setWrite } from '../cloud/firestore.js';
 import { firstSync, forgetSynced, syncNow } from '../cloud/sync.js';
-import { consentGiven, consentGone, consentPending, syncConsent } from '../cloud/consent.js';
+import { LEGAL, consentGiven, consentGone, consentOf, consentPending, syncConsent } from '../cloud/consent.js';
 import { html, raw } from '../core/html.js';
 /* m: 'in' entrar | 'up' crear cuenta; busy: texto del botón mientras se espera al servidor; err: el último error; eye: 1 si
    la contraseña se ve; c1 y c2: 1 con la casilla de las condiciones o la del consentimiento marcada */
@@ -127,16 +127,15 @@ const consentChecks = () => html`
     <label class="setting-check consent-check">
       <input type="checkbox" id="lgc1" data-c="loginConsent" data-i="1"${raw(loginState.c1 ? ' checked' : '')}>
       <span>
-        Tengo 16 años o más y acepto las <button type="button" class="legal-link" data-a="openLegal" data-v="terms">Condiciones de uso</button>
+        Tengo 18 años o más y acepto las <button type="button" class="legal-link" data-a="openLegal" data-v="terms">Condiciones de uso</button>
         .
       </span>
     </label>
     <label class="setting-check consent-check">
       <input type="checkbox" id="lgc2" data-c="loginConsent" data-i="2"${raw(loginState.c2 ? ' checked' : '')}>
       <span>
-        Acepto el tratamiento de mis datos de salud por StrataFit según el <button type="button" class="legal-link" data-a="openLegal"
-            data-v="consent">Consentimiento informado</button>
-        .
+        Consiento expresamente el tratamiento de mis datos de salud para el seguimiento físico, deportivo y nutricional descrito en el <button type="button"
+            class="legal-link" data-a="openLegal" data-v="consent">consentimiento informado</button> de StrataFit. Sé que puedo retirarlo en cualquier momento.
       </span>
     </label>
     <p class="muted consent-note">
@@ -144,7 +143,7 @@ const consentChecks = () => html`
     </p>
   </div>`;
 /* qué casilla falta ('' si están las dos) */
-const consentProblem = () => !loginState.c1 ? 'Para seguir, marca que tienes 16 años o más y que aceptas las condiciones de uso.' : !loginState.c2 ? 'Para seguir, marca la casilla del consentimiento para tratar tus datos de salud.' : '';
+const consentProblem = () => !loginState.c1 ? 'Para seguir, marca que tienes 18 años o más y que aceptas las condiciones de uso.' : !loginState.c2 ? 'Para seguir, marca la casilla del consentimiento para tratar tus datos de salud.' : '';
 /** El fondo del inicio de sesión (F-33): la foto de un gimnasio visto desde arriba, ya en gris y desenfocada (data/photos);
   la oscurece css/94-account. Es un adorno: sin texto alternativo. */
 const loginBackdrop = () => LOGIN_PHOTO ? html`<img class="login-photo" src="${LOGIN_PHOTO}" alt="" aria-hidden="true">` : '';
@@ -186,6 +185,9 @@ const loginView = () => {
     (o ha retirado) el consentimiento: las dos casillas y, para quien no quiera aceptar, lo que puede hacer con sus datos. */
 const consentView = () => {
   const gone = consentGone();
+  /* ya había aceptado unos textos que han cambiado: se dice antes de las casillas */
+  const c = consentOf(account.cs);
+  const updated = !gone && !!(c && (c.t || c.h));
   return html`
     <div id="lgw" class="login-page">
       ${loginBackdrop()}
@@ -195,6 +197,10 @@ const consentView = () => {
         <p class="muted m-0-0-6">
           ${gone ? 'Has retirado tu consentimiento y tus registros se han borrado. Para volver a usar StrataFit con esta cuenta tienes que darlo de nuevo.' : 'Para seguir usando StrataFit con tu cuenta, acepta las condiciones y da tu consentimiento para tratar los datos de salud. Hasta entonces, la app no usa ni sincroniza tus datos.'}
         </p>
+        ${updated ? html`
+          <p class="muted m-0-0-6">
+            ${say `Hemos actualizado las condiciones, la política de privacidad y el consentimiento informado (versión ${LEGAL.health.v}). Léelos antes de aceptar.`}
+          </p>` : ''}
         <p class="muted fs-13 m-0-0-6">Cuenta: <b>${account.u}</b></p>
         ${consentChecks()}
         <p id="lge" class="form-error" role="alert">${loginState.err}</p>

@@ -93,7 +93,7 @@ en Tus datos y con `?a=consentimiento`.
   arriba** vuelve. Con la sesión abierta termina con **Tus datos**: qué aceptaste y cuándo, y Exportar una copia, Contactar
   sobre privacidad, Retirar el consentimiento, Borrar todos los datos y Eliminar cuenta
   ([Datos y privacidad](datos-y-privacidad.md#tus-datos-en-privacidad)).
-- **Aviso legal**: quién hace la app, las condiciones de uso (16 años o más; gratis y sin pagos durante la fase de pruebas, con
+- **Aviso legal**: quién hace la app, las condiciones de uso (18 años o más; gratis y sin pagos durante la fase de pruebas, con
   el riesgo de pérdida de datos que tiene), el aviso de salud, la propiedad intelectual y la licencia, y el origen de los datos
   de alimentos (Open Food Facts).
 
