@@ -131,11 +131,13 @@ class Supabase:
     error que repite el token y 'limit' como al pasar del límite de llamadas. Sin token, como el de verdad: 401 (la función pide
     una sesión de Firebase). Para la carga: `cut`, las llamadas con token (por su orden de llegada desde que se pone, la primera
     es la 1) que se cortan como si el móvil se quedara sin red, `crowd`, las que reciben el 429 de ir demasiadas a la vez
-    (PT429 con el detalle «concurrent»), y `daily`, las que reciben el del cupo del día (con el detalle «daily»)."""
+    (PT429 con el detalle «concurrent»), `daily`, las que reciben el del cupo del día (con el detalle «daily»), y `glob` e `ipl`,
+    las que reciben el del tope de todas las cuentas y el de la conexión (detalles «global» e «ip», desde el 05-12-2026)."""
 
     def __init__(self):
         self.calls, self.mode, self.quota = [], 'ok', None
         self.cut, self.crowd, self.daily, self.seen = set(), set(), set(), 0
+        self.glob, self.ipl = set(), set()
 
     def __call__(self, route):
         r = route.request
@@ -146,7 +148,7 @@ class Supabase:
         body = json.loads(r.post_data or 'null')
         self.calls.append({'fn': fn, 'method': r.method, 'h': {k: h.get(k) for k in ('apikey', 'authorization', 'content-type', 'content-profile')}, 'body': body})
         send = lambda st, o: route.fulfill(status=st, headers={**CORS, 'Content-Type': 'application/json'}, body=json.dumps(o))
-        if (self.cut or self.crowd or self.daily) and h.get('authorization'):
+        if (self.cut or self.crowd or self.daily or self.glob or self.ipl) and h.get('authorization'):
             self.seen += 1
             if self.seen in self.cut:
                 return route.abort()
@@ -154,6 +156,8 @@ class Supabase:
                 return send(429, {'code': 'PT429', 'details': 'concurrent', 'hint': None, 'message': 'Too many requests'})
             if self.seen in self.daily:
                 return send(429, {'code': 'PT429', 'details': 'daily', 'hint': None, 'message': 'Too many requests'})
+            if self.seen in self.glob or self.seen in self.ipl:
+                return send(429, {'code': 'PT429', 'details': 'global' if self.seen in self.glob else 'ip', 'hint': None, 'message': 'Too many requests'})
         if h.get('content-profile') != 'stratafit_api':
             return send(406, {'code': 'PGRST106', 'details': None, 'hint': None, 'message': 'The schema must be one of the following: stratafit_api'})
         if fn in ('search_foods_v2', 'browse_category_v1', 'get_food_v1') and h.get('authorization'):
@@ -614,6 +618,12 @@ def main(path):
         ok = until(pg, "((document.getElementById('supa-informe')||{}).textContent||'').includes('el cupo del día de esta cuenta en Supabase: 600 llamadas, o 3.000 la de admin; vuelve a las 00:00 de Madrid')", 15000)
         supa.daily = set()
         check('y en una ronda, el 429 del cupo del día se explica aparte', ok)
+        # los topes del 05-12-2026: el de todas las cuentas y el de la conexión, cada uno con su explicación
+        supa.seen, supa.glob, supa.ipl = 0, {1}, {2}
+        ev("document.querySelector('[data-a=supaRun]').click()")
+        ok = until(pg, "(t=>t.includes('el tope del día de todas las cuentas juntas en Supabase: 25.000 llamadas')&&t.includes('demasiadas llamadas desde esta conexión'))(((document.getElementById('supa-informe')||{}).textContent||''))", 15000)
+        supa.glob, supa.ipl = set(), set()
+        check('y en una ronda, los 429 del tope de todas las cuentas y del de la conexión se explican aparte', ok)
         store = ev("JSON.stringify(Object.keys(sessionStorage).map(k=>[k,sessionStorage.getItem(k)]))")
         leaks = [x for x in SECRETS + [admin] if x in rep or x in store]
         check('y sin tokens, el uid, el usuario ni el correo (tampoco lo guardado de la carga)', not leaks and 'ffpruebas-supabase-carga' in store, str([x[:12] for x in leaks]))

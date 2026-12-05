@@ -4,10 +4,10 @@
    la del escáner) y anotarlo en la comida de destino.
    · Buscar: al dejar de escribir (SEARCH_DELAY, 400 ms: el de la especificación del paso 9, que cuida el límite de 60 consultas
      por minuto) y con 3 caracteres o más, en todo el catálogo (también lo que no está clasificado) o, con una categoría
-     abierta, dentro de ella (search_foods_v2). Una sola llamada por lista y sin más páginas: si llegan las 30 que caben, se
-     dice que son las primeras. Lo que llega de una búsqueda anterior se descarta y la que está en marcha se cancela al escribir
-     otra o al cerrar la hoja.
-   · Una categoría: sus productos en páginas de 30 (browse_category_v1), en el orden del servidor (primero los de España; no es
+     abierta, dentro de ella (search_foods_v2). Una sola llamada por lista y sin más páginas: si llegan las 20 que caben (antes
+     30), se dice que son las primeras. Lo que llega de una búsqueda anterior se descarta y la que está en marcha se cancela al
+     escribir otra o al cerrar la hoja.
+   · Una categoría: sus productos en páginas de 20 (browse_category_v1), en el orden del servidor (primero los de España; no es
      alfabético), con «Ver más» mientras lleguen páginas completas. La página siguiente se pide con el cursor de la última fila
      tal como llegó, sin repetir filas y sin dos cargas a la vez; si falla, se dice y se reintenta sin perder lo cargado. Al
      escribir dentro, se busca en la categoría (y se ofrece buscar en toda la Librería: lo que no está clasificado no sale en
@@ -15,14 +15,15 @@
    · Cada fila trae sus kcal y su Nutri-Score, sin pedir la ficha de cada una: las kcal van con «referencia pendiente de
      confirmar» mientras el servidor no confirme si son por 100 g o por 100 ml; sin dato, «—».
    · Abrir una fila de una lista pide su ficha con su código exacto (get_food_v1); el escáner y el código escrito, con
-     lookup_food_v1 (un UPC-E, también por su UPC-A). Antes de anotar, la ficha se pide otra vez por el mismo camino: si ha
-     cambiado, se enseña la nueva y no se anota. Una ficha en hold no llega (el servidor no la manda): se dice que está bloqueada
-     (sus datos tienen problemas o no es un alimento) y crearlo a mano no copia nada de ella.
+     lookup_food_v1 (un UPC-E, también por su UPC-A). Antes de anotar, la ficha se pide otra vez por el mismo camino, salvo si
+     la enseñada llegó del servidor hace menos de FRESH_OK (2 minutos, desde el 05-12-2026: abrirla y anotarla seguido ya no
+     son dos consultas); si ha cambiado, se enseña la nueva y no se anota. Una ficha en hold no llega (el servidor no la
+     manda): se dice que está bloqueada (sus datos tienen problemas o no es un alimento) y crearlo a mano no copia nada de ella.
    · Anotar (anexo 9A, §5): la primera vez, el usuario confirma que los valores de la ficha son los de su etiqueta y dice si son
      por 100 g o por 100 ml (los indicios de la fuente solo se enseñan: no eligen nada); si no lo sabe o no coinciden, se le
      ofrece crearlo a mano. Lo confirmado se recuerda para ese código físico y esos datos (catalog.confirmedFor); review y un
      grupo con conflicto piden comprobarlo cada vez; hold no se anota nunca.
-   Define: SEARCH_DELAY, searchTimer, searchCtl, searchId, browseCtl, browseId, attributionLine, ERRORS, errorText, retryable, errorBlock, detailCtl, apiLang, categoryCards, historyOf, historyVia, historyList, libraryTab, rowKcal, rowsHtml, countNote, staleLine, searchHtml, browseHtml, resultsHtml, renderResults, runSearch, scheduleSearch, runBrowse, stopSearch, applyConfirmation, openFood, nutrientRows, detailBlock, qtyPreview, libraryDetail, libraryAbort, scanText, libScanFound  · acciones/registros: 17
+   Define: SEARCH_DELAY, FRESH_OK, searchTimer, searchCtl, searchId, browseCtl, browseId, attributionLine, ERRORS, errorText, retryable, errorBlock, detailCtl, apiLang, categoryCards, historyOf, historyVia, historyList, libraryTab, rowKcal, rowsHtml, countNote, staleLine, searchHtml, browseHtml, resultsHtml, renderResults, runSearch, scheduleSearch, runBrowse, stopSearch, applyConfirmation, openFood, nutrientRows, detailBlock, qtyPreview, libraryDetail, libraryAbort, scanText, libScanFound  · acciones/registros: 17
 */
 import { LANG, dayKey } from '../../core/util.js';
 import { say, tr } from '../../core/i18n.js';
@@ -42,6 +43,8 @@ import { nutriScoreBadge } from '../add.js';
 import { bodyScroll, confirmationOf, fmtNum, fmtVal, ico, libData, mealLabel, noteAdd, nutriScale, rememberPick, st, ui } from './state.js';
 /** Lo que se espera desde la última letra antes de buscar (ms). */
 const SEARCH_DELAY = 400;
+/** Una ficha que llegó del servidor hace menos que esto (ms) vale para anotar sin volver a pedirla. */
+const FRESH_OK = 12e4;
 /** @type {any} */
 let searchTimer = 0;
 /** @type {AbortController | null} */
@@ -68,12 +71,16 @@ const ERRORS = {
   server: 'La Librería tiene un problema ahora mismo. Inténtalo en un momento.',
   net: 'No se ha podido consultar la Librería. Comprueba la conexión.',
   bad: 'La Librería ha devuelto algo que no se puede usar. Inténtalo más tarde.',
-  daily: 'Has llegado al límite de consultas de hoy de la Librería. Mañana vuelve a funcionar; tus alimentos de «Alimentos» siguen disponibles.'
+  daily: 'Has llegado al límite de consultas de hoy de la Librería. Mañana vuelve a funcionar; tus alimentos de «Alimentos» siguen disponibles.',
+  global: 'La Librería ha llegado hoy a su límite de consultas. Mañana vuelve a funcionar; tus alimentos de «Alimentos» siguen disponibles.',
+  blocked: 'Esta cuenta no puede usar ahora la Librería. Tus alimentos de «Alimentos» siguen disponibles.'
 };
 /** El texto de un error de la API (los de límite, con lo que falta para poder seguir). @param {any} e */
-const errorText = e => e == 'limit' || e == 'busy' ? say `Has hecho muchas consultas seguidas. Espera ${Math.max(1, apiWaitLeft())} s y vuelve a probar.` : tr(ERRORS[ /** @type {keyof ERRORS} */(e)] || ERRORS.net);
-/** ¿Tiene sentido «Reintentar»? (no con la sesión, los permisos, el esquema ni el cupo del día: repetir no lo arregla) @param {any} e */
-const retryable = e => !['session', 'forbidden', 'schema', 'params', 'daily'].includes(e);
+const errorText = e => e == 'limit' || e == 'busy' ? say `Has hecho muchas consultas seguidas. Espera ${Math.max(1, apiWaitLeft())} s y vuelve a probar.`
+  : e == 'ip' ? say `Hay muchas consultas desde esta conexión. Espera ${Math.max(1, apiWaitLeft())} s y vuelve a probar.` : tr(ERRORS[ /** @type {keyof ERRORS} */(e)] || ERRORS.net);
+/** ¿Tiene sentido «Reintentar»? (no con la sesión, los permisos, el esquema, los cupos del día ni una cuenta bloqueada: repetir
+    no lo arregla) @param {any} e */
+const retryable = e => !['session', 'forbidden', 'schema', 'params', 'daily', 'global', 'blocked'].includes(e);
 /** Un error, con «Reintentar» (la acción `act`) si tiene sentido. @param {any} e @param {string} act */
 const errorBlock = (e, act) => html`
   <p class="n5-msg n5-err" role="alert">${errorText(e)}</p>
@@ -151,7 +158,7 @@ const rowsHtml = (rows, from) => html`
         ${ico('next', 16)}
       </button>`)}
   </div>`;
-/** Cuántas son: todas las que hay o, si llegan las que caben (30, sin más páginas), que son las primeras. @param {any} r */
+/** Cuántas son: todas las que hay o, si llegan las que caben (SEARCH_LIMIT, sin más páginas), que son las primeras. @param {any} r */
 const countNote = r => {
   const n = r.rows.length;
   if (n >= SEARCH_LIMIT)
@@ -651,9 +658,10 @@ A.n5Add = async () => {
   if (btn)
     btn.disabled = true;
   try {
-    /* antes de anotar, la ficha otra vez del servidor (no de la caché): si ha cambiado (sus datos, su calidad o su referencia),
-       se enseña la nueva, la confirmación ya no vale y no se anota */
-    const r = await (it.via == 'scan' ? lookupFood(it.code, { fresh: true }) : getFood(it.code, { fresh: true }));
+    /* antes de anotar, la ficha otra vez del servidor (no de la caché), salvo si la enseñada llegó de él hace menos de FRESH_OK:
+       si ha cambiado (sus datos, su calidad o su referencia), se enseña la nueva, la confirmación ya no vale y no se anota */
+    const recent = !it.r.stale && Date.now() - (it.r.at || 0) < FRESH_OK;
+    const r = recent ? it.r : await (it.via == 'scan' ? lookupFood(it.code, { fresh: true }) : getFood(it.code, { fresh: true }));
     if (st.item !== it)
       return;
     if (!r.food || r.food.fp != it.r.food.fp || r.food.code != it.r.food.code) {

@@ -13,7 +13,11 @@
      'params' (400: lo que la API no admite, como un cursor incompleto), 'limit' (429 del
      servidor: se espera a lo que diga Retry-After o al minuto siguiente), 'daily' (429 con el detalle «daily»: el cupo del día de
      la cuenta en el servidor, desde el 04-12-2026 600 consultas, o 3.000 la de admin, por día de Madrid; no se pide nada hasta
-     las 00:00 de Madrid, madridMidnight), 'busy' (el límite propio: LOCAL_MAX por minuto, las
+     las 00:00 de Madrid, madridMidnight), 'global' (429 con el detalle «global», desde el 05-12-2026: el tope del día de todas
+     las cuentas juntas; también hasta las 00:00 de Madrid), 'ip' (429 con el detalle «ip», desde el 05-12-2026: demasiadas
+     consultas desde la misma conexión, sumando todas sus cuentas; se espera al minuto siguiente), 'blocked' (403 con el
+     detalle «blocked», desde el 05-12-2026: la cuenta está en la lista de bloqueadas; no se pide nada en BLOCKED_WAIT), 'busy'
+     (el límite propio: LOCAL_MAX por minuto, las
      cuatro funciones juntas, porque el de Supabase, 60 por minuto y cuenta, también es de todas juntas), 'server' (5xx),
      'timeout', 'offline', 'net', 'bad' (una respuesta que no cuadra) y 'aborted' (cancelada, o de otra cuenta).
    · Un 401 de token caducado se reintenta una vez con uno nuevo; un permiso denegado (42501) no se reintenta. Un 429 por
@@ -28,10 +32,15 @@
      tanto la espera, WARM_HOLD como mucho, y así usa la conexión ya abierta. Cuenta como una consulta más (en el límite propio y
      en el del servidor), no enseña ni guarda nada, y si falla no se dice. Sin sesión, sin conexión o con el límite encima, no
      sale.
-   · Caché en memoria (nada en el móvil ni en el service worker, que no toca otros orígenes): listas (10 min) y fichas (24 h,
-     solo para consultar: antes de anotar se vuelve a pedir), las menos usadas fuera primero, con un tope de ~5 MB. Las claves
-     llevan la versión de la API y de los datos; al cambiar de cuenta se vacía, y sin conexión se enseña lo guardado, avisando.
-   Define: BASE, KEY, SCHEMA, LIBRARY_API, RPC, WAIT, LOCAL_MAX, CROWD_TRIES, CROWD_WAIT, CROWD_BLOCK, WARM_GAP, WARM_HOLD, WARM_BODY, SEARCH_TTL, LOOKUP_TTL, SEARCH_KEEP, LOOKUP_KEEP, CACHE_CHARS, sent, blockedUntil, blockedWhy, owner, searches, lookups, chars, lastCall, warming, inflight, clearLibrary, apiWaitLeft, madridMidnight, ownerNow, checkOwner, cacheDrop, prune, cacheGet, cachePut, libPause, errorOf, post, warmLibrary, shared, listed, searchFoods, browseCategory, record, getFood, lookupFood
+   · Listas más ligeras (desde el 05-12-2026): 20 filas (SEARCH_LIMIT) y solo las columnas que se usan (LIST_COLS, con el
+     parámetro select de PostgREST: sin original_name, que la búsqueda da igual que display_name, ni auto_registration_allowed,
+     que siempre es false). Si el servidor no acepta el select (400 de PostgREST), se repite una vez sin él y ya no se manda en
+     esta página (noSelect). Las fichas llegan del servidor sin sus campos vacíos: lo que no está vale como null.
+   · Caché en memoria (nada en el móvil ni en el service worker, que no toca otros orígenes): listas (30 min, antes 10) y fichas
+     (24 h, solo para consultar: antes de anotar se vuelve a pedir, salvo la que se pidió al servidor hace menos de 2 minutos:
+     library.js), las menos usadas fuera primero, con un tope de ~5 MB. Las claves llevan la versión de la API y de los datos;
+     al cambiar de cuenta se vacía, y sin conexión se enseña lo guardado, avisando.
+   Define: BASE, KEY, SCHEMA, LIBRARY_API, RPC, WAIT, LOCAL_MAX, CROWD_TRIES, CROWD_WAIT, CROWD_BLOCK, WARM_GAP, WARM_HOLD, WARM_BODY, SEARCH_TTL, LOOKUP_TTL, LIST_COLS, BROWSE_COLS, BLOCKED_WAIT, SEARCH_KEEP, LOOKUP_KEEP, CACHE_CHARS, sent, blockedUntil, blockedWhy, noSelect, owner, searches, lookups, chars, lastCall, warming, inflight, clearLibrary, apiWaitLeft, madridMidnight, ownerNow, checkOwner, cacheDrop, prune, cacheGet, cachePut, libPause, errorOf, post, warmLibrary, shared, listed, searchFoods, browseCategory, record, getFood, lookupFood
 */
 import { idToken } from '../../cloud/auth.js';
 import { account, signedIn } from '../../cloud/session.js';
@@ -60,17 +69,25 @@ const CROWD_BLOCK = 2e3;
 const WARM_GAP = 3e5;
 const WARM_HOLD = 1500;
 const WARM_BODY = Object.freeze({ p_query: 'zzqx', p_lang: 'es', p_limit: 1, p_category_id: null });
-const SEARCH_TTL = 6e5;
+const SEARCH_TTL = 18e5;
 const LOOKUP_TTL = 864e5;
+/** Las columnas que se piden de cada fila de una búsqueda y de una página de categoría (esta, con su cursor). */
+const LIST_COLS = 'code,display_name,brand,in_spain,quality_status,basis,basis_hint,basis_group_flag,kcal_x10,nutriscore,category_id';
+const BROWSE_COLS = LIST_COLS + ',cursor_bucket,cursor_pos';
+/** Lo que se espera sin pedir nada si la cuenta está bloqueada (ms). */
+const BLOCKED_WAIT = 6e5;
 const SEARCH_KEEP = 150;
 const LOOKUP_KEEP = 300;
 /** El tope de las dos cachés juntas, en caracteres de su JSON (~5 MB). */
 const CACHE_CHARS = 25e5;
 /** Cuándo salió cada petición del último minuto (el límite propio). @type {number[]} */
 let sent = [];
-/** Hasta cuándo no se pide nada tras un 429, y por qué ('limit': el del minuto o el de ir a la vez; 'daily': el cupo del día). */
+/** Hasta cuándo no se pide nada tras un 429 (o un 403 de cuenta bloqueada), y por qué ('limit': el del minuto o el de ir a la
+    vez; 'daily': el cupo del día de la cuenta; 'global': el de todas las cuentas; 'ip': el de la conexión; 'blocked'). */
 let blockedUntil = 0;
 let blockedWhy = 'limit';
+/** El servidor no ha aceptado el parámetro select: las listas se piden enteras en esta página. */
+let noSelect = false;
 /** De qué cuenta son las cachés (su uid). */
 let owner = '';
 /** @type {Map<string, { v: any, t: number, sz: number }>} */
@@ -181,9 +198,9 @@ const libPause = (ms, signal) => new Promise(res => {
 });
 /** El nombre del error de una respuesta que no es 2xx. @param {number} st @param {any} j */
 const errorOf = (st, j) => st == 401 ? 'session' : st == 403 ? 'forbidden' : st == 402 || st == 404 || st == 406 ? 'schema' : st == 400 || st == 422 ? 'params' : st == 429 ? 'limit' : st >= 500 ? 'server' : 'net';
-/** Una llamada a la API: el JSON de la respuesta o el nombre de su error.
-    @param {string} fn @param {Record<string, any>} body @param {AbortSignal} [signal] */
-const post = async (fn, body, signal) => {
+/** Una llamada a la API: el JSON de la respuesta o el nombre de su error. `sel`: las columnas que se piden (select de PostgREST),
+    para las listas. @param {string} fn @param {Record<string, any>} body @param {AbortSignal} [signal] @param {string} [sel] */
+const post = async (fn, body, signal, sel) => {
   if (!RPC.includes(fn))
     throw 'bad';
   if (!signedIn())
@@ -229,8 +246,9 @@ const post = async (fn, body, signal) => {
     /** @type {any} */
     let j = null;
     let text = '';
+    const withSel = !!sel && !noSelect;
     try {
-      res = await fetch(BASE + fn, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json', 'Content-Profile': SCHEMA }, body: JSON.stringify(body), cache: 'no-store', credentials: 'omit', redirect: 'error', signal: ctl.signal });
+      res = await fetch(BASE + fn + (withSel ? '?select=' + sel : ''), { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json', 'Content-Profile': SCHEMA }, body: JSON.stringify(body), cache: 'no-store', credentials: 'omit', redirect: 'error', signal: ctl.signal });
       text = await res.text();
     }
     catch (e) {
@@ -268,17 +286,31 @@ const post = async (fn, body, signal) => {
         blockedWhy = 'limit';
         throw 'limit';
       }
-      /* el cupo del día de la cuenta (detalle «daily»): nada hasta que empiece otro día en Madrid */
-      if (j && typeof j == 'object' && j.details == 'daily') {
+      /* el cupo del día de la cuenta (detalle «daily») o el de todas las cuentas juntas («global»): nada hasta que empiece otro
+         día en Madrid */
+      const det = j && typeof j == 'object' ? j.details : '';
+      if (det == 'daily' || det == 'global') {
         blockedUntil = madridMidnight() + 2e3;
-        blockedWhy = 'daily';
-        throw 'daily';
+        blockedWhy = det;
+        throw det;
       }
       const ra = parseInt(res.headers.get('Retry-After') || '', 10);
       const next = Math.ceil((Date.now() + 1) / 6e4) * 6e4 + 2e3;
+      /* el de la conexión («ip»): como el del minuto, con su propio aviso */
       blockedUntil = ra > 0 && ra < 3600 ? Date.now() + ra * 1e3 : next;
-      blockedWhy = 'limit';
-      throw 'limit';
+      blockedWhy = det == 'ip' ? 'ip' : 'limit';
+      throw blockedWhy;
+    }
+    /* la cuenta está en la lista de bloqueadas del servidor: no se insiste en un rato */
+    if (res.status == 403 && j && typeof j == 'object' && j.details == 'blocked') {
+      blockedUntil = Date.now() + BLOCKED_WAIT;
+      blockedWhy = 'blocked';
+      throw 'blocked';
+    }
+    /* el servidor no acepta el select de las listas (400 de PostgREST): otra vez sin él, una sola, y ya no se manda */
+    if (res.status == 400 && withSel && j && typeof j == 'object' && typeof j.code == 'string' && (/^PGRST1/.test(j.code) || j.code == '42703')) {
+      noSelect = true;
+      continue;
     }
     /* un token caducado: uno nuevo y otra vez, una sola. Un permiso denegado (42501) no es eso: no se reintenta */
     const code = j && typeof j == 'object' && typeof j.code == 'string' ? j.code : '';
@@ -330,13 +362,13 @@ const shared = (key, run, signal) => {
 };
 /** Una lista (búsqueda o página de una categoría): de la caché si está (10 min); si no, del servidor, y se guarda. Sin conexión,
     lo guardado de antes aunque haya caducado (stale). @param {string} key @param {string} fn @param {Record<string, any>} body
-    @param {(j: any) => any} parse @param {AbortSignal} [signal] */
-const listed = async (key, fn, body, parse, signal) => {
+    @param {(j: any) => any} parse @param {AbortSignal} [signal] @param {string} [sel] */
+const listed = async (key, fn, body, parse, signal, sel) => {
   const hit = cacheGet(searches, key, SEARCH_TTL);
   if (hit)
     return { ...hit.v, cached: true, stale: false };
   try {
-    const v = await shared(key, () => post(fn, body, signal).then(parse), signal);
+    const v = await shared(key, () => post(fn, body, signal, sel).then(parse), signal);
     cachePut(searches, key, v, SEARCH_KEEP);
     return { ...v, cached: false, stale: false };
   }
@@ -359,7 +391,7 @@ export const searchFoods = (q, lang, o = {}) => {
   if (query.length < QUERY_MIN || query.length > QUERY_MAX || !Number.isInteger(category) || category < 0 || category > 16)
     return Promise.reject('params');
   const key = ['s', LIBRARY_API.version, DATA_REV, lang, SEARCH_LIMIT, category, query.toLowerCase()].join('|');
-  return listed(key, LIBRARY_API.search, { p_query: query, p_lang: lang, p_limit: SEARCH_LIMIT, p_category_id: category || null }, j => ({ rows: parseSearch(j) }), o.signal);
+  return listed(key, LIBRARY_API.search, { p_query: query, p_lang: lang, p_limit: SEARCH_LIMIT, p_category_id: category || null }, j => ({ rows: parseSearch(j) }), o.signal, LIST_COLS);
 };
 /** Una página de la categoría `cat` (browse_category_v1, 1–16): { rows, n, cursor, end, cached, stale } (parseBrowse; end: es
     la última, porque llegaron menos filas de las pedidas). Sin `o.after`, la primera; con él (el cursor de la página anterior,
@@ -378,7 +410,7 @@ export const browseCategory = async (cat, lang, o = {}) => {
     body.p_after_pos = a.pos;
   }
   const key = ['b', LIBRARY_API.version, DATA_REV, lang, SEARCH_LIMIT, cat, a ? [a.spain, a.bucket, a.pos].join('/') : ''].join('|');
-  const r = await listed(key, LIBRARY_API.browse, body, j => parseBrowse(j, cat), o.signal);
+  const r = await listed(key, LIBRARY_API.browse, body, j => parseBrowse(j, cat), o.signal, BROWSE_COLS);
   return { ...r, end: r.n < SEARCH_LIMIT };
 };
 /** Una ficha (get_food_v1 o lookup_food_v1): de la caché de las últimas 24 h si está (solo para consultar); con `fresh`, del
