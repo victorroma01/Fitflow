@@ -84,18 +84,24 @@ iguales.
 - **API v2** (`stratafit_api`, anexo 9A, §3), por POST a `https://geczdfrycywzziphetfk.supabase.co/rest/v1/rpc/`, con `apikey`
   (la clave publicable), `Authorization` (Bearer y el token de Firebase de la sesión, `cloud/auth`), `Content-Type` y
   `Content-Profile`. Sin cookies, sin seguir redirecciones, sin caché del navegador. El token no se guarda ni se enseña.
-  - `search_foods_v2` (`p_query`, `p_lang`, `p_limit` 30, `p_category_id` 1–16 o null): la búsqueda, en todo el catálogo
+  - `search_foods_v2` (`p_query`, `p_lang`, `p_limit` 20, `p_category_id` 1–16 o null): la búsqueda, en todo el catálogo
     (null: también lo que no está clasificado) o en la categoría abierta. Una llamada por lista, sin más páginas.
-  - `browse_category_v1` (`p_category_id`, `p_lang`, `p_limit` 30 y, para la siguiente, `p_after_spain`, `p_after_bucket` y
+  - `browse_category_v1` (`p_category_id`, `p_lang`, `p_limit` 20 y, para la siguiente, `p_after_spain`, `p_after_bucket` y
     `p_after_pos`): la lista de una categoría, por páginas, en el orden del servidor (primero los de España; no es alfabético).
     El cursor sale de la última fila tal como llega (`catalog.parseBrowse`), los tres campos juntos; nunca se inventa. Se
-    termina cuando llegan menos de 30; no se repiten filas y no hay dos cargas a la vez.
+    termina cuando llegan menos de 20; no se repiten filas y no hay dos cargas a la vez.
   - `get_food_v1` (`p_code`): la ficha de una fila de cualquier lista (y de los elegidos de una lista), con su código **tal
     cual**: de 1 a 64 cifras, sin rellenarlo ni pasarlo a número (hay de 8, 13, 14, 21 o 24 cifras).
   - `lookup_food_v1` (`p_code`): solo el escáner y el código escrito (8, 12, 13 o 14 cifras), que resuelve los alternativos.
   - Cada fila de las listas trae sus kcal (`kcal_x10` / 10) y su Nutri-Score (1–5: A–E); null es «sin dato» («—» y sin
     Nutri-Score). Junto a las kcal, «referencia pendiente de confirmar» mientras `basis` sea 0: no se rotulan como por 100 g o
     por 100 ml. No se pide la ficha de cada fila.
+  - **Listas más ligeras** (punto 21, desde el 05-12-2026): 20 filas en vez de 30 (el servidor tampoco da más) y solo las
+    columnas que se usan, con el parámetro `select` de PostgREST (`api.LIST_COLS`; las de una categoría, con su cursor): sin
+    `original_name`, que en la búsqueda es igual que `display_name`, ni `auto_registration_allowed`, que siempre es false.
+    Con las fichas sin sus campos vacíos (lo hace el servidor), un día normal pasa de unos 250 KB a unos 125 KB. Si el
+    servidor no acepta el `select` (un 400 de PostgREST), se repite una vez sin él y ya no se manda en esa página. Las listas
+    se guardan en memoria 30 minutos (antes 10).
 - **Errores**: sin sesión, permisos, esquema, parámetros (400: también un cursor que el servidor no acepta), 5xx, sin conexión,
   tiempo agotado y respuestas que no cuadran, cada uno con su texto; «Reintentar» donde tiene sentido (en una página de una
   categoría, sin perder las anteriores). Un 401 de token caducado se repite una vez con uno nuevo; uno de permiso (42501), no.
@@ -109,6 +115,13 @@ iguales.
   El cupo del día (decisión 9, desde el 04-12-2026): el servidor deja a cada cuenta 600 consultas por día de Madrid (3.000 a
   la de admin) y a la siguiente contesta `PT429` con el detalle `daily`. La app no pide nada más hasta las 00:00 de Madrid y
   dice «Has llegado al límite de consultas de hoy de la Librería. Mañana vuelve a funcionar…», sin «Reintentar».
+  Los topes del punto 21 (desde el 05-12-2026): el de todas las cuentas juntas, 25.000 consultas por día de Madrid (`PT429`
+  con el detalle `global`: la app no pide nada hasta las 00:00 de Madrid y dice «La Librería ha llegado hoy a su límite de
+  consultas…», sin «Reintentar»); el de la conexión, 300 por minuto y 3.000 por día por IP, sumando todas sus cuentas
+  (`global` e `ip` no frenan a la de admin; con `ip`, se espera al minuto siguiente: «Hay muchas consultas desde esta
+  conexión. Espera … s»), y la lista de cuentas bloqueadas (403 con el detalle `blocked`: «Esta cuenta no puede usar ahora la
+  Librería…», sin «Reintentar», y no se insiste en 10 minutos). Lo que falla en el servidor después del contador (parámetros
+  que no valen, tiempo agotado) ya cuenta en los límites.
 - **Límite propio**: 45 consultas por minuto entre las cuatro funciones (el servidor deja 60 por cuenta, todas juntas).
 - **Despertar** (desde el 04-12-2026): tras un rato sin consultas, la primera tarda de 1 a 1,3 s más, porque la API abre su
   conexión con la base de datos y prepara la búsqueda. Se vio en las cuatro pruebas con dispositivos del 02-12 al 04-12-2026:
@@ -123,9 +136,10 @@ iguales.
   que cuida el límite), desde 3 caracteres; la anterior se cancela y lo que llega tarde se descarta. Dentro de una categoría,
   busca en ella y ofrece «Buscar … en toda la Librería» (lo no clasificado no está en ninguna); al borrar lo escrito, vuelve la
   lista de la categoría tal como estaba.
-- **Caché en memoria**: listas 10 min, fichas 24 h (solo para consultar), hasta ~5 MB; se vacía al cambiar de cuenta. Sin
-  conexión se enseña lo guardado, avisando. Antes de anotar, la ficha se pide otra vez al servidor por el mismo camino
-  (`get_food_v1` o `lookup_food_v1`); si ha cambiado, se enseña la nueva y no se anota.
+- **Caché en memoria**: listas 30 min (antes 10), fichas 24 h (solo para consultar), hasta ~5 MB; se vacía al cambiar de
+  cuenta. Sin conexión se enseña lo guardado, avisando. Antes de anotar, la ficha se pide otra vez al servidor por el mismo
+  camino (`get_food_v1` o `lookup_food_v1`), salvo si la que se enseña llegó del servidor hace menos de 2 minutos (desde el
+  05-12-2026: abrirla y anotarla seguido ya no son dos consultas); si ha cambiado, se enseña la nueva y no se anota.
 - **Gramos y mililitros** (anexo 9A, §5): la referencia está sin confirmar en todo el catálogo (`basis` 0).
   - Los indicios de la fuente (`basis_hint` 11, 21 y 31 hacia g; 12, 22 y 32 hacia ml) solo se enseñan («Indicios de
     referencia en g; comprueba la etiqueta»), y solo si el grupo no tiene conflicto (`basis_group_flag` 0): con 0, 40, 50, 60
@@ -218,7 +232,8 @@ todo, marcas de Lidl y de Aldi). Ampliar el lector propio cambia un módulo de l
 - **Los nombres en inglés de las categorías** son los del anexo 9A («Meat & poultry», «Ready meals»…), aunque los grupos de
   Alimentos digan «Fish and seafood» o «Prepared dishes»: por eso van con `trAs('categoría', …)`.
 - **«Indicios de referencia en g/ml»**: se dice la unidad a la que apuntan (g o ml), no las dos.
-- **La búsqueda sin más páginas**: si llegan 30, se dice que son las primeras y que se afine la búsqueda (la v2 no las tiene).
+- **La búsqueda sin más páginas**: si llegan 20 (antes 30; desde el 05-12-2026), se dice que son las primeras y que se afine la
+  búsqueda (la v2 no las tiene).
 - **La ficha de un producto de la Librería** es propia, no la de los alimentos de la lista: necesita la referencia, la
   comprobación de la etiqueta y el «sin dato», que la de siempre no tiene.
 - **Los totales** cuentan como 0 lo que no tiene dato (como siempre, `core/calc`): Nutrición lo avisa; el Dashboard, todavía no.

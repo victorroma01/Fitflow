@@ -26,7 +26,7 @@ y la renovación del token de Firebase también de prueba.
 
   python3 build.py && python3 build.py --pruebas && python3 tests/nutricion_v5.py [dist/pruebas/index.html] [dist/stratafit.html]
 """
-import os, re, sys, json, time, base64
+import os, re, sys, json, time, base64, urllib.parse
 from urllib.parse import parse_qs
 from playwright.sync_api import sync_playwright
 from browser import launch, app_url, context_opts
@@ -134,8 +134,10 @@ CAMERA = """(async()=>{let t=0,st=null,v=null;try{
 class Library:
     """La Librería de prueba: search_foods_v2, browse_category_v1, get_food_v1 y lookup_food_v1 como la API v2 (también sin token:
     401). mode: 'ok', 'off' (sin conexión), 'limit' (429 con Retry-After), 'daily' (429 con el detalle «daily»: el cupo del día de
-    la cuenta, desde el 04-12-2026), 'server' (500) o 'quota' (402: el proyecto restringido
-    por su cuota); fail_next: la página siguiente de una
+    la cuenta, desde el 04-12-2026), 'global' y 'ip' (429 con esos detalles: el tope de todas las cuentas y el de la conexión,
+    desde el 05-12-2026), 'blocked' (403 con el detalle «blocked»: la cuenta está bloqueada), 'noselect' (400 de PostgREST si
+    la llamada lleva select), 'server' (500) o 'quota' (402: el proyecto restringido por su cuota). Con select (las listas,
+    desde el 05-12-2026), contesta solo esas columnas, como PostgREST, y lo guarda en sel; fail_next: la página siguiente de una
     categoría falla una vez (500); crowd: cuántas de las próximas llamadas reciben el 429 de ir demasiadas a la vez (PT429 con
     el detalle «concurrent»: el servidor deja 6 en curso por cuenta desde el 03-12-2026). El despertar de la Librería (la
     búsqueda mínima con la que la app abre la conexión al enseñar la Librería o el escáner: una fila de «zzqx») va aparte, en
@@ -163,10 +165,12 @@ class Library:
         cors = {'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'apikey, authorization, content-type, content-profile', 'Access-Control-Allow-Methods': 'POST, OPTIONS'}
         if r.method == 'OPTIONS':
             return route.fulfill(status=204, headers=cors)
-        fn = r.url.split('/rpc/')[-1]
+        u = urllib.parse.urlsplit(r.url)
+        fn = u.path.split('/rpc/')[-1]
+        sel = (urllib.parse.parse_qs(u.query).get('select') or [None])[0]
         h = r.all_headers()
         body = json.loads(r.post_data or 'null')
-        call = {'fn': fn, 'h': {k: h.get(k) for k in ('apikey', 'authorization', 'content-type', 'content-profile')}, 'body': body, 't': time.time()}
+        call = {'fn': fn, 'sel': sel, 'h': {k: h.get(k) for k in ('apikey', 'authorization', 'content-type', 'content-profile')}, 'body': body, 't': time.time()}
         if fn == 'search_foods_v2' and isinstance(body, dict) and body.get('p_query') == 'zzqx' and body.get('p_limit') == 1:
             self.warm.append(call)
             if self.hold_warm:
@@ -174,6 +178,8 @@ class Library:
             return route.fulfill(status=200, headers={**cors, 'Content-Type': 'application/json'}, body='[]')
         self.calls.append(call)
         send = lambda st, o, extra={}: route.fulfill(status=st, headers={**cors, 'Content-Type': 'application/json', **extra}, body=json.dumps(o))
+        cols = sel.split(',') if sel else None
+        listing = lambda rows: send(200, [{k: x[k] for k in cols if k in x} for x in rows] if cols else rows)
         bad = lambda m: send(400, {'code': '22023', 'message': m})
         if self.mode == 'off':
             return route.abort()
@@ -184,8 +190,12 @@ class Library:
             return send(429, {'code': 'PT429', 'details': 'concurrent', 'hint': None, 'message': 'Too many requests'})
         if self.mode == 'limit':
             return send(429, {'code': 'PT429', 'message': 'Too many requests'}, {'Retry-After': '7', 'Access-Control-Expose-Headers': 'Retry-After'})
-        if self.mode == 'daily':
-            return send(429, {'code': 'PT429', 'details': 'daily', 'hint': None, 'message': 'Too many requests'})
+        if self.mode in ('daily', 'global', 'ip'):
+            return send(429, {'code': 'PT429', 'details': self.mode, 'hint': None, 'message': 'Too many requests'})
+        if self.mode == 'blocked':
+            return send(403, {'code': 'PT403', 'details': 'blocked', 'hint': None, 'message': 'Account blocked'})
+        if self.mode == 'noselect' and sel:
+            return send(400, {'code': 'PGRST100', 'details': None, 'hint': None, 'message': '"failed to parse select parameter"'})
         if self.mode == 'server':
             return send(500, {'message': 'boom'})
         if self.mode == 'quota':
@@ -195,10 +205,10 @@ class Library:
             if cat is not None and not 1 <= cat <= 16:
                 return bad('Invalid category')
             if 'xyzw' in q or not 3 <= len(q.strip()) <= 120:
-                return send(200, [])
+                return listing([])
             rows = [ROW(TUNA, 'Atún claro en aceite de oliva', 'Calvo'), ROW(REVIEW, 'Atún al natural', 'Hacendado', 'review', hint=50),
                     ROW(MILK, 'Leche semidesnatada', 'Pascual', cat=3, kcal=460, ns=None, hint=22), ROW(ODD, 'Tosta Rica', 'Cuétara', cat=None, kcal=4630, ns=None)]
-            return send(200, [x for x in rows if cat is None or x['category_id'] == cat])
+            return listing([x for x in rows if cat is None or x['category_id'] == cat][:body.get('p_limit', 30)])
         if fn == 'browse_category_v1':
             cat = body.get('p_category_id')
             cur = [body.get(k) for k in ('p_after_spain', 'p_after_bucket', 'p_after_pos')]
@@ -214,9 +224,10 @@ class Library:
                 key = lambda x: (not x['in_spain'], -x['cursor_bucket'], x['cursor_pos'])
                 after = (not cur[0], -cur[1], cur[2])
                 # y una fila repetida (la penúltima de la página anterior), que la app no tiene que enseñar dos veces
+                prev = [x for x in rows if key(x) <= after]
                 rows = [x for x in rows if key(x) > after]
-                rows = [browse_rows(cat, body.get('p_lang'))[28]] + rows if cat == 2 and rows else rows
-            return send(200, rows[:body.get('p_limit', 30)])
+                rows = [prev[-2]] + rows if cat == 2 and rows and len(prev) >= 2 else rows
+            return listing(rows[:body.get('p_limit', 30)])
         if fn == 'get_food_v1':
             code = body.get('p_code')
             if not isinstance(code, str) or not re.fullmatch(r'[0-9]{1,64}', code):
@@ -433,7 +444,9 @@ def main(path, prod):
         searched(pg)
         s = lib.of('search_foods_v2')
         check('se busca al dejar de escribir (400 ms): una sola llamada, la última, en todo el catálogo (p_category_id null)',
-              early == 0 and len(s) == 1 and s[0]['body'] == {'p_query': 'atun', 'p_lang': 'es', 'p_limit': 30, 'p_category_id': None}, str(s))
+              early == 0 and len(s) == 1 and s[0]['body'] == {'p_query': 'atun', 'p_lang': 'es', 'p_limit': 20, 'p_category_id': None}, str(s))
+        check('la búsqueda pide 20 filas y solo las columnas que se usan (select, sin original_name ni auto_registration_allowed)',
+              s[0]['sel'] == 'code,display_name,brand,in_spain,quality_status,basis,basis_hint,basis_group_flag,kcal_x10,nutriscore,category_id', str(s[0]['sel']))
         check('con apikey, Authorization (Bearer y el token de la sesión), Content-Type y Content-Profile',
               s[0]['h']['apikey'] == KEY and s[0]['h']['authorization'].startswith('Bearer ey') and s[0]['h']['content-type'] == 'application/json' and s[0]['h']['content-profile'] == 'stratafit_api')
         t = res()
@@ -454,8 +467,9 @@ def main(path, prod):
         until(pg, "document.querySelectorAll('#n5res .n5-row').length>0", 5000)
         br = lib.of('browse_category_v1')
         t = ev("document.getElementById('n5body').innerText")
-        check('una categoría: su nombre, «volver» y su primera página (browse_category_v1, la categoría 2, 30 filas), sin búsquedas sugeridas',
-              len(br) == 1 and br[0]['body'] == {'p_category_id': 2, 'p_lang': 'es', 'p_limit': 30} and len(rows()) == 30 and rows()[0] == 'Conserva 1'
+        check('una categoría: su nombre, «volver» y su primera página (browse_category_v1, la categoría 2, 20 filas), sin búsquedas sugeridas',
+              len(br) == 1 and br[0]['body'] == {'p_category_id': 2, 'p_lang': 'es', 'p_limit': 20} and len(rows()) == 20 and rows()[0] == 'Conserva 1'
+              and br[0]['sel'] == 'code,display_name,brand,in_spain,quality_status,basis,basis_hint,basis_group_flag,kcal_x10,nutriscore,category_id,cursor_bucket,cursor_pos'
               and 'Pescado y marisco' in t and 'Primero, los productos de España.' in t and ev("!!document.querySelector('[data-a=n5CatBack]')") and not ev("!!document.querySelector('[data-a=n5Suggest]')"), str(br) + t[:300])
         check('sus filas, con kcal y Nutri-Score, sin pedir ninguna ficha; y «Ver más» (la página está completa)', '10 kcal · referencia pendiente de confirmar' in t and not lib.of('get_food_v1')
               and ev("!!document.querySelector('#n5res [data-a=n5More]')"), t[-400:])
@@ -465,22 +479,22 @@ def main(path, prod):
         br = lib.of('browse_category_v1')
         t = res()
         check('«Ver más»: una sola carga aunque se pida dos veces, con el cursor de la última fila tal como llegó (los tres campos)',
-              len(br) == 2 and br[1]['body'] == {'p_category_id': 2, 'p_lang': 'es', 'p_limit': 30, 'p_after_spain': False, 'p_after_bucket': 2047, 'p_after_pos': 10}, str(br[1:]))
-        check('si falla la página siguiente, se dice, se puede reintentar y no se pierde lo cargado', len(rows()) == 30 and 'Reintentar' in t and 'problema' in t, t[-300:])
+              len(br) == 2 and br[1]['body'] == {'p_category_id': 2, 'p_lang': 'es', 'p_limit': 20, 'p_after_spain': True, 'p_after_bucket': 800, 'p_after_pos': 10}, str(br[1:]))
+        check('si falla la página siguiente, se dice, se puede reintentar y no se pierde lo cargado', len(rows()) == 20 and 'Reintentar' in t and 'problema' in t, t[-300:])
         ev("document.querySelector('#n5res [data-a=n5More]').click()")
         until(pg, "!/Cargando más/.test(document.getElementById('n5res').innerText)", 5000)
         br = lib.of('browse_category_v1')
         r = rows()
-        check('al reintentar, la misma página; sin repetir la fila que ya estaba y, como llegan menos de 30, es la última',
+        check('al reintentar, la misma página; sin repetir la fila que ya estaba y, como llegan menos de 20, es la última',
               len(br) == 3 and br[2]['body'] == br[1]['body'] and len(r) == 35 and len(set(r)) == 35 and r[-1] == 'Conserva 35' and 'No hay más productos en esta categoría.' in res()
               and not ev("!!document.querySelector('#n5res [data-a=n5More]')"), str([len(r), r[-3:]]))
-        check('tras «Ver más», el foco pasa a la primera fila nueva', ev("(a=>!!a&&a.dataset.v=='browse'&&a.dataset.i=='30')(document.activeElement)"))
+        check('tras «Ver más», el foco pasa a la primera fila nueva', ev("(a=>!!a&&a.dataset.v=='browse'&&a.dataset.i=='20')(document.activeElement)"))
         typ('atun')
         searched(pg)
         s = lib.of('search_foods_v2')
         t = res()
         check('escribir dentro de la categoría busca en ella (search_foods_v2 con p_category_id 2) y ofrece buscar en toda la Librería',
-              s[-1]['body'] == {'p_query': 'atun', 'p_lang': 'es', 'p_limit': 30, 'p_category_id': 2} and rows() == ['Atún claro en aceite de oliva', 'Atún al natural']
+              s[-1]['body'] == {'p_query': 'atun', 'p_lang': 'es', 'p_limit': 20, 'p_category_id': 2} and rows() == ['Atún claro en aceite de oliva', 'Atún al natural']
               and ev("!!document.querySelector('#n5res [data-a=n5SearchAll]')") and 'Buscar en Pescado y marisco' in ev("document.getElementById('n5q').placeholder"), str(s[-1]) + t)
         n = len(lib.calls)
         typ('')
@@ -573,7 +587,7 @@ def main(path, prod):
         ev("document.getElementById('n5add').click()")
         pg.wait_for_timeout(600)
         it = (ev("S.meals[%s]" % json.dumps(today)).get('2') or [{}])[-1]
-        check('antes de anotarlo, otra vez del servidor por el mismo camino (get_food_v1, sin caché)', len(lib.of('get_food_v1')) == n + 1 and not lib.of('lookup_food_v1'))
+        check('la ficha llegó del servidor hace menos de 2 minutos: se anota con ella, sin volver a pedirla', len(lib.of('get_food_v1')) == n and not lib.of('lookup_food_v1'))
         check('lo anotado: en Cena, con nombre y marca, 150 g, sus valores por 100 (null sin dato), de dónde sale y la huella de la ficha',
               it.get('n') == 'Atún claro en aceite de oliva (Calvo)' and it.get('g') == 150 and it.get('b') == [245, 0, 24, 17, None, 1] and it.get('src') == 'off'
               and it.get('c') == TUNA and it.get('q') == 'pass' and it.get('ns') == 'b' and it.get('rv') == '7f75c003' and re.fullmatch(r'[0-9a-f]{8}', it.get('fp') or '') and 'u' not in it and 'sc' not in it
@@ -592,9 +606,14 @@ def main(path, prod):
               ev("document.querySelector('[data-a=n5Unit][data-v=g]').getAttribute('aria-pressed')") == 'true' and ev("document.querySelector('[data-c=n5Check]').checked")
               and not ev("document.getElementById('n5add').disabled") and 'La última vez confirmaste que los valores de tu etiqueta son por 100 g.' in t and not lib.of('lookup_food_v1'), t[-600:])
         lib.gets[TUNA] = got(food(TUNA, kcal_x10=2600), 2)
+        # tres minutos después: la de la caché ya no vale para anotar
+        ev("(n=>{Date.now=()=>n()+18e4})(Date.now.bind(Date))")
+        n = len(lib.of('get_food_v1'))
         ev("document.getElementById('n5add').click()")
         pg.wait_for_timeout(600)
         t = ev("document.getElementById('n5body').innerText")
+        check('con la ficha de hace más de 2 minutos, antes de anotarla otra vez del servidor por el mismo camino (get_food_v1, sin caché)',
+              len(lib.of('get_food_v1')) == n + 1 and lib.of('get_food_v1')[-1]['body'] == {'p_code': TUNA} and not lib.of('lookup_food_v1'))
         check('si la ficha ha cambiado en el servidor, no se anota: se enseña la nueva, la confirmación ya no vale y lo dice',
               len((ev("S.meals[%s]" % json.dumps(today)).get('2') or [])) == 1 and 'La ficha ha cambiado en el servidor' in t and '260 kcal' in t
               and 'Los datos de esta ficha han cambiado desde tu última confirmación' in t and ev("document.getElementById('n5add').disabled")
@@ -769,7 +788,8 @@ def main(path, prod):
               ev("document.querySelector('[data-a=n5Tab][data-v=new]').getAttribute('aria-selected')") == 'true'
               and ev("[...document.querySelectorAll('#n5body #n0, #n5body input[id^=n_]')].every(e=>e.value==='')"))
         ev("A.closeSheet()")
-        # un producto que pasa a hold con su ficha abierta y su unidad confirmada: al anotar se pide otra vez y ya no se anota
+        # un producto que pasa a hold con su ficha abierta y su unidad confirmada: al anotar (más de 2 minutos después de abrirla) se
+        # pide otra vez y ya no se anota
         ev("A.n5FabAdd()")
         ev("document.querySelector('[data-a=n5Tab][data-v=lib]').click()")
         pg.wait_for_timeout(200)
@@ -786,10 +806,11 @@ def main(path, prod):
         lib.gets[TUNA] = {'status': 'hold', 'canonical_code': TUNA, 'auto_registration_allowed': False}
         before = json.dumps(ev("S.meals[%s]" % json.dumps(today)), sort_keys=True)
         can = ev("(b=>!!b&&!b.disabled)(document.getElementById('n5add'))")
+        ev("(n=>{Date.now=()=>n()+18e4})(Date.now.bind(Date))")
         ev("document.getElementById('n5add').click()")
         until(pg, "document.getElementById('n5body').innerText.includes('No se puede anotar desde la Librería')", 5000)
         t = ev("document.getElementById('n5body').innerText")
-        check('un producto que pasa a hold con su ficha abierta y su unidad confirmada: al anotar se pide otra vez, no se anota y dice que está bloqueado',
+        check('un producto que pasa a hold con su ficha abierta y su unidad confirmada: al anotarlo pasados 2 minutos se pide otra vez, no se anota y dice que está bloqueado',
               can and 'No se puede anotar desde la Librería' in t and 'bloqueada' in t and json.dumps(ev("S.meals[%s]" % json.dumps(today)), sort_keys=True) == before, t[:300])
         lib.gets[TUNA] = was
         ev("A.closeSheet()")
@@ -1050,6 +1071,88 @@ def main(path, prod):
         check('sin errores', not errs, str(errs[:3]))
         pg.context.close()
 
+        print('Los topes del 05-12-2026: el select no aceptado, el de la conexión, el de todas las cuentas y la cuenta bloqueada')
+        lib = Library()
+        pg = page(b, path, lib, errs)
+        ev = pg.evaluate
+        ev("S.tab=1;R()")
+        pg.wait_for_timeout(300)
+        ev("A.n5FabAdd()")
+        ev("document.querySelector('[data-a=n5Tab][data-v=lib]').click()")
+        pg.wait_for_timeout(300)
+        lib.mode = 'noselect'
+        typ('atun')
+        searched(pg)
+        s = lib.of('search_foods_v2')
+        check('si el servidor no acepta el select (400 de PostgREST): se repite una vez sin él y se enseña lo que llega',
+              len(s) == 2 and s[0]['sel'] and s[1]['sel'] is None and s[1]['body'] == s[0]['body'] and 'Atún claro en aceite de oliva' in res(), str([(c['sel'], c['body']) for c in s]))
+        typ('leche')
+        searched(pg)
+        s = lib.of('search_foods_v2')
+        check('y ya no se manda en esta página', len(s) == 3 and s[2]['sel'] is None and 'Leche semidesnatada' in res(), str([c['sel'] for c in s]))
+        lib.mode = 'ip'
+        typ('salmon')
+        searched(pg)
+        t = res()
+        n = len(lib.calls)
+        check('el tope de la conexión (429 «ip»): lo dice, con lo que hay que esperar, y se puede reintentar', re.search(r'Hay muchas consultas desde esta conexión\. Espera \d+ s', t) and 'Reintentar' in t, t)
+        typ('merluza')
+        searched(pg)
+        check('y no se vuelve a llamar hasta el minuto siguiente', len(lib.calls) == n, str(len(lib.calls) - n))
+        check('sin errores', not errs, str(errs[:3]))
+        pg.context.close()
+
+        lib = Library()
+        pg = page(b, path, lib, errs)
+        ev = pg.evaluate
+        ev("S.tab=1;R()")
+        pg.wait_for_timeout(300)
+        ev("A.n5FabAdd()")
+        ev("document.querySelector('[data-a=n5Tab][data-v=lib]').click()")
+        pg.wait_for_timeout(300)
+        lib.mode = 'global'
+        typ('salmon')
+        searched(pg)
+        t = res()
+        n = len(lib.calls)
+        check('el tope de todas las cuentas (429 «global»): lo dice, sin «Reintentar»', 'La Librería ha llegado hoy a su límite de consultas. Mañana vuelve a funcionar' in t and 'Reintentar' not in t, t)
+        typ('merluza')
+        searched(pg)
+        check('y no se vuelve a llamar hasta las 00:00 de Madrid', len(lib.calls) == n and 'ha llegado hoy a su límite' in res(), str(len(lib.calls) - n))
+        ev("A.closeSheet()")
+        today = ev("(d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10))(new Date())")
+        ev("S.savedDishes.push({n:'Plato de atún',it:[%s]})" % json.dumps(atun))
+        ev("A.n5FabAdd()")
+        ev("document.querySelector('[data-a=n5Tab][data-v=dishes]').click()")
+        pg.wait_for_timeout(200)
+        ev("[...document.querySelectorAll('.n5-plate')].find(p=>p.innerText.includes('Plato de atún')).querySelector('[data-a=n5DishAdd]').click()")
+        until(pg, "document.getElementById('tt').textContent.startsWith('Copiado sin comprobar')", 5000)
+        t = ev("document.getElementById('tt').textContent")
+        check('un plato con el tope de todas las cuentas: se añade igual, lo dice y se comprobará mañana',
+              t == 'Copiado sin comprobar: la Librería ha llegado hoy a su límite de consultas. Se comprobará mañana.' and ev("(S.foodLib.p||[]).length") == 1 and len(lib.calls) == n, t)
+        check('sin errores', not errs, str(errs[:3]))
+        pg.context.close()
+
+        lib = Library()
+        pg = page(b, path, lib, errs)
+        ev = pg.evaluate
+        ev("S.tab=1;R()")
+        pg.wait_for_timeout(300)
+        ev("A.n5FabAdd()")
+        ev("document.querySelector('[data-a=n5Tab][data-v=lib]').click()")
+        pg.wait_for_timeout(300)
+        lib.mode = 'blocked'
+        typ('salmon')
+        searched(pg)
+        t = res()
+        n = len(lib.calls)
+        check('una cuenta bloqueada (403 «blocked»): lo dice, sin «Reintentar»', 'Esta cuenta no puede usar ahora la Librería' in t and 'Reintentar' not in t, t)
+        typ('merluza')
+        searched(pg)
+        check('y no se insiste: no se vuelve a llamar en un rato', len(lib.calls) == n, str(len(lib.calls) - n))
+        check('sin errores', not errs, str(errs[:3]))
+        pg.context.close()
+
         print('En inglés, a 320 y a 360 px, y a 820 px')
         for width, lang in ((320, 'en'), (360, 'en'), (820, 'es')):
             lib = Library()
@@ -1084,7 +1187,7 @@ def main(path, prod):
                 ev("document.querySelector('.n5-cat').click()")
                 until(pg, "document.querySelectorAll('#n5res .n5-row').length>0", 5000)
                 seen += ' ' + ev("document.querySelector('#sh .n5-sheet').innerText")
-                check('en inglés, la categoría se pide en inglés', (lib.of('browse_category_v1') or [{}])[-1].get('body') == {'p_category_id': 1, 'p_lang': 'en', 'p_limit': 30}, str(lib.calls[-1:]))
+                check('en inglés, la categoría se pide en inglés', (lib.of('browse_category_v1') or [{}])[-1].get('body') == {'p_category_id': 1, 'p_lang': 'en', 'p_limit': 20}, str(lib.calls[-1:]))
                 spanish = [w for w in ['Añadir', 'Librería', 'Alimentos', 'Nuevo', 'Platos', 'Guardar', 'Escanear', 'Buscar', 'Cerrar', 'categoría', 'sugeridas', 'Datos de', 'Todavía',
                                        'comida', 'Habituales', 'Desayuno', 'Carne', 'pollo', 'Mis alimentos', 'vacío', 'por 100 g'] if w in seen]
                 check('en inglés, nada de Nutrición V5 queda en español', not spanish, str(spanish) + seen[:400])
