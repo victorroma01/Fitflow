@@ -158,7 +158,7 @@ def main(path):
           return { id: i.id, type: i.type, on: i.checked, label: i.labels.length == 1 && i.labels[0] === l, text: l.textContent.replace(/\\s+/g, ' ').trim(), size: parseFloat(s.fontSize), box: Math.round(r.width) }; })""")
         check('al crear cuenta, dos casillas sin marcar: las condiciones (con la edad) y el consentimiento para los datos de salud',
               [x['id'] for x in boxes] == ['lgc1', 'lgc2'] and all(x['type'] == 'checkbox' and not x['on'] and x['label'] for x in boxes)
-              and boxes[0]['text'] == 'Tengo 16 años o más y acepto las Condiciones de uso.' and boxes[1]['text'] == 'Acepto el tratamiento de mis datos de salud por StrataFit según el Consentimiento informado.', str(boxes))
+              and boxes[0]['text'] == 'Tengo 16 años o más y acepto las Condiciones de uso.' and boxes[1]['text'] == 'Consiento expresamente el tratamiento de mis datos de salud para el seguimiento físico, deportivo y nutricional descrito en el consentimiento informado de StrataFit. Sé que puedo retirarlo en cualquier momento.', str(boxes))
         check('pequeñas: letra de menos de 14 px y casilla de 18', all(x['size'] < 14 and x['box'] == 18 for x in boxes), str([(x['size'], x['box']) for x in boxes]))
         check('al entrar no hay casillas', pg.evaluate("(A.loginMode(0,{dataset:{v:'in'}}), !document.querySelector('#lgw .consent-check'))"))
         pg.evaluate("A.loginMode(0,{dataset:{v:'up'}})")
@@ -173,7 +173,7 @@ def main(path):
         told = pg.inner_text('#lgl')
         check('el enlace de la segunda abre el consentimiento informado entero, sin sesión, y no marca la casilla',
               pg.inner_text('#lgl .page-title') == 'Consentimiento informado para el tratamiento de datos de salud' and not pg.is_checked('#lgc2')
-              and pg.evaluate("document.querySelectorAll('#lgl section').length") == 9 and 'Retirar el consentimiento' in told and 'Versión 1.0' in told
+              and pg.evaluate("document.querySelectorAll('#lgl section').length") == 9 and 'Retirar el consentimiento' in told and 'Versión 1.1' in told
               and not pg.evaluate("!!document.querySelector('#lgl .legal-card, #lgl [data-a=openDeleteAccount]')"), told[:200])
         pg.click('#sh [aria-label=Volver]')
         wait(pg, "!document.getElementById('lgl')", 5000)
@@ -250,11 +250,22 @@ def main(path):
                 wait(pg, "window.__ffok && !document.getElementById('lgw') && document.querySelector('nav').style.display != 'none'", 30000)
                 cs = pg.evaluate("account.cs")
                 check('con las dos se entra en la app, y queda anotado qué versión se aceptó y cuándo',
-                      cs['t']['v'] == '1.0' and cs['h']['v'] == '1.0' and cs['h']['st'] == 1 and abs(cs['t']['at'] - pg.evaluate('Date.now()')) < 60000 and cs['t']['at'] == cs['h']['at'], str(cs))
+                      cs['t']['v'] == '1.1' and cs['h']['v'] == '1.1' and cs['h']['st'] == 1 and abs(cs['t']['at'] - pg.evaluate('Date.now()')) < 60000 and cs['t']['at'] == cs['h']['at'], str(cs))
                 pg.reload()
                 wait(pg, 'window.__ffok')
                 check('y al abrir de nuevo ya no se pide', pg.evaluate("!document.getElementById('lgw') && document.querySelector('nav').style.display != 'none'"))
             c.close()
+
+        # con los textos de antes aceptados (1.0): la pantalla de la aceptación dice que han cambiado, antes de las casillas
+        c, pg = open_login(b, path, 393, 852, 'light', FakeFirebase())
+        pg.evaluate("localStorage.setItem('ffacct', JSON.stringify({uid:'prueba',u:'Prueba',it:'x.e30.x',rt:'x',exp:4102444800000,cs:{t:{v:'1.0',at:1},h:{v:'1.0',at:1,st:1}}}));localStorage.setItem('ffown','prueba')")
+        pg.reload()
+        wait(pg, "window.__ffok && !!document.getElementById('lgc1')")
+        t = pg.inner_text('#lgw .login-card')
+        check('con el consentimiento 1.0 aceptado, se pide el nuevo y se dice que los textos han cambiado, sin las casillas marcadas',
+              'Hemos actualizado las condiciones, la política de privacidad y el consentimiento informado (versión 1.1). Léelos antes de aceptar.' in t
+              and pg.evaluate("[...document.querySelectorAll('#lgw .consent-check input')].every(i => !i.checked)"), t[:300])
+        c.close()
 
         print('Al entrar')
         fb = FakeFirebase()

@@ -33,7 +33,7 @@ const html = doc => doc.intro.concat(doc.sections.flatMap(s => s.b)).map(b => le
 const links = t => [...t.matchAll(/\[([^\]]+)\]\(([^)\s]+)\)/g)].map(m => m[2]);
 /* la forma de un texto: de cada apartado, qué es cada bloque (p, o una lista con tantos elementos) */
 const shape = doc => [doc.intro].concat(doc.sections.map(s => s.b)).map(bs => bs.map(b => Array.isArray(b) ? 'ul' + b.length : 'p').join(' '));
-const HOSTS = ['world.openfoodfacts.org', 'opendatacommons.org', 'firebase.google.com', 'docs.github.com', 'www.aepd.es'];
+const HOSTS = ['world.openfoodfacts.org', 'opendatacommons.org', 'firebase.google.com', 'docs.github.com', 'www.aepd.es', 'supabase.com', 'huggingface.co', 'openfoodfacts.github.io'];
 
 test('el Markdown mínimo: título, lema, apartados, párrafos y listas', () => {
   const d = parseLegal('\n# Título\n> Lema\n\nUno.\n\nDos.\n\n## 1. Primero\n\nTexto.\n\n- a\n- b\n\nOtro.\n\n- c\n\n## 2. Segundo\nSin línea en blanco.\n');
@@ -82,8 +82,9 @@ test('los textos, enteros: 16 apartados el aviso, 20 la política y 9 el consent
     /* marcadores de los borradores ([FECHA_VIGENCIA], [CORREO OFICIAL DE SOPORTE]…) y corchetes sueltos que no son un enlace */
     assert.deepEqual(all.match(/\[[A-ZÁÉÍÓÚÑ_ ,]{4,}\]/g), null, lang);
     assert.deepEqual(all.replace(/\[[^\]\n]+\]\([^)\s]+\)/g, '').match(/[\[\]]/g), null, lang + ': corchetes que no son enlaces');
-    /* nada pendiente de confirmar por el titular: ni correo, ni NIF, ni dirección de la app */
-    assert.ok(!/@[\w-]+\.\w|\bNIF\b|\bDNI\b|github\.io|mailto:/i.test(all), lang + ': un dato sin confirmar');
+    /* nada pendiente de confirmar por el titular: ni correo, ni NIF, ni otra dirección de la app que la del canal oficial que
+       él mismo da en la versión 1.1 (la documentación de Open Food Facts también está en github.io) */
+    assert.ok(!/@[\w-]+\.\w|\bNIF\b|\bDNI\b|github\.io|mailto:/i.test(all.split('https://victorroma01.github.io/Fitflow/').join('').replace(/https:\/\/openfoodfacts\.github\.io\/[^)\s]+/g, '')), lang + ': un dato sin confirmar');
     assert.ok(!/TODO|PENDIENTE|XXX/.test(all), lang);
     /* el HTML que sale no lleva nada sin cerrar ni etiquetas que no sean las cinco de siempre */
     for (const d of [terms, privacy, consent]) {
@@ -139,8 +140,9 @@ test('lo decidido por el titular está escrito', () => {
   /* el consentimiento: lo que dice la casilla, su base, quién lo ve, qué pasa sin él y al retirarlo, y su constancia */
   const consent = ES.consent;
   const box = read('src/js/account/login.js').replace(/\s+/g, ' ');
-  const said = /«(Acepto el tratamiento de mis datos de salud por StrataFit)»/.exec(consent);
-  assert.ok(said && box.includes(said[1] + ' según el <button type="button" class="legal-link" data-a="openLegal" data-v="consent">Consentimiento informado</button>'), 'la casilla dice lo que cita el texto');
+  const said = /«(Consiento expresamente el tratamiento de mis datos de salud[^»]+)»/.exec(consent);
+  const label = /<input type="checkbox" id="lgc2"[^>]*>\s*<span>([\s\S]*?)<\/span>/.exec(box);
+  assert.ok(said && label && label[1].replace(/<[^>]+>/g, '').replace(/\s+([.,])/g, '$1').trim() == said[1] + '.', 'la casilla dice lo que cita el texto');
   assert.match(consent, /^# Consentimiento informado para el tratamiento de datos de salud$/m);
   assert.match(consent, /artículo 9\.2\.a del Reglamento General de Protección de Datos/);
   assert.match(consent, /El administrador de StrataFit no ve tus entrenamientos, tus comidas, tus medidas ni tu copia de seguridad/);
@@ -148,7 +150,7 @@ test('lo decidido por el titular está escrito', () => {
   assert.match(consent, /Privacidad → Tus datos → Retirar el consentimiento/);
   assert.match(consent, /Retirarlo no afecta a la licitud del tratamiento anterior/);
   assert.match(consent, /la versión de este texto que aceptaste, la fecha y la hora/);
-  assert.match(EN.consent, /"I accept the processing of my health data by StrataFit"/);
+  assert.match(EN.consent, /“I expressly consent to the processing of my health data for the physical, sports, and nutrition tracking described in the informed consent of StrataFit\. I know that I can withdraw it at any time”/);
   /* sin pagos ni precios */
   assert.ok(!/€|\beuros?\b|14 días/i.test(terms + privacy));
 });
