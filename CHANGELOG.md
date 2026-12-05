@@ -43,6 +43,12 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   escribiéndolos, y la cuenta atrás se elige con un toque.
 
 ### Interno
+- Textos legales 1.1 preparados, sin publicar: el Aviso legal, la Política de privacidad y el consentimiento informado, en
+  español e inglés, con Nutrición V5 y la Librería de Supabase (las consultas, sus límites y lo que se guarda de ellas, la
+  ODbL, Supabase como encargado y sus garantías, la memoria temporal de consultas). La aceptación de las condiciones 1.0 sigue
+  valiendo y el consentimiento se pide otra vez, con un aviso de que los textos han cambiado; la segunda casilla dice lo que
+  pide el consentimiento 1.1. Faltan datos del titular (nombre legal, contacto directo, datos identificativos y la dirección
+  de la copia de la base): las pruebas no dejan publicarlos sin ellos.
 - Versión de pruebas (05-12-2026), sin cambios en la app publicada: la Librería, más ligera y con los topes nuevos de
   Supabase (punto 21). Las listas traen 20 filas en vez de 30 y solo las columnas que se usan (el `select` de PostgREST; si el
   servidor no lo acepta, se repite una vez sin él), y las listas se guardan en memoria 30 minutos en vez de 10. Una ficha que

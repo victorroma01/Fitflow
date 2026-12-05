@@ -72,7 +72,7 @@ def token(sig, auth=None, **extra):
 
 
 def session(tok, rt):
-    return {'uid': UID, 'u': USERNAME, 'it': tok, 'rt': rt, 'exp': 4102444800000, 'cs': {'t': {'v': '1.0', 'at': 1}, 'h': {'v': '1.0', 'at': 1, 'st': 1}}}
+    return {'uid': UID, 'u': USERNAME, 'it': tok, 'rt': rt, 'exp': 4102444800000, 'cs': {'t': {'v': '1.1', 'at': 1}, 'h': {'v': '1.1', 'at': 1, 'st': 1}}}
 
 
 def seed(sess):
