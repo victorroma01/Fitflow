@@ -11,6 +11,8 @@ de prueba (page.route). Todos los datos son inventados.
 - Las copias (una plantilla): una sola llamada, y lo copiado lleva el nombre de ahora de la Librería; la plantilla no cambia.
 - La versión del catálogo: al subir, las cachés se vacían (la misma búsqueda vuelve a pedirse) y los elegidos hace poco se ponen
   al día en una llamada (el nombre de ahora y fuera lo que ahora está bloqueado).
+- Con el servidor antes de su SQL (sin lookup_foods_v1 ni versión del catálogo), los elegidos hace poco se intentan poner al día
+  una vez y no en cada repintado.
 - En inglés, a 320 px y sin errores de página ni de la CSP. La app publicada no lleva nada de esto.
 
   python3 build.py && python3 build.py --pruebas && python3 tests/v5_codigos.py [dist/pruebas/index.html] [dist/stratafit.html]
@@ -50,6 +52,7 @@ class Lib(nv.Library):
     def __init__(self):
         super().__init__()
         self.rev = None
+        self.no_batch = False  # como el servidor sin el bloque 1: lookup_foods_v1 no existe (404 PGRST202)
         good = nv.food(LIBGOOD, name='Galletas María de prueba', brand=None, name_en='Test Maria biscuits', kcal_x10=4400, nutriscore=3)
         self.foods[LIBGOOD] = good
         self.gets[LIBGOOD] = nv.got(good, 6)
@@ -64,6 +67,9 @@ class Lib(nv.Library):
             request = route.request
 
             def fulfill(self, **kw):
+                if lib.no_batch and route.request.url.split('?')[0].endswith('/lookup_foods_v1'):
+                    kw = dict(kw, status=404, body=json.dumps({'code': 'PGRST202', 'details': None, 'hint': None,
+                                                               'message': 'Could not find the function stratafit_api.lookup_foods_v1 in the schema cache'}))
                 b = kw.get('body')
                 if lib.rev and b and b.startswith('{'):
                     o = json.loads(b)
@@ -275,6 +281,26 @@ def main(path, prod):
         check('en inglés: la etiqueta y los avisos', 'Library' in t and "One result isn't shown: it's blocked in the Library." in t and 'Product without a usable name' in t
               and 'Test Maria biscuits' in t, t)
         check('a 320 px, sin desbordar', ev("(e=>e.scrollWidth<=e.clientWidth+1)(document.querySelector('#sh .sheet')||document.body)"))
+        # el servidor antes de su SQL (sin lookup_foods_v1 ni versión del catálogo): los elegidos hace poco se intentan poner al día
+        # una vez, no en cada repintado
+        ev("A.closeSheet()")
+        lib.no_batch = True
+        hist = [{'c': LIBGOOD, 'n': 'Old biscuits', 'u': 'g', 'g': 30, 'at': 1, 'v': 'g'}, {'c': nv.TUNA, 'n': 'Old tuna', 'u': 'g', 'g': 80, 'at': 1, 'v': 'g'}]
+        ev("S.foodLib=Object.assign(S.foodLib||{},{h:%s});delete S.foodLib.r" % json.dumps(hist))
+        b0 = len(lib.of('lookup_foods_v1'))
+        ev("A.n5FabAdd()")
+        pg.wait_for_timeout(200)
+        ev("document.querySelector('[data-a=n5Tab][data-v=lib]').click()")
+        pg.wait_for_timeout(400)
+        for v in ('tuna', '', 'tun', ''):
+            ev("const i=document.getElementById('n5q');i.value=%s;i.dispatchEvent(new Event('input',{bubbles:true}))" % json.dumps(v))
+            pg.wait_for_timeout(700)
+        bt = lib.of('lookup_foods_v1')[b0:]
+        check('con el servidor antes de su SQL (sin lote ni versión), los elegidos hace poco se intentan una vez y no en cada repintado',
+              len(bt) == 1 and sorted(bt[0]['body']['p_codes']) == sorted([LIBGOOD, nv.TUNA]) and not ev("S.foodLib.r")
+              and ev("S.foodLib.h.map(x=>x.n)") == ['Old biscuits', 'Old tuna'], str([x['body'] for x in bt]) + str(ev("S.foodLib.r")))
+        lib.no_batch = False
+        ev("A.closeSheet()")
         check('sin textos sin traducir', not ev("[...(window.__i18nMiss||[])].filter(x=>/Librería|bloquead|comprobar|nombre que se pueda/.test(x)).length"),
               str(ev("[...(window.__i18nMiss||[])]")[:10]))
         check('sin errores de página ni de la CSP (inglés)', not errs and not ev("window.__csp||0"), str(errs[:5]))

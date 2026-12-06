@@ -23,7 +23,7 @@
      por 100 g o por 100 ml (los indicios de la fuente solo se enseñan: no eligen nada); si no lo sabe o no coinciden, se le
      ofrece crearlo a mano. Lo confirmado se recuerda para ese código físico y esos datos (catalog.confirmedFor); review y un
      grupo con conflicto piden comprobarlo cada vez; hold no se anota nunca.
-   Define: SEARCH_DELAY, FRESH_OK, searchTimer, searchCtl, searchId, browseCtl, browseId, attributionLine, ERRORS, errorText, retryable, errorBlock, detailCtl, apiLang, categoryCards, historyOf, historyVia, freshening, freshHistory, openLibFood, historyList, libraryTab, rowKcal, rowsHtml, countNote, staleLine, searchHtml, browseHtml, resultsHtml, renderResults, runSearch, scheduleSearch, runBrowse, stopSearch, applyConfirmation, openFood, nutrientRows, detailBlock, qtyPreview, libraryDetail, libraryAbort, scanText, libScanFound  · acciones/registros: 17
+   Define: SEARCH_DELAY, FRESH_OK, searchTimer, searchCtl, searchId, browseCtl, browseId, attributionLine, ERRORS, errorText, retryable, errorBlock, detailCtl, apiLang, categoryCards, historyOf, historyVia, freshening, freshTried, freshHistory, openLibFood, historyList, libraryTab, rowKcal, rowsHtml, countNote, staleLine, searchHtml, browseHtml, resultsHtml, renderResults, runSearch, scheduleSearch, runBrowse, stopSearch, applyConfirmation, openFood, nutrientRows, detailBlock, qtyPreview, libraryDetail, libraryAbort, scanText, libScanFound  · acciones/registros: 17
 */
 import { LANG, dayKey } from '../../core/util.js';
 import { say, tr } from '../../core/i18n.js';
@@ -106,8 +106,10 @@ const historyOf = () => libData().h.filter(x => x && typeof x.c == 'string' && t
 /** Por dónde se vuelve a abrir uno: 'get' si se eligió de una lista (su código exacto), 'scan' si se leyó o se escribió (o es de
     antes de la v2, que los abría todos así); '' si su código no vale para ninguno. @param {any} x */
 const historyVia = x => x.v == 'g' ? listCode(x.c) && 'get' : cleanCode(x.c) == x.c ? 'scan' : listCode(x.c) ? 'get' : '';
-/* poniendo al día los elegidos hace poco (para no pedirlo dos veces a la vez) */
+/* poniendo al día los elegidos hace poco (para no pedirlo dos veces a la vez) y cuándo se pidió por última vez sin saber la
+   versión (si el servidor aún no la da, o no contesta, no se repite en cada repintado: una vez cada 10 minutos como mucho) */
 let freshening = false;
+let freshTried = 0;
 /** Pone al día los elegidos hace poco (S.foodLib.h) cuando cambia el catálogo: si la versión con la que se pusieron al día por
     última vez (S.foodLib.r) no es `rev` (0: la primera vez, aún sin saber la de ahora), una llamada a lookup_foods_v1 con sus códigos
     (sin caché; trae la versión). Los que se pueden anotar, con el nombre y la marca de ahora; los que ahora están bloqueados, fuera
@@ -115,7 +117,7 @@ let freshening = false;
     que poner al día o con el límite encima, nada (se intentará con la próxima versión que llegue). @param {number} rev */
 const freshHistory = async (rev) => {
   const d = libData();
-  if (freshening || !signedIn() || isOffline() || rev && d.r === rev || !rev && d.r)
+  if (freshening || !signedIn() || isOffline() || rev && d.r === rev || !rev && (d.r || Date.now() - freshTried < 6e5))
     return;
   const codes = [...new Set(d.h.filter(x => x && listCode(x.c)).map(x => x.c))].slice(0, BATCH_MAX);
   if (!codes.length) {
@@ -125,6 +127,8 @@ const freshHistory = async (rev) => {
     }
     return;
   }
+  if (!rev)
+    freshTried = Date.now();
   freshening = true;
   let found;
   try {

@@ -232,7 +232,8 @@ Desde el 06-12-2026 (y con el cambio del servidor que lo acompaña, que se aplic
   cambian nombres, marcas o estados de la Librería. Cuando una respuesta trae una más alta que la vista en la página, las
   listas, las fichas y lo comprobado de antes se olvidan; y los elegidos hace poco (`S.foodLib.h`) se ponen al día una vez por
   versión y cuenta (`S.foodLib.r`): con el nombre y la marca de ahora, y fuera los que ahora están bloqueados (es un atajo; lo
-  anotado no se toca).
+  anotado no se toca). Mientras el servidor no dé la versión (antes de aplicar su SQL) o no conteste, se intenta como mucho
+  una vez cada 10 minutos, no en cada repintado.
 - **El buscador de Open Food Facts** (`off.js`, solo en la versión de pruebas; el de la app publicada no cambia): pide lo mismo
   que el de siempre, y comprueba todos los resultados con código en una llamada. Lo bloqueado no se enseña (se dice cuántos). Lo
   que está en la Librería se enseña una vez, con su nombre y su marca de allí (sin marca si allí no la tiene: no se toma la de
