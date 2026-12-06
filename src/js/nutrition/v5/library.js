@@ -23,13 +23,14 @@
      por 100 g o por 100 ml (los indicios de la fuente solo se enseñan: no eligen nada); si no lo sabe o no coinciden, se le
      ofrece crearlo a mano. Lo confirmado se recuerda para ese código físico y esos datos (catalog.confirmedFor); review y un
      grupo con conflicto piden comprobarlo cada vez; hold no se anota nunca.
-   Define: SEARCH_DELAY, FRESH_OK, searchTimer, searchCtl, searchId, browseCtl, browseId, attributionLine, ERRORS, errorText, retryable, errorBlock, detailCtl, apiLang, categoryCards, historyOf, historyVia, historyList, libraryTab, rowKcal, rowsHtml, countNote, staleLine, searchHtml, browseHtml, resultsHtml, renderResults, runSearch, scheduleSearch, runBrowse, stopSearch, applyConfirmation, openFood, nutrientRows, detailBlock, qtyPreview, libraryDetail, libraryAbort, scanText, libScanFound  · acciones/registros: 17
+   Define: SEARCH_DELAY, FRESH_OK, searchTimer, searchCtl, searchId, browseCtl, browseId, attributionLine, ERRORS, errorText, retryable, errorBlock, detailCtl, apiLang, categoryCards, historyOf, historyVia, freshening, freshTried, freshHistory, openLibFood, historyList, libraryTab, rowKcal, rowsHtml, countNote, staleLine, searchHtml, browseHtml, resultsHtml, renderResults, runSearch, scheduleSearch, runBrowse, stopSearch, applyConfirmation, openFood, nutrientRows, detailBlock, qtyPreview, libraryDetail, libraryAbort, scanText, libScanFound  · acciones/registros: 17
 */
 import { LANG, dayKey } from '../../core/util.js';
 import { say, tr } from '../../core/i18n.js';
 import { toast } from '../../core/toast.js';
 import { A, C, U } from '../../core/registry.js';
 import { mealList, nutriDate, saveState } from '../../core/state.js';
+import { signedIn } from '../../cloud/session.js';
 import { mealsPart } from '../../core/parts.js';
 import { R } from '../../core/render.js';
 import { onSheetClose } from '../../core/ui.js';
@@ -37,8 +38,8 @@ import { isOffline } from '../../core/platform.js';
 import { html } from '../../core/html.js';
 import { MEDIA } from '../../data/media.js';
 import { CATEGORIES, apiCategory, cardOf, categoryName } from './categories.js';
-import { MINERALS, QTY_MAX, QTY_MIN, QUERY_MAX, QUERY_MIN, SEARCH_LIMIT, VITAMINS, checkNeeded, cleanCode, cleanQuery, confirmation, confirmedFor, foodName, hintUnit, listCode, nutrients, perAmount, registerBlock, snapshot, upcA, validQty } from './catalog.js';
-import { apiWaitLeft, browseCategory, getFood, lookupFood, searchFoods } from './api.js';
+import { MINERALS, QTY_MAX, QTY_MIN, QUERY_MAX, QUERY_MIN, SEARCH_LIMIT, VITAMINS, checkNeeded, cleanCode, cleanQuery, confirmation, confirmedFor, foodLabel, foodName, hintUnit, listCode, nutrients, perAmount, registerBlock, screenText, snapshot, upcA, validQty } from './catalog.js';
+import { BATCH_MAX, apiWaitLeft, browseCategory, catalogListeners, catalogVersion, getFood, lookupFood, lookupFoods, searchFoods } from './api.js';
 import { nutriScoreBadge } from '../add.js';
 import { bodyScroll, confirmationOf, fmtNum, fmtVal, ico, libData, mealLabel, noteAdd, nutriScale, rememberPick, st, ui } from './state.js';
 /** Lo que se espera desde la última letra antes de buscar (ms). */
@@ -105,15 +106,75 @@ const historyOf = () => libData().h.filter(x => x && typeof x.c == 'string' && t
 /** Por dónde se vuelve a abrir uno: 'get' si se eligió de una lista (su código exacto), 'scan' si se leyó o se escribió (o es de
     antes de la v2, que los abría todos así); '' si su código no vale para ninguno. @param {any} x */
 const historyVia = x => x.v == 'g' ? listCode(x.c) && 'get' : cleanCode(x.c) == x.c ? 'scan' : listCode(x.c) ? 'get' : '';
+/* poniendo al día los elegidos hace poco (para no pedirlo dos veces a la vez) y cuándo se pidió por última vez sin saber la
+   versión (si el servidor aún no la da, o no contesta, no se repite en cada repintado: una vez cada 10 minutos como mucho) */
+let freshening = false;
+let freshTried = 0;
+/** Pone al día los elegidos hace poco (S.foodLib.h) cuando cambia el catálogo: si la versión con la que se pusieron al día por
+    última vez (S.foodLib.r) no es `rev` (0: la primera vez, aún sin saber la de ahora), una llamada a lookup_foods_v1 con sus códigos
+    (sin caché; trae la versión). Los que se pueden anotar, con el nombre y la marca de ahora; los que ahora están bloqueados, fuera
+    de la lista (es solo un atajo: lo anotado no se toca); los que ya no están, como estaban. Sin sesión, sin conexión, sin nada
+    que poner al día o con el límite encima, nada (se intentará con la próxima versión que llegue). @param {number} rev */
+const freshHistory = async (rev) => {
+  const d = libData();
+  if (freshening || !signedIn() || isOffline() || rev && d.r === rev || !rev && (d.r || Date.now() - freshTried < 6e5))
+    return;
+  const codes = [...new Set(d.h.filter(x => x && listCode(x.c)).map(x => x.c))].slice(0, BATCH_MAX);
+  if (!codes.length) {
+    if (rev) {
+      d.r = rev;
+      saveState('core');
+    }
+    return;
+  }
+  if (!rev)
+    freshTried = Date.now();
+  freshening = true;
+  let found;
+  try {
+    found = await lookupFoods(codes, { fresh: true });
+  }
+  catch (e) {
+    return;
+  }
+  finally {
+    freshening = false;
+  }
+  const now = catalogVersion() || rev;
+  d.h = d.h.flatMap(x => {
+    const v = x && found.get(x.c);
+    if (!v)
+      return [x];
+    if (v.status == 'hold')
+      return [];
+    return v.status == 'pass' || v.status == 'review' ? [Object.assign({}, x, { n: foodLabel(v, LANG) })] : [x];
+  });
+  if (now)
+    d.r = now;
+  saveState('core');
+  if (st.tab == 'lib' && st.view == '')
+    ui.paint();
+};
+catalogListeners.push(rev => {
+  freshHistory(rev);
+});
+/** Abre la ficha de la Librería de un producto que llega de fuera (off.js: un resultado de Open Food Facts; reuse.js: lo de «Mis
+    alimentos» con código) con su código tal cual, por el camino del escáner (lookup_food_v1, que resuelve sus variantes): el mismo
+    con el que se acaba de comprobar, así que la ficha es la de esa comprobación, y con él se vuelve a pedir antes de anotarla. La
+    hoja de V5 ya tiene que estar abierta en la pestaña Librería (off.js la abre). @param {string} code */
+export const openLibFood = code => {
+  openFood(code, 'off', 'scan');
+};
 /* los elegidos hace poco: abren su ficha, que se pide al servidor */
 const historyList = () => {
+  freshHistory(0);
   const h = historyOf();
   return h.length ? html`
     <h3 class="n5-sub">Elegidos hace poco</h3>
     <div class="n5-list">
       ${h.map((x, i) => html`
         <button class="n5-row" data-a="n5History" data-i="${i}">
-          <span class="n5-row-main"><b>${x.n}</b><small>${fmtNum(x.g)} ${x.u == 'ml' ? 'ml' : 'g'}</small></span>
+          <span class="n5-row-main"><b>${screenText(x.n, 90).t || x.c}</b><small>${fmtNum(x.g)} ${x.u == 'ml' ? 'ml' : 'g'}</small></span>
           ${ico('next', 16)}
         </button>`)}
     </div>` : '';

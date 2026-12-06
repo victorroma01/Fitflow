@@ -238,6 +238,27 @@ class Library:
             return send(200, self.gets.get(code, {'status': 'not_found'}))
         if fn == 'lookup_food_v1':
             return send(200, self.foods.get(str(body.get('p_code', '')).zfill(14), {'status': 'not_found'}))
+        if fn == 'lookup_foods_v1':
+            codes = body.get('p_codes') if isinstance(body, dict) else None
+            if not isinstance(codes, list) or not 1 <= len(codes) <= 30:
+                return bad('Invalid barcode list')
+            items = []
+            for i, c in enumerate(codes, 1):
+                if not isinstance(c, str) or not re.fullmatch(r'[0-9]{1,64}', c):
+                    items.append({'i': i, 'status': 'invalid'})
+                    continue
+                g = self.gets.get(c)
+                r = g if g and g['status'] != 'not_found' else self.foods.get(c.zfill(14))
+                if not r or r['status'] == 'not_found':
+                    items.append({'i': i, 'code': c, 'status': 'not_found'})
+                elif r['status'] == 'hold':
+                    items.append({'i': i, 'code': c, 'status': 'hold', 'canonical_code': r['canonical_code']})
+                else:
+                    f = r['food']
+                    items.append({k: v for k, v in {'i': i, 'code': c, 'status': r['status'], 'canonical_code': f['code'], 'scanned_code': f.get('scanned_code', c), 'name': f['name'],
+                                                    'name_es': f.get('name_es'), 'name_en': f.get('name_en'), 'brand': f.get('brand'), 'basis': f.get('basis'),
+                                                    'kcal_x10': f.get('kcal_x10'), 'nutriscore': f.get('nutriscore')}.items() if v is not None})
+            return send(200, {'catalog_rev': 2026120601, 'items': items})
         return send(404, {'message': 'no'})
 
     def of(self, fn):
@@ -749,13 +770,14 @@ def main(path, prod):
         check('su tarjeta: kcal y cuántos alimentos, cuáles, sus macros, el aviso de datos que faltan y «Añadir»', '3 alimentos' in card and 'Leche semidesnatada (Pascual) · 250 ml' in card
               and 'A algún alimento le faltan datos' in card and 'Añadir plato a' in card, card)
         ev("document.getElementById('n5meal').value='0';document.getElementById('n5meal').dispatchEvent(new Event('change',{bubbles:true}))")
-        g0 = len(lib.of('get_food_v1'))
+        g0, b0 = len(lib.of('get_food_v1')), len(lib.of('lookup_foods_v1'))
         ev("document.querySelector('[data-a=n5DishAdd]').click()")
         until(pg, "!document.querySelector('#sh .n5-sheet')", 5000)
         pg.wait_for_timeout(200)
         m0 = ev("S.meals[%s]['0']" % json.dumps(today))
-        check('antes de copiar el plato, lo que lleva de la Librería se comprueba (get_food_v1 sin caché, un código cada uno)',
-              sorted(c['body']['p_code'] for c in lib.of('get_food_v1')[g0:]) == sorted({x['c'] for x in d['it'] if x.get('src') == 'off'}), str(lib.of('get_food_v1')[g0:]))
+        bt = lib.of('lookup_foods_v1')[b0:]
+        check('antes de copiar el plato, lo que lleva de la Librería se comprueba en una sola llamada (lookup_foods_v1 sin caché, con todos sus códigos)',
+              len(bt) == 1 and sorted(bt[0]['body']['p_codes']) == sorted({x['c'] for x in d['it'] if x.get('src') == 'off'}) and len(lib.of('get_food_v1')) == g0, str(bt))
         check('«Añadir plato»: una copia en la comida elegida (Desayuno), la hoja se cierra y lo dice', len(m0) == 3 and [x.get('u') for x in m0 if x['n'].startswith('Leche')] == ['ml'] and not ev("!!document.querySelector('#sh .n5-sheet')")
               and ev("document.getElementById('tt').textContent") == 'Plato «Cena ligera» añadido a Desayuno', str(m0)[:300])
         ev("A.n5FabAdd()")
@@ -820,12 +842,12 @@ def main(path, prod):
         ev("A.n5FabAdd()")
         ev("document.querySelector('[data-a=n5Tab][data-v=dishes]').click()")
         pg.wait_for_timeout(200)
-        g0 = len(lib.of('get_food_v1'))
+        b0 = len(lib.of('lookup_foods_v1'))
         ev("[...document.querySelectorAll('.n5-plate')].find(p=>p.innerText.includes('Plato con pienso')).querySelector('[data-a=n5DishAdd]').click()")
         until(pg, "document.getElementById('tt').textContent.startsWith('No se ha copiado')", 5000)
         check('un plato con un producto en hold: no se añade nada, la hoja sigue abierta y dice cuál',
               toast() == blocked and json.dumps(ev("S.meals[%s]" % json.dumps(today)), sort_keys=True) == before and ev("!!document.querySelector('#sh .n5-sheet')")
-              and {'p_code': HOLD} in [c['body'] for c in lib.of('get_food_v1')[g0:]], toast())
+              and any(HOLD in c['body']['p_codes'] for c in lib.of('lookup_foods_v1')[b0:]), toast())
         ev("A.closeSheet()")
         ev("S.savedDishes.pop()")
         # la comida de ayer: con el pienso no se copia; con el atún (pass), sí
@@ -846,7 +868,7 @@ def main(path, prod):
         reopen = lambda: ev("A.n5FabAdd();document.getElementById('n5meal').value='0';document.getElementById('n5meal').dispatchEvent(new Event('change',{bubbles:true}))")
         reopen()
         lib.mode = 'off'
-        g0 = len(lib.of('get_food_v1'))
+        b0 = len(lib.of('lookup_foods_v1'))
         ev("document.querySelector('[data-a=copyYesterday]').click()")
         until(pg, "document.getElementById('tt').textContent.startsWith('Copiado sin comprobar')", 5000)
         check('si la Librería no contesta: se copia igual, lo dice y lo apunta para comprobarlo después (con la cuenta: S.foodLib.p)',
@@ -856,17 +878,17 @@ def main(path, prod):
               and ev("document.getElementById('n5pend').textContent.trim()") == 'Lo copiado sin comprobar se comprobará en la Librería en cuanto se pueda.')
         lib.mode = 'ok'
         ev("window.dispatchEvent(new Event('online'))")
-        check('al volver la conexión se comprueba (get_food_v1): todo bien, se olvida y el aviso se va',
-              until(pg, "!(S.foodLib&&S.foodLib.p)&&!document.getElementById('n5pend')", 6000) and {'p_code': TUNA} in [c['body'] for c in lib.of('get_food_v1')[g0:]], str(pend()))
+        check('al volver la conexión se comprueba (lookup_foods_v1): todo bien, se olvida y el aviso se va',
+              until(pg, "!(S.foodLib&&S.foodLib.p)&&!document.getElementById('n5pend')", 6000) and any(TUNA in c['body']['p_codes'] for c in lib.of('lookup_foods_v1')[b0:]), str(pend()))
         # sin conexión de verdad: no se pregunta a la Librería; al volver, el pienso resulta bloqueado
         ev("S.meals[%s]['0']=[%s]" % (json.dumps(yday), json.dumps(pienso)))
         reopen()
-        g0 = len(lib.of('get_food_v1'))
+        g0, b0 = len(lib.of('get_food_v1')), len(lib.of('lookup_foods_v1'))
         pg.context.set_offline(True)
         ev("document.querySelector('[data-a=copyYesterday]').click()")
         until(pg, "document.getElementById('tt').textContent.startsWith('Copiado sin conexión')", 5000)
         check('sin conexión: se copia sin preguntar a la Librería y lo dice', toast() == 'Copiado sin conexión: se comprobará en la Librería cuando vuelva.'
-              and has_hold() and len(lib.of('get_food_v1')) == g0 and pend() == [{'d': today, 'c': [HOLD], 'f': None}], toast())
+              and has_hold() and len(lib.of('get_food_v1')) == g0 and len(lib.of('lookup_foods_v1')) == b0 and pend() == [{'d': today, 'c': [HOLD], 'f': None}], toast())
         pg.context.set_offline(False)
         ok = until(pg, "!!document.getElementById('n5pendwarn')", 8000)
         w = ev("(e=>e?e.innerText.replace(/\\s+/g,' ').trim():'')(document.getElementById('n5pendwarn'))")
@@ -897,10 +919,12 @@ def main(path, prod):
         until(pg, "document.getElementById('tt').textContent.startsWith('Plantilla aplicada')", 5000)
         check('y sin él, se aplica como siempre', (ev("S.meals[%s]['0']" % json.dumps(today)) or [{}])[0].get('c') == TUNA, toast())
         ev("S.meals[%s]=JSON.parse(%s);S.mealTemplates={}" % (json.dumps(today), json.dumps(saved)))
-        # lo de «Mis alimentos» con código de barras (el buscador de antes lo guarda ahí): si está en hold, no se añade
-        ev("S.myFoods.push({n:'Croquettes chat (prueba)',b:[350,30,30,12,2,1],ean:%s},{n:'Atún guardado (prueba)',b:[200,0,25,11,0,1],ean:%s})" % (json.dumps(HOLD), json.dumps(TUNA)))
+        # lo de «Mis alimentos» con código de barras (el buscador de antes lo guarda ahí): si está en hold, no se añade; si está en
+        # la Librería, se abre su ficha; si no está, se añade con su texto sin datos de contacto (y lo guardado no se toca)
+        ev("S.myFoods.push({n:'Croquettes chat (prueba)',b:[350,30,30,12,2,1],ean:%s},{n:'Atún guardado (prueba)',b:[200,0,25,11,0,1],ean:%s},"
+           "{n:'Galletas info@ejemplo-prueba.es (prueba)',b:[450,70,6,16,3,1],ean:'0000123400001'})" % (json.dumps(HOLD), json.dumps(TUNA)))
         n1 = len(ev("S.meals[%s]['1']" % json.dumps(today)))
-        for nm, ok in (('Croquettes chat (prueba)', False), ('Atún guardado (prueba)', True)):
+        for nm, ok in (('Croquettes chat (prueba)', False), ('Atún guardado (prueba)', 'lib'), ('Galletas info@ejemplo-prueba.es (prueba)', True)):
             ev("A.n5FabAdd()")
             ev("document.getElementById('n5meal').value='1';document.getElementById('n5meal').dispatchEvent(new Event('change',{bubbles:true}))")
             ev("const i=document.querySelector('#n5body input[data-u=foodSearch]');i.value=%s;i.dispatchEvent(new Event('input',{bubbles:true}))" % json.dumps(nm))
@@ -909,15 +933,24 @@ def main(path, prod):
             pg.wait_for_timeout(200)
             l0 = len(lib.of('lookup_food_v1'))
             ev("document.querySelector('[data-a=n5AddFood]').click()")
-            until(pg, "!document.querySelector('#sh .n5-sheet')||document.getElementById('tt').textContent.startsWith('No se puede')", 5000)
+            until(pg, "!document.querySelector('#sh .n5-sheet')||/^(No se puede|Este producto)/.test(document.getElementById('tt').textContent)", 5000)
             pg.wait_for_timeout(100)
             asked = [c['body'] for c in lib.of('lookup_food_v1')[l0:]]
-            if ok:
-                check('uno de «Mis alimentos» con código en pass: se añade como siempre (tras mirarlo en la Librería)',
-                      len(ev("S.meals[%s]['1']" % json.dumps(today))) == n1 + 1 and asked == [{'p_code': TUNA}], str(asked) + toast())
+            if ok == 'lib':
+                opened(pg)
+                t = ev("document.getElementById('n5body').innerText")
+                check('uno de «Mis alimentos» con código que está en la Librería: no se añade desde la lista, se abre su ficha (su nombre, su referencia)',
+                      toast() == 'Este producto está en la Librería: anótalo desde su ficha.' and asked == [{'p_code': TUNA}] and 'Atún claro en aceite de oliva' in t
+                      and 'Atún guardado' not in t and len(ev("S.meals[%s]['1']" % json.dumps(today))) == n1, str(asked) + toast() + t[:200])
+                ev("A.closeSheet()")
+            elif ok:
+                m1 = ev("S.meals[%s]['1']" % json.dumps(today))
+                check('uno de «Mis alimentos» con código que no está en la Librería: se añade sin el dato de contacto, y lo guardado sigue igual',
+                      len(m1) == n1 + 1 and m1[-1]['n'] == 'Galletas (prueba)' and asked == [{'p_code': '0000123400001'}]
+                      and ev("S.myFoods.some(f=>f.n=='Galletas info@ejemplo-prueba.es (prueba)')") and toast().endswith(': Galletas (prueba)'), str(asked) + str(m1[-1:]) + toast())
             else:
-                check('uno de «Mis alimentos» con código en hold: no se añade y lo dice',
-                      toast() == 'No se puede añadir Croquettes chat (prueba): en la Librería está bloqueado (sus datos tienen problemas o no es un alimento).'
+                check('uno de «Mis alimentos» con código en hold: no se añade y lo dice (sin su nombre)',
+                      toast() == 'No se puede añadir: en la Librería este producto está bloqueado (sus datos tienen problemas o no es un alimento).'
                       and len(ev("S.meals[%s]['1']" % json.dumps(today))) == n1 and asked == [{'p_code': HOLD}], str(asked) + toast())
                 ev("A.closeSheet()")
         ev("S.myFoods=S.myFoods.filter(f=>!/\\(prueba\\)$/.test(f.n))")

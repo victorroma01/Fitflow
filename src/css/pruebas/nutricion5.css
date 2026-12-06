@@ -566,6 +566,11 @@ body.n5-fab-on #app {
   color:#f5b74a;
   border-color:#f59e0b66;
 }
+.n5-off-tag {
+  margin-left:6px;
+  padding:1px 6px;
+  vertical-align:1px;
+}
 .n5-tags {
   display:flex;
   flex-wrap:wrap;

@@ -324,7 +324,9 @@ A.n5AddFood = async () => {
   await A.addFood();
   if (f && !isOpen()) {
     noteAdd(m);
-    toast(say `Añadido a ${mealLabel(m)}: ${tr(f.n)}`);
+    /* con el nombre con el que se ha anotado (reuse.js puede haber quitado de él un dato de contacto: entonces lo anotado es una
+       copia, y lo guardado en «Mis alimentos» no se toca) */
+    toast(say `Añadido a ${mealLabel(m)}: ${tr((addState && addState.pick || f).n)}`);
   }
 };
 /* un habitual o la comida de ayer (habitsCard, nutrition/templates), con un toque: lo hace su acción de siempre, que lo añade a

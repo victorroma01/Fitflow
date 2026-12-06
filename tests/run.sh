@@ -52,6 +52,7 @@ run node --test --test-reporter=dot tests/equipment.test.mjs
 run node --test --test-reporter=dot tests/catalog.test.mjs
 run node --test --test-reporter=dot tests/i18n.test.mjs
 run node --test --test-reporter=dot tests/nutricion_v5.test.mjs
+run node --test --test-reporter=dot tests/v5_codigos.test.mjs
 run python3 tests/smoke.py dist/stratafit.html
 run python3 tests/smoke.py dist/app/index.html
 run python3 tests/figures.py dist/stratafit.html
@@ -92,6 +93,7 @@ run python3 tests/deploy.py dist/app
 run python3 build.py --pruebas
 run python3 tests/supabase_pruebas.py dist/pruebas/index.html
 run python3 tests/nutricion_v5.py dist/pruebas/index.html dist/stratafit.html
+run python3 tests/v5_codigos.py dist/pruebas/index.html dist/stratafit.html
 echo
 echo "La batería entera: $(( (SECONDS - inicio_bateria) / 60 )) min $(( (SECONDS - inicio_bateria) % 60 )) s"
 if [ $fallos -eq 0 ]; then echo "Todas las pruebas correctas"; else echo "$fallos pruebas fallan"; exit 1; fi

@@ -16,7 +16,7 @@
      vez. Un alias no hereda la de su código canónico, ni al revés.
    · hold no se anota nunca desde el catálogo; review y un grupo con conflicto piden comprobar la etiqueta cada vez.
    · g y ml no se convierten entre sí.
-   Define: API_VERSION, DATA_REV, QUERY_MIN, QUERY_MAX, SEARCH_LIMIT, CATEGORY_MAX, CODE_RE, LIST_RE, MACRO_FIELDS, VITAMINS, MINERALS, NUTRI_LETTERS, apiNum, apiInt, code14, cleanCode, upcA, listCode, cleanQuery, apiText, nutriLetter, categoryId, searchRow, parseSearch, parseBrowse, foodPrint, foodOf, parseLookup, parseGet, foodName, foodLabel, nutrients, BASIS_UNIT, hintUnit, confValid, unitFor, confirmedFor, checkNeeded, registerBlock, perAmount, QTY_MIN, QTY_MAX, validQty, snapshot, confirmation
+   Define: API_VERSION, DATA_REV, QUERY_MIN, QUERY_MAX, SEARCH_LIMIT, CATEGORY_MAX, CODE_RE, LIST_RE, MACRO_FIELDS, VITAMINS, MINERALS, NUTRI_LETTERS, apiNum, apiInt, code14, cleanCode, upcA, listCode, offCode, cleanQuery, apiText, nutriLetter, categoryId, searchRow, parseSearch, parseBrowse, foodPrint, foodOf, parseLookup, parseGet, catalogRev, parseLookups, TEXT_CUT, TEXT_DOUBT, screenText, usableName, foodName, foodLabel, nutrients, BASIS_UNIT, hintUnit, confValid, unitFor, confirmedFor, checkNeeded, registerBlock, perAmount, QTY_MIN, QTY_MAX, validQty, snapshot, confirmation
 */
 /** La versión de la API y la de los datos importados (la revisión de Open Food Facts de la importación): van en las claves de la
     caché y en lo anotado, y una confirmación de unidad de otra versión ya no vale. */
@@ -72,6 +72,14 @@ export const upcA = v => {
 /** El código de una fila de las listas, si lo es (de 1 a 64 cifras, y un texto: un número no vale); si no, ''. Sin tocarlo.
     @param {any} v */
 export const listCode = v => typeof v == 'string' && LIST_RE.test(v) ? v : '';
+/** Un código de fuera (Open Food Facts, «Mis alimentos», lo copiado) para comprobarlo en la Librería tal como llega: de 1 a 64
+    cifras, sin espacios ni guiones, con sus ceros y sin recortarlo; '' si no lo es. El servidor prueba él y sus variantes válidas
+    (lookup_food_v1 y lookup_foods_v1: el mismo número con otros ceros delante y, sin duda posible, su gemelo UPC-E / UPC-A).
+    @param {any} v */
+export const offCode = v => {
+  const s = String(v == null ? '' : v).replace(/[\s-]/g, '');
+  return LIST_RE.test(s) ? s : '';
+};
 /** Lo que se busca, como lo recibe el servidor: sin espacios repetidos ni a los lados. @param {any} q */
 export const cleanQuery = q => String(q == null ? '' : q).replace(/\s+/g, ' ').trim();
 /** Un texto de la ficha: sin espacios de más y con un largo razonable; '' si no es un texto. @param {any} v @param {number} max */
@@ -156,8 +164,8 @@ export const parseLookup = j => {
   if (j.status == 'not_found')
     return { status: 'not_found' };
   if (j.status == 'hold') {
-    const scanned = typeof j.scanned_code == 'string' && /^\d{14}$/.test(j.scanned_code) ? j.scanned_code : '';
-    const canonical = typeof j.canonical_code == 'string' && /^\d{14}$/.test(j.canonical_code) ? j.canonical_code : '';
+    const scanned = listCode(j.scanned_code);
+    const canonical = listCode(j.canonical_code);
     if (!scanned || 'food' in j && j.food != null)
       throw 'bad';
     return { status: 'hold', scanned, canonical };
@@ -165,7 +173,7 @@ export const parseLookup = j => {
   if (j.status != 'pass' && j.status != 'review')
     throw 'bad';
   const f = j.food;
-  if (!f || typeof f != 'object' || f.quality_status != j.status || typeof f.code != 'string' || !/^\d{14}$/.test(f.code) || typeof f.scanned_code != 'string' || !/^\d{14}$/.test(f.scanned_code))
+  if (!f || typeof f != 'object' || f.quality_status != j.status || !listCode(f.code) || !listCode(f.scanned_code))
     throw 'bad';
   if (!apiText(f.name, 120) && !apiText(f.name_es, 120) && !apiText(f.name_en, 120))
     throw 'bad';
@@ -194,11 +202,90 @@ export const parseGet = (j, code) => {
     throw 'bad';
   return { status: j.status, food: foodOf(f, j.status, code, f.basis_hint, categoryId(f.category_id), 'get') };
 };
+/** La versión del catálogo que trae una respuesta de la Librería (catalog_rev: get_food_v1, lookup_food_v1 y lookup_foods_v1),
+    o 0 si no la trae. Cuando sube, la app vacía sus cachés (api.js) y pone al día los elegidos hace poco (library.js).
+    @param {any} j */
+export const catalogRev = j => j && typeof j == 'object' && !Array.isArray(j) && Number.isInteger(j.catalog_rev) && j.catalog_rev > 0 ? j.catalog_rev : 0;
+/** La respuesta de lookup_foods_v1 (varios códigos: `codes`, en el orden en que se pidieron), comprobada: { rev, items }, con
+    cada código y lo que es en la Librería: { status: 'pass' | 'review', canonical, name, name_es, name_en, brand, kcal, ns, basis }
+    (lo que enseña una fila de una lista, con su nombre y su marca depurados), { status: 'hold', canonical } (sin nada más) o
+    { status: 'not_found' | 'invalid' }. Lo que no cuadra (otro número de respuestas, otro orden, un bloqueado con nombre…)
+    lanza 'bad'. @param {any} j @param {string[]} codes */
+export const parseLookups = (j, codes) => {
+  if (!j || typeof j != 'object' || Array.isArray(j) || !Array.isArray(j.items) || j.items.length != codes.length)
+    throw 'bad';
+  /** @type {Map<string, any>} */
+  const items = new Map();
+  j.items.forEach((/** @type {any} */ x, /** @type {number} */ k) => {
+    if (!x || typeof x != 'object' || x.i !== k + 1)
+      throw 'bad';
+    const code = codes[k];
+    if (x.status == 'invalid' || x.status == 'not_found') {
+      items.set(code, { status: x.status });
+      return;
+    }
+    if (x.code !== code || !listCode(x.canonical_code))
+      throw 'bad';
+    if (x.status == 'hold') {
+      if ('name' in x || 'brand' in x)
+        throw 'bad';
+      items.set(code, { status: 'hold', canonical: x.canonical_code });
+      return;
+    }
+    if (x.status != 'pass' && x.status != 'review')
+      throw 'bad';
+    const f = { name: apiText(x.name, 120), name_es: apiText(x.name_es, 120), name_en: apiText(x.name_en, 120), brand: apiText(x.brand, 60) };
+    if (!f.name && !f.name_es && !f.name_en)
+      throw 'bad';
+    items.set(code, { status: x.status, canonical: x.canonical_code, ...f, kcal: apiNum(x.kcal_x10) == null ? null : x.kcal_x10 / 10, ns: nutriLetter(x.nutriscore), basis: apiInt(x.basis) });
+  });
+  return { rev: catalogRev(j), items };
+};
+/* ── Los textos de fuera (Open Food Facts, lo guardado de él) antes de enseñarlos o anotarlos ──
+   Lo que es claramente un dato de contacto o personal se quita (TEXT_CUT): correos, direcciones web con http o www, teléfonos
+   (9 cifras o más, juntas o con separadores), @usuarios, IBAN y DNI/NIE. Lo dudoso (TEXT_DOUBT: un dominio suelto como
+   «marca.com», o algo que parece una dirección postal) se deja como está, porque puede ser el nombre comercial: solo se señala. */
+/** @type {[string, RegExp][]} */
+const TEXT_CUT = [
+  ['email', /[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.\p{L}{2,}/gu],
+  ['web', /(?:https?:\/\/|www\.)[^\s,;()]+/giu],
+  ['iban', /\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){3,7}(?: ?[A-Z0-9]{1,3})?\b/g],
+  ['id', /\b(?:\d{8}|[XYZ]\d{7})[A-HJ-NP-TV-Z]\b/g],
+  ['phone', /\+?\d[\d .()/-]{7,}\d/g],
+  ['handle', /(^|[\s(,;:])@[\p{L}\p{N}_.]{2,}/gu],
+];
+/** @type {[string, RegExp][]} */
+const TEXT_DOUBT = [
+  ['domain', /(?:^|[^\p{L}\p{N}@.-])[\p{L}\p{N}-]{2,}\.(?:com|es|net|org|eu|info|biz|it|fr|de|pt|nl|be|ch|at|dk|gr|pl|co|uk|io|shop|store)(?![\p{L}\p{N}])/iu],
+  ['address', /(?:^|[^\p{L}])(?:c\/|calle|avda\.?|avenida|plaza|pza\.?|paseo|ctra\.?|carretera|pol[íi]gono|via|viale|rue|strasse|straße|str\.|street|road)\s+\S+/iu],
+];
+/** Un texto de fuera, limpio: { t, cut, doubt }. `t`, sin lo que es claramente un dato de contacto o personal y sin los signos
+    que se quedan sueltos, con `max` caracteres como mucho; `cut`, qué se ha quitado (email, web, iban, id, phone, handle);
+    `doubt`, lo dudoso que se ha dejado (domain, address). @param {any} v @param {number} max */
+export const screenText = (v, max) => {
+  let t = typeof v == 'string' ? v : '';
+  /** @type {string[]} */
+  const cut = [];
+  for (const [k, re] of TEXT_CUT)
+    t = t.replace(re, (/** @type {string} */ m, /** @type {any} */ pre) => {
+      if (k == 'phone' && (m.match(/\d/g) || []).length < 9)
+        return m;
+      cut.push(k);
+      return k == 'handle' ? pre + ' ' : ' ';
+    });
+  /* las etiquetas que se quedan sin su dato («Tel.», «e-mail:»…) */
+  if (cut.length)
+    t = t.replace(/(^|[\s(,;:])(?:tel(?:[ée]fono)?|tlf|tfno|m[óo]vil|phone|fax|e-?mail|correo|web|whatsapp|instagram|facebook)\b\.?:?/giu, '$1 ');
+  t = t.replace(/\(\s*\)|\[\s*\]/g, ' ').replace(/\s+/g, ' ').replace(/^[\s,;:|·/\-–—)\]]+|[\s,;:|·/\-–—(\[]+$/g, '').trim().slice(0, max).trim();
+  return { t, cut, doubt: TEXT_DOUBT.filter(([, re]) => re.test(t)).map(([k]) => k) };
+};
+/** Un nombre que se puede usar: con dos letras al menos (no solo cifras y signos). @param {string} t */
+export const usableName = t => (String(t).match(/\p{L}/gu) || []).length >= 2;
 /** El nombre de la ficha en el idioma de la app (el principal si no lo tiene en ese). @param {any} f @param {string} lang */
 export const foodName = (f, lang) => (lang == 'en' ? f.name_en || f.name || f.name_es : f.name_es || f.name || f.name_en) || '';
 /** El nombre con el que se anota: como los de Open Food Facts de siempre (nutrition/add), con la marca entre paréntesis.
     @param {any} f @param {string} lang */
-const foodLabel = (f, lang) => {
+export const foodLabel = (f, lang) => {
   const n = foodName(f, lang).slice(0, 60);
   return n + (f.brand ? ' (' + f.brand.slice(0, 24) + ')' : '');
 };

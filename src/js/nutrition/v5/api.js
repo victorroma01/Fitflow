@@ -40,19 +40,23 @@
      (24 h, solo para consultar: antes de anotar se vuelve a pedir, salvo la que se pidió al servidor hace menos de 2 minutos:
      library.js), las menos usadas fuera primero, con un tope de ~5 MB. Las claves llevan la versión de la API y de los datos;
      al cambiar de cuenta se vacía, y sin conexión se enseña lo guardado, avisando.
-   Define: BASE, KEY, SCHEMA, LIBRARY_API, RPC, WAIT, LOCAL_MAX, CROWD_TRIES, CROWD_WAIT, CROWD_BLOCK, WARM_GAP, WARM_HOLD, WARM_BODY, SEARCH_TTL, LOOKUP_TTL, LIST_COLS, BROWSE_COLS, BLOCKED_WAIT, SEARCH_KEEP, LOOKUP_KEEP, CACHE_CHARS, sent, blockedUntil, blockedWhy, noSelect, owner, searches, lookups, chars, lastCall, warming, inflight, clearLibrary, apiWaitLeft, madridMidnight, ownerNow, checkOwner, cacheDrop, prune, cacheGet, cachePut, libPause, errorOf, post, warmLibrary, shared, listed, searchFoods, browseCategory, record, getFood, lookupFood
+   Define: BASE, KEY, SCHEMA, LIBRARY_API, RPC, BATCH_MAX, BATCH_PER_HIT, WAIT, LOCAL_MAX, CROWD_TRIES, CROWD_WAIT, CROWD_BLOCK, WARM_GAP, WARM_HOLD, WARM_BODY, SEARCH_TTL, LOOKUP_TTL, CHECK_TTL, CHECK_KEEP, LIST_COLS, BROWSE_COLS, BLOCKED_WAIT, SEARCH_KEEP, LOOKUP_KEEP, CACHE_CHARS, sent, blockedUntil, blockedWhy, noSelect, owner, searches, lookups, checks, chars, catalogSeen, catalogListeners, lastCall, warming, inflight, clearLibrary, noteCatalog, catalogVersion, apiWaitLeft, madridMidnight, ownerNow, checkOwner, cacheDrop, prune, cacheGet, cachePut, libPause, errorOf, post, warmLibrary, shared, listed, searchFoods, browseCategory, record, getFood, lookupFood, lookupFoods
 */
 import { idToken } from '../../cloud/auth.js';
 import { account, signedIn } from '../../cloud/session.js';
 import { isOffline } from '../../core/platform.js';
-import { API_VERSION, DATA_REV, QUERY_MAX, QUERY_MIN, SEARCH_LIMIT, cleanQuery, code14, listCode, parseBrowse, parseGet, parseLookup, parseSearch } from './catalog.js';
+import { API_VERSION, DATA_REV, QUERY_MAX, QUERY_MIN, SEARCH_LIMIT, catalogRev, cleanQuery, code14, listCode, offCode, parseBrowse, parseGet, parseLookup, parseLookups, parseSearch } from './catalog.js';
 const BASE = 'https://geczdfrycywzziphetfk.supabase.co/rest/v1/rpc/';
 const KEY = 'sb_publishable_44K3jEHMgy0xo57RyN91bA_qjDJk5aD';
 const SCHEMA = 'stratafit_api';
 /** Las funciones de la API v2 de la Librería: buscar, navegar por una categoría, la ficha de una fila y la del escáner. */
-const LIBRARY_API = Object.freeze({ version: API_VERSION, search: 'search_foods_v2', browse: 'browse_category_v1', get: 'get_food_v1', lookup: 'lookup_food_v1' });
+const LIBRARY_API = Object.freeze({ version: API_VERSION, search: 'search_foods_v2', browse: 'browse_category_v1', get: 'get_food_v1', lookup: 'lookup_food_v1', lookups: 'lookup_foods_v1' });
 /** Las únicas funciones a las que se llama. @type {string[]} */
-const RPC = [LIBRARY_API.search, LIBRARY_API.browse, LIBRARY_API.get, LIBRARY_API.lookup];
+const RPC = [LIBRARY_API.search, LIBRARY_API.browse, LIBRARY_API.get, LIBRARY_API.lookup, LIBRARY_API.lookups];
+/** Varios códigos en una llamada (lookup_foods_v1): cuántos como mucho y cuántos cuentan como una consulta en los límites (los
+    del servidor y el propio: un lote de 30 son 3). */
+export const BATCH_MAX = 30;
+const BATCH_PER_HIT = 10;
 /** Lo que se espera a una respuesta (ms). */
 const WAIT = 15e3;
 /** Peticiones por minuto que se permite la app (el servidor deja 60 por cuenta, las cuatro funciones juntas): todo junto, en esta
@@ -71,6 +75,10 @@ const WARM_HOLD = 1500;
 const WARM_BODY = Object.freeze({ p_query: 'zzqx', p_lang: 'es', p_limit: 1, p_category_id: null });
 const SEARCH_TTL = 18e5;
 const LOOKUP_TTL = 864e5;
+/** Lo comprobado por lotes para enseñarlo (el buscador de Open Food Facts): 10 minutos. Antes de anotar se comprueba otra vez,
+    sin caché. */
+const CHECK_TTL = 6e5;
+const CHECK_KEEP = 500;
 /** Las columnas que se piden de cada fila de una búsqueda y de una página de categoría (esta, con su cursor). */
 const LIST_COLS = 'code,display_name,brand,in_spain,quality_status,basis,basis_hint,basis_group_flag,kcal_x10,nutriscore,category_id';
 const BROWSE_COLS = LIST_COLS + ',cursor_bucket,cursor_pos';
@@ -94,7 +102,14 @@ let owner = '';
 const searches = new Map();
 /** @type {Map<string, { v: any, t: number, sz: number }>} */
 const lookups = new Map();
+/** Lo comprobado por lotes (lookupFoods), por código. @type {Map<string, { v: any, t: number }>} */
+const checks = new Map();
 let chars = 0;
+/** La versión del catálogo que han traído las respuestas de esta página (catalog_rev; 0 si aún ninguna). */
+let catalogSeen = 0;
+/** A quién se avisa cuando llega una versión del catálogo (library.js: los elegidos hace poco), con ella y la de antes.
+    @type {((rev: number, before: number) => void)[]} */
+export const catalogListeners = [];
 /* cuándo salió la última consulta (Date.now(); el despertar la mira) y el despertar en marcha (nunca falla: se calla) */
 let lastCall = 0;
 /** @type {Promise<void> | null} */
@@ -106,12 +121,37 @@ const inflight = new Map();
 const clearLibrary = () => {
   searches.clear();
   lookups.clear();
+  checks.clear();
   inflight.clear();
   chars = 0;
   sent = [];
   blockedUntil = 0;
   blockedWhy = 'limit';
 };
+/** Lo que trae una respuesta de su versión del catálogo: si sube respecto a la que ya se había visto en esta página, las listas, las
+    fichas y lo comprobado de antes pueden tener nombres, marcas o estados viejos, y se olvidan. Se avisa siempre (catalogListeners),
+    para que lo guardado en la cuenta se ponga al día una vez por versión. @param {any} j */
+const noteCatalog = j => {
+  const rev = catalogRev(j);
+  if (!rev || rev == catalogSeen)
+    return;
+  const before = catalogSeen;
+  catalogSeen = rev;
+  if (before && rev > before) {
+    searches.clear();
+    lookups.clear();
+    checks.clear();
+    chars = 0;
+  }
+  for (const f of catalogListeners)
+    try {
+      f(rev, before);
+    }
+    catch (e) {
+    }
+};
+/** La versión del catálogo que han traído las respuestas de esta página (0 si aún ninguna). */
+export const catalogVersion = () => catalogSeen;
 /** Segundos que faltan para poder pedir algo (0 si ya se puede). */
 export const apiWaitLeft = () => {
   const now = Date.now();
@@ -199,8 +239,10 @@ const libPause = (ms, signal) => new Promise(res => {
 /** El nombre del error de una respuesta que no es 2xx. @param {number} st @param {any} j */
 const errorOf = (st, j) => st == 401 ? 'session' : st == 403 ? 'forbidden' : st == 402 || st == 404 || st == 406 ? 'schema' : st == 400 || st == 422 ? 'params' : st == 429 ? 'limit' : st >= 500 ? 'server' : 'net';
 /** Una llamada a la API: el JSON de la respuesta o el nombre de su error. `sel`: las columnas que se piden (select de PostgREST),
-    para las listas. @param {string} fn @param {Record<string, any>} body @param {AbortSignal} [signal] @param {string} [sel] */
-const post = async (fn, body, signal, sel) => {
+    para las listas. `weight`: cuántas consultas cuenta en el límite propio (un lote de lookup_foods_v1, una por cada 10 códigos,
+    como en el servidor). @param {string} fn @param {Record<string, any>} body @param {AbortSignal} [signal] @param {string} [sel]
+    @param {number} [weight] */
+const post = async (fn, body, signal, sel, weight = 1) => {
   if (!RPC.includes(fn))
     throw 'bad';
   if (!signedIn())
@@ -232,9 +274,10 @@ const post = async (fn, body, signal, sel) => {
     if (now < blockedUntil)
       throw blockedWhy;
     sent = sent.filter(t => now - t < 6e4);
-    if (sent.length >= LOCAL_MAX)
+    if (sent.length + weight > LOCAL_MAX)
       throw 'busy';
-    sent.push(now);
+    for (let k = 0; k < weight; k++)
+      sent.push(now);
     lastCall = now;
     const ctl = new AbortController();
     const tm = setTimeout(() => ctl.abort(), WAIT);
@@ -271,6 +314,7 @@ const post = async (fn, body, signal, sel) => {
     if (res.ok) {
       if (j === undefined)
         throw 'bad';
+      noteCatalog(j);
       return j;
     }
     if (res.status == 429) {
@@ -440,10 +484,49 @@ export const getFood = (code, o = {}) => {
     return Promise.reject('params');
   return record(['g', LIBRARY_API.version, DATA_REV, code].join('|'), LIBRARY_API.get, code, j => parseGet(j, code), o);
 };
-/** La ficha de un código leído o escrito (lookup_food_v1: de 8, 12, 13 o 14 cifras, ya comprobado), con los códigos
-    alternativos resueltos por el servidor. Lo de parseLookup. Solo el escáner: los códigos de las listas van por getFood.
+/** La ficha de un código leído, escrito o que llega de fuera (lookup_food_v1: de 1 a 64 cifras, tal cual, con sus ceros; si no,
+    'params' sin llamar), con sus variantes y los códigos alternativos resueltos por el servidor (si alguna variante está
+    bloqueada, contesta hold). Lo de parseLookup. Los códigos de las listas van por getFood. La clave de la caché es el código
+    con 14 cifras: el servidor contesta lo mismo a todas las formas de un número con más o menos ceros delante.
     @param {string} code @param {{ fresh?: boolean, signal?: AbortSignal }} [o] */
 export const lookupFood = (code, o = {}) => {
   checkOwner();
+  if (!code || offCode(code) !== code)
+    return Promise.reject('params');
   return record(['l', LIBRARY_API.version, DATA_REV, code14(code)].join('|'), LIBRARY_API.lookup, code, parseLookup, o);
+};
+/** Varios códigos en una llamada (lookup_foods_v1, hasta BATCH_MAX de 1 a 64 cifras, sin repetir; si no, 'params' sin llamar),
+    resueltos como en lookupFood: un Map de cada código a lo que es en la Librería (parseLookups). Para enseñar (el buscador de
+    Open Food Facts), lo comprobado hace menos de CHECK_TTL no se vuelve a pedir; con `fresh` (antes de copiar o de anotar), todo
+    del servidor. Cuenta una consulta por cada 10 códigos. @param {string[]} codes
+    @param {{ fresh?: boolean, signal?: AbortSignal }} [o] */
+export const lookupFoods = async (codes, o = {}) => {
+  checkOwner();
+  const list = [...new Set(codes)];
+  if (!list.length || list.length > BATCH_MAX || !list.every(c => !!c && offCode(c) === c))
+    throw 'params';
+  /** @type {Map<string, any>} */
+  const out = new Map();
+  const now = Date.now();
+  const ask = o.fresh ? list : list.filter(c => {
+    const e = checks.get(c);
+    if (e && now - e.t < CHECK_TTL) {
+      out.set(c, e.v);
+      return false;
+    }
+    return true;
+  });
+  if (ask.length) {
+    const key = 'm|' + (o.fresh ? 'f|' : '') + ask.join(',');
+    const r = await shared(key, () => post(LIBRARY_API.lookups, { p_codes: ask }, o.signal, undefined, Math.ceil(ask.length / BATCH_PER_HIT)).then(j => parseLookups(j, ask)), o.signal);
+    for (const c of ask) {
+      const v = r.items.get(c);
+      out.set(c, v);
+      checks.delete(c);
+      checks.set(c, { v, t: Date.now() });
+    }
+    while (checks.size > CHECK_KEEP)
+      checks.delete(/** @type {string} */ (checks.keys().next().value));
+  }
+  return out;
 };
