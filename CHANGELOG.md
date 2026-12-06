@@ -43,6 +43,15 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   escribiéndolos, y la cuenta atrás se elige con un toque.
 
 ### Interno
+- Versión de pruebas (06-12-2026), sin cambios en la app publicada: los códigos de fuera y el buscador de Open Food Facts. Lo
+  que llega con código (un resultado de Open Food Facts, lo de «Mis alimentos», lo copiado) se comprueba en la Librería con su
+  código tal cual, de 1 a 64 cifras, y el servidor prueba también sus variantes (otros ceros delante y el gemelo UPC-E / UPC-A);
+  si alguna está bloqueada, cuenta como bloqueado. El buscador de Open Food Facts de V5 (`nutrition/v5/off.js`) comprueba todos
+  sus resultados en una sola llamada (`lookup_foods_v1`, una consulta por cada 10 códigos): lo bloqueado no se enseña; lo que
+  está en la Librería se enseña con su nombre y su marca de allí y se anota desde su ficha; lo demás, sin datos de contacto.
+  Las copias (comida de ayer, plantillas y platos) se comprueban en una sola llamada y llevan los nombres de ahora. Cuando sube
+  la versión del catálogo (`catalog_rev`), las cachés se vacían y los elegidos hace poco se ponen al día. El SQL que lo
+  acompaña se aplica en Supabase después. El detalle, en [src/js/nutrition/v5/README.md](src/js/nutrition/v5/README.md#los-códigos-de-fuera).
 - Versión de pruebas (05-12-2026), sin cambios en la app publicada: la Librería, más ligera y con los topes nuevos de
   Supabase (punto 21). Las listas traen 20 filas en vez de 30 y solo las columnas que se usan (el `select` de PostgREST; si el
   servidor no lo acepta, se repite una vez sin él), y las listas se guardan en memoria 30 minutos en vez de 10. Una ficha que

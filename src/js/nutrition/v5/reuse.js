@@ -2,27 +2,30 @@
    Nutrición V5 (solo en la versión de pruebas). Que un producto bloqueado en la Librería (hold: sus datos tienen problemas o
    no es un alimento, como la comida de mascotas o un aceite esencial) no vuelva a anotarse como alimento por otro camino.
    · Copiar lo ya anotado: «Repetir comida de ayer» y «Aplicar plantilla» (nutrition/templates) y añadir un plato guardado
-     (dishes.js, con nutrition/add) copian lo anotado tal cual, sin pasar por la Librería. Antes, aquí se pide al servidor la
-     ficha de cada producto de la Librería que va en la copia (get_food_v1, sin caché, con su código: src 'off' y c, de
-     catalog.snapshot): si alguno está en hold, no se copia nada y se dice cuál (para quitarlo del plato o de la plantilla y
-     añadir lo demás). Si todo está bien, la acción de siempre lo copia como siempre.
+     (dishes.js, con nutrition/add) copian lo anotado tal cual, sin pasar por la Librería. Antes, aquí se pregunta al servidor
+     por todos los productos de la Librería que van en la copia en una sola llamada (lookup_foods_v1, sin caché, con su código:
+     src 'off' y c, de catalog.snapshot): si alguno está en hold, no se copia nada y se dice cuál (para quitarlo del plato o de
+     la plantilla y añadir lo demás). Si todo está bien, la acción de siempre lo copia, y lo copiado de la Librería lleva el
+     nombre y la marca de ahora (relabel); lo guardado en el origen no se toca.
    · Sin poder comprobarlo (sin conexión, el límite de consultas, el cupo del día, la Librería sin contestar…), desde el
      04-12-2026 (decisión 7 del propietario) se copia igual y se apunta para comprobarlo después: S.foodLib.p, con el día al
      que se copió, los códigos y sus nombres (va con la cuenta, como el resto de S.foodLib; nunca en Supabase). Se comprueba al
      volver la conexión, al volver a la app y al enseñarse Nutrición, una vez por minuto como mucho (checkPending). Si todo
      está bien, se olvida; si algo está bloqueado, Nutrición lo dice en ese día, con «Quitar de este día» (quita de ese día lo
      anotado de la Librería con esos códigos, y se puede deshacer) y «Dejarlo». Mientras no se ha comprobado, también lo dice.
-   · Lo buscado en internet en Open Food Facts (el buscador de antes, que sigue en V5 por la decisión 8 del 04-12-2026) o
-     guardado en «Mis alimentos» con su código de barras: antes de añadirlo, se mira su código en la Librería (lookup_food_v1,
-     sin caché); si está en hold, no se añade (ni pasa a «Mis alimentos»); si no se puede mirar, tampoco, y se pide repetirlo.
-     Si no está en la Librería, se añade como siempre: la Librería no puede juzgarlo.
+   · Lo buscado en internet en Open Food Facts (off.js) o guardado en «Mis alimentos» con su código de barras: antes de
+     añadirlo, se mira su código tal cual en la Librería (lookup_food_v1, sin caché, que prueba sus variantes); si está en hold,
+     no se añade (ni pasa a «Mis alimentos»), y no se repite su nombre; si no se puede mirar, tampoco, y se pide repetirlo. Si
+     está en la Librería, se abre su ficha para anotarlo desde allí (libHooks, que pone off.js). Si no está, se añade con su
+     texto sin lo que es claramente un dato de contacto o personal (una copia: lo guardado no se toca); sin un nombre que valga,
+     «Nuevo».
    Sin sesión (sin cuenta, la Librería no contesta) todo sigue como siempre: no hay con qué comprobarlo. Los habituales no
    llevan código y no se pueden comprobar.
-   Define: COPY_MAX, PEND_MAX, PEND_DAYS, PEND_EVERY, libCodes, heldOf, names, refuse, pendList, savePend, later, checking, pendTry, checkPending, pendSoon, pendingView, guardCopy, wrap  · acciones/registros: 2
+   Define: COPY_MAX, PEND_MAX, PEND_DAYS, PEND_EVERY, libCodes, heldOf, labelsOf, copyDayItems, relabel, libHooks, names, refuse, pendList, savePend, later, checking, pendTry, checkPending, pendSoon, pendingView, guardCopy, wrap  · acciones/registros: 2
 */
 import { A } from '../../core/registry.js';
 import { addState, mealList, S, nutriDate, saveState } from '../../core/state.js';
-import { dayKey } from '../../core/util.js';
+import { dayKey, LANG } from '../../core/util.js';
 import { say, tr } from '../../core/i18n.js';
 import { toast } from '../../core/toast.js';
 import { mealItems } from '../../core/calc.js';
@@ -33,8 +36,8 @@ import { html } from '../../core/html.js';
 import { account, signedIn } from '../../cloud/session.js';
 import { dayType } from '../templates.js';
 import '../add.js';
-import { cleanCode, listCode } from './catalog.js';
-import { getFood, lookupFood } from './api.js';
+import { foodLabel, listCode, offCode, screenText, usableName } from './catalog.js';
+import { lookupFood, lookupFoods } from './api.js';
 import { isOpen, libData, noteAdd } from './state.js';
 /** Cuántos productos distintos de la Librería se comprueban como mucho en una copia (el límite propio de la API es de 45
     consultas por minuto: api.js). Con más, no se copia y se dice. */
@@ -46,22 +49,51 @@ const PEND_DAYS = 30;
 const PEND_EVERY = 6e4;
 /** Los códigos (sin repetir) de lo que viene de la Librería entre `items` (lo anotado: catalog.snapshot). @param {any[]} items */
 const libCodes = items => [...new Set(items.filter(x => x && x.src == 'off').map(x => listCode(x.c)).filter(Boolean))];
-/** Los códigos que ahora están en hold, de los de `codes` (get_food_v1 sin caché, de cuatro en cuatro). Lanza el error de la
-    API si alguno no se puede comprobar. @param {string[]} codes */
+/** Lo que es ahora en la Librería cada uno de `codes` (COPY_MAX como mucho): una sola llamada (lookup_foods_v1, sin caché; antes
+    era una get_food_v1 por código), { held, found }: los que están en hold y todo lo que contestó (para poner al día los nombres
+    de lo copiado). Lanza el error de la API si no se puede comprobar. @param {string[]} codes */
 const heldOf = async (codes) => {
-  /** @type {Set<string>} */
-  const held = new Set();
-  for (let i = 0; i < codes.length; i += 4)
-    await Promise.all(codes.slice(i, i + 4).map(async (c) => {
-      const r = await getFood(c, { fresh: true });
-      if (r.status == 'hold')
-        held.add(c);
-    }));
-  return held;
+  const found = await lookupFoods(codes, { fresh: true });
+  return { held: new Set(codes.filter(c => (found.get(c) || {}).status == 'hold')), found };
+};
+/** El nombre con el que se anota ahora cada código que está en la Librería y se puede anotar: «nombre (marca)» depurados, como
+    los de una ficha (catalog.foodLabel). @param {Map<string, any>} found */
+const labelsOf = found => {
+  /** @type {Map<string, string>} */
+  const l = new Map();
+  for (const [c, v] of found)
+    if (v && (v.status == 'pass' || v.status == 'review'))
+      l.set(c, foodLabel(v, LANG == 'en' ? 'en' : 'es'));
+  return l;
+};
+/** Lo anotado ese día (todas sus comidas), para saber después qué es nuevo. @param {string} d */
+const copyDayItems = d => Object.values(S.meals[d] || {}).flatMap(l => Array.isArray(l) ? l : []);
+/** Tras copiar a ese día: lo copiado de la Librería (lo que no estaba antes, con src 'off' y su código) lleva el nombre y la marca de
+    ahora, no los que se guardaron al anotarlo la primera vez. Lo de antes de la copia y lo guardado en la plantilla, el plato o el día
+    de origen no se toca. @param {string} d @param {Set<any>} before @param {Map<string, string>} labels */
+const relabel = (d, before, labels) => {
+  let n = 0;
+  for (const x of copyDayItems(d))
+    if (x && !before.has(x) && x.src == 'off' && labels.has(listCode(x.c)) && x.n != labels.get(listCode(x.c))) {
+      x.n = labels.get(listCode(x.c));
+      n++;
+    }
+  if (n) {
+    saveState(mealsPart(d));
+    R();
+  }
+};
+/** Para abrir en la hoja de V5 la ficha de la Librería de un producto, o el formulario «Nuevo» vacío (off.js los pone: este módulo
+    no importa la hoja, que lo importa a él). */
+export const libHooks = {
+  /** @type {((code: string, meal: number) => void) | null} */
+  open: null,
+  /** @type {((meal: number) => void) | null} */
+  manual: null,
 };
 /** Los nombres de lo bloqueado, para decirlo: dos como mucho y cuántos más. @param {any[]} items @param {Set<string>} held */
 const names = (items, held) => {
-  const l = [...new Set(items.filter(x => x && x.src == 'off' && held.has(x.c)).map(x => String(x.n)))];
+  const l = [...new Set(items.filter(x => x && x.src == 'off' && held.has(x.c)).map(x => screenText(String(x.n), 90).t || String(x.c)))];
   return l.slice(0, 2).join(', ') + (l.length > 2 ? say ` y ${l.length - 2} más` : '');
 };
 /** No se copia nada: por qué. @param {string} why */
@@ -114,7 +146,7 @@ const checkPending = async () => {
   pendTry = Date.now();
   let held;
   try {
-    held = await heldOf(codes);
+    held = (await heldOf(codes)).held;
   }
   catch (e) {
     return;
@@ -168,7 +200,7 @@ export const pendingView = () => {
   pendSoon();
   const found = l.filter((/** @type {any} */ e) => Array.isArray(e.f) && e.f.length);
   /** @type {string[]} */
-  const ns = [...new Set(found.flatMap((/** @type {any} */ e) => e.f.map((/** @type {string} */ c) => String(e.n && e.n[c] || c))))];
+  const ns = [...new Set(found.flatMap((/** @type {any} */ e) => e.f.map((/** @type {string} */ c) => screenText(String(e.n && e.n[c] || ''), 90).t || String(c))))];
   const who = ns.slice(0, 2).join(', ') + (ns.length > 2 ? say ` y ${ns.length - 2} más` : '');
   return html`
     ${found.length ? html`
@@ -234,8 +266,9 @@ export const guardCopy = async (items, go, sheet = false) => {
     return later(items, codes, go, tr('Copiado sin conexión: se comprobará en la Librería cuando vuelva.'));
   toast(tr('Comprobando en la Librería…'));
   let held;
+  let found;
   try {
-    held = await heldOf(codes);
+    ({ held, found } = await heldOf(codes));
   }
   catch (e) {
     /* de otra cuenta (se cambió mientras tanto), o la hoja que lo pedía ya está cerrada: nada */
@@ -249,7 +282,12 @@ export const guardCopy = async (items, go, sheet = false) => {
     return;
   if (held.size)
     return refuse(say `No se ha copiado nada: ${names(items, held)} ya no se puede anotar desde la Librería (está bloqueado).`);
-  go();
+  const d = dayKey(nutriDate());
+  const before = new Set(copyDayItems(d));
+  const done = /** @type {any} */ (go());
+  if (done && typeof done.then == 'function')
+    await done;
+  relabel(d, before, labelsOf(found));
 };
 /* las acciones de siempre que copian lo anotado, con la comprobación delante */
 /** @param {string} name @param {(orig: (...a: any[]) => any) => (...a: any[]) => any} f */
@@ -287,7 +325,9 @@ wrap('templateApply', orig => () => {
    está en hold en la Librería, no se añade; la acción de siempre no espera, así que devuelve la promesa para quien la espere */
 wrap('addFood', orig => async () => {
   const f = addState && addState.pick;
-  const ean = f && f.ean ? cleanCode(String(f.ean)) : '';
+  /* el código tal cual llega (de 1 a 64 cifras): el servidor prueba él y sus variantes. Antes se dejaba pasar sin comprobar uno
+     que no fuera de 8, 12, 13 o 14 cifras */
+  const ean = f && f.ean ? offCode(f.ean) : '';
   if (!ean || !signedIn())
     return orig();
   let r;
@@ -299,7 +339,25 @@ wrap('addFood', orig => async () => {
   }
   if (!addState || addState.pick !== f)
     return;
+  /* sin su nombre: el de fuera puede ser justo lo que se retiró de la Librería */
   if (r.status == 'hold')
-    return refuse(say `No se puede añadir ${f.n}: en la Librería está bloqueado (sus datos tienen problemas o no es un alimento).`);
+    return refuse(tr('No se puede añadir: en la Librería este producto está bloqueado (sus datos tienen problemas o no es un alimento).'));
+  /* está en la Librería: se anota desde su ficha, con su nombre y su marca depurados, la referencia y su estado de calidad, no con
+     lo que trae Open Food Facts o lo guardado de él */
+  if (r.food && libHooks.open) {
+    toast(tr('Este producto está en la Librería: anótalo desde su ficha.'));
+    return libHooks.open(ean, addState.m);
+  }
+  /* no está: su texto, sin lo que es claramente un dato de contacto o personal; sin un nombre que valga, a mano */
+  const t = screenText(f.n, 90).t;
+  if (!usableName(t)) {
+    refuse(tr('Este producto no tiene un nombre que se pueda usar: créalo a mano en «Nuevo».'));
+    if (libHooks.manual)
+      libHooks.manual(addState.m);
+    return;
+  }
+  /* una copia: lo elegido de «Mis alimentos» es lo guardado, y eso no se cambia solo */
+  if (t != f.n)
+    addState.pick = Object.assign({}, f, { n: t });
   return orig();
 });

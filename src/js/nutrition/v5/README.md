@@ -35,7 +35,8 @@ esa versión. La app publicada no lleva nada de esto: solo unos enganches vacío
     «Añadir plato» (el de siempre) y borrar, que pregunta antes y se puede deshacer. «Guardar un plato» (y la acción del centro
     del menú +) elige una comida de ese día con alimentos, enseña lo que lleva, propone su nombre y guarda con lo de siempre.
 - **Escanear** (`scan.js`): la cámara y el lector de siempre (`extras/foods-online`, `scanCamera`), y el código, leído o
-  escrito, se busca en la Librería con `lookup_food_v1` (que resuelve los códigos alternativos). Sin cámara o sin permiso, lo dice el lector de
+  escrito, se busca en la Librería con `lookup_food_v1` (que resuelve los códigos alternativos y, desde el cambio del servidor
+  del 06-12-2026, las variantes de cada código: [más abajo](#los-códigos-de-fuera)). Sin cámara o sin permiso, lo dice el lector de
   siempre y queda el código escrito. Un UPC-E (8 cifras, de envases de Estados Unidos y Canadá) se busca por su UPC-A y por
   sus 8 cifras ([más abajo](#upc-e-y-los-códigos-de-8-cifras)).
 - **En la pestaña** (`rows.js`): lo anotado desde la Librería en ml lleva «ml» junto a su cantidad, lo que no tiene dato sale
@@ -50,12 +51,13 @@ esa versión. La app publicada no lleva nada de esto: solo unos enganches vacío
 | `state.js` | Lo que recuerda la hoja, la comida de destino (y la que se propone), lo guardado de la Librería (`S.foodLib`), formatos e iconos. |
 | `sheet.js` | La hoja: cabecera, pestañas, Alimentos, Nuevo, la ficha de un alimento de la lista y cómo se pinta. |
 | `library.js` | La Librería: buscador, categorías (su lista por páginas), resultados, ficha de un producto y anotarlo. |
-| `api.js` | Las llamadas a Supabase (las cuatro funciones de la v2), sus errores, el límite propio y la caché. |
+| `api.js` | Las llamadas a Supabase (las cinco funciones de la v2), sus errores, el límite propio, la caché y la versión del catálogo. |
 | `catalog.js` | Lo puro: qué devuelve la API (comprobado campo a campo), el cursor, la huella de una ficha, los nutrientes y cuándo se puede anotar. |
 | `categories.js` | Las 16 tarjetas, su categoría real (1–16) y su nombre en cada idioma. |
 | `dishes.js` | Platos guardados y «Guardar plato». |
 | `scan.js` | El escáner. |
-| `reuse.js` | Que lo bloqueado en la Librería no vuelva a anotarse por otro camino: las copias de lo ya anotado y lo que lleva código de barras. |
+| `reuse.js` | Que lo bloqueado en la Librería no vuelva a anotarse por otro camino: las copias de lo ya anotado (con los nombres de ahora) y lo que lleva código de barras. |
+| `off.js` | El buscador de Open Food Facts en V5: el código de cada resultado tal cual, todos comprobados en la Librería en una llamada, y los textos de fuera limpios. |
 | `fab.js` | El botón + y su menú. |
 | `rows.js` | Lo que cambia en la pestaña: los botones de cada comida, las filas de lo anotado y el aviso de totales incompletos. |
 
@@ -92,7 +94,9 @@ iguales.
     termina cuando llegan menos de 20; no se repiten filas y no hay dos cargas a la vez.
   - `get_food_v1` (`p_code`): la ficha de una fila de cualquier lista (y de los elegidos de una lista), con su código **tal
     cual**: de 1 a 64 cifras, sin rellenarlo ni pasarlo a número (hay de 8, 13, 14, 21 o 24 cifras).
-  - `lookup_food_v1` (`p_code`): solo el escáner y el código escrito (8, 12, 13 o 14 cifras), que resuelve los alternativos.
+  - `lookup_food_v1` (`p_code`): el escáner, el código escrito y lo que llega de fuera con código (de 1 a 64 cifras, tal cual),
+    que resuelve los alternativos y las variantes ([más abajo](#los-códigos-de-fuera)).
+  - `lookup_foods_v1` (`p_codes`, hasta 30): lo mismo para varios códigos en una llamada (una consulta por cada 10).
   - Cada fila de las listas trae sus kcal (`kcal_x10` / 10) y su Nutri-Score (1–5: A–E); null es «sin dato» («—» y sin
     Nutri-Score). Junto a las kcal, «referencia pendiente de confirmar» mientras `basis` sea 0: no se rotulan como por 100 g o
     por 100 ml. No se pide la ficha de cada fila.
@@ -184,9 +188,10 @@ código y nada más) y las listas no lo traen.
   que abre el formulario vacío: no copia nada de la ficha (no ha llegado). Si el producto pasa a `hold` con su ficha ya abierta
   y su unidad confirmada, al anotar se pide otra vez, llega sin datos y no se anota.
 - **Lo ya anotado** (`reuse.js`): un producto anotado antes de que lo bloquearan sigue en su día, y la app lo copiaba tal
-  cual con «Repetir comida de ayer», «Aplicar plantilla» y «Añadir plato». Ahora, antes de copiar, se pide al servidor la
-  ficha de cada producto de la Librería que va en la copia (`get_food_v1`, sin caché; 30 productos distintos como mucho, de
-  cuatro en cuatro). Si alguno está en `hold`, no se copia nada y se dice cuál.
+  cual con «Repetir comida de ayer», «Aplicar plantilla» y «Añadir plato». Ahora, antes de copiar, se pregunta al servidor
+  por todos los productos de la Librería que van en la copia en una sola llamada (`lookup_foods_v1`, sin caché; 30 productos
+  distintos como mucho; antes, una `get_food_v1` por producto). Si alguno está en `hold`, no se copia nada y se dice cuál; si
+  no, lo copiado lleva el nombre y la marca de ahora.
 - **Sin poder comprobarlo** (decisión 7, desde el 04-12-2026): sin conexión, con el límite de consultas o el cupo del día, o
   sin respuesta de la Librería, se copia igual y se apunta para comprobarlo después (`S.foodLib.p`, con la cuenta: el día al
   que se copió, los códigos y sus nombres). Se comprueba al volver la conexión, al volver a la app y al enseñarse Nutrición,
@@ -194,14 +199,54 @@ código y nada más) y las listas no lo traen.
   «Quitar de este día» (quita de ese día lo anotado de la Librería con esos códigos, y se puede deshacer) y «Dejarlo».
   Mientras no se ha comprobado, Nutrición también lo dice. Lo apuntado dura 30 días como mucho.
 - **Lo que lleva código de barras**: lo buscado en internet en Open Food Facts y lo de «Mis alimentos» que guarda su
-  código se miran en la Librería antes de añadirlos (`lookup_food_v1`, sin caché). En `hold`, no se añaden (ni pasan a «Mis
-  alimentos»); si la Librería no los tiene, se añaden como siempre. Si no se pueden mirar (sin conexión, por ejemplo), no se
-  añaden y se pide repetirlo: esto no lo cambió la decisión 7, que es de las copias.
+  código se miran en la Librería antes de añadirlos (`lookup_food_v1`, sin caché, con el código tal cual). En `hold`, no se
+  añaden (ni pasan a «Mis alimentos»); si están en la Librería, se abre su ficha para anotarlos desde allí; si la Librería no
+  los tiene, se añaden con su texto limpio ([más abajo](#los-códigos-de-fuera)). Si no se pueden mirar (sin conexión, por
+  ejemplo), no se añaden y se pide repetirlo: esto no lo cambió la decisión 7, que es de las copias.
 - **El buscador de Open Food Facts** (el de antes; decisión 8, del 04-12-2026): sigue en V5 como respaldo, para lo que no
   está en la Librería («¿No está? Búscalo en internet, en Open Food Facts»). Pregunta a Open Food Facts desde el móvil, por eso
-  la política de privacidad tiene que decirlo; sus datos no pasan los filtros de la Librería, salvo el de su código.
+  la política de privacidad tiene que decirlo. Desde el 06-12-2026, en V5 va por `off.js`: sus resultados se miran en la
+  Librería y sus textos se limpian ([más abajo](#los-códigos-de-fuera)).
 - **Lo que no se puede comprobar**: los habituales y lo creado a mano no llevan código. Sin sesión no hay Librería, y todo
   sigue como siempre.
+
+## Los códigos de fuera
+
+Desde el 06-12-2026 (y con el cambio del servidor que lo acompaña, que se aplica en Supabase aparte):
+
+- **El código tal como llega**: lo que trae un código de fuera (un resultado de Open Food Facts, lo de «Mis alimentos» con
+  código, lo copiado) se comprueba en la Librería con su código tal cual (`catalog.offCode`: de 1 a 64 cifras, con sus ceros,
+  sin recortarlo; el buscador de siempre lo recorta a 14). El catálogo guarda los EAN-8, UPC-A y EAN-13 válidos con 14 cifras,
+  y tal cual los que no pasan la cifra de control (de 8 y de 13 cifras) y los de más de 14.
+- **Sus variantes, en el servidor** (`lookup_food_v1` y `lookup_foods_v1`): el código tal cual; el mismo número con otros ceros
+  delante, hasta 14 cifras; si no es un GTIN válido y con 8 cifras es un UPC-E válido, su UPC-A (unas 8 cifras que no pasan la
+  cifra de control de un EAN-8 solo pueden ser un UPC-E); y si es un UPC-A que se puede comprimir, su UPC-E. Todas con los
+  alias de siempre y con las claves de las tablas (sin recorrerlas). Si alguna variante está bloqueada, contesta `hold`; si no,
+  la más fiel (la exacta, luego la de 14 cifras, luego las demás). Los códigos guardados no cambian.
+- **Varios a la vez** (`lookup_foods_v1`, `api.lookupFoods`): hasta 30 códigos en una llamada, que cuenta una consulta por cada
+  10 en los límites del servidor y en el propio. Lo que es cada uno: su fila de la Librería (nombre, marca, kcal, Nutri-Score),
+  `hold` sin nada más, `not_found` o `invalid`. Lo usan el buscador de Open Food Facts (para enseñar; lo comprobado se recuerda
+  10 minutos), las copias y lo copiado sin comprobar (sin caché: una llamada en vez de una por producto) y los elegidos hace
+  poco.
+- **La versión del catálogo** (`catalog_rev`, en `get_food_v1`, `lookup_food_v1` y `lookup_foods_v1`): sube cada vez que
+  cambian nombres, marcas o estados de la Librería. Cuando una respuesta trae una más alta que la vista en la página, las
+  listas, las fichas y lo comprobado de antes se olvidan; y los elegidos hace poco (`S.foodLib.h`) se ponen al día una vez por
+  versión y cuenta (`S.foodLib.r`): con el nombre y la marca de ahora, y fuera los que ahora están bloqueados (es un atajo; lo
+  anotado no se toca).
+- **El buscador de Open Food Facts** (`off.js`, solo en la versión de pruebas; el de la app publicada no cambia): pide lo mismo
+  que el de siempre, y comprueba todos los resultados con código en una llamada. Lo bloqueado no se enseña (se dice cuántos). Lo
+  que está en la Librería se enseña una vez, con su nombre y su marca de allí (sin marca si allí no la tiene: no se toma la de
+  Open Food Facts) y la etiqueta «Librería», y al tocarlo se abre su ficha, con su referencia, su comprobación y su estado de
+  calidad. Lo que no está, con su texto sin lo que es claramente un dato de contacto o personal (`catalog.screenText`: correos,
+  webs con http o www, teléfonos de 9 cifras o más, @usuarios, IBAN, DNI/NIE y las etiquetas que se quedan sin su dato); lo
+  dudoso (un dominio suelto como «marca.com», algo que parece una dirección postal) se deja, porque puede ser el nombre
+  comercial. Sin un nombre que valga, se dice y se ofrece «Nuevo», vacío. Si la Librería no contesta, el texto limpio y el
+  aviso de que no se ha podido comprobar.
+- **Al añadir algo con código** (`reuse.js`): se mira otra vez sin caché por su código tal cual. Bloqueado: no se añade (sin
+  repetir su nombre). En la Librería: se abre su ficha para anotarlo desde allí. No está: se añade con el texto limpio (una
+  copia: lo guardado en «Mis alimentos» no se toca). Si no se puede mirar, no se añade y se pide repetirlo.
+- **Las copias** (comida de ayer, plantillas, platos): lo copiado de la Librería lleva el nombre y la marca de ahora; lo
+  guardado en el día de origen, la plantilla o el plato no cambia.
 
 ## UPC-E y los códigos de 8 cifras
 
