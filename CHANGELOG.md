@@ -43,6 +43,9 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   escribiéndolos, y la cuenta atrás se elige con un toque.
 
 ### Interno
+- Versión de pruebas (07-12-2026), sin cambios en la app publicada: la atribución de la Librería, más corta y discreta, con
+  el texto que propone Open Food Facts: «© Open Food Facts contributors · ODbL», con su enlace y el de la licencia, al pie de
+  la Librería, de cada lista y de cada ficha. La completa, con la copia de la base, sigue en el Aviso legal.
 - Versión de pruebas (06-12-2026), sin cambios en la app publicada: los códigos de fuera y el buscador de Open Food Facts. Lo
   que llega con código (un resultado de Open Food Facts, lo de «Mis alimentos», lo copiado) se comprueba en la Librería con su
   código tal cual, de 1 a 64 cifras, y el servidor prueba también sus variantes (otros ceros delante y el gemelo UPC-E / UPC-A);

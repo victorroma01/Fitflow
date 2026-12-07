@@ -56,11 +56,13 @@ let searchId = 0;
 /** @type {AbortController | null} */
 let browseCtl = null;
 let browseId = 0;
-/** La atribución que pide la licencia de los datos (ODbL 1.0) donde se enseñan: el buscador y cada ficha. */
+/** La atribución que piden la licencia de los datos (ODbL 1.0) y Open Food Facts donde se enseñan: al pie de la Librería, de
+    cada lista y de cada ficha. Corta y discreta, con el texto que propone Open Food Facts y sus dos enlaces, el suyo y el de la
+    licencia (decidido el 07-12-2026); la completa, con la copia de la base, está en el Aviso legal. Es igual en inglés. */
 const attributionLine = () => html`
   <p class="n5-attr">
-    Datos de alimentos: <a href="https://world.openfoodfacts.org/data" target="_blank" rel="noopener noreferrer">Open Food Facts</a> — <a href="https://opendatacommons.org/licenses/odbl/1-0/"
-        target="_blank" rel="noopener noreferrer">ODbL 1.0</a>
+    © <a href="https://world.openfoodfacts.org/data" target="_blank" rel="noopener noreferrer">Open Food Facts contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/"
+        target="_blank" rel="noopener noreferrer">ODbL</a>
   </p>`;
 /** Qué decir de cada error de la API (api.js). */
 const ERRORS = {

@@ -56,7 +56,6 @@ addEnglish({
   "alimento": "food",
   "alimentos": "foods",
   "vacía": "empty",
-  "Datos de alimentos:": "Food data:",
   "Sin conexión. La Librería necesita internet; tus alimentos de «Alimentos» funcionan sin ella.": "You're offline. The Library needs internet; your foods in “Foods” work without it.",
   "Has llegado al límite de consultas de hoy de la Librería. Mañana vuelve a funcionar; tus alimentos de «Alimentos» siguen disponibles.": "You've reached today's Library request limit. It works again tomorrow; your foods in “Foods” are still available.",
   "La Librería tarda demasiado en responder. Inténtalo otra vez.": "The Library is taking too long to respond. Try again.",

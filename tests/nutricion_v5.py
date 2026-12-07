@@ -449,7 +449,9 @@ def main(path, prod):
         cards = ev("[...document.querySelectorAll('.n5-cat')].map(c=>[c.dataset.v,c.querySelector('b').textContent.trim(),c.querySelector('img').naturalWidth>0])")
         check('las 16 categorías, en el orden del diseño, con su icono y sus nombres', [c[0] for c in cards] == CARDS and all(c[2] for c in cards)
               and [c[1] for c in cards][:3] == ['Carne y aves', 'Pescado y marisco', 'Huevos y lácteos'] and cards[15][1] == 'Otros alimentos', str(cards[:3]))
-        check('el título es «Librería» y la atribución de Open Food Facts (ODbL 1.0) está', ev("document.querySelector('#n5body .n5-title').textContent") == 'Librería'
+        check('el título es «Librería» y la atribución de Open Food Facts está, corta («© Open Food Facts contributors · ODbL») y con sus dos enlaces',
+              ev("document.querySelector('#n5body .n5-title').textContent") == 'Librería'
+              and ' '.join(ev("document.querySelector('.n5-attr').textContent").split()) == '© Open Food Facts contributors · ODbL'
               and ev("[...document.querySelectorAll('.n5-attr a')].map(a=>a.href).join()") == 'https://world.openfoodfacts.org/data,https://opendatacommons.org/licenses/odbl/1-0/')
         typ = lambda v: ev("const i=document.getElementById('n5q');i.value=%s;i.dispatchEvent(new Event('input',{bubbles:true}))" % json.dumps(v))
         res = lambda: ev("document.getElementById('n5res').innerText")

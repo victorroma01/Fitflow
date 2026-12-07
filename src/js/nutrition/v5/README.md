@@ -28,7 +28,8 @@ esa versión. La app publicada no lleva nada de esto: solo unos enganches vacío
     lleva) se pinta en esta hoja; «Añadir» es el de siempre (también lo pone en los habituales) y dice a qué comida ha ido.
   - **Librería** (`library.js`): el buscador del catálogo de Supabase, las 16 categorías reales con las tarjetas de
     `categorias.json` (en su orden, con sus iconos: `src/img/nutrition`), cada una con su lista por páginas, los elegidos hace
-    poco y la ficha de cada producto, con la atribución de Open Food Facts (ODbL 1.0).
+    poco y la ficha de cada producto, con la atribución corta de Open Food Facts al pie («© Open Food Facts contributors ·
+    ODbL», con su enlace y el de la licencia); la completa, con la copia de la base, está en el Aviso legal.
   - **Nuevo**: el formulario de siempre (nombre y, por 100 g, kcal, hidratos, proteínas, grasas, fibra y sal), que ahora dice
     qué falta o qué no vale; lo que se deja vacío cuenta como 0, como antes. Se guarda en «Mis alimentos».
   - **Platos guardados** (`dishes.js`): cada plato con sus kcal, cuántos alimentos, cuáles (con su cantidad) y sus macros;
