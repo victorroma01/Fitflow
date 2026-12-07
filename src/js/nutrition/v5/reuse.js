@@ -43,7 +43,7 @@ import { dayType } from '../templates.js';
 import '../add.js';
 import { foodLabel, listCode, offCode, screenText, usableName } from './catalog.js';
 import { lookupFood, lookupFoods, sessionOk } from './api.js';
-import { isOpen, libData, noteAdd } from './state.js';
+import { isOpen, libData, mealLabel, noteAdd } from './state.js';
 /** Cuántos productos distintos de la Librería se comprueban como mucho en una copia (el límite propio de la API es de 45
     consultas por minuto: api.js). Con más, no se copia y se dice. */
 const COPY_MAX = 30;
@@ -459,5 +459,10 @@ wrap('frequentAdd', orig => async (/** @type {any} */ i, /** @type {any} */ b) =
     it.src = 'offx';
     it.c = code;
     saveState(mealsPart(k));
+  }
+  /* como al tocar un habitual sin código (sheet.js), que ya no espera a esto: a qué comida ha ido */
+  if (!isOpen()) {
+    noteAdd(m);
+    toast(say `Añadido a ${mealLabel(m)}: ${tr(name)}`);
   }
 });

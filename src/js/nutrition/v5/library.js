@@ -17,7 +17,8 @@
    · Abrir una fila de una lista pide su ficha con su código exacto (get_food_v1); el escáner y el código escrito, con
      lookup_food_v1 (un UPC-E, también por su UPC-A). Antes de anotar, la ficha se pide otra vez por el mismo camino, salvo si
      la enseñada llegó del servidor hace menos de FRESH_OK (2 minutos, desde el 05-12-2026: abrirla y anotarla seguido ya no
-     son dos consultas); si ha cambiado, se enseña la nueva y no se anota. Una ficha en hold no llega (el servidor no la
+     son dos consultas) y desde entonces no ha llegado una versión del catálogo más nueva (07-12-2026); si ha cambiado, se
+     enseña la nueva y no se anota. Una ficha en hold no llega (el servidor no la
      manda): se dice que está bloqueada (sus datos tienen problemas o no es un alimento) y crearlo a mano no copia nada de ella.
    · Anotar (anexo 9A, §5): la primera vez, el usuario confirma que los valores de la ficha son los de su etiqueta y dice si son
      por 100 g o por 100 ml (los indicios de la fuente solo se enseñan: no eligen nada); si no lo sabe o no coinciden, se le

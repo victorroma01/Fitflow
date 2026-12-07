@@ -19,7 +19,8 @@
      detalle «blocked», desde el 05-12-2026: la cuenta está en la lista de bloqueadas; no se pide nada en BLOCKED_WAIT), 'busy'
      (el límite propio: LOCAL_MAX por minuto, las
      cuatro funciones juntas, porque el de Supabase, 60 por minuto y cuenta, también es de todas juntas), 'server' (5xx),
-     'timeout', 'offline', 'net', 'bad' (una respuesta que no cuadra) y 'aborted' (cancelada, o de otra cuenta).
+     'timeout', 'offline', 'net', 'bad' (una respuesta que no cuadra), 'changed' (dos veces seguidas de una versión del catálogo
+     más vieja que la ya vista) y 'aborted' (cancelada, o de otra cuenta).
    · Un 401 de token caducado se reintenta una vez con uno nuevo; un permiso denegado (42501) no se reintenta. Un 429 por
      tener demasiadas consultas en curso a la vez (desde el 03-12-2026 el servidor deja 6 por cuenta y a la séptima contesta
      con el detalle «concurrent») no es el límite del minuto: se espera un momento y se repite sola, CROWD_TRIES veces como
@@ -40,6 +41,11 @@
      (24 h, solo para consultar: antes de anotar se vuelve a pedir, salvo la que se pidió al servidor hace menos de 2 minutos:
      library.js), las menos usadas fuera primero, con un tope de ~5 MB. Las claves llevan la versión de la API y de los datos;
      al cambiar de cuenta se vacía, y sin conexión se enseña lo guardado, avisando.
+   · La versión del catálogo (catalog_rev, desde el 07-12-2026): nunca baja en la página. Una respuesta de una versión más vieja
+     que la ya vista (o una lista, que no trae la suya, que salió antes de que llegara una más nueva) no se guarda, no se enseña y
+     no sirve para anotar: se pide otra vez, una sola, y si vuelve a pasar, 'changed'. Cada cosa guardada lleva la versión con
+     la que llegó y no se usa si ya se ha visto una más nueva; la ventana de 2 minutos de library.js, tampoco.
+   · Sin sesión, o con la sesión caducada (sessionOk: account.x, hay que volver a entrar), no sale nada: 'session'.
    Define: BASE, KEY, SCHEMA, LIBRARY_API, RPC, BATCH_MAX, BATCH_PER_HIT, WAIT, LOCAL_MAX, CROWD_TRIES, CROWD_WAIT, CROWD_BLOCK, WARM_GAP, WARM_HOLD, WARM_BODY, SEARCH_TTL, LOOKUP_TTL, CHECK_TTL, CHECK_KEEP, LIST_COLS, BROWSE_COLS, BLOCKED_WAIT, SEARCH_KEEP, LOOKUP_KEEP, CACHE_CHARS, sent, blockedUntil, blockedWhy, noSelect, owner, searches, lookups, checks, chars, catalogSeen, catalogListeners, lastCall, warming, inflight, revAt, fetched, clearLibrary, noteCatalog, catalogVersion, apiWaitLeft, madridMidnight, ownerNow, sessionOk, checkOwner, cacheDrop, prune, cacheGet, cachePut, libPause, errorOf, post, warmLibrary, shared, listed, searchFoods, browseCategory, record, getFood, lookupFood, lookupFoods
 */
 import { idToken } from '../../cloud/auth.js';
