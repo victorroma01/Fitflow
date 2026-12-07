@@ -19,7 +19,8 @@
      detalle «blocked», desde el 05-12-2026: la cuenta está en la lista de bloqueadas; no se pide nada en BLOCKED_WAIT), 'busy'
      (el límite propio: LOCAL_MAX por minuto, las
      cuatro funciones juntas, porque el de Supabase, 60 por minuto y cuenta, también es de todas juntas), 'server' (5xx),
-     'timeout', 'offline', 'net', 'bad' (una respuesta que no cuadra) y 'aborted' (cancelada, o de otra cuenta).
+     'timeout', 'offline', 'net', 'bad' (una respuesta que no cuadra), 'changed' (dos veces seguidas de una versión del catálogo
+     más vieja que la ya vista) y 'aborted' (cancelada, o de otra cuenta).
    · Un 401 de token caducado se reintenta una vez con uno nuevo; un permiso denegado (42501) no se reintenta. Un 429 por
      tener demasiadas consultas en curso a la vez (desde el 03-12-2026 el servidor deja 6 por cuenta y a la séptima contesta
      con el detalle «concurrent») no es el límite del minuto: se espera un momento y se repite sola, CROWD_TRIES veces como
@@ -40,7 +41,12 @@
      (24 h, solo para consultar: antes de anotar se vuelve a pedir, salvo la que se pidió al servidor hace menos de 2 minutos:
      library.js), las menos usadas fuera primero, con un tope de ~5 MB. Las claves llevan la versión de la API y de los datos;
      al cambiar de cuenta se vacía, y sin conexión se enseña lo guardado, avisando.
-   Define: BASE, KEY, SCHEMA, LIBRARY_API, RPC, BATCH_MAX, BATCH_PER_HIT, WAIT, LOCAL_MAX, CROWD_TRIES, CROWD_WAIT, CROWD_BLOCK, WARM_GAP, WARM_HOLD, WARM_BODY, SEARCH_TTL, LOOKUP_TTL, CHECK_TTL, CHECK_KEEP, LIST_COLS, BROWSE_COLS, BLOCKED_WAIT, SEARCH_KEEP, LOOKUP_KEEP, CACHE_CHARS, sent, blockedUntil, blockedWhy, noSelect, owner, searches, lookups, checks, chars, catalogSeen, catalogListeners, lastCall, warming, inflight, clearLibrary, noteCatalog, catalogVersion, apiWaitLeft, madridMidnight, ownerNow, checkOwner, cacheDrop, prune, cacheGet, cachePut, libPause, errorOf, post, warmLibrary, shared, listed, searchFoods, browseCategory, record, getFood, lookupFood, lookupFoods
+   · La versión del catálogo (catalog_rev, desde el 07-12-2026): nunca baja en la página. Una respuesta de una versión más vieja
+     que la ya vista (o una lista, que no trae la suya, que salió antes de que llegara una más nueva) no se guarda, no se enseña y
+     no sirve para anotar: se pide otra vez, una sola, y si vuelve a pasar, 'changed'. Cada cosa guardada lleva la versión con
+     la que llegó y no se usa si ya se ha visto una más nueva; la ventana de 2 minutos de library.js, tampoco.
+   · Sin sesión, o con la sesión caducada (sessionOk: account.x, hay que volver a entrar), no sale nada: 'session'.
+   Define: BASE, KEY, SCHEMA, LIBRARY_API, RPC, BATCH_MAX, BATCH_PER_HIT, WAIT, LOCAL_MAX, CROWD_TRIES, CROWD_WAIT, CROWD_BLOCK, WARM_GAP, WARM_HOLD, WARM_BODY, SEARCH_TTL, LOOKUP_TTL, CHECK_TTL, CHECK_KEEP, LIST_COLS, BROWSE_COLS, BLOCKED_WAIT, SEARCH_KEEP, LOOKUP_KEEP, CACHE_CHARS, sent, blockedUntil, blockedWhy, noSelect, owner, searches, lookups, checks, chars, catalogSeen, catalogListeners, lastCall, warming, inflight, revAt, fetched, clearLibrary, noteCatalog, catalogVersion, apiWaitLeft, madridMidnight, ownerNow, sessionOk, checkOwner, cacheDrop, prune, cacheGet, cachePut, libPause, errorOf, post, warmLibrary, shared, listed, searchFoods, browseCategory, record, getFood, lookupFood, lookupFoods
 */
 import { idToken } from '../../cloud/auth.js';
 import { account, signedIn } from '../../cloud/session.js';
@@ -98,11 +104,12 @@ let blockedWhy = 'limit';
 let noSelect = false;
 /** De qué cuenta son las cachés (su uid). */
 let owner = '';
-/** @type {Map<string, { v: any, t: number, sz: number }>} */
+/** Lo guardado: lo que se dio (v), cuándo (t), su tamaño (sz) y la versión del catálogo con la que llegó (r: 0 si aún no se
+    conocía ninguna). @type {Map<string, { v: any, t: number, sz: number, r: number }>} */
 const searches = new Map();
-/** @type {Map<string, { v: any, t: number, sz: number }>} */
+/** @type {Map<string, { v: any, t: number, sz: number, r: number }>} */
 const lookups = new Map();
-/** Lo comprobado por lotes (lookupFoods), por código. @type {Map<string, { v: any, t: number }>} */
+/** Lo comprobado por lotes (lookupFoods), por código, con la versión del catálogo con la que llegó. @type {Map<string, { v: any, t: number, r: number }>} */
 const checks = new Map();
 let chars = 0;
 /** La versión del catálogo que han traído las respuestas de esta página (catalog_rev; 0 si aún ninguna). */
@@ -117,6 +124,12 @@ let warming = null;
 /** Peticiones iguales en marcha: la segunda espera a la primera (si la primera no se ha cancelado).
     @type {Map<string, { p: Promise<any>, signal?: AbortSignal }>} */
 const inflight = new Map();
+/** La versión del catálogo con la que se aceptó cada respuesta (post), para guardarla con ella. @type {WeakMap<object, number>} */
+const revAt = new WeakMap();
+/** Del servidor (post), comprobado (parse), con la versión del catálogo con la que llegó: { v, r }. @param {string} fn
+    @param {Record<string, any>} body @param {(j: any) => any} parse @param {AbortSignal} [signal] @param {string} [sel]
+    @param {number} [weight] */
+const fetched = (fn, body, parse, signal, sel, weight) => post(fn, body, signal, sel, weight).then(j => ({ v: parse(j), r: revAt.get(j) || 0 }));
 /** Vacía las cachés y olvida los límites (al cambiar de cuenta). */
 const clearLibrary = () => {
   searches.clear();
@@ -128,21 +141,28 @@ const clearLibrary = () => {
   blockedUntil = 0;
   blockedWhy = 'limit';
 };
-/** Lo que trae una respuesta de su versión del catálogo: si sube respecto a la que ya se había visto en esta página, las listas, las
-    fichas y lo comprobado de antes pueden tener nombres, marcas o estados viejos, y se olvidan. Se avisa siempre (catalogListeners),
-    para que lo guardado en la cuenta se ponga al día una vez por versión. @param {any} j */
+/** Lo que trae una respuesta de su versión del catálogo. La versión nunca baja en esta página: una más vieja que la ya vista no
+    cambia nada (post no deja pasar esa respuesta). Si sube, las listas, las fichas y lo comprobado de antes pueden tener nombres,
+    marcas o estados viejos, y se olvidan; con la primera de la página, lo guardado hasta entonces se apunta con ella (se acaba de
+    pedir). Se avisa cada vez que sube (catalogListeners), para que lo guardado en la cuenta se ponga al día una vez por versión.
+    @param {any} j */
 const noteCatalog = j => {
   const rev = catalogRev(j);
-  if (!rev || rev == catalogSeen)
+  if (!rev || rev <= catalogSeen)
     return;
   const before = catalogSeen;
   catalogSeen = rev;
-  if (before && rev > before) {
+  if (before) {
     searches.clear();
     lookups.clear();
     checks.clear();
     chars = 0;
   }
+  else
+    for (const map of /** @type {Map<string, { r: number }>[]} */ ([searches, lookups, checks]))
+      for (const e of map.values())
+        if (!e.r)
+          e.r = rev;
   for (const f of catalogListeners)
     try {
       f(rev, before);
@@ -172,6 +192,9 @@ const madridMidnight = (now = Date.now()) => {
   }
 };
 const ownerNow = () => account && account.uid || '';
+/** ¿Hay una sesión con la que comprobar algo en la Librería? Sin cuenta, o con la sesión caducada (account.x: hay que volver a
+    entrar), no: lo que haya que comprobar no se puede comprobar (y no sale ninguna petición). */
+export const sessionOk = () => signedIn() && !(account && account.x);
 /* si la cuenta ya no es la de las cachés, se vacían */
 const checkOwner = () => {
   const o = ownerNow();
@@ -180,7 +203,7 @@ const checkOwner = () => {
     owner = o;
   }
 };
-/** @param {Map<string, { v: any, t: number, sz: number }>} map */
+/** @param {Map<string, { v: any, t: number, sz: number, r: number }>} map */
 const cacheDrop = map => {
   const k = map.keys().next().value;
   if (k === undefined)
@@ -198,25 +221,30 @@ const prune = () => {
         map.delete(k);
       }
 };
-/** Lo guardado con esa clave, si no ha caducado (o aunque lo haya, con `stale`); pasa a ser lo último usado.
-    @param {Map<string, { v: any, t: number, sz: number }>} map @param {string} key @param {number} ttl @param {boolean} [stale] */
+/** Lo guardado con esa clave, si no ha caducado (o aunque lo haya, con `stale`) y es de la última versión del catálogo que se ha
+    visto (nunca algo de una anterior); pasa a ser lo último usado.
+    @param {Map<string, { v: any, t: number, sz: number, r: number }>} map @param {string} key @param {number} ttl @param {boolean} [stale] */
 const cacheGet = (map, key, ttl, stale) => {
   const e = map.get(key);
-  if (!e || !stale && Date.now() - e.t > ttl)
+  if (!e || e.r < catalogSeen || !stale && Date.now() - e.t > ttl)
     return null;
   map.delete(key);
   map.set(key, e);
   return e;
 };
-/** @param {Map<string, { v: any, t: number, sz: number }>} map @param {string} key @param {any} v @param {number} max */
-const cachePut = (map, key, v, max) => {
+/** Guarda lo que llegó con la versión `r` del catálogo; si ya se ha visto una más nueva, no (es de antes).
+    @param {Map<string, { v: any, t: number, sz: number, r: number }>} map @param {string} key @param {any} v @param {number} max
+    @param {number} r */
+const cachePut = (map, key, v, max, r) => {
+  if (r < catalogSeen)
+    return;
   const sz = JSON.stringify(v).length;
   const old = map.get(key);
   if (old) {
     chars -= old.sz;
     map.delete(key);
   }
-  map.set(key, { v, t: Date.now(), sz });
+  map.set(key, { v, t: Date.now(), sz, r });
   chars += sz;
   prune();
   while (map.size > max)
@@ -245,7 +273,7 @@ const errorOf = (st, j) => st == 401 ? 'session' : st == 403 ? 'forbidden' : st 
 const post = async (fn, body, signal, sel, weight = 1) => {
   if (!RPC.includes(fn))
     throw 'bad';
-  if (!signedIn())
+  if (!sessionOk())
     throw 'session';
   if (isOffline())
     throw 'offline';
@@ -269,6 +297,7 @@ const post = async (fn, body, signal, sel, weight = 1) => {
   /* lo que se repite: con un token caducado, una vez (renewed); con el 429 por ir demasiadas a la vez, CROWD_TRIES (crowd) */
   let renewed = false;
   let crowd = 0;
+  let again = false;
   for (;;) {
     const now = Date.now();
     if (now < blockedUntil)
@@ -279,6 +308,9 @@ const post = async (fn, body, signal, sel, weight = 1) => {
     for (let k = 0; k < weight; k++)
       sent.push(now);
     lastCall = now;
+    /* la versión del catálogo que se conocía al salir: si llega una más nueva mientras tanto, una lista (que no trae la suya) puede
+       ser de antes */
+    const seen0 = catalogSeen;
     const ctl = new AbortController();
     const tm = setTimeout(() => ctl.abort(), WAIT);
     const stop = () => ctl.abort();
@@ -314,7 +346,18 @@ const post = async (fn, body, signal, sel, weight = 1) => {
     if (res.ok) {
       if (j === undefined)
         throw 'bad';
+      /* de una versión del catálogo más vieja que la ya vista (o una lista que salió antes de que llegara una más nueva): no se
+         guarda, no se enseña y no sirve para anotar. Se pide otra vez, una sola; si vuelve a pasar, 'changed' */
+      const rev = catalogRev(j);
+      if (rev ? rev < catalogSeen : seen0 > 0 && catalogSeen > seen0) {
+        if (again)
+          throw 'changed';
+        again = true;
+        continue;
+      }
       noteCatalog(j);
+      if (j && typeof j == 'object')
+        revAt.set(j, catalogSeen);
       return j;
     }
     if (res.status == 429) {
@@ -359,7 +402,7 @@ const post = async (fn, body, signal, sel, weight = 1) => {
     /* un token caducado: uno nuevo y otra vez, una sola. Un permiso denegado (42501) no es eso: no se reintenta */
     const code = j && typeof j == 'object' && typeof j.code == 'string' ? j.code : '';
     const msg = j && typeof j == 'object' ? String(j.message || j.msg || '') : '';
-    if (res.status == 401 && !renewed && code != '42501' && (/^PGRST30/.test(code) || /jwt|expired/i.test(msg)) && signedIn()) {
+    if (res.status == 401 && !renewed && code != '42501' && (/^PGRST30/.test(code) || /jwt|expired/i.test(msg)) && sessionOk()) {
       renewed = true;
       try {
         tok = await idToken(true);
@@ -376,7 +419,7 @@ const post = async (fn, body, signal, sel, weight = 1) => {
     nada y sin decir nada si falla. Se llama al enseñarse la Librería o el escáner (sheet.js); con el despertar ya en marcha, sin
     sesión, sin conexión o con el límite encima, no hace nada. */
 export const warmLibrary = () => {
-  if (warming || Date.now() - lastCall < WARM_GAP || Date.now() < blockedUntil || !signedIn() || isOffline())
+  if (warming || Date.now() - lastCall < WARM_GAP || Date.now() < blockedUntil || !sessionOk() || isOffline())
     return;
   checkOwner();
   const p = post(LIBRARY_API.search, WARM_BODY).then(() => {
@@ -412,8 +455,8 @@ const listed = async (key, fn, body, parse, signal, sel) => {
   if (hit)
     return { ...hit.v, cached: true, stale: false };
   try {
-    const v = await shared(key, () => post(fn, body, signal, sel).then(parse), signal);
-    cachePut(searches, key, v, SEARCH_KEEP);
+    const { v, r } = await shared(key, () => fetched(fn, body, parse, signal, sel), signal);
+    cachePut(searches, key, v, SEARCH_KEEP, r);
     return { ...v, cached: false, stale: false };
   }
   catch (e) {
@@ -458,21 +501,22 @@ export const browseCategory = async (cat, lang, o = {}) => {
   return { ...r, end: r.n < SEARCH_LIMIT };
 };
 /** Una ficha (get_food_v1 o lookup_food_v1): de la caché de las últimas 24 h si está (solo para consultar); con `fresh`, del
-    servidor siempre (lo que se va a anotar se comprueba antes). Lo de `parse` y { cached, stale, at } (cuándo se pidió).
+    servidor siempre (lo que se va a anotar se comprueba antes). Lo de `parse` y { cached, stale, at, rev } (cuándo se pidió y
+    con qué versión del catálogo llegó: library.js no la usa para anotar si ya se ha visto una más nueva).
     @param {string} key @param {string} fn @param {string} code @param {(j: any) => any} parse @param {{ fresh?: boolean, signal?: AbortSignal }} o */
 const record = async (key, fn, code, parse, o) => {
   const hit = !o.fresh && cacheGet(lookups, key, LOOKUP_TTL);
   if (hit)
-    return { ...hit.v, cached: true, stale: false, at: hit.t };
+    return { ...hit.v, cached: true, stale: false, at: hit.t, rev: hit.r };
   try {
-    const r = await shared((o.fresh ? 'f|' : '') + key, () => post(fn, { p_code: code }, o.signal).then(parse), o.signal);
-    cachePut(lookups, key, r, LOOKUP_KEEP);
-    return { ...r, cached: false, stale: false, at: Date.now() };
+    const { v, r } = await shared((o.fresh ? 'f|' : '') + key, () => fetched(fn, { p_code: code }, parse, o.signal), o.signal);
+    cachePut(lookups, key, v, LOOKUP_KEEP, r);
+    return { ...v, cached: false, stale: false, at: Date.now(), rev: r };
   }
   catch (e) {
     const old = e == 'offline' && !o.fresh && cacheGet(lookups, key, LOOKUP_TTL, true);
     if (old)
-      return { ...old.v, cached: true, stale: true, at: old.t };
+      return { ...old.v, cached: true, stale: true, at: old.t, rev: old.r };
     throw e;
   }
 };
@@ -510,7 +554,7 @@ export const lookupFoods = async (codes, o = {}) => {
   const now = Date.now();
   const ask = o.fresh ? list : list.filter(c => {
     const e = checks.get(c);
-    if (e && now - e.t < CHECK_TTL) {
+    if (e && now - e.t < CHECK_TTL && e.r >= catalogSeen) {
       out.set(c, e.v);
       return false;
     }
@@ -518,12 +562,13 @@ export const lookupFoods = async (codes, o = {}) => {
   });
   if (ask.length) {
     const key = 'm|' + (o.fresh ? 'f|' : '') + ask.join(',');
-    const r = await shared(key, () => post(LIBRARY_API.lookups, { p_codes: ask }, o.signal, undefined, Math.ceil(ask.length / BATCH_PER_HIT)).then(j => parseLookups(j, ask)), o.signal);
+    const { v: r, r: rev } = await shared(key, () => fetched(LIBRARY_API.lookups, { p_codes: ask }, j => parseLookups(j, ask), o.signal, undefined, Math.ceil(ask.length / BATCH_PER_HIT)), o.signal);
     for (const c of ask) {
       const v = r.items.get(c);
       out.set(c, v);
       checks.delete(c);
-      checks.set(c, { v, t: Date.now() });
+      if (rev >= catalogSeen)
+        checks.set(c, { v, t: Date.now(), r: rev });
     }
     while (checks.size > CHECK_KEEP)
       checks.delete(/** @type {string} */ (checks.keys().next().value));

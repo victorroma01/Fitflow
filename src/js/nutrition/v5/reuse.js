@@ -18,10 +18,14 @@
      no se añade (ni pasa a «Mis alimentos»), y no se repite su nombre; si no se puede mirar, tampoco, y se pide repetirlo. Si
      está en la Librería, se abre su ficha para anotarlo desde allí (libHooks, que pone off.js). Si no está, se añade con su
      texto sin lo que es claramente un dato de contacto o personal (una copia: lo guardado no se toca); sin un nombre que valga,
-     «Nuevo».
-   Sin sesión (sin cuenta, la Librería no contesta) todo sigue como siempre: no hay con qué comprobarlo. Los habituales no
-   llevan código y no se pueden comprobar.
-   Define: COPY_MAX, PEND_MAX, PEND_DAYS, PEND_EVERY, libCodes, heldOf, labelsOf, copyDayItems, relabel, libHooks, names, refuse, pendList, savePend, later, checking, pendTry, checkPending, pendSoon, pendingView, guardCopy, wrap  · acciones/registros: 2
+     «Nuevo». Desde el 07-12-2026, lo anotado así lleva su código tal cual llegó (src 'offx' y c) y el habitual que deja,
+     también (e): así se comprueban al copiarlos (guardCopy, con lo de la Librería) y al volver a añadir el habitual.
+   · Sin sesión, o con la sesión caducada (api.sessionOk), no hay con qué comprobar nada (desde el 07-12-2026): un producto con
+     código no se añade y se ofrece volver a entrar; una copia se hace y se apunta para comprobarla al volver a entrar.
+   · Lo copiado que no es de la Librería comprobada ahora (lo de antes, lo de Open Food Facts…) se queda con su texto sin lo que es
+     claramente un dato de contacto o personal (catalog.screenText): solo la copia; el original, las cantidades y los valores no
+     cambian. Los habituales de antes no llevan código y no se pueden comprobar: no se les pone uno por su nombre.
+   Define: COPY_MAX, PEND_MAX, PEND_DAYS, PEND_EVERY, coded, libCodes, heldOf, labelsOf, copyDayItems, cleanName, tidy, copyNow, libHooks, names, refuse, askRelogin, pendList, savePend, later, checking, pendTry, checkPending, pendSoon, pendingView, guardCopy, wrap, SESSION_ADD  · acciones/registros: 2
 */
 import { A } from '../../core/registry.js';
 import { addState, mealList, S, nutriDate, saveState } from '../../core/state.js';
@@ -33,12 +37,13 @@ import { mealsPart } from '../../core/parts.js';
 import { R } from '../../core/render.js';
 import { isOffline } from '../../core/platform.js';
 import { html } from '../../core/html.js';
-import { account, signedIn } from '../../cloud/session.js';
+import { dialog } from '../../core/ui.js';
+import { account } from '../../cloud/session.js';
 import { dayType } from '../templates.js';
 import '../add.js';
 import { foodLabel, listCode, offCode, screenText, usableName } from './catalog.js';
-import { lookupFood, lookupFoods } from './api.js';
-import { isOpen, libData, noteAdd } from './state.js';
+import { lookupFood, lookupFoods, sessionOk } from './api.js';
+import { isOpen, libData, mealLabel, noteAdd } from './state.js';
 /** Cuántos productos distintos de la Librería se comprueban como mucho en una copia (el límite propio de la API es de 45
     consultas por minuto: api.js). Con más, no se copia y se dice. */
 const COPY_MAX = 30;
@@ -47,8 +52,11 @@ const COPY_MAX = 30;
 const PEND_MAX = 20;
 const PEND_DAYS = 30;
 const PEND_EVERY = 6e4;
-/** Los códigos (sin repetir) de lo que viene de la Librería entre `items` (lo anotado: catalog.snapshot). @param {any[]} items */
-const libCodes = items => [...new Set(items.filter(x => x && x.src == 'off').map(x => listCode(x.c)).filter(Boolean))];
+/** ¿Lleva su código para comprobarlo? Lo de la Librería (src 'off', catalog.snapshot) y, desde el 07-12-2026, lo de Open Food
+    Facts que no estaba en ella (src 'offx', con su código tal cual llegó). @param {any} x */
+const coded = x => !!x && (x.src == 'off' || x.src == 'offx') && !!listCode(x.c);
+/** Los códigos (sin repetir) de lo que lleva el suyo entre `items` (lo anotado). @param {any[]} items */
+const libCodes = items => [...new Set(items.filter(coded).map(x => listCode(x.c)))];
 /** Lo que es ahora en la Librería cada uno de `codes` (COPY_MAX como mucho): una sola llamada (lookup_foods_v1, sin caché; antes
     era una get_food_v1 por código), { held, found }: los que están en hold y todo lo que contestó (para poner al día los nombres
     de lo copiado). Lanza el error de la API si no se puede comprobar. @param {string[]} codes */
@@ -68,20 +76,40 @@ const labelsOf = found => {
 };
 /** Lo anotado ese día (todas sus comidas), para saber después qué es nuevo. @param {string} d */
 const copyDayItems = d => Object.values(S.meals[d] || {}).flatMap(l => Array.isArray(l) ? l : []);
-/** Tras copiar a ese día: lo copiado de la Librería (lo que no estaba antes, con src 'off' y su código) lleva el nombre y la marca de
-    ahora, no los que se guardaron al anotarlo la primera vez. Lo de antes de la copia y lo guardado en la plantilla, el plato o el día
-    de origen no se toca. @param {string} d @param {Set<any>} before @param {Map<string, string>} labels */
-const relabel = (d, before, labels) => {
+/** El nombre de una copia sin lo que es claramente un dato de contacto o personal (catalog.screenText); si no había nada de eso,
+    tal cual; si no queda un nombre que valga, «Alimento sin nombre». @param {string} v */
+const cleanName = v => {
+  const r = screenText(v, 1000);
+  return !r.cut.length ? v : usableName(r.t) ? r.t : tr('Alimento sin nombre');
+};
+/** Tras copiar a ese día, lo copiado (lo que no estaba antes): lo de la Librería comprobado ahora lleva el nombre y la marca de
+    ahora (labels), no los que se guardaron al anotarlo la primera vez; lo demás, su nombre limpio (cleanName). Solo el nombre: las
+    cantidades y los valores, como estaban. Lo de antes de la copia y lo guardado en la plantilla, el plato o el día de origen no
+    se toca. @param {string} d @param {Set<any>} before @param {Map<string, string>} labels */
+const tidy = (d, before, labels) => {
   let n = 0;
-  for (const x of copyDayItems(d))
-    if (x && !before.has(x) && x.src == 'off' && labels.has(listCode(x.c)) && x.n != labels.get(listCode(x.c))) {
-      x.n = labels.get(listCode(x.c));
+  for (const x of copyDayItems(d)) {
+    if (!x || before.has(x) || typeof x.n != 'string')
+      continue;
+    const want = x.src == 'off' && labels.get(listCode(x.c)) || cleanName(x.n);
+    if (want != x.n) {
+      x.n = want;
       n++;
     }
+  }
   if (n) {
     saveState(mealsPart(d));
     R();
   }
+};
+/** Copia (go, la acción de siempre) y deja a punto lo copiado (tidy). @param {() => any} go @param {Map<string, string>} [labels] */
+const copyNow = async (go, labels) => {
+  const d = dayKey(nutriDate());
+  const before = new Set(copyDayItems(d));
+  const done = /** @type {any} */ (go());
+  if (done && typeof done.then == 'function')
+    await done;
+  tidy(d, before, labels || new Map());
 };
 /** Para abrir en la hoja de V5 la ficha de la Librería de un producto, o el formulario «Nuevo» vacío (off.js los pone: este módulo
     no importa la hoja, que lo importa a él). */
@@ -93,11 +121,13 @@ export const libHooks = {
 };
 /** Los nombres de lo bloqueado, para decirlo: dos como mucho y cuántos más. @param {any[]} items @param {Set<string>} held */
 const names = (items, held) => {
-  const l = [...new Set(items.filter(x => x && x.src == 'off' && held.has(x.c)).map(x => screenText(String(x.n), 90).t || String(x.c)))];
+  const l = [...new Set(items.filter(x => coded(x) && held.has(listCode(x.c))).map(x => screenText(String(x.n), 90).t || String(x.c)))];
   return l.slice(0, 2).join(', ') + (l.length > 2 ? say ` y ${l.length - 2} más` : '');
 };
 /** No se copia nada: por qué. @param {string} why */
 const refuse = why => toast(why);
+/** La sesión ha caducado y hace falta para seguir: se dice por qué (why) y se ofrece volver a entrar. @param {string} why */
+const askRelogin = why => dialog(tr('Tu sesión ha caducado'), why, [[tr('Más tarde'), 'doNothing', ''], [tr('Entrar'), 'reloginShow', 'primary']]);
 /** Lo copiado sin comprobar (S.foodLib.p), sin lo que no tiene su forma ni lo de más de PEND_DAYS días: [{ at (cuándo), d (el
     día al que se copió), c (los códigos de la Librería), n (sus nombres, por código) y, ya comprobado y con algo bloqueado,
     f (los códigos bloqueados) }]. No crea S.foodLib: se llama al pintar. */
@@ -117,14 +147,14 @@ const savePend = l => {
 };
 /** Copia sin haberlo podido comprobar (go, la acción de siempre), lo apunta para comprobarlo después y dice por qué.
     @param {any[]} items @param {string[]} codes @param {() => void} go @param {string} why */
-const later = (items, codes, go, why) => {
+const later = async (items, codes, go, why) => {
   /** @type {Record<string, string>} */
   const n = {};
   for (const x of items)
-    if (x && x.src == 'off' && listCode(x.c) && !n[listCode(x.c)])
+    if (coded(x) && !n[listCode(x.c)])
       n[listCode(x.c)] = String(x.n);
   savePend(pendList().concat([{ at: Date.now(), d: dayKey(nutriDate()), c: codes, n }]));
-  go();
+  await copyNow(go);
   toast(why);
 };
 /* comprobando lo apuntado, y cuándo se intentó por última vez */
@@ -134,7 +164,7 @@ let pendTry = 0;
     bloqueado se queda con lo bloqueado (f), para que Nutrición lo diga. Sin sesión, sin conexión o si no se puede, se queda
     como estaba para la próxima vez. */
 const checkPending = async () => {
-  if (checking || !signedIn() || isOffline())
+  if (checking || !sessionOk() || isOffline())
     return;
   const todo = pendList().filter((/** @type {any} */ e) => !e.f);
   if (!todo.length)
@@ -211,8 +241,13 @@ export const pendingView = () => {
           <button data-a="n5PendKeep">Dejarlo</button>
         </div>
       </div>` : ''}
-    ${l.length > found.length ? html`
-      <p class="n5-partial" id="n5pend" role="note">Lo copiado sin comprobar se comprobará en la Librería en cuanto se pueda.</p>` : ''}`;
+    ${l.length > found.length ? sessionOk() ? html`
+      <p class="n5-partial" id="n5pend" role="note">Lo copiado sin comprobar se comprobará en la Librería en cuanto se pueda.</p>
+    ` : html`
+      <div class="n5-partial" id="n5pend" role="note">
+        <p>Lo copiado sin comprobar se comprobará en la Librería cuando vuelvas a entrar: tu sesión ha caducado.</p>
+        <button data-a="reloginShow">Volver a entrar</button>
+      </div>` : ''}`;
 };
 /* quitar de ese día lo bloqueado de lo copiado sin comprobar (lo anotado de la Librería con esos códigos), con deshacer */
 A.n5PendRemove = () => {
@@ -227,7 +262,7 @@ A.n5PendRemove = () => {
     const list = day[i];
     if (Array.isArray(list))
       for (let j = list.length - 1; j >= 0; j--)
-        if (list[j] && list[j].src == 'off' && held.has(listCode(list[j].c)))
+        if (coded(list[j]) && held.has(listCode(list[j].c)))
           gone.push([i, j, list.splice(j, 1)[0]]);
   }
   savePend(l.filter((/** @type {any} */ e) => !mine.includes(e)));
@@ -252,16 +287,19 @@ A.n5PendKeep = () => {
   savePend(pendList().filter((/** @type {any} */ e) => !(e.d == d && Array.isArray(e.f) && e.f.length)));
   R();
 };
-/** Antes de copiar `items` (lo anotado de otro día, de una plantilla o de un plato), comprueba en la Librería lo que viene de
-    ella; si todo está bien (o no hay nada de la Librería, o no hay sesión), hace `go` (la acción de siempre). Si la hoja que la
-    pedía se cierra mientras tanto, no hace nada. @param {any[]} items @param {() => void} go @param {boolean} [sheet] */
+/** Antes de copiar `items` (lo anotado de otro día, de una plantilla o de un plato), comprueba en la Librería lo que lleva su
+    código (coded); si todo está bien (o nada lo lleva), hace `go` (la acción de siempre) y deja a punto lo copiado (copyNow). Sin
+    poder comprobarlo (sin sesión, sin conexión…), copia y lo apunta (later). Si la hoja que la pedía se cierra mientras tanto, no
+    hace nada. @param {any[]} items @param {() => void} go @param {boolean} [sheet] */
 export const guardCopy = async (items, go, sheet = false) => {
   const codes = libCodes(items);
-  if (!codes.length || !signedIn())
-    return go();
+  if (!codes.length)
+    return copyNow(go);
   if (codes.length > COPY_MAX)
     return refuse(say `Lleva ${codes.length} productos de la Librería y se comprueban ${COPY_MAX} como mucho: añádelos por partes.`);
-  /* sin conexión: se copia y se comprueba al volver (decisión 7) */
+  /* sin sesión (o caducada) o sin conexión: se copia y se comprueba después (decisión 7; sin sesión, desde el 07-12-2026) */
+  if (!sessionOk())
+    return later(items, codes, go, tr('Copiado sin comprobar: tu sesión ha caducado. Se comprobará en la Librería cuando vuelvas a entrar.'));
   if (isOffline())
     return later(items, codes, go, tr('Copiado sin conexión: se comprobará en la Librería cuando vuelva.'));
   toast(tr('Comprobando en la Librería…'));
@@ -274,20 +312,16 @@ export const guardCopy = async (items, go, sheet = false) => {
     /* de otra cuenta (se cambió mientras tanto), o la hoja que lo pedía ya está cerrada: nada */
     if (e == 'aborted' || sheet && !isOpen())
       return;
-    return later(items, codes, go, e == 'daily' ? tr('Copiado sin comprobar: has llegado al límite de consultas de hoy de la Librería. Se comprobará mañana.')
-      : e == 'global' ? tr('Copiado sin comprobar: la Librería ha llegado hoy a su límite de consultas. Se comprobará mañana.')
-        : e == 'offline' ? tr('Copiado sin conexión: se comprobará en la Librería cuando vuelva.') : tr('Copiado sin comprobar: la Librería no ha contestado. Se comprobará más tarde.'));
+    return later(items, codes, go, e == 'session' ? tr('Copiado sin comprobar: tu sesión ha caducado. Se comprobará en la Librería cuando vuelvas a entrar.')
+      : e == 'daily' ? tr('Copiado sin comprobar: has llegado al límite de consultas de hoy de la Librería. Se comprobará mañana.')
+        : e == 'global' ? tr('Copiado sin comprobar: la Librería ha llegado hoy a su límite de consultas. Se comprobará mañana.')
+          : e == 'offline' ? tr('Copiado sin conexión: se comprobará en la Librería cuando vuelva.') : tr('Copiado sin comprobar: la Librería no ha contestado. Se comprobará más tarde.'));
   }
   if (sheet && !isOpen())
     return;
   if (held.size)
     return refuse(say `No se ha copiado nada: ${names(items, held)} ya no se puede anotar desde la Librería (está bloqueado).`);
-  const d = dayKey(nutriDate());
-  const before = new Set(copyDayItems(d));
-  const done = /** @type {any} */ (go());
-  if (done && typeof done.then == 'function')
-    await done;
-  relabel(d, before, labelsOf(found));
+  return copyNow(go, labelsOf(found));
 };
 /* las acciones de siempre que copian lo anotado, con la comprobación delante */
 /** @param {string} name @param {(orig: (...a: any[]) => any) => (...a: any[]) => any} f */
@@ -321,6 +355,8 @@ wrap('templateApply', orig => () => {
         items.push(...tp[i]);
   return guardCopy(items, orig);
 });
+/** Lo que se dice cuando no se puede comprobar un producto con código porque la sesión ha caducado. */
+const SESSION_ADD = 'Para añadir un producto con código de barras hay que comprobarlo antes en la Librería. Vuelve a entrar y añádelo después; lo demás sigue funcionando.';
 /* añadir lo buscado en internet en Open Food Facts (el buscador de antes) o un alimento de «Mis alimentos» con su código de barras: si su código
    está en hold en la Librería, no se añade; la acción de siempre no espera, así que devuelve la promesa para quien la espere */
 wrap('addFood', orig => async () => {
@@ -328,14 +364,22 @@ wrap('addFood', orig => async () => {
   /* el código tal cual llega (de 1 a 64 cifras): el servidor prueba él y sus variantes. Antes se dejaba pasar sin comprobar uno
      que no fuera de 8, 12, 13 o 14 cifras */
   const ean = f && f.ean ? offCode(f.ean) : '';
-  if (!ean || !signedIn())
+  if (!ean)
     return orig();
+  /* sin sesión no se puede comprobar, y sin comprobarlo no se añade (desde el 07-12-2026; antes se añadía sin mirarlo) */
+  if (!sessionOk())
+    return askRelogin(tr(SESSION_ADD));
+  if (isOffline())
+    return refuse(tr('Sin conexión no se puede comprobar este producto en la Librería: añádelo cuando vuelva la conexión.'));
   let r;
   try {
     r = await lookupFood(ean, { fresh: true });
   }
   catch (e) {
-    return refuse(tr('No se ha podido comprobar este producto en la Librería. Inténtalo dentro de un momento.'));
+    if (e == 'session')
+      return askRelogin(tr(SESSION_ADD));
+    return refuse(e == 'offline' ? tr('Sin conexión no se puede comprobar este producto en la Librería: añádelo cuando vuelva la conexión.')
+      : tr('No se ha podido comprobar este producto en la Librería. Inténtalo dentro de un momento.'));
   }
   if (!addState || addState.pick !== f)
     return;
@@ -359,5 +403,66 @@ wrap('addFood', orig => async () => {
   /* una copia: lo elegido de «Mis alimentos» es lo guardado, y eso no se cambia solo */
   if (t != f.n)
     addState.pick = Object.assign({}, f, { n: t });
-  return orig();
+  /* lo anotado y el habitual que deja llevan su código tal cual llegó (src 'offx', c; el habitual, e), para comprobarlos al copiarlos
+     o al volver a añadirlo; lo demás, como siempre */
+  const m = addState.m;
+  const k = dayKey(nutriDate());
+  const list = mealList(k, m);
+  const n0 = list.length;
+  const name = addState.pick.n;
+  const done = orig();
+  const it = list.length > n0 ? list[list.length - 1] : null;
+  if (it && it.n === name && !it.src) {
+    it.src = 'offx';
+    it.c = ean;
+  }
+  const fq = S.frequentFoods && Object.prototype.hasOwnProperty.call(S.frequentFoods, name) ? S.frequentFoods[name] : null;
+  if (fq && typeof fq == 'object')
+    fq.e = ean;
+  saveState(mealsPart(k), 'core');
+  return done;
+});
+/* un habitual con su código (e: los que deja desde el 07-12-2026 lo anotado con código, arriba): antes de añadirlo, se mira en la
+   Librería (lookup_foods_v1, sin caché, que prueba sus variantes); si está en hold, no se añade, y sin poder mirarlo, tampoco. Lo
+   añadido lleva su código, como lo demás. Los habituales sin código, como siempre */
+wrap('frequentAdd', orig => async (/** @type {any} */ i, /** @type {any} */ b) => {
+  const name = b && b.dataset ? String(b.dataset.n || '') : '';
+  const f = name && S.frequentFoods && Object.prototype.hasOwnProperty.call(S.frequentFoods, name) ? S.frequentFoods[name] : null;
+  const code = f && f.e ? offCode(f.e) : '';
+  if (!code || !addState)
+    return orig(i, b);
+  if (!sessionOk())
+    return askRelogin(tr(SESSION_ADD));
+  if (isOffline())
+    return refuse(tr('Sin conexión no se puede comprobar este producto en la Librería: añádelo cuando vuelva la conexión.'));
+  const m = addState.m;
+  let v;
+  try {
+    v = (await lookupFoods([code], { fresh: true })).get(code);
+  }
+  catch (e) {
+    if (e == 'session')
+      return askRelogin(tr(SESSION_ADD));
+    return refuse(e == 'offline' ? tr('Sin conexión no se puede comprobar este producto en la Librería: añádelo cuando vuelva la conexión.')
+      : tr('No se ha podido comprobar este producto en la Librería. Inténtalo dentro de un momento.'));
+  }
+  if (!addState || addState.m !== m)
+    return;
+  if (v && v.status == 'hold')
+    return refuse(tr('No se puede añadir: en la Librería este producto está bloqueado (sus datos tienen problemas o no es un alimento).'));
+  const k = dayKey(nutriDate());
+  const list = mealList(k, m);
+  const n0 = list.length;
+  orig(i, b);
+  const it = list.length > n0 ? list[list.length - 1] : null;
+  if (it && it.n === name && !it.src) {
+    it.src = 'offx';
+    it.c = code;
+    saveState(mealsPart(k));
+  }
+  /* como al tocar un habitual sin código (sheet.js), que ya no espera a esto: a qué comida ha ido */
+  if (!isOpen()) {
+    noteAdd(m);
+    toast(say `Añadido a ${mealLabel(m)}: ${tr(name)}`);
+  }
 });

@@ -143,7 +143,8 @@ iguales.
 - **Caché en memoria**: listas 30 min (antes 10), fichas 24 h (solo para consultar), hasta ~5 MB; se vacía al cambiar de
   cuenta. Sin conexión se enseña lo guardado, avisando. Antes de anotar, la ficha se pide otra vez al servidor por el mismo
   camino (`get_food_v1` o `lookup_food_v1`), salvo si la que se enseña llegó del servidor hace menos de 2 minutos (desde el
-  05-12-2026: abrirla y anotarla seguido ya no son dos consultas); si ha cambiado, se enseña la nueva y no se anota.
+  05-12-2026: abrirla y anotarla seguido ya no son dos consultas) y desde entonces no ha llegado una versión del catálogo más
+  nueva (07-12-2026); si ha cambiado, se enseña la nueva y no se anota.
 - **Gramos y mililitros** (anexo 9A, §5): la referencia está sin confirmar en todo el catálogo (`basis` 0).
   - Los indicios de la fuente (`basis_hint` 11, 21 y 31 hacia g; 12, 22 y 32 hacia ml) solo se enseñan («Indicios de
     referencia en g; comprueba la etiqueta»), y solo si el grupo no tiene conflicto (`basis_group_flag` 0): con 0, 40, 50, 60
@@ -207,8 +208,20 @@ código y nada más) y las listas no lo traen.
   está en la Librería («¿No está? Búscalo en internet, en Open Food Facts»). Pregunta a Open Food Facts desde el móvil, por eso
   la política de privacidad tiene que decirlo. Desde el 06-12-2026, en V5 va por `off.js`: sus resultados se miran en la
   Librería y sus textos se limpian ([más abajo](#los-códigos-de-fuera)).
-- **Lo que no se puede comprobar**: los habituales y lo creado a mano no llevan código. Sin sesión no hay Librería, y todo
-  sigue como siempre.
+- **Lo que no se puede comprobar**: lo creado a mano y los habituales de antes del 07-12-2026 no llevan código (no se les pone
+  uno por su nombre). Desde el 07-12-2026, lo anotado de Open Food Facts que no estaba en la Librería lleva su código tal cual
+  llegó (`src: 'offx'`, `c`) y el habitual que deja, también (`e`): el habitual se mira en la Librería antes de añadirlo (si está
+  en `hold` o no se puede mirar, no se añade), y las copias lo comprueban con lo de la Librería.
+- **Sin sesión, o con la sesión caducada** (`api.sessionOk`, desde el 07-12-2026; antes, sin sesión todo seguía como siempre,
+  sin comprobar): no sale ninguna petición y no se puede comprobar nada. Un producto o un habitual con código no se añaden y se
+  ofrece volver a entrar («Tu sesión ha caducado», con «Entrar»); una copia se hace y se apunta para comprobarla al volver a
+  entrar, y Nutrición lo dice con «Volver a entrar»; el buscador de Open Food Facts y la Librería lo dicen y ofrecen volver a
+  entrar. Sin conexión, un producto o un habitual con código tampoco se añaden (registrarlos sin conexión queda para más
+  adelante).
+- **Los nombres de las copias**: lo copiado que no es de la Librería comprobada en ese momento (lo de antes, lo de Open Food
+  Facts, lo apuntado para comprobar después) se queda con su nombre sin lo que es claramente un dato de contacto o personal
+  (`catalog.screenText`; sin un nombre que valga, «Alimento sin nombre»). Solo la copia y solo el nombre: el original, las
+  cantidades y los valores no cambian.
 
 ## Los códigos de fuera
 
@@ -229,7 +242,10 @@ Desde el 06-12-2026 (y con el cambio del servidor que lo acompaña, que se aplic
   10 minutos), las copias y lo copiado sin comprobar (sin caché: una llamada en vez de una por producto) y los elegidos hace
   poco.
 - **La versión del catálogo** (`catalog_rev`, en `get_food_v1`, `lookup_food_v1` y `lookup_foods_v1`): sube cada vez que
-  cambian nombres, marcas o estados de la Librería. Cuando una respuesta trae una más alta que la vista en la página, las
+  cambian nombres, marcas o estados de la Librería. En la página nunca baja (desde el 07-12-2026): una respuesta con una más
+  vieja que la ya vista, o una lista (que no trae la suya) que salió antes de que llegara una más nueva, no se guarda, no se
+  enseña y no sirve para anotar; se pide otra vez, una sola, y si vuelve a pasar se dice «La Librería se acaba de actualizar».
+  Cada cosa guardada lleva la versión con la que llegó. Cuando una respuesta trae una más alta que la vista en la página, las
   listas, las fichas y lo comprobado de antes se olvidan; y los elegidos hace poco (`S.foodLib.h`) se ponen al día una vez por
   versión y cuenta (`S.foodLib.r`): con el nombre y la marca de ahora, y fuera los que ahora están bloqueados (es un atajo; lo
   anotado no se toca). Mientras el servidor no dé la versión (antes de aplicar su SQL) o no conteste, se intenta como mucho
@@ -239,9 +255,12 @@ Desde el 06-12-2026 (y con el cambio del servidor que lo acompaña, que se aplic
   que está en la Librería se enseña una vez, con su nombre y su marca de allí (sin marca si allí no la tiene: no se toma la de
   Open Food Facts) y la etiqueta «Librería», y al tocarlo se abre su ficha, con su referencia, su comprobación y su estado de
   calidad. Lo que no está, con su texto sin lo que es claramente un dato de contacto o personal (`catalog.screenText`: correos,
-  webs con http o www, teléfonos de 9 cifras o más, @usuarios, IBAN, DNI/NIE y las etiquetas que se quedan sin su dato); lo
-  dudoso (un dominio suelto como «marca.com», algo que parece una dirección postal) se deja, porque puede ser el nombre
-  comercial. Sin un nombre que valga, se dice y se ofrece «Nuevo», vacío. Si la Librería no contesta, el texto limpio y el
+  también escritos con [at] o «arroba»; webs con http o www y perfiles de redes; teléfonos de 9 cifras o más, también con la O
+  en lugar de un cero o escritos con palabras; @usuarios; IBAN, DNI y NIE solo si cuadra su control; un pasaporte; una dirección
+  postal completa, y las etiquetas que se quedan sin su dato). No se toman por teléfono un código de producto válido, un número
+  tras «lote» o «ref.» ni una cantidad con su unidad. Lo dudoso (un dominio suelto como «marca.com», algo que parece una
+  dirección, una @marca al principio) se deja, porque puede ser el nombre comercial. Los mismos criterios se aplican al importar
+  el catálogo (07-12-2026). Sin un nombre que valga, se dice y se ofrece «Nuevo», vacío. Si la Librería no contesta, el texto limpio y el
   aviso de que no se ha podido comprobar.
 - **Al añadir algo con código** (`reuse.js`): se mira otra vez sin caché por su código tal cual. Bloqueado: no se añade (sin
   repetir su nombre). En la Librería: se abre su ficha para anotarlo desde allí. No está: se añade con el texto limpio (una
@@ -299,6 +318,9 @@ todo, marcas de Lidl y de Aldi). Ampliar el lector propio cambia un módulo de l
   la conexión se comprueba; «Quitar de este día», con deshacer, y «Dejarlo»); el cupo del día en la Librería; el UPC-E escrito
   y leído por una cámara de prueba, y las 300 confirmaciones. Las dos, en
   `tests/run.sh`.
+- `tests/v5_codigos.test.mjs` y `tests/v5_codigos.py`: los códigos de fuera, los textos de fuera (también los filtros del
+  07-12-2026), la versión del catálogo (que nunca baja, y la ventana de 2 minutos), los habituales con código, los nombres de
+  las copias y la sesión caducada.
 
 ## Cómo quitarla
 

@@ -16,7 +16,7 @@
      vez. Un alias no hereda la de su código canónico, ni al revés.
    · hold no se anota nunca desde el catálogo; review y un grupo con conflicto piden comprobar la etiqueta cada vez.
    · g y ml no se convierten entre sí.
-   Define: API_VERSION, DATA_REV, QUERY_MIN, QUERY_MAX, SEARCH_LIMIT, CATEGORY_MAX, CODE_RE, LIST_RE, MACRO_FIELDS, VITAMINS, MINERALS, NUTRI_LETTERS, apiNum, apiInt, code14, cleanCode, upcA, listCode, offCode, cleanQuery, apiText, nutriLetter, categoryId, searchRow, parseSearch, parseBrowse, foodPrint, foodOf, parseLookup, parseGet, catalogRev, parseLookups, TEXT_CUT, TEXT_DOUBT, screenText, usableName, foodName, foodLabel, nutrients, BASIS_UNIT, hintUnit, confValid, unitFor, confirmedFor, checkNeeded, registerBlock, perAmount, QTY_MIN, QTY_MAX, validQty, snapshot, confirmation
+   Define: API_VERSION, DATA_REV, QUERY_MIN, QUERY_MAX, SEARCH_LIMIT, CATEGORY_MAX, CODE_RE, LIST_RE, MACRO_FIELDS, VITAMINS, MINERALS, NUTRI_LETTERS, apiNum, apiInt, code14, cleanCode, upcA, listCode, offCode, cleanQuery, apiText, nutriLetter, categoryId, searchRow, parseSearch, parseBrowse, foodPrint, foodOf, parseLookup, parseGet, catalogRev, parseLookups, DNI_LETTERS, dniOk, ibanOk, ibanPrefix, gtinLike, TLD, AT, DOT, STREET, NUM_WORD, LOT_BEFORE, UNIT_AFTER, TEXT_CUT, CUT_AS, TEXT_DOUBT, keepMatch, screenText, usableName, foodName, foodLabel, nutrients, BASIS_UNIT, hintUnit, confValid, unitFor, confirmedFor, checkNeeded, registerBlock, perAmount, QTY_MIN, QTY_MAX, validQty, snapshot, confirmation
 */
 /** La versión de la API y la de los datos importados (la revisión de Open Food Facts de la importación): van en las claves de la
     caché y en lo anotado, y una confirmación de unidad de otra versión ya no vale. */
@@ -241,41 +241,141 @@ export const parseLookups = (j, codes) => {
   });
   return { rev: catalogRev(j), items };
 };
-/* ── Los textos de fuera (Open Food Facts, lo guardado de él) antes de enseñarlos o anotarlos ──
-   Lo que es claramente un dato de contacto o personal se quita (TEXT_CUT): correos, direcciones web con http o www, teléfonos
-   (9 cifras o más, juntas o con separadores), @usuarios, IBAN y DNI/NIE. Lo dudoso (TEXT_DOUBT: un dominio suelto como
-   «marca.com», o algo que parece una dirección postal) se deja como está, porque puede ser el nombre comercial: solo se señala. */
-/** @type {[string, RegExp][]} */
+/* ── Los textos de fuera (Open Food Facts, lo guardado de él, lo copiado) antes de enseñarlos o anotarlos ──
+   Lo que es claramente un dato de contacto o personal se quita (TEXT_CUT), sin inventar nada:
+   · correos (también con [at], (arroba), «at … dot», espacios alrededor de la @ o la arroba ancha), direcciones web con http
+     o www, perfiles de redes (instagram.com/…, wa.me/…) y un usuario tras «IG:», «Instagram:», «síguenos en @»…;
+   · IBAN (con espacios, guiones o en minúsculas: solo si cuadra su control), DNI y NIE (con puntos, guiones o espacios: solo
+     si cuadra su letra), un pasaporte tras esa palabra y una dirección postal completa (vía, número y código postal);
+   · teléfonos: 9 cifras o más, juntas o con separadores, también con la letra O en lugar de algún cero («6OO 112 233») y los
+     escritos con palabras (siete o más: «seis cero cero…»). No se toman por teléfono un código de producto válido de 8, 12, 13
+     o 14 cifras seguidas que no empiece por 00, un número tras «lote», «ref.», «código» o «art.», ni una cantidad con su unidad
+     (UFC, mg, UI…);
+   · @usuarios, salvo una @marca al principio del texto, sin cifras ni guion bajo («@Ease»), que solo se señala.
+   Lo dudoso (TEXT_DOUBT: un dominio suelto como «marca.com», algo que parece una dirección o esa @marca) se deja como está,
+   porque puede ser el nombre comercial: solo se señala. Sin lookbehind (los Safari antiguos no lo entienden). Los mismos
+   criterios se aplican al importar el catálogo. */
+const DNI_LETTERS = 'TRWAGMYFPDXBNJZSQVHLCKE';
+/** ¿Cuadra la letra de control de un DNI (o de un NIE, con su X, Y o Z cambiada por 0, 1 o 2)? @param {string} digits @param {string} letter */
+const dniOk = (digits, letter) => DNI_LETTERS[Number(digits) % 23] === letter.toUpperCase();
+/** ¿Cuadra el control de un IBAN (módulo 97)? Sin espacios ni guiones. @param {string} compact */
+const ibanOk = compact => {
+  const s = compact.toUpperCase();
+  if (!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(s))
+    return false;
+  let m = 0;
+  for (const ch of s.slice(4) + s.slice(0, 4))
+    for (const d of /\d/.test(ch) ? ch : String(ch.charCodeAt(0) - 55))
+      m = (m * 10 + +d) % 97;
+  return m === 1;
+};
+/** El IBAN válido más largo con el que empieza `m` (con sus espacios o guiones), o ''. @param {string} m */
+const ibanPrefix = m => {
+  /** @type {[string, number][]} */
+  const an = [];
+  [...m].forEach((c, i) => {
+    if (/[A-Za-z0-9]/.test(c))
+      an.push([c, i]);
+  });
+  for (let n = an.length; n >= 15; n--)
+    if (ibanOk(an.slice(0, n).map(x => x[0]).join('')))
+      return m.slice(0, an[n - 1][1] + 1);
+  return '';
+};
+/** ¿Es un código de producto (GTIN) válido de 8, 12, 13 o 14 cifras seguidas que no empieza por 00? @param {string} m */
+const gtinLike = m => {
+  if (!/^\d+$/.test(m) || ![8, 12, 13, 14].includes(m.length) || m.startsWith('00'))
+    return false;
+  let sum = 0;
+  for (let i = 0; i < m.length - 1; i++)
+    sum += +m[i] * ((m.length - 1 - i) % 2 ? 3 : 1);
+  return (10 - sum % 10) % 10 == +m[m.length - 1];
+};
+const TLD = '(?:com|es|net|org|eu|info|biz|it|fr|de|pt|nl|be|ch|at|dk|gr|pl|co|uk|io|cat|gal|eus|shop|store|online)';
+const AT = '(?:\\(\\s*(?:at|arroba)\\s*\\)|\\[\\s*(?:at|arroba)\\s*\\]|\\{\\s*(?:at|arroba)\\s*\\}|\\s(?:at|arroba)\\s|\\s@\\s?|@\\s|＠)';
+const DOT = '(?:\\s*\\.\\s*|\\s*\\(\\s*(?:dot|punto)\\s*\\)\\s*|\\s*\\[\\s*(?:dot|punto)\\s*\\]\\s*|\\s(?:dot|punto)\\s)';
+const STREET = '(?:c\\/|calle|carrer|r[úu]a|avda\\.?|avenida|av\\.|plaza|pza\\.?|pla[çc]a|paseo|passeig|ctra\\.?|carretera|camino|ronda|traves[íi]a|pol[íi]gono|pol\\.|via|viale|rue|strasse|straße|str\\.|street|road)';
+const NUM_WORD = '(?:cero|uno|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|zero|one|two|three|four|five|six|seven|eight|nine)';
+/** Lo que va justo antes de un número que no es un teléfono: «lote», «ref.», «código», «art.» (y una o dos letras pegadas al
+    número, como la L de «L2024/123456»). */
+const LOT_BEFORE = /(?:^|[^\p{L}])(?:lote?s?|lot|batch|ref(?:erencia)?|c[óo]d(?:igo)?|art(?:[íi]culo)?)\.?\s*(?:n[º°o]\.?\s*)?[:#]?\s*\p{L}{0,2}$/iu;
+/** Lo que va justo después de una cantidad, que no es un teléfono (1.000.000.000 UFC, 2000 mg…). */
+const UNIT_AFTER = /^\s*(?:ufc|cfu|millones|million|billion|bacterias|mg|µg|mcg|ui|iu|kcal|kj)(?!\p{L})/iu;
+/** [qué se quita, cómo se encuentra]. Por este orden: la dirección completa antes que los teléfonos (lleva cifras), y los
+    teléfonos con O y con palabras antes que los de siempre. @type {[string, RegExp][]} */
 const TEXT_CUT = [
   ['email', /[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.\p{L}{2,}/gu],
+  ['email', new RegExp('[\\p{L}\\p{N}._%+-]+\\s*' + AT + '\\s*[\\p{L}\\p{N}-]+(?:' + DOT + '[\\p{L}\\p{N}-]+)*?' + DOT + TLD + '(?![\\p{L}\\p{N}])', 'giu')],
   ['web', /(?:https?:\/\/|www\.)[^\s,;()]+/giu],
-  ['iban', /\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){3,7}(?: ?[A-Z0-9]{1,3})?\b/g],
-  ['id', /\b(?:\d{8}|[XYZ]\d{7})[A-HJ-NP-TV-Z]\b/g],
+  ['social', /(^|[^\p{L}\p{N}.])(?:(?:instagram|facebook|fb|tiktok|twitter|x|youtube|linkedin|pinterest|threads)\.com|t\.me|wa\.me)\/[^\s,;()]+/giu],
+  ['social', /(^|[\s(,;:])(?:instagram|insta|ig|tiktok|twitter|facebook|fb|threads|s[íi]guenos(?:\s+en)?|follow(?:\s+us)?(?:\s+on)?)(?![\p{L}\p{N}])\s*(?::\s*@?|@)[\p{L}\p{N}_.]*[\p{L}\p{N}_]{2,}/giu],
+  ['iban', /\b[A-Za-z]{2}\d{2}(?:[ -]?[A-Za-z0-9]{4}){3,7}(?:[ -]?[A-Za-z0-9]{1,3})?\b/g],
+  ['dni', /\b(\d{2})\.?(\d{3})\.?(\d{3})[- ]?([A-Za-z])\b/g],
+  ['nie', /\b([XYZxyz])[- ]?(\d{7})[- ]?([A-Za-z])\b/g],
+  ['passport', /(^|[^\p{L}])(?:pasaporte|passport)\s*(?:n[º°o]\.?\s*)?[:#]?\s*[A-Za-z]{0,3}\d{6,9}[A-Za-z]?(?![\p{L}\p{N}])/giu],
+  ['address', new RegExp('(^|[^\\p{L}])' + STREET + '[^\\d\\n]{1,40}\\d{1,4}(?:[^\\d\\n]{1,20}\\d{1,4}){0,2}[^\\d\\n]{0,40}\\b\\d{5}\\b(?:\\s+\\p{L}+(?:[ -]\\p{L}+)?)?', 'giu')],
+  ['words', new RegExp('(^|[^\\p{L}])' + NUM_WORD + '(?:[\\s,.-]+' + NUM_WORD + '){6,}(?!\\p{L})', 'giu')],
+  ['phoneO', /(^|[^\p{L}\p{N}])\+?\d[\dOo]*(?:[ .()/-]+[\dOo]+)*(?![\p{L}\p{N}])/gu],
   ['phone', /\+?\d[\d .()/-]{7,}\d/g],
   ['handle', /(^|[\s(,;:])@[\p{L}\p{N}_.]{2,}/gu],
 ];
+/** Lo que se dice que se ha quitado, por regla. @type {Record<string, string>} */
+const CUT_AS = { dni: 'id', nie: 'id', passport: 'id', words: 'phone', phoneO: 'phone' };
 /** @type {[string, RegExp][]} */
 const TEXT_DOUBT = [
-  ['domain', /(?:^|[^\p{L}\p{N}@.-])[\p{L}\p{N}-]{2,}\.(?:com|es|net|org|eu|info|biz|it|fr|de|pt|nl|be|ch|at|dk|gr|pl|co|uk|io|shop|store)(?![\p{L}\p{N}])/iu],
-  ['address', /(?:^|[^\p{L}])(?:c\/|calle|avda\.?|avenida|plaza|pza\.?|paseo|ctra\.?|carretera|pol[íi]gono|via|viale|rue|strasse|straße|str\.|street|road)\s+\S+/iu],
+  ['domain', new RegExp('(?:^|[^\\p{L}\\p{N}@.-])(?:[\\p{L}\\p{N}-]+\\.)*[\\p{L}\\p{N}-]{2,}\\.' + TLD + '(?![\\p{L}\\p{N}])', 'iu')],
+  ['address', new RegExp('(?:^|[^\\p{L}])' + STREET + '\\s+\\S+', 'iu')],
+  ['handle', /^@\p{L}[\p{L}.]*(?:\s|$)/u],
 ];
+/** ¿Se queda `m` (lo encontrado por la regla `k` en `s`, desde `off`; `g`, sus grupos)? Lo que no es lo que parece. @param {string} k
+    @param {string} m @param {any[]} g @param {number} off @param {string} s */
+const keepMatch = (k, m, g, off, s) => {
+  if (k == 'phone' || k == 'phoneO') {
+    const body = k == 'phoneO' ? m.slice(g[0].length) : m;
+    if (k == 'phoneO' && (!/[Oo]/.test(body) || (body.match(/[\dOo]/g) || []).length < 9 || (body.match(/\d/g) || []).length < 6))
+      return true;
+    if (k == 'phone' && (m.match(/\d/g) || []).length < 9)
+      return true;
+    return gtinLike(body) || UNIT_AFTER.test(s.slice(off + m.length)) || LOT_BEFORE.test(s.slice(Math.max(0, off + m.length - body.length - 24), off + m.length - body.length));
+  }
+  if (k == 'dni')
+    return !dniOk(g[0] + g[1] + g[2], g[3]);
+  if (k == 'nie')
+    return !dniOk('XYZ'.indexOf(g[0].toUpperCase()) + g[1], g[2]);
+  /* una @marca al principio del texto, sin cifras ni guion bajo: se señala (TEXT_DOUBT) y no se quita */
+  if (k == 'handle')
+    return off === 0 && g[0] === '' && !/[\d_]/.test(m.slice(1));
+  return false;
+};
 /** Un texto de fuera, limpio: { t, cut, doubt }. `t`, sin lo que es claramente un dato de contacto o personal y sin los signos
-    que se quedan sueltos, con `max` caracteres como mucho; `cut`, qué se ha quitado (email, web, iban, id, phone, handle);
-    `doubt`, lo dudoso que se ha dejado (domain, address). @param {any} v @param {number} max */
+    que se quedan sueltos, con `max` caracteres como mucho; `cut`, qué se ha quitado (email, web, social, iban, id, address,
+    phone, handle); `doubt`, lo dudoso que se ha dejado (domain, address, handle). @param {any} v @param {number} max */
 export const screenText = (v, max) => {
   let t = typeof v == 'string' ? v : '';
   /** @type {string[]} */
   const cut = [];
   for (const [k, re] of TEXT_CUT)
-    t = t.replace(re, (/** @type {string} */ m, /** @type {any} */ pre) => {
-      if (k == 'phone' && (m.match(/\d/g) || []).length < 9)
+    t = t.replace(re, (/** @type {any[]} */ ...a) => {
+      const m = /** @type {string} */ (a[0]);
+      const off = /** @type {number} */ (a[a.length - 2]);
+      const s = /** @type {string} */ (a[a.length - 1]);
+      const g = a.slice(1, a.length - 2);
+      if (keepMatch(k, m, g, off, s))
         return m;
-      cut.push(k);
-      return k == 'handle' ? pre + ' ' : ' ';
+      if (k == 'iban') {
+        const p = ibanPrefix(m);
+        if (!p)
+          return m;
+        cut.push('iban');
+        return ' ' + m.slice(p.length);
+      }
+      cut.push(CUT_AS[k] || k);
+      /* lo de antes que la regla necesita para saber dónde empieza (un espacio, un paréntesis…) se queda */
+      return (['social', 'passport', 'address', 'words', 'phoneO', 'handle'].includes(k) ? g[0] || '' : '') + ' ';
     });
-  /* las etiquetas que se quedan sin su dato («Tel.», «e-mail:»…) */
+  /* las etiquetas que se quedan sin su dato («Tel.», «e-mail:», «DNI»…) */
   if (cut.length)
-    t = t.replace(/(^|[\s(,;:])(?:tel(?:[ée]fono)?|tlf|tfno|m[óo]vil|phone|fax|e-?mail|correo|web|whatsapp|instagram|facebook)\b\.?:?/giu, '$1 ');
+    t = t.replace(/(^|[\s(,;:])(?:tel(?:[ée]fono)?|tlf|tfno|m[óo]vil|phone|fax|e-?mail|correo|web|whatsapp|instagram|facebook|dni|nie|iban|pasaporte|passport)\b\.?:?/giu, '$1 ');
   t = t.replace(/\(\s*\)|\[\s*\]/g, ' ').replace(/\s+/g, ' ').replace(/^[\s,;:|·/\-–—)\]]+|[\s,;:|·/\-–—(\[]+$/g, '').trim().slice(0, max).trim();
   return { t, cut, doubt: TEXT_DOUBT.filter(([, re]) => re.test(t)).map(([k]) => k) };
 };
