@@ -33,7 +33,9 @@ const html = doc => doc.intro.concat(doc.sections.flatMap(s => s.b)).map(b => le
 const links = t => [...t.matchAll(/\[([^\]]+)\]\(([^)\s]+)\)/g)].map(m => m[2]);
 /* la forma de un texto: de cada apartado, qué es cada bloque (p, o una lista con tantos elementos) */
 const shape = doc => [doc.intro].concat(doc.sections.map(s => s.b)).map(bs => bs.map(b => Array.isArray(b) ? 'ul' + b.length : 'p').join(' '));
-const HOSTS = ['world.openfoodfacts.org', 'opendatacommons.org', 'firebase.google.com', 'docs.github.com', 'www.aepd.es', 'supabase.com', 'huggingface.co', 'openfoodfacts.github.io'];
+const HOSTS = ['world.openfoodfacts.org', 'opendatacommons.org', 'firebase.google.com', 'docs.github.com', 'www.aepd.es', 'supabase.com', 'huggingface.co', 'openfoodfacts.github.io', 'github.com'];
+/* de github.com, solo la copia pública de la base (el repositorio de StrataFit Food Library y sus versiones) */
+const GITHUB_COPY = /^https:\/\/github\.com\/victorroma01\/stratafit-food-library(\/releases\/tag\/v\d+(\.\d+)*)?$/;
 
 test('el Markdown mínimo: título, lema, apartados, párrafos y listas', () => {
   const d = parseLegal('\n# Título\n> Lema\n\nUno.\n\nDos.\n\n## 1. Primero\n\nTexto.\n\n- a\n- b\n\nOtro.\n\n- c\n\n## 2. Segundo\nSin línea en blanco.\n');
@@ -102,7 +104,11 @@ test('los enlaces: a las pantallas de la app y a direcciones https conocidas', (
     const all = links(T.terms).concat(links(T.privacy), links(T.consent));
     assert.ok(all.length >= 12, lang);
     for (const u of all)
-      assert.ok(['#privacy', '#terms', '#consent', '#contact'].includes(u) || HOSTS.includes(new URL(u).host) && u.startsWith('https://'), lang + ': ' + u);
+      assert.ok(['#privacy', '#terms', '#consent', '#contact'].includes(u) || HOSTS.includes(new URL(u).host) && u.startsWith('https://')
+        && (new URL(u).host != 'github.com' || GITHUB_COPY.test(u)), lang + ': ' + u);
+    /* la copia de la base (ODbL): el repositorio, como enlace estable, y la versión publicada, en el aviso */
+    assert.ok(links(T.terms).includes('https://github.com/victorroma01/stratafit-food-library')
+      && links(T.terms).some(u => /\/releases\/tag\/v\d/.test(u)), lang + ': la copia de la base');
     /* cada texto lleva al otro, y los dos al contacto; la política, al consentimiento, y este a la política y al contacto */
     assert.ok(links(T.terms).includes('#privacy') && links(T.privacy).includes('#terms'), lang);
     assert.ok(links(T.terms).includes('#contact') && links(T.privacy).includes('#contact'), lang);

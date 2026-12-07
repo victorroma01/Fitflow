@@ -47,8 +47,9 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   español e inglés, con Nutrición V5 y la Librería de Supabase (las consultas, sus límites y lo que se guarda de ellas, la
   ODbL, Supabase como encargado y sus garantías, la memoria temporal de consultas). La app pasa a ser para mayores de 18 años (antes, 16):
   las condiciones y el consentimiento se aceptan otra vez, con un aviso de que los textos han cambiado; la primera casilla
-  dice «Tengo 18 años o más» y la segunda, lo que pide el consentimiento 1.1. Faltan datos del titular (nombre legal, contacto directo, datos identificativos y la dirección
-  de la copia de la base): las pruebas no dejan publicarlos sin ellos.
+  dice «Tengo 18 años o más» y la segunda, lo que pide el consentimiento 1.1. Faltan datos del titular (nombre legal, contacto directo y datos identificativos): las pruebas no
+  dejan publicarlos sin ellos. La copia de la base ya tiene su dirección: el repositorio público de StrataFit Food Library, como
+  enlace estable, y su versión 1.0, del 07-12-2026.
 - Versión de pruebas (05-12-2026), sin cambios en la app publicada: la Librería, más ligera y con los topes nuevos de
   Supabase (punto 21). Las listas traen 20 filas en vez de 30 y solo las columnas que se usan (el `select` de PostgREST; si el
   servidor no lo acepta, se repite una vez sin él), y las listas se guardan en memoria 30 minutos en vez de 10. Una ficha que

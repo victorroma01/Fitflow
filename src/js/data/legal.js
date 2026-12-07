@@ -10,8 +10,9 @@
    (Fallos y sugerencias).
    Las tarjetas, una por línea: «Título|Texto».
    Versión 1.1 (con Nutrición V5 y la Librería de Supabase), sin publicar: lo escrito entre dobles corchetes ([[NOMBRE_LEGAL_COMPLETO]],
-   [[CONTACTO_PUBLICO]], [[DATOS_IDENTIFICATIVOS_APLICABLES]] y [[URL_ODBL_PUBLICA]]) son datos que tiene que dar el titular;
-   tests/legal.test.mjs y tests/login.py fallan mientras quede alguno, para que no se publique así.
+   [[CONTACTO_PUBLICO]] y [[DATOS_IDENTIFICATIVOS_APLICABLES]]) son datos que tiene que dar el titular;
+   tests/legal.test.mjs y tests/login.py fallan mientras quede alguno, para que no se publique así. La copia de la base (apartado 9
+   del aviso) es el repositorio público de StrataFit Food Library, el enlace estable, y su versión publicada, la V1.0 (07-12-2026).
 */
 import { setLegal } from '../profile/legal.js';
 setLegal({
@@ -76,7 +77,7 @@ La Librería contiene una base derivada de [Open Food Facts](https://world.openf
 
 La base derivada está disponible bajo la [Open Database License 1.0 (ODbL)](https://opendatacommons.org/licenses/odbl/1-0/). Los contenidos individuales de origen están sujetos a la [Database Contents License 1.0 (DbCL)](https://opendatacommons.org/licenses/dbcl/1-0/) y a los derechos de terceros que puedan concurrir. Las imágenes de Open Food Facts, si se utilizan, se rigen por separado por la licencia CC BY-SA aplicable y por otros derechos pertinentes. StrataFit no está afiliada a Open Food Facts ni cuenta con su respaldo.
 
-Puedes descargar gratuitamente, sin iniciar sesión, una copia de la base derivada en formato reutilizable, con su documentación y sus licencias: [[URL_ODBL_PUBLICA]]. Los usos, incluida la reutilización comercial, se rigen por la licencia correspondiente; los límites de la API no modifican esas libertades. Este permiso no se extiende al código, a la marca ni a otros elementos propios de StrataFit, ni a los datos privados de los usuarios.
+Puedes descargar gratuitamente, sin iniciar sesión, una copia de la base derivada en formato reutilizable, con su documentación y sus licencias, en su repositorio público: [StrataFit Food Library](https://github.com/victorroma01/stratafit-food-library). En la fecha de estos textos, la versión publicada es la [V1.0](https://github.com/victorroma01/stratafit-food-library/releases/tag/v1.0), del 7 de diciembre de 2026. Los usos, incluida la reutilización comercial, se rigen por la licencia correspondiente; los límites de la API no modifican esas libertades. Este permiso no se extiende al código, a la marca ni a otros elementos propios de StrataFit, ni a los datos privados de los usuarios.
 
 La información colaborativa puede ser incompleta, antigua o incorrecta. Las categorías y las agrupaciones de códigos son orientativas. Una ficha sin alertas no equivale a una certificación. El Nutri-Score, cuando está disponible, es un indicador general: no sustituye la lectura de la etiqueta, no acredita la ausencia de alérgenos ni constituye un consejo individual. Un campo ausente no equivale a cero. La referencia por 100 g o por 100 ml puede no estar verificada: compruébala en el envase. No conviertas masa en volumen sin información fiable de densidad. Las fichas bloqueadas no se ofrecen para el registro nutricional desde la Librería, y las marcadas para revisión requieren una comprobación adicional.
 
