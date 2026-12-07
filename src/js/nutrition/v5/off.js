@@ -8,9 +8,10 @@
        Facts) y, al tocarlo, se abre su ficha de la Librería, con su referencia, su comprobación y su estado de calidad;
      - no está: el texto de Open Food Facts sin lo que es claramente un dato de contacto o personal (catalog.screenText); si no
        queda un nombre que valga, se dice y se ofrece el formulario «Nuevo», vacío.
-   · Sin sesión no hay Librería: se enseña el texto limpio, como siempre. Con sesión, si la Librería no contesta (sin conexión
-     con ella, el límite de consultas…), también, y se dice que no se ha podido comprobar: al añadirlo, reuse.js lo mira otra vez
-     sin caché y, si tampoco puede, no se añade.
+   · Sin sesión, o con la sesión caducada (api.sessionOk), no se puede comprobar: se enseña el texto limpio, se dice que no se
+     ha podido comprobar y se ofrece volver a entrar (desde el 07-12-2026; antes se enseñaba sin decirlo). Si la Librería no
+     contesta (sin conexión con ella, el límite de consultas…), también, y se dice que no se ha podido comprobar: al añadirlo,
+     reuse.js lo mira otra vez sin caché y, si tampoco puede, no se añade.
    · A Open Food Facts se le pide lo mismo que en el de siempre (extras/foods-online, que se queda igual para la app publicada):
      los dos buscadores por orden, sus esperas y un reintento; lo buscado se recuerda 10 minutos.
    Define: OFF5_FIELDS, OFF5_SIZE, OFF5_KEEP, OFF5_ERRORS, off5Cache, off5Found, off5Query, off5Busy, off5ErrorText, off5Pause, off5Lucene, off5NewUrl, off5OldUrl, off5Fetch, off5Name, off5Item, off5Search, off5Check, off5Label, off5Note, off5Results, off5Open, off5Take  · acciones/registros: 1
@@ -24,9 +25,8 @@ import { toast } from '../../core/toast.js';
 import { sheet } from '../../core/ui.js';
 import { html, raw } from '../../core/html.js';
 import { isOffline } from '../../core/platform.js';
-import { signedIn } from '../../cloud/session.js';
 import { addSheet, nutriScore, nutriScoreBadge } from '../add.js';
-import { BATCH_MAX, lookupFoods } from './api.js';
+import { BATCH_MAX, lookupFoods, sessionOk } from './api.js';
 import { foodLabel, offCode, screenText, usableName } from './catalog.js';
 import { openLibFood } from './library.js';
 import { libHooks } from './reuse.js';
@@ -182,21 +182,24 @@ const off5Search = async (q, onRetry) => {
   off5Cache.set(key, { t: Date.now(), r: got });
   return got;
 };
-/** Lo que es en la Librería cada resultado (una sola llamada con todos los códigos): { rows, hidden, unchecked }. Los bloqueados
-    no van en rows (hidden: cuántos); los que están en la Librería llevan `lib` (su fila: nombre, marca, kcal…), una sola vez aunque
-    Open Food Facts traiga dos códigos del mismo producto. Sin sesión, nada que mirar; si no se puede mirar, unchecked.
-    @param {any[]} list */
+/** Lo que es en la Librería cada resultado (una sola llamada con todos los códigos): { rows, hidden, unchecked, session }. Los
+    bloqueados no van en rows (hidden: cuántos); los que están en la Librería llevan `lib` (su fila: nombre, marca, kcal…), una sola
+    vez aunque Open Food Facts traiga dos códigos del mismo producto. Si no se puede mirar, unchecked (y session, si es porque la
+    sesión ha caducado). @param {any[]} list */
 const off5Check = async (list) => {
   const codes = [...new Set(list.map(x => x.code).filter(Boolean))].slice(0, BATCH_MAX);
-  if (!codes.length || !signedIn())
-    return { rows: list.map(x => ({ ...x, lib: null })), hidden: 0, unchecked: false };
+  const plain = { rows: list.map(x => ({ ...x, lib: null })), hidden: 0, unchecked: false, session: false };
+  if (!codes.length)
+    return plain;
+  if (!sessionOk())
+    return { ...plain, unchecked: true, session: true };
   /** @type {Map<string, any>} */
   let m;
   try {
     m = await lookupFoods(codes);
   }
   catch (e) {
-    return { rows: list.map(x => ({ ...x, lib: null })), hidden: 0, unchecked: true };
+    return { ...plain, unchecked: true, session: e == 'session' };
   }
   const rows = [];
   const libs = new Set();
@@ -214,14 +217,14 @@ const off5Check = async (list) => {
       libs.add(lib.canonical);
     rows.push({ ...x, lib });
   }
-  return { rows, hidden, unchecked: false };
+  return { rows, hidden, unchecked: false, session: false };
 };
 /** El nombre que se enseña: el de la Librería (con su marca, si la tiene) o el de Open Food Facts limpio. @param {any} x */
 const off5Label = x => x.lib ? foodLabel(x.lib, LANG == 'en' ? 'en' : 'es') : x.name ? x.name + (x.brand ? ' (' + x.brand + ')' : '') : tr('Producto sin un nombre que se pueda usar');
 /** @param {string} t */
 const off5Note = t => html`<p class="muted m-10-2">${t}</p>`;
 /** La lista: cada resultado (los de la Librería, con su etiqueta), cuántos no se enseñan y si no se ha podido comprobar.
-    @param {string} q @param {{ list: any[], dropped: number }} r @param {{ rows: any[], hidden: number, unchecked: boolean }} c */
+    @param {string} q @param {{ list: any[], dropped: number }} r @param {{ rows: any[], hidden: number, unchecked: boolean, session: boolean }} c */
 const off5Results = (q, r, c) => html`
   ${c.rows.length ? html`
     <small class="muted d-block m-6-2">Valores por 100 g · datos de Open Food Facts (ODbL)</small>
@@ -236,7 +239,10 @@ const off5Results = (q, r, c) => html`
       </div>`)}
   ` : off5Note(r.dropped ? say `Hay ${r.dropped}${r.dropped == 1 ? ' producto' : ' productos'} para «${q}», pero sin datos nutricionales. Prueba con otra palabra o crea el alimento en «Nuevo».` : say `No hay resultados para «${q}». Prueba con otra palabra o crea el alimento en «Nuevo».`)}
   ${c.hidden ? off5Note(c.hidden == 1 ? tr('Un resultado no se enseña: está bloqueado en la Librería.') : say `${c.hidden} resultados no se enseñan: están bloqueados en la Librería.`) : ''}
-  ${c.unchecked ? off5Note(tr('No se ha podido comprobar en la Librería: al añadir uno, se comprobará.')) : ''}`;
+  ${c.session ? html`
+    ${raw(off5Note(tr('Tu sesión ha caducado: estos productos no se han podido comprobar en la Librería, y sin comprobarlos no se añaden. Vuelve a entrar.')))}
+    <button data-a="reloginShow" class="w-full">Volver a entrar</button>
+  ` : c.unchecked ? off5Note(tr('No se ha podido comprobar en la Librería: al añadir uno, se comprobará.')) : ''}`;
 /** Abre la hoja de V5 en la Librería, con la ficha de ese código (tal cual llegó, por lookup_food_v1, que resuelve sus variantes),
     para la comida `meal`. @param {string} code @param {number} meal */
 const off5Open = (code, meal) => {

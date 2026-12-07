@@ -65,7 +65,8 @@ const attributionLine = () => html`
 const ERRORS = {
   offline: 'Sin conexión. La Librería necesita internet; tus alimentos de «Alimentos» funcionan sin ella.',
   timeout: 'La Librería tarda demasiado en responder. Inténtalo otra vez.',
-  session: 'Tu sesión no vale para la Librería. Cierra la sesión y vuelve a entrar.',
+  session: 'Tu sesión ha caducado: vuelve a entrar para usar la Librería. Tus alimentos de «Alimentos» siguen disponibles.',
+  changed: 'La Librería se acaba de actualizar. Vuelve a intentarlo.',
   forbidden: 'La Librería no permite esta consulta.',
   schema: 'La Librería no está disponible ahora mismo.',
   params: 'La Librería no ha aceptado esta consulta.',
@@ -82,10 +83,11 @@ const errorText = e => e == 'limit' || e == 'busy' ? say `Has hecho muchas consu
 /** ¿Tiene sentido «Reintentar»? (no con la sesión, los permisos, el esquema, los cupos del día ni una cuenta bloqueada: repetir
     no lo arregla) @param {any} e */
 const retryable = e => !['session', 'forbidden', 'schema', 'params', 'daily', 'global', 'blocked'].includes(e);
-/** Un error, con «Reintentar» (la acción `act`) si tiene sentido. @param {any} e @param {string} act */
+/** Un error, con «Reintentar» (la acción `act`) si tiene sentido, o «Volver a entrar» si la sesión ha caducado.
+    @param {any} e @param {string} act */
 const errorBlock = (e, act) => html`
   <p class="n5-msg n5-err" role="alert">${errorText(e)}</p>
-  ${retryable(e) ? html`<button class="w-full" data-a="${act}">Reintentar</button>` : ''}`;
+  ${e == 'session' ? html`<button class="primary w-full" data-a="reloginShow">Volver a entrar</button>` : retryable(e) ? html`<button class="w-full" data-a="${act}">Reintentar</button>` : ''}`;
 /** @type {AbortController | null} */
 let detailCtl = null;
 /** El idioma en el que se piden los nombres: el de la app. */
@@ -719,9 +721,10 @@ A.n5Add = async () => {
   if (btn)
     btn.disabled = true;
   try {
-    /* antes de anotar, la ficha otra vez del servidor (no de la caché), salvo si la enseñada llegó de él hace menos de FRESH_OK:
-       si ha cambiado (sus datos, su calidad o su referencia), se enseña la nueva, la confirmación ya no vale y no se anota */
-    const recent = !it.r.stale && Date.now() - (it.r.at || 0) < FRESH_OK;
+    /* antes de anotar, la ficha otra vez del servidor (no de la caché), salvo si la enseñada llegó de él hace menos de FRESH_OK
+       y desde entonces no ha llegado una versión del catálogo más nueva: si ha cambiado (sus datos, su calidad o su referencia),
+       se enseña la nueva, la confirmación ya no vale y no se anota */
+    const recent = !it.r.stale && Date.now() - (it.r.at || 0) < FRESH_OK && (it.r.rev || 0) >= catalogVersion();
     const r = recent ? it.r : await (it.via == 'scan' ? lookupFood(it.code, { fresh: true }) : getFood(it.code, { fresh: true }));
     if (st.item !== it)
       return;

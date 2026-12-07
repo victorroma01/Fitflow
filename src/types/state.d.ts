@@ -94,7 +94,8 @@ interface FoodItem extends Food {
   g: number;
   /** 'ml' si la cantidad va en ml (si no, en g) */
   u?: 'ml';
-  /** de dónde sale ('off': Open Food Facts, por la Librería), el código de su ficha y el leído (si era otro) */
+  /** de dónde sale ('off': Open Food Facts, por la Librería; 'offx': de Open Food Facts sin estar en ella, con su código tal cual
+      llegó, desde el 07-12-2026), el código de su ficha y el leído (si era otro) */
   src?: string;
   c?: string;
   sc?: string;
@@ -200,7 +201,9 @@ interface State {
   myFoods: Food[];
   savedDishes: { n: string, it: FoodItem[] }[];
   mealTemplates?: Record<string, DayMeals>;
-  frequentFoods?: Record<string, { c: number, t: number, b: number[], g?: number }>;
+  /** los habituales: cuántas veces, cuándo, valores y gramos; e, el código del producto (Nutrición V5, desde el 07-12-2026: los que
+      deja lo anotado con código de barras, para comprobarlo en la Librería al volver a añadirlo) */
+  frequentFoods?: Record<string, { c: number, t: number, b: number[], g?: number, e?: string }>;
   water: Record<string, number>;
   barcodeCache?: Record<string, { n: string, b: number[], t: number, ns?: string }>;
   /** Nutrición V5 (solo la versión de pruebas): de cada código leído de la Librería, la referencia que confirmó el usuario

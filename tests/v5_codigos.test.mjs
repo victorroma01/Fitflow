@@ -94,7 +94,7 @@ test('textos de fuera: se quita lo que es claramente un contacto o un dato perso
     ['Pan de leña - Tel. 600 11 22 33', 'Pan de leña', 'phone'],
     ['Aceite +34 912 345 678', 'Aceite', 'phone'],
     ['Queso curado @quesos_prueba', 'Queso curado', 'handle'],
-    ['Miel (instagram: @miel.prueba)', 'Miel', 'handle'],
+    ['Miel (instagram: @miel.prueba)', 'Miel', 'social'],
     ['Producto ES91 2100 0418 4502 0005 1332', 'Producto', 'iban'],
     ['Pastel 12345678Z', 'Pastel', 'id'],
     ['Salsa X1234567L', 'Salsa', 'id'],
@@ -117,10 +117,50 @@ test('textos de fuera: lo comercial y lo dudoso se deja (dominio suelto, direcci
   const d = clean('Hello.com Snacks');
   assert.equal(d.t, 'Hello.com Snacks');
   assert.deepEqual(d.doubt, ['domain']);
-  const a = clean('Panadería, Calle Mayor 3, 28001 Madrid');
-  assert.equal(a.t, 'Panadería, Calle Mayor 3, 28001 Madrid');
+  const a = clean('Vinos de la Calle Mayor');
+  assert.equal(a.t, 'Vinos de la Calle Mayor');
   assert.deepEqual(a.doubt, ['address']);
+  const h = clean('@Ease');
+  assert.equal(h.t, '@Ease');
+  assert.deepEqual(h.cut, []);
+  assert.deepEqual(h.doubt, ['handle']);
   assert.deepEqual(clean('Galletas María').doubt, []);
+});
+
+test('textos de fuera: correos escritos de otra forma, redes, identificadores y direcciones completas', () => {
+  const cases = [
+    ['Miel cruda pedidos [at] ejemplo [dot] com', 'Miel cruda', 'email'],
+    ['Turrón casero ventas (arroba) ejemplo.com', 'Turrón casero', 'email'],
+    ['Kombucha hola @ ejemplo . es', 'Kombucha', 'email'],
+    ['Granola info＠ejemplo.com', 'Granola', 'email'],
+    ['Queso (IG: @quesos.prueba)', 'Queso', 'social'],
+    ['Pan instagram.com/panaderia_prueba', 'Pan', 'social'],
+    ['Aceite es91-2100-0418-4502-0005-1332', 'Aceite', 'iban'],
+    ['Pastel 12.345.678-Z', 'Pastel', 'id'],
+    ['Salsa X-1234567-L', 'Salsa', 'id'],
+    ['Conservas pasaporte PAA123456', 'Conservas', 'id'],
+    ['Panadería, Calle Mayor 3, 28001 Madrid', 'Panadería', 'address'],
+    ['Llámanos al seis cero cero uno uno dos dos tres tres', 'Llámanos al', 'phone'],
+    ['Pedidos al 6OO 112 233', 'Pedidos al', 'phone'],
+  ];
+  for (const [t, want, kind] of cases) {
+    const r = clean(t);
+    assert.equal(r.t, want, t);
+    assert.ok(r.cut.includes(kind), t + ' → ' + r.cut);
+  }
+});
+
+test('textos de fuera: códigos de producto, lotes, referencias y cantidades no son teléfonos', () => {
+  for (const t of ['Galletas 8410000810004', 'Ref. 123456789 galletas', 'Lote 2024 12 31 09', 'Lote L2024/123456', 'Ref 87654321B',
+                   'Lactobacillus casei 1.000.000.000 UFC', 'Probiótico 20.000.000.000 UFC por cápsula', 'Pack AB12 CDEF GHIJ KLMN',
+                   'ES12 galletas 4 x 6 unidades', 'Siete cereales con miel', 'Cook@Home tortilla de patatas']) {
+    const r = clean(t);
+    assert.equal(r.t, t, t);
+    assert.deepEqual(r.cut, [], t);
+  }
+  /* un número de 13 cifras que no es un código válido, o que empieza por 00, sí puede serlo */
+  assert.ok(clean('Pedidos 0034611223344').cut.includes('phone'));
+  assert.ok(clean('Pedidos 8410000810005').cut.includes('phone'));
 });
 
 test('textos de fuera: el largo, los signos sueltos y un nombre que se pueda usar', () => {
