@@ -9,7 +9,7 @@ cuando la prueba quiera).
   el teclado, las siguientes; al volver de un alimento, la lista queda donde estaba; buscar y elegir un grupo la dejan en su
   primer tramo; cambiar la comida de destino solo pinta los habituales (la lista, lo buscado y por dónde va no se tocan).
 - La Librería: «Ver más» añade sus filas sin volver a pintar las que ya estaban, deja la lista donde estaba (también mientras
-  carga: el pie conserva su alto) y lleva el foco a la primera fila nueva (o a «Reintentar» si falla); al escribir otro texto
+  carga: el pie mide lo mismo) y lleva el foco a la primera fila nueva (o a «Reintentar» si falla); al escribir otro texto
   con una búsqueda en marcha, lo que llega de ella no se pinta (y queda guardado); al ponerse al día los elegidos hace poco,
   solo se pintan ellos (ni el buscador, ni las tarjetas, ni el foco, ni por dónde va la hoja).
 - La ficha: elegir la referencia y marcar la comprobación a media ficha no la devuelven arriba, y el foco sigue en lo pulsado; el
@@ -261,23 +261,25 @@ def main(path, prod):
                 break
             pg.wait_for_timeout(50)
         pg.wait_for_timeout(150)
-        wait = ev("({t:document.getElementById('n5more').innerText.trim(),h:document.getElementById('n5more').offsetHeight,y:document.getElementById('n5body').scrollTop,row:window.__r0.isConnected})")
-        check('mientras carga la página siguiente, con la lista al final, lo que se ve no se mueve (el pie conserva su alto)',
-              wait['t'] == 'Cargando más…' and wait['h'] == h0 and abs(wait['y'] - y0) <= 1 and wait['row'] and y0 > 300, str([y0, h0, wait]))
+        wait = ev("({t:document.getElementById('n5more').innerText.trim(),h:document.getElementById('n5more').offsetHeight,y:document.getElementById('n5body').scrollTop,row:window.__r0.isConnected,"
+                  "off:(b=>!!b&&b.disabled&&b.getAttribute('aria-busy')=='true')(document.querySelector('#n5more button')),act:!!document.querySelector('#n5more [data-a]')})")
+        check('mientras carga la página siguiente, con la lista al final, lo que se ve no se mueve (el pie mide lo mismo: el botón, apagado y sin acción)',
+              wait['t'] == 'Cargando más…' and wait['h'] == h0 and abs(wait['y'] - y0) <= 1 and wait['row'] and wait['off'] and not wait['act'] and y0 > 300, str([y0, h0, wait]))
         lib.hold = set()
         lib.free()
         nv.until(pg, "!/Cargando más/.test(document.getElementById('n5res').innerText)", 5000)
         bad = ev("({row:window.__r0.isConnected,n:document.querySelectorAll('#n5res .n5-row').length,y:document.getElementById('n5body').scrollTop,"
-                 "focus:(a=>a&&a.dataset.a+':'+a.textContent.trim())(document.activeElement),more:document.querySelectorAll('#n5more').length})")
+                 "focus:(a=>a&&a.dataset.a+':'+a.textContent.trim())(document.activeElement),more:document.querySelectorAll('#n5more').length,"
+                 "style:document.getElementById('n5more').hasAttribute('style')})")
         check('si «Ver más» falla: lo dice en el pie, sin volver a pintar las filas ni moverlas, y el foco pasa a «Reintentar»',
-              bad['row'] and bad['n'] == 20 and bad['focus'] == 'n5More:Reintentar' and bad['more'] == 1 and abs(bad['y'] - y0) <= 1, str([y0, bad]))
+              bad['row'] and bad['n'] == 20 and bad['focus'] == 'n5More:Reintentar' and bad['more'] == 1 and abs(bad['y'] - y0) <= 1 and not bad['style'], str([y0, bad]))
         ev("document.querySelector('#n5more [data-a=n5More]').click()")
         nv.until(pg, "document.querySelectorAll('#n5res .n5-row').length>20", 5000)
         ok = ev("({row:window.__r0.isConnected,q:window.__q.isConnected,n:document.querySelectorAll('#n5res .n5-row').length,y:document.getElementById('n5body').scrollTop,"
                 "focus:(a=>a&&a.dataset.v+':'+a.dataset.i)(document.activeElement),idx:[...document.querySelectorAll('#n5res .n5-row')].every((r,i)=>r.dataset.i==i&&r.dataset.v=='browse'),"
-                "end:document.getElementById('n5more').innerText.trim(),lists:document.querySelectorAll('#n5res .n5-list').length})")
+                "end:document.getElementById('n5more').innerText.trim(),lists:document.querySelectorAll('#n5res .n5-list').length,style:!!document.querySelector('#sh .n5-sheet [style]')})")
         check('«Ver más» añade sus filas (numeradas a continuación) sin volver a pintar las que estaban ni el buscador, deja la lista donde estaba y lleva el foco a la primera nueva',
-              ok['row'] and ok['q'] and ok['n'] == 35 and ok['idx'] and ok['focus'] == 'browse:20' and abs(ok['y'] - bad['y']) <= 1 and ok['lists'] == 1 and ok['end'] == 'No hay más productos en esta categoría.',
+              ok['row'] and ok['q'] and ok['n'] == 35 and ok['idx'] and ok['focus'] == 'browse:20' and abs(ok['y'] - bad['y']) <= 1 and ok['lists'] == 1 and ok['end'] == 'No hay más productos en esta categoría.' and not ok['style'],
               str([bad['y'], ok]))
         ev("document.querySelector('#n5res .n5-row[data-i=\"33\"]').click()")
         nv.opened(pg)

@@ -272,10 +272,12 @@ const searchHtml = (r, attribution) => {
   return html`${staleLine(r)}<p class="n5-note">${countNote(r)}</p>${rowsHtml(r.rows, 'search')}${all}${attribution}`;
 };
 /** El pie de la lista de una categoría: «Ver más» mientras lleguen páginas completas, la siguiente cargándose, su error (con
-    «Reintentar») o que no hay más. @param {any} b */
+    «Reintentar») o que no hay más. Mientras carga, es el mismo botón, apagado y sin acción: mide lo mismo que «Ver más», así que
+    lo que se ve no se mueve (una nota suelta mide menos y, con la lista al final, todo bajaba esa diferencia y, en Safari y
+    Firefox, se quedaba movido). @param {any} b */
 const moreHtml = b => {
   if (b.state == 'more')
-    return html`<p class="n5-note n5-loading">Cargando más…</p>`;
+    return html`<button class="w-full n5-secondary n5-more-wait" disabled aria-busy="true">Cargando más…</button>`;
   if (b.moreErr)
     return errorBlock(b.moreErr, 'n5More');
   return b.end ? html`<p class="n5-note">No hay más productos en esta categoría.</p>` : html`<button class="w-full n5-secondary" data-a="n5More">Ver más</button>`;
@@ -324,15 +326,11 @@ const browseParts = () => {
   const list = more && more.parentElement ? more.parentElement.querySelector('.n5-list') : null;
   return more && list ? { more, list } : null;
 };
-/** Pinta solo el pie de la lista de la categoría (st.br). Dice si ha podido (si no se está viendo esa lista, no). Mientras carga la
-    página siguiente, el pie conserva el alto que tenía: «Cargando más…» mide menos que el botón y, con la lista al final, lo que se
-    ve bajaría de golpe esa diferencia (y volvería a moverse al llegar las filas). */
+/** Pinta solo el pie de la lista de la categoría (st.br). Dice si ha podido (si no se está viendo esa lista, no). */
 const renderMore = () => {
   const p = browseParts();
-  if (p) {
-    p.more.style.minHeight = st.br.state == 'more' ? p.more.offsetHeight + 'px' : '';
+  if (p)
     p.more.innerHTML = moreHtml(st.br);
-  }
   return !!p;
 };
 /** Tras llegar una página más: añade sus filas (`add`) a la lista que ya está pintada, que tenía las de `before`, y pinta el pie.
@@ -344,7 +342,6 @@ const appendRows = (add, before) => {
     return false;
   if (add.length)
     p.list.insertAdjacentHTML('beforeend', html`${add.map((x, k) => rowHtml(x, before.rows.length + k, 'browse'))}`);
-  p.more.style.minHeight = '';
   p.more.innerHTML = moreHtml(st.br);
   return true;
 };

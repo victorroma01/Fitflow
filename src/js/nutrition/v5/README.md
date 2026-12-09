@@ -315,10 +315,10 @@ versiones alternadas en la misma máquina (cuatro pasadas de nueve medidas; de u
   hueco (`#n5hab`): al cambiarla se pintan ellos, y la lista, lo buscado y por dónde va no se tocan.
 - **«Ver más»** (`library.js`, `runBrowse`): el pie de la lista de una categoría va en su hueco (`#n5more`). Al pedir otra
   página cambia él y las filas nuevas se añaden al final (`appendRows`), sin volver a pintar las que ya estaban (antes se
-  pintaba la lista entera dos veces por toque). Mientras carga, el pie conserva su alto: «Cargando más…» mide menos que el
-  botón y, con la lista al final, lo que se ve daba un salto (en Safari y Firefox se quedaba movido). Si cambia el aviso de
-  «sin conexión», o la lista que hay no es la esperada, se pinta entera, como antes. Si la página falla, el foco pasa a
-  «Reintentar».
+  pintaba la lista entera dos veces por toque). Mientras carga, el pie es el mismo botón, apagado y sin acción («Cargando
+  más…»): antes era una nota, que mide menos, y con la lista al final lo que se ve daba un salto (en Safari y Firefox se
+  quedaba movido). Si cambia el aviso de «sin conexión», o la lista que hay no es la esperada, se pinta entera, como antes. Si
+  la página falla, el foco pasa a «Reintentar».
 - **Buscar**: «Buscando…» se pinta una vez, no a cada letra ni otra vez al salir la consulta (y el lector de pantalla no lo
   repite). Si se escribe otro texto con una búsqueda en marcha, lo que llega de ella ya no se pinta (antes se veía un momento,
   entre dos «Buscando…»); no se cancela hasta que sale la siguiente, así que si llega antes queda en la caché.
