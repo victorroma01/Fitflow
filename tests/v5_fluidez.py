@@ -206,14 +206,18 @@ def main(path, prod):
         ev("(b=>{b.scrollTop=700})(document.getElementById('n5body'));window.__r0=document.querySelector('#rs > .item');window.__in=document.querySelector('#n5body input[data-u=foodSearch]')")
         pg.wait_for_timeout(150)
         y0 = ev("document.getElementById('n5body').scrollTop")
+        hab0 = ev("document.getElementById('n5hab').offsetHeight")
         had = ev("!!document.querySelector('#n5hab [data-a=copyYesterday]')")
         ev("(s=>{s.focus({preventScroll:true});s.value='1';s.dispatchEvent(new Event('change',{bubbles:true}))})(document.getElementById('n5meal'))")
         pg.wait_for_timeout(150)
         keep = ev("({row:window.__r0.isConnected,input:window.__in.isConnected,q:window.__in.value,y:document.getElementById('n5body').scrollTop,yes:!!document.querySelector('#n5hab [data-a=copyYesterday]'),"
-                  "chips:[...document.querySelectorAll('#n5hab .chip')].map(c=>c.textContent.trim()),focus:document.activeElement.id})")
+                  "chips:[...document.querySelectorAll('#n5hab .chip')].map(c=>c.textContent.trim()),focus:document.activeElement.id,hab:document.getElementById('n5hab').offsetHeight})")
+        # si los habituales (arriba, fuera de la vista) crecen una línea, el navegador que ancla el desplazamiento lo sube lo mismo
+        # para que la lista no se mueva (Chromium y el WebKit de ahora); el que no, lo deja igual: valen las dos cosas, y nada más
+        grown = max(0, keep['hab'] - hab0)
         check('cambiar la comida de destino solo pinta los habituales («Repetir comida de ayer» sale para la comida que la tiene): la lista, lo buscado y por dónde va no se tocan',
-              not had and keep['yes'] and keep['chips'] == ['Repetir comida de ayer', 'Plátano · 120 g'] and keep['row'] and keep['input'] and keep['q'] == 'a' and abs(keep['y'] - y0) <= 30 and keep['focus'] == 'n5meal',
-              str([had, y0, keep]))
+              not had and keep['yes'] and keep['chips'] == ['Repetir comida de ayer', 'Plátano · 120 g'] and keep['row'] and keep['input'] and keep['q'] == 'a'
+              and y0 - 2 <= keep['y'] <= y0 + grown + 2 and y0 >= 650 and keep['focus'] == 'n5meal', str([had, y0, hab0, keep]))
         ev("document.querySelector('#n5hab [data-a=frequentAdd]').click()")
         pg.wait_for_timeout(300)
         m = ev("S.meals[%s]" % json.dumps(today)) or {}
