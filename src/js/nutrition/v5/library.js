@@ -324,11 +324,15 @@ const browseParts = () => {
   const list = more && more.parentElement ? more.parentElement.querySelector('.n5-list') : null;
   return more && list ? { more, list } : null;
 };
-/** Pinta solo el pie de la lista de la categoría (st.br). Dice si ha podido (si no se está viendo esa lista, no). */
+/** Pinta solo el pie de la lista de la categoría (st.br). Dice si ha podido (si no se está viendo esa lista, no). Mientras carga la
+    página siguiente, el pie conserva el alto que tenía: «Cargando más…» mide menos que el botón y, con la lista al final, lo que se
+    ve bajaría de golpe esa diferencia (y volvería a moverse al llegar las filas). */
 const renderMore = () => {
   const p = browseParts();
-  if (p)
+  if (p) {
+    p.more.style.minHeight = st.br.state == 'more' ? p.more.offsetHeight + 'px' : '';
     p.more.innerHTML = moreHtml(st.br);
+  }
   return !!p;
 };
 /** Tras llegar una página más: añade sus filas (`add`) a la lista que ya está pintada, que tenía las de `before`, y pinta el pie.
@@ -340,6 +344,7 @@ const appendRows = (add, before) => {
     return false;
   if (add.length)
     p.list.insertAdjacentHTML('beforeend', html`${add.map((x, k) => rowHtml(x, before.rows.length + k, 'browse'))}`);
+  p.more.style.minHeight = '';
   p.more.innerHTML = moreHtml(st.br);
   return true;
 };
