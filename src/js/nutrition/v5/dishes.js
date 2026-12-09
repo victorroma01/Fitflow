@@ -174,12 +174,13 @@ A.n5DishDelete = () => {
     return;
   S.savedDishes.splice(i, 1);
   saveState();
+  /* la lista de platos se queda donde estaba (no vuelve arriba al borrar uno de más abajo, ni al deshacerlo) */
   if (st.view == '' && st.tab == 'dishes')
-    ui.paint();
+    ui.paint(true);
   toast(say `Plato «${p.n}» borrado`, () => {
     S.savedDishes.splice(Math.min(i, S.savedDishes.length), 0, p);
     saveState();
     if (st.view == '' && st.tab == 'dishes')
-      ui.paint();
+      ui.paint(true);
   });
 };

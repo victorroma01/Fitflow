@@ -7,7 +7,7 @@
    f }] (lo copiado sin poder comprobarlo en la Librería, para comprobarlo después: reuse.js) }. Va con el resto de
    los datos privados de la cuenta (la parte core de S, en el móvil y en Firestore: users/{uid}/data/core, que solo lee y
    escribe su cuenta), nunca en Supabase. No guarda nada del catálogo ni de las búsquedas.
-   Define: st, ui, bodyScroll, isOpen, LAST_ADD_MS, lastAdd, noteAdd, mealCount, mealLabel, mealOptions, mealWithCount, dayMeal, defaultMeal, setMeal, libData, HISTORY_KEEP, CONFIRM_KEEP, confirmationOf, rememberPick, fmtNum, fmtVal, nutriScale, PATHS, ico
+   Define: st, ui, bodyScroll, isOpen, LAST_ADD_MS, lastAdd, noteAdd, mealCount, mealLabel, mealOptions, mealWithCount, dayMeal, defaultMeal, setMeal, libData, HISTORY_KEEP, CONFIRM_KEEP, confirmationOf, rememberPick, NUM_FORMATS, fmtNum, fmtVal, nutriScale, PATHS, ico
 */
 import { S, addState, nutriDate, setAddState } from '../../core/state.js';
 import { LOCALE, dayKey } from '../../core/util.js';
@@ -18,13 +18,16 @@ import { html, raw } from '../../core/html.js';
     alimento de Alimentos, 'detail' una ficha de la Librería o del escáner, 'save' guardar plato, 'scan' el escáner), meal (la
     comida de destino), fq (lo buscado en Alimentos), q y cat (lo buscado y la tarjeta abierta de la Librería), res (lo
     buscado y sus resultados), br (la lista de la categoría abierta: sus páginas ya cargadas y el cursor de la siguiente), item
-    (la ficha abierta), scroll (dónde estaba la lista al abrir una ficha), saveMeal (la comida que se guarda como plato) y busy
-    (anotando: un segundo toque no anota otra vez).
+    (la ficha abierta), scroll (dónde estaba la lista al abrir una ficha), rows (cuántas filas enseñaba la lista de Alimentos al
+    abrir uno: sheet.js la enseña por tramos), saveMeal (la comida que se guarda como plato) y busy (anotando: un segundo toque no
+    anota otra vez).
     @type {Record<string, any>} */
-export const st = { tab: 'foods', view: '', meal: 0, fq: '', q: '', cat: '', res: null, br: null, item: null, scroll: 0, saveMeal: 0, busy: false };
-/** Lo que pinta: lo pone sheet.js (así los demás módulos no lo importan). paint: la hoja entera (cabecera y contenido);
-    results: solo los resultados de la Librería; reopen(tab, meal): abre otra vez la hoja en esa pestaña, sin la animación de
-    abrirse (tras una acción de siempre que la cierra). @type {{ paint: () => void, results: () => void, reopen: (tab: string, meal: number) => void }} */
+export const st = { tab: 'foods', view: '', meal: 0, fq: '', q: '', cat: '', res: null, br: null, item: null, scroll: 0, rows: 0, saveMeal: 0, busy: false };
+/** Lo que pinta: lo pone sheet.js (así los demás módulos no lo importan). paint(keep): la hoja entera (cabecera y contenido);
+    con `keep`, si enseña lo mismo que antes (la misma ficha, la misma pestaña), el contenido se queda donde estaba en vez de
+    volver arriba; results: solo los resultados de la Librería; reopen(tab, meal): abre otra vez la hoja en esa pestaña, sin la
+    animación de abrirse (tras una acción de siempre que la cierra).
+    @type {{ paint: (keep?: boolean) => void, results: () => void, reopen: (tab: string, meal: number) => void }} */
 export const ui = { paint: () => {
   }, results: () => {
   }, reopen: () => {
@@ -55,9 +58,9 @@ export const mealLabel = i => mealName(i, mealCount());
 /** Las opciones de un selector de comida, con `sel` elegida; con `counts`, cuántos alimentos lleva cada una.
     @param {number} sel @param {boolean} [counts] */
 export const mealOptions = (sel, counts) => Array.from({ length: mealCount() }, (_, i) => {
-  const n = dayMeal(i).length;
-  return html`
-    <option value="${raw(i)}"${raw(i == sel ? ' selected' : '')}>${counts ? mealWithCount(mealLabel(i), n) : mealLabel(i)}</option>`;
+  /* cuántos alimentos lleva cada comida solo se mira si se van a enseñar */
+  const label = counts ? mealWithCount(mealLabel(i), dayMeal(i).length) : mealLabel(i);
+  return html`<option value="${raw(i)}"${raw(i == sel ? ' selected' : '')}>${label}</option>`;
 }).join('');
 /* «Comida · 2 alimentos» (o «vacía») */
 const mealWithCount = (/** @type {string} */ name, /** @type {number} */ n) => name + ' · ' + (n ? n + ' ' + tr(n == 1 ? 'alimento' : 'alimentos') : tr('vacía'));
@@ -121,9 +124,18 @@ export const rememberPick = (code, conf, pick) => {
     ks.sort((a, b) => (+(d.c[a] && d.c[a].at) || 0) - (+(d.c[b] && d.c[b].at) || 0)).slice(0, ks.length - CONFIRM_KEEP).forEach(k => delete d.c[k]);
   d.h = [{ c: code, n: pick.n, u: pick.u, g: pick.g, at: conf.at, v: pick.v }].concat(d.h.filter(x => x && x.c != code)).slice(0, HISTORY_KEEP);
 };
+/* un formateador de números por cada tope de decimales, creado la primera vez que hace falta: toLocaleString crea uno en cada
+   llamada, y una ficha o una lista piden decenas de números cada vez que se pintan */
+/** @type {Map<number, Intl.NumberFormat>} */
+const NUM_FORMATS = new Map();
 /** Un número para enseñarlo, en el formato del idioma de la app: con `d` decimales como mucho (1 si no se dice).
     @param {number} v @param {number} [d] */
-export const fmtNum = (v, d = 1) => (+v || 0).toLocaleString(LOCALE, { maximumFractionDigits: d });
+export const fmtNum = (v, d = 1) => {
+  let f = NUM_FORMATS.get(d);
+  if (!f)
+    NUM_FORMATS.set(d, f = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: d }));
+  return f.format(+v || 0);
+};
 /** Un valor con su unidad, para enseñarlo: redondeado solo aquí (las kcal sin decimales; lo grande, sin decimales; lo pequeño,
     con uno o dos); sin dato, «—» (no es cero). @param {number | null | undefined} v @param {string} u */
 export const fmtVal = (v, u) => v == null || !isFinite(v) ? '—' : fmtNum(v, u == 'kcal' || v >= 100 ? 0 : v >= 1 ? 1 : 2) + ' ' + u;

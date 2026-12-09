@@ -25,7 +25,8 @@ esa versión. La app publicada no lleva nada de esto: solo unos enganches vacío
   diseño: **Alimentos | Librería | Nuevo | Platos guardados** (abre en Alimentos).
   - **Alimentos**: lo de siempre (`nutrition/add` y `nutrition/templates`): los habituales y «Repetir comida de ayer» con un
     toque, el buscador, los grupos y la lista con «Mis alimentos» y su borrado. Al elegir un alimento, su ficha (gramos y lo que
-    lleva) se pinta en esta hoja; «Añadir» es el de siempre (también lo pone en los habituales) y dice a qué comida ha ido.
+    lleva) se pinta en esta hoja; «Añadir» es el de siempre (también lo pone en los habituales) y dice a qué comida ha ido. La
+    lista se enseña por tramos ([Fluidez](#fluidez)).
   - **Librería** (`library.js`): el buscador del catálogo de Supabase, las 16 categorías reales con las tarjetas de
     `categorias.json` (en su orden, con sus iconos: `src/img/nutrition`), cada una con su lista por páginas, los elegidos hace
     poco y la ficha de cada producto, con la atribución corta de Open Food Facts al pie («© Open Food Facts contributors ·
@@ -290,6 +291,52 @@ iPhone), el lector propio de la app (`extras/foods-online`) solo lee EAN-13 (y U
 EAN-8 o un UPC-E hay que escribirlos. En el catálogo, 8.261 de las 247.022 fichas del mercado español tienen 8 cifras (sobre
 todo, marcas de Lidl y de Aldi). Ampliar el lector propio cambia un módulo de la app publicada: queda propuesto.
 
+## Fluidez
+
+Revisión del 09-12-2026. Medido con Chromium y la CPU frenada ×4 (como un móvil medio), a 390 px, antes y después, las dos
+versiones alternadas en la misma máquina (cuatro pasadas de nueve medidas; de una a otra las cifras bailan un 20 %):
+
+| Qué | Antes | Después |
+| --- | --- | --- |
+| Abrir la hoja (Alimentos) | unos 240 ms | unos 70 ms |
+| Pintar la lista de Alimentos (495 filas) | unos 175 ms | unos 60 ms |
+| Volver a la pestaña Alimentos | unos 150 ms | unos 70 ms |
+| Cambiar la comida de destino (en Alimentos) | unos 150 ms | 3 ms |
+| «Ver más» en una categoría (de 20 a 200 filas) | de 25 a 155 ms por toque, más cuanto más larga la lista, con tareas largas de hasta 340 ms | menos de 10 ms (el primero, unos 50), sin más tareas largas |
+| Elegir la referencia o marcar la comprobación en una ficha | la ficha volvía arriba | se queda donde estaba |
+
+- **La lista de Alimentos, por tramos** (`sheet.js`). La pinta lo de siempre (`nutrition/add`, `foodList`: sus casi 500
+  filas de una vez), y casi todo lo que tardaba era medirlas y colocarlas. Aquí, tras cada pintado (`U.foodSearch`,
+  `A.foodGroup` y `A.ownFoodDelete`, envueltas: fuera de esta hoja hacen lo de siempre), se dejan a la vista las 60 primeras (o
+  las que llenen dos pantallas) y las demás se quedan en la página con `hidden`: se buscan y se cuentan igual, pero no se
+  miden. Al acercarse al final de lo que se ve (a menos de dos pantallas) o al llegar con el foco a su última fila, 60 más. Al
+  volver de la ficha de un alimento se enseñan las que había (`st.rows`), para que la lista quede donde estaba.
+- **La comida de destino**: en Alimentos, de ella solo dependen los habituales y «Repetir comida de ayer», que van en su
+  hueco (`#n5hab`): al cambiarla se pintan ellos, y la lista, lo buscado y por dónde va no se tocan.
+- **«Ver más»** (`library.js`, `runBrowse`): el pie de la lista de una categoría va en su hueco (`#n5more`). Al pedir otra
+  página cambia él y las filas nuevas se añaden al final (`appendRows`), sin volver a pintar las que ya estaban (antes se
+  pintaba la lista entera dos veces por toque). Si cambia el aviso de «sin conexión», o la lista que hay no es la esperada, se
+  pinta entera, como antes. Si la página falla, el foco pasa a «Reintentar».
+- **Buscar**: «Buscando…» se pinta una vez, no a cada letra ni otra vez al salir la consulta (y el lector de pantalla no lo
+  repite). Si se escribe otro texto con una búsqueda en marcha, lo que llega de ella ya no se pinta (antes se veía un momento,
+  entre dos «Buscando…»); no se cancela hasta que sale la siguiente, así que si llega antes queda en la caché.
+- **Los elegidos hace poco**, al ponerse al día (`freshHistory`): van en su hueco (`#n5hist`) y se pintan solo ellos (antes,
+  la hoja entera, que volvía arriba y rehacía el buscador). El foco, si estaba en uno, pasa al que ocupa su sitio.
+- **La ficha**: `ui.paint(true)` vuelve a pintarla sin moverla (elegir la referencia, marcar la comprobación, que ahora
+  conserva el foco, y los avisos de «Añadir», que además se llevan a la vista: `paintNote`). Lo mismo al borrar un plato
+  guardado o deshacerlo.
+- **Por dentro**: los números se formatean con un `Intl.NumberFormat` por tope de decimales, creado una vez (`state.fmtNum`;
+  antes, `toLocaleString` creaba uno en cada número); las 16 tarjetas se montan una vez (`categoryCards`: llevan sus iconos
+  dentro del HTML); `mealOptions` solo cuenta los alimentos de cada comida si se le pide; y las 28 vitaminas y minerales
+  juntas son una constante (`catalog.MICROS`).
+- **Lo que no se ha tocado**: `api.js` (la caché, el límite y el despertar), las reglas de `catalog.js`, el escáner, el botón
+  + y las filas de la pestaña: medidos (la pestaña de Nutrición con 30 alimentos se pinta en unos 10 ms; la Librería, en unos
+  15 ms; los platos, en menos de 10 ms) y sin nada que ganar. Lo que queda de la lista de Alimentos (unos 60 ms) es, sobre
+  todo, montar el HTML de las 495 filas, que es de `nutrition/add` (la app publicada): se puede acortar allí cuando V5 pase a
+  la app.
+- En Chromium, si una lista se acorta (al buscar) y vuelve a crecer (al borrar lo buscado), el navegador la lleva otra vez a
+  donde estaba; con los tramos llega igual, enseñando los que hagan falta.
+
 ## Decisiones que revisar
 
 - **La comida que se propone** al abrir la hoja desde el +: la de lo último añadido desde la hoja si fue hace menos de 30
@@ -322,9 +369,12 @@ todo, marcas de Lidl y de Aldi). Ampliar el lector propio cambia un módulo de l
 - `tests/v5_codigos.test.mjs` y `tests/v5_codigos.py`: los códigos de fuera, los textos de fuera (también los filtros del
   07-12-2026), la versión del catálogo (que nunca baja, y la ventana de 2 minutos), los habituales con código, los nombres de
   las copias y la sesión caducada.
+- `tests/v5_fluidez.py`: lo de [Fluidez](#fluidez) (los tramos de la lista, la comida de destino, «Ver más», la búsqueda en
+  marcha, los elegidos hace poco y la ficha que no vuelve arriba) y lo retirado solo en la versión de pruebas
+  ([pruebas/README.md](../../../../pruebas/README.md#lo-retirado-solo-aquí)), con la app publicada igual.
 
 ## Cómo quitarla
 
 Borrar `src/js/nutrition/v5/`, `pruebas/nutricion.js`, `src/css/pruebas/nutricion5.css`, `src/img/nutrition/`,
-`src/js/i18n/en-nutricion5.js` y las dos pruebas (y sus líneas de `tests/run.sh`), y quitar los enganches (`NUTRI_HOOKS`,
+`src/js/i18n/en-nutricion5.js` y sus pruebas (y sus líneas de `tests/run.sh`), y quitar los enganches (`NUTRI_HOOKS`,
 `ADD_HOOKS`, `scanCamera`) si no se van a usar. `node tools/i18n.js --prune` quita lo que sobre del diccionario.

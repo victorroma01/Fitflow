@@ -5,11 +5,13 @@
    · Buscar: al dejar de escribir (SEARCH_DELAY, 400 ms: el de la especificación del paso 9, que cuida el límite de 60 consultas
      por minuto) y con 3 caracteres o más, en todo el catálogo (también lo que no está clasificado) o, con una categoría
      abierta, dentro de ella (search_foods_v2). Una sola llamada por lista y sin más páginas: si llegan las 20 que caben (antes
-     30), se dice que son las primeras. Lo que llega de una búsqueda anterior se descarta y la que está en marcha se cancela al
-     escribir otra o al cerrar la hoja.
+     30), se dice que son las primeras. Lo que llega de una búsqueda de otro texto no se pinta (desde el 09-12-2026, tampoco
+     mientras se espera a la siguiente) y la que está en marcha se cancela al salir otra o al cerrar la hoja. «Buscando…» se
+     pinta una vez, no a cada letra.
    · Una categoría: sus productos en páginas de 20 (browse_category_v1), en el orden del servidor (primero los de España; no es
      alfabético), con «Ver más» mientras lleguen páginas completas. La página siguiente se pide con el cursor de la última fila
-     tal como llegó, sin repetir filas y sin dos cargas a la vez; si falla, se dice y se reintenta sin perder lo cargado. Al
+     tal como llegó, sin repetir filas y sin dos cargas a la vez; si falla, se dice y se reintenta sin perder lo cargado. Sus
+     filas se añaden a las que hay, sin volver a pintarlas (desde el 09-12-2026: appendRows; el pie de la lista, en #n5more). Al
      escribir dentro, se busca en la categoría (y se ofrece buscar en toda la Librería: lo que no está clasificado no sale en
      ninguna); al borrar lo escrito, vuelve su lista.
    · Cada fila trae sus kcal y su Nutri-Score, sin pedir la ficha de cada una: las kcal van con «referencia pendiente de
@@ -24,7 +26,7 @@
      por 100 g o por 100 ml (los indicios de la fuente solo se enseñan: no eligen nada); si no lo sabe o no coinciden, se le
      ofrece crearlo a mano. Lo confirmado se recuerda para ese código físico y esos datos (catalog.confirmedFor); review y un
      grupo con conflicto piden comprobarlo cada vez; hold no se anota nunca.
-   Define: SEARCH_DELAY, FRESH_OK, searchTimer, searchCtl, searchId, browseCtl, browseId, attributionLine, ERRORS, errorText, retryable, errorBlock, detailCtl, apiLang, categoryCards, historyOf, historyVia, freshening, freshTried, freshHistory, openLibFood, historyList, libraryTab, rowKcal, rowsHtml, countNote, staleLine, searchHtml, browseHtml, resultsHtml, renderResults, runSearch, scheduleSearch, runBrowse, stopSearch, applyConfirmation, openFood, nutrientRows, detailBlock, qtyPreview, libraryDetail, libraryAbort, scanText, libScanFound  · acciones/registros: 17
+   Define: SEARCH_DELAY, FRESH_OK, searchTimer, searchCtl, searchId, browseCtl, browseId, attributionLine, ERRORS, errorText, retryable, errorBlock, detailCtl, apiLang, cardsHtml, categoryCards, historyOf, historyVia, freshening, freshTried, freshHistory, openLibFood, historyList, renderHistory, libraryTab, rowKcal, rowHtml, rowsHtml, countNote, staleLine, searchHtml, moreHtml, browseHtml, resultsHtml, renderResults, browseParts, renderMore, appendRows, runSearch, scheduleSearch, runBrowse, stopSearch, applyConfirmation, openFood, nutrientRows, detailBlock, qtyPreview, libraryDetail, libraryAbort, paintNote, scanText, libScanFound  · acciones/registros: 17
 */
 import { LANG, dayKey } from '../../core/util.js';
 import { say, tr } from '../../core/i18n.js';
@@ -95,8 +97,10 @@ const errorBlock = (e, act) => html`
 let detailCtl = null;
 /** El idioma en el que se piden los nombres: el de la app. */
 const apiLang = () => LANG == 'en' ? 'en' : 'es';
-/* las 16 tarjetas, en dos columnas y en su orden */
-const categoryCards = () => html`
+/* las 16 tarjetas, en dos columnas y en su orden. No cambian mientras la página está abierta (ni sus nombres, que van en el idioma
+   de la app, ni sus iconos, que van dentro del HTML): se montan la primera vez y después se pone lo ya montado */
+let cardsHtml = '';
+const categoryCards = () => cardsHtml || (cardsHtml = html`
   <div class="n5-cats">
     ${CATEGORIES.map(c => html`
       <button class="n5-cat" data-a="n5Cat" data-v="${c[0]}">
@@ -105,7 +109,7 @@ const categoryCards = () => html`
         <b>${categoryName(c[1])}</b>
         ${ico('next', 13)}
       </button>`)}
-  </div>`;
+  </div>`);
 /** Los elegidos hace poco que se pueden abrir (S.foodLib.h: los 8 últimos). */
 const historyOf = () => libData().h.filter(x => x && typeof x.c == 'string' && typeof x.n == 'string' && historyVia(x)).slice(0, 8);
 /** Por dónde se vuelve a abrir uno: 'get' si se eligió de una lista (su código exacto), 'scan' si se leyó o se escribió (o es de
@@ -157,8 +161,7 @@ const freshHistory = async (rev) => {
   if (now)
     d.r = now;
   saveState('core');
-  if (st.tab == 'lib' && st.view == '')
-    ui.paint();
+  renderHistory();
 };
 catalogListeners.push(rev => {
   freshHistory(rev);
@@ -170,7 +173,7 @@ catalogListeners.push(rev => {
 export const openLibFood = code => {
   openFood(code, 'off', 'scan');
 };
-/* los elegidos hace poco: abren su ficha, que se pide al servidor */
+/* los elegidos hace poco: abren su ficha, que se pide al servidor. Van en su hueco (#n5hist, en resultsHtml) */
 const historyList = () => {
   freshHistory(0);
   const h = historyOf();
@@ -183,6 +186,22 @@ const historyList = () => {
           ${ico('next', 16)}
         </button>`)}
     </div>` : '';
+};
+/** Pinta solo los elegidos hace poco, si se están viendo (al ponerlos al día: freshHistory). Lo demás de la hoja no se toca: ni lo
+    escrito, ni por dónde va, ni el foco (antes se pintaba la hoja entera y volvía arriba). Si el foco estaba en uno de ellos, pasa
+    al que ahora ocupa su sitio o, si ya no hay, a la hoja. */
+const renderHistory = () => {
+  const e = document.getElementById('n5hist');
+  if (!e)
+    return;
+  const a = document.activeElement;
+  const at = a instanceof HTMLElement && e.contains(a) ? a.dataset.i : null;
+  e.innerHTML = historyList();
+  if (at == null)
+    return;
+  const to = e.querySelector('.n5-row[data-i="' + CSS.escape(at) + '"]') || e.closest('.n5-sheet');
+  if (to instanceof HTMLElement)
+    to.focus({ preventScroll: true });
 };
 /** La pestaña Librería: el buscador y, sin búsqueda, las tarjetas; con una tarjeta abierta, su nombre, «volver» y su lista (o lo
     buscado dentro de ella). */
@@ -212,18 +231,17 @@ const rowKcal = x => html`
     ${x.kcal == null ? '— kcal' : html`
       ${fmtVal(x.kcal, 'kcal')} · ${x.basis == 1 ? 'por 100 g' : x.basis == 2 ? 'por 100 ml' : 'referencia pendiente de confirmar'}`}
   </small>`;
-/** Las filas de una lista (`from`: 'search' o 'browse'): nombre, marca, kcal, Nutri-Score y «Revisar» en review.
-    @param {any[]} rows @param {string} from */
-const rowsHtml = (rows, from) => html`
-  <div class="n5-list">
-    ${rows.map((x, i) => html`
-      <button class="n5-row" data-a="n5Open" data-v="${from}" data-i="${i}">
-        <span class="n5-row-main"><b>${x.name}</b>${x.brand ? html`<small>${x.brand}</small>` : ''}${rowKcal(x)}</span>
-        ${nutriScoreBadge(x.ns)}
-        ${x.q == 'review' ? html`<span class="n5-tag n5-tag-warn">Revisar</span>` : ''}
-        ${ico('next', 16)}
-      </button>`)}
-  </div>`;
+/** Una fila de una lista (`from`: 'search' o 'browse'; `i`: su sitio en ella): nombre, marca, kcal, Nutri-Score y «Revisar» en
+    review. @param {any} x @param {number} i @param {string} from */
+const rowHtml = (x, i, from) => html`
+  <button class="n5-row" data-a="n5Open" data-v="${from}" data-i="${i}">
+    <span class="n5-row-main"><b>${x.name}</b>${x.brand ? html`<small>${x.brand}</small>` : ''}${rowKcal(x)}</span>
+    ${nutriScoreBadge(x.ns)}
+    ${x.q == 'review' ? html`<span class="n5-tag n5-tag-warn">Revisar</span>` : ''}
+    ${ico('next', 16)}
+  </button>`;
+/** Las filas de una lista. @param {any[]} rows @param {string} from */
+const rowsHtml = (rows, from) => html`<div class="n5-list">${rows.map((x, i) => rowHtml(x, i, from))}</div>`;
 /** Cuántas son: todas las que hay o, si llegan las que caben (SEARCH_LIMIT, sin más páginas), que son las primeras. @param {any} r */
 const countNote = r => {
   const n = r.rows.length;
@@ -253,8 +271,18 @@ const searchHtml = (r, attribution) => {
       <button class="n5-link" data-a="n5OldSearch">Buscarlo en internet, en Open Food Facts</button>`;
   return html`${staleLine(r)}<p class="n5-note">${countNote(r)}</p>${rowsHtml(r.rows, 'search')}${all}${attribution}`;
 };
-/** La lista de la categoría abierta (st.br): cargando, el error, sus filas y, mientras lleguen páginas completas, «Ver más» (o
-    el error de la página siguiente, con «Reintentar»). @param {any} b @param {any} attribution */
+/** El pie de la lista de una categoría: «Ver más» mientras lleguen páginas completas, la siguiente cargándose, su error (con
+    «Reintentar») o que no hay más. @param {any} b */
+const moreHtml = b => {
+  if (b.state == 'more')
+    return html`<p class="n5-note n5-loading">Cargando más…</p>`;
+  if (b.moreErr)
+    return errorBlock(b.moreErr, 'n5More');
+  return b.end ? html`<p class="n5-note">No hay más productos en esta categoría.</p>` : html`<button class="w-full n5-secondary" data-a="n5More">Ver más</button>`;
+};
+/** La lista de la categoría abierta (st.br): cargando, el error, sus filas y su pie (moreHtml), que va en su hueco (#n5more): al
+    pedir otra página cambia él y se añaden las filas nuevas, sin volver a pintar las que ya estaban (runBrowse).
+    @param {any} b @param {any} attribution */
 const browseHtml = (b, attribution) => {
   if (!b || b.state == 'loading')
     return html`<p class="n5-note n5-loading">Cargando la categoría…</p>`;
@@ -266,7 +294,7 @@ const browseHtml = (b, attribution) => {
     ${staleLine(b)}
     <p class="n5-note">Primero, los productos de España.</p>
     ${rowsHtml(b.rows, 'browse')}
-    ${b.state == 'more' ? html`<p class="n5-note n5-loading">Cargando más…</p>` : b.moreErr ? errorBlock(b.moreErr, 'n5More') : b.end ? html`<p class="n5-note">No hay más productos en esta categoría.</p>` : html`<button class="w-full n5-secondary" data-a="n5More">Ver más</button>`}
+    <div id="n5more">${moreHtml(b)}</div>
     ${attribution}`;
 };
 /** Lo de debajo del buscador: lo buscado; si no se busca nada, la lista de la categoría abierta; sin ella, las tarjetas y los
@@ -279,7 +307,7 @@ const resultsHtml = () => {
     return browseHtml(st.br, attribution);
   return html`
     ${categoryCards()}
-    ${historyList()}
+    <div id="n5hist">${historyList()}</div>
     <button class="n5-link" data-a="n5OldSearch">¿No está? Búscalo en internet, en Open Food Facts</button>
     ${attribution}`;
 };
@@ -290,6 +318,31 @@ const renderResults = () => {
     e.innerHTML = resultsHtml();
 };
 ui.results = renderResults;
+/** ¿Se está viendo la lista de la categoría abierta (y no lo buscado, ni otra cosa)? Entonces, su hueco del pie y su lista. */
+const browseParts = () => {
+  const more = st.res || !st.cat ? null : document.getElementById('n5more');
+  const list = more && more.parentElement ? more.parentElement.querySelector('.n5-list') : null;
+  return more && list ? { more, list } : null;
+};
+/** Pinta solo el pie de la lista de la categoría (st.br). Dice si ha podido (si no se está viendo esa lista, no). */
+const renderMore = () => {
+  const p = browseParts();
+  if (p)
+    p.more.innerHTML = moreHtml(st.br);
+  return !!p;
+};
+/** Tras llegar una página más: añade sus filas (`add`) a la lista que ya está pintada, que tenía las de `before`, y pinta el pie.
+    Dice si ha podido: si no se está viendo esa lista, si no tiene las filas que debería o si cambia el aviso de «sin conexión»,
+    no, y se pinta todo. @param {any[]} add @param {any} before */
+const appendRows = (add, before) => {
+  const p = browseParts();
+  if (!p || p.list.children.length != before.rows.length || !!st.br.stale != !!before.stale)
+    return false;
+  if (add.length)
+    p.list.insertAdjacentHTML('beforeend', html`${add.map((x, k) => rowHtml(x, before.rows.length + k, 'browse'))}`);
+  p.more.innerHTML = moreHtml(st.br);
+  return true;
+};
 /** Busca `q` ya, en la categoría abierta si la hay (si no, en todo el catálogo): cancela la anterior y descarta lo que llegue
     tarde. @param {string} q */
 const runSearch = async (q) => {
@@ -303,7 +356,9 @@ const runSearch = async (q) => {
   const ctl = searchCtl = new AbortController();
   const id = ++searchId;
   st.res = { q, cat, state: 'loading' };
-  renderResults();
+  /* «Buscando…» ya está puesto desde que se empezó a escribir (scheduleSearch): no se pinta otra vez lo mismo */
+  if (!prev || prev.state != 'wait' && prev.state != 'loading')
+    renderResults();
   try {
     const r = await searchFoods(q, apiLang(), { signal: ctl.signal, category: cat });
     if (id != searchId)
@@ -334,9 +389,16 @@ const scheduleSearch = v => {
     renderResults();
     return;
   }
-  if (!st.res || st.res.q != q || st.res.cat != cat)
+  const prev = st.res;
+  if (!prev || prev.q != q || prev.cat != cat) {
+    /* la búsqueda que esté en marcha es de otro texto: lo que llegue de ella ya no se pinta (antes se veía un momento, entre dos
+       «Buscando…»). No se cancela hasta que salga la siguiente: si llega antes, queda guardada (api) por si se vuelve a ese texto */
+    searchId++;
     st.res = { q, cat, state: 'wait' };
-  renderResults();
+    /* «Buscando…» ya está puesto si se estaba esperando o buscando: no se vuelve a pintar (ni a leer en voz alta) a cada letra */
+    if (!prev || prev.state != 'wait' && prev.state != 'loading')
+      renderResults();
+  }
   searchTimer = setTimeout(() => runSearch(q), SEARCH_DELAY);
 };
 /** La categoría abierta: su primera página o, con `more`, la siguiente, con el cursor de la última fila de la anterior (tal como
@@ -355,8 +417,12 @@ const runBrowse = async (more) => {
   const ctl = browseCtl = new AbortController();
   const id = ++browseId;
   st.br = more ? { ...b, state: 'more', moreErr: '' } : { cat, lang, state: 'loading', rows: [], cursor: null, end: false };
-  renderResults();
+  /* al pedir otra página solo cambia el pie de la lista */
+  if (!more || !renderMore())
+    renderResults();
   let first = -1;
+  /** @type {any[]} */
+  let add = [];
   try {
     const r = await browseCategory(cat, lang, { signal: ctl.signal, after: more ? b.cursor : null });
     if (id != browseId)
@@ -364,7 +430,7 @@ const runBrowse = async (more) => {
     /** @type {any[]} */
     const keep = more ? b.rows : [];
     const seen = new Set(keep.map(x => x.code));
-    const add = r.rows.filter((/** @type {any} */ x) => !seen.has(x.code) && !!seen.add(x.code));
+    add = r.rows.filter((/** @type {any} */ x) => !seen.has(x.code) && !!seen.add(x.code));
     st.br = { cat, lang, state: 'done', rows: keep.concat(add), cursor: r.cursor, end: r.end || !r.cursor, stale: r.stale || more && b.stale };
     first = more && add.length ? keep.length : -1;
   }
@@ -375,9 +441,13 @@ const runBrowse = async (more) => {
   }
   if (browseCtl === ctl)
     browseCtl = null;
-  renderResults();
-  /* tras «Ver más», el foco pasa a la primera fila nueva (el botón ya no está) */
-  const row = first >= 0 ? /** @type {HTMLElement | null} */ (document.querySelector('#n5res .n5-row[data-v="browse"][data-i="' + first + '"]')) : null;
+  /* la página siguiente (o su error) se añade a lo que hay; la primera, y lo que no se pueda añadir, se pinta de cero */
+  if (!more || !appendRows(add, b))
+    renderResults();
+  /* tras «Ver más», el foco pasa a la primera fila nueva (el botón ya no está); si ha fallado y el foco se ha quedado sin sitio, a
+     «Reintentar» */
+  const row = /** @type {HTMLElement | null} */ (first >= 0 ? document.querySelector('#n5res .n5-row[data-v="browse"][data-i="' + first + '"]')
+    : more && st.br.moreErr && document.activeElement == document.body ? document.querySelector('#n5more [data-a]') : null);
   if (row)
     row.focus({ preventScroll: true });
 };
@@ -523,7 +593,7 @@ const detailBlock = it => {
     ${it.unsure ? '' : html`
       ${checkNeeded(f) ? html`
         <label class="n5-check">
-          <input type="checkbox" data-c="n5Check"${it.checked ? ' checked' : ''}>
+          <input type="checkbox" id="n5chk" data-c="n5Check"${it.checked ? ' checked' : ''}>
           <span>He comprobado en la etiqueta que estos valores coinciden</span>
         </label>
         <button class="n5-link" data-a="n5Manual">Los valores de mi etiqueta son distintos: crearlo a mano</button>` : ''}
@@ -534,7 +604,7 @@ const detailBlock = it => {
         ${say `Añadir a ${mealLabel(st.meal)}`}
       </button>
       ${why ? html`<p class="n5-note" id="n5why">${why}</p>` : ''}`}
-    ${it.note ? html`<p class="n5-msg n5-warn" role="alert">${it.note}</p>` : ''}
+    ${it.note ? html`<p class="n5-msg n5-warn" id="n5note" role="alert">${it.note}</p>` : ''}
     ${attributionLine()}
     <p class="n5-note">La Librería revisa sus datos con reglas automáticas, no etiqueta a etiqueta.</p>`;
 };
@@ -681,12 +751,12 @@ A.n5Unit = (i, b) => {
   it.u = v == 'g' || v == 'ml' ? v : '';
   it.checked = false;
   it.note = '';
-  ui.paint();
+  ui.paint(true);
 };
 C.n5Check = e => {
   if (st.item) {
     st.item.checked = !!e.checked;
-    ui.paint();
+    ui.paint(true);
   }
 };
 U.n5Qty = v => {
@@ -710,6 +780,14 @@ A.n5Manual = () => {
   ui.paint();
 };
 A.n5OldSearch = () => A.openFoodSearch(st.meal);
+/** Pinta la ficha con su aviso de «Añadir» (it.note, que va debajo del botón): se queda donde estaba (antes volvía arriba y el
+    aviso quedaba fuera de la vista) y, si aun así el aviso no se ve entero (la ficha nueva puede medir más), se lleva a la vista. */
+const paintNote = () => {
+  ui.paint(true);
+  const n = document.getElementById('n5note');
+  if (n)
+    n.scrollIntoView({ block: 'nearest' });
+};
 /* anotar: comprobado todo, con la ficha recién pedida al servidor por el mismo camino por el que se abrió (get_food_v1 o
    lookup_food_v1), una sola vez aunque se toque dos */
 A.n5Add = async () => {
@@ -736,7 +814,7 @@ A.n5Add = async () => {
       it.note = 'La ficha ha cambiado en el servidor: revísala antes de anotarla.';
       if (r.food)
         applyConfirmation(it, r.food);
-      ui.paint();
+      paintNote();
       return;
     }
     const f = r.food;
@@ -762,7 +840,7 @@ A.n5Add = async () => {
   catch (e) {
     if (st.item === it) {
       it.note = errorText(e);
-      ui.paint();
+      paintNote();
     }
   }
   finally {

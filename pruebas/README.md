@@ -1,12 +1,14 @@
 # Versión de pruebas (temporal)
 
-Una copia de la app con lo que hay en esta carpeta, para probar cosas sin tocar la app publicada. Hoy lleva dos cosas, pedidas
-por el propietario el 29-11-2026:
+Una copia de la app con lo que hay en esta carpeta, para probar cosas sin tocar la app publicada. Hoy lleva tres cosas, pedidas
+por el propietario (las dos primeras, el 29-11-2026; la tercera, el 09-12-2026):
 
 - el **diagnóstico de la integración entre Firebase Authentication y Supabase** (la biblioteca de alimentos: `supabase.js`);
 - **Nutrición V5** (`nutricion.js`): el rediseño de Nutrición con el botón +, la hoja «Añadir alimento» de cuatro pestañas y la
   **Librería** de alimentos de Supabase, para revisarlo aquí antes de llevarlo a la app. Su código está en
-  [src/js/nutrition/v5](../src/js/nutrition/v5/README.md), que dice qué hace, qué pide a Supabase y qué queda por decidir.
+  [src/js/nutrition/v5](../src/js/nutrition/v5/README.md), que dice qué hace, qué pide a Supabase y qué queda por decidir;
+- **dos cosas retiradas** ([más abajo](#lo-retirado-solo-aquí)): en un día de descanso, «+ Convertir en día de entreno»; en
+  Nutrición, el tipo de día de la cabecera.
 
 Lo que se anota en Nutrición con la versión de pruebas va a la misma cuenta que la app: se ve también en la app publicada (lo
 de la Librería, con sus valores; lo que no tiene dato, como 0, que es como la app cuenta siempre lo que falta).
@@ -133,6 +135,23 @@ consultada el 29-11-2026).
 Lo prueba `tests/supabase_pruebas.py` (en la batería: `tests/run.sh`), con un Supabase y una renovación del token de prueba
 que contestan como los de verdad, y también que la app publicada no lleva nada de esto.
 
+## Lo retirado, solo aquí
+
+Desde el 09-12-2026, a petición del propietario. La app publicada no cambia hasta que lo autorice, así que aquí se hace solo
+con estilos de la versión de pruebas (`src/css/pruebas/retirado.css`), sin tocar los módulos de la app:
+
+- **Workout, un día de descanso:** sin «+ Convertir en día de entreno». La tarjeta («Día de descanso», «Completar descanso»)
+  queda seguida de los atajos, con la separación de siempre. «+ Añadir ejercicio», al editar un día de entreno o desde su
+  overview, sigue. Ese botón era la única forma de añadir ejercicios a un día vacío desde la pestaña: sin él, un día al que se
+  le quitan todos sus ejercicios se queda en descanso (hasta cambiar de rutina o montar una personalizada).
+- **Nutrición, la cabecera del día:** sin «Día de entreno» / «Día de descanso». «Mi nutrición» se queda a la derecha. El
+  tipo de día sigue existiendo por dentro: las plantillas de comidas son una por tipo (`nutrition/templates`), y su tarjeta
+  («Plantillas · día de…») lo sigue diciendo, porque sin eso no se sabría cuál se aplica.
+
+Para llevarlo a la app publicada (con autorización): quitar el botón de `restDayCard` (`workout/day`) y el `.day-type` de
+`nutritionDayHead` (`nutrition/home`, con su CSS de `98-nutrition.css` y la prueba de `tests/features.py` que lo mira), y
+borrar `src/css/pruebas/retirado.css`. Lo prueba `tests/v5_fluidez.py`, que comprueba también que la app publicada sigue igual.
+
 ## La versión del panel
 
 Desde el 04-12-2026. La app publicada tiene un service worker cuyo alcance, `/Fitflow/`, incluye `/pruebas/`: en un navegador
@@ -201,7 +220,8 @@ En la misma pestaña (las tandas se guardan en ella), con cada una de las dos cu
 ## Cómo quitarla
 
 0. Nutrición V5, si no ha pasado a la app: lo que dice su [README](../src/js/nutrition/v5/README.md#cómo-quitarla).
-1. Borrar esta carpeta (`pruebas/`) y `tests/supabase_pruebas.py`.
+1. Borrar esta carpeta (`pruebas/`) y `tests/supabase_pruebas.py`; y `src/css/pruebas/retirado.css`, si lo retirado no ha
+   pasado a la app.
 2. En `build.py`, la opción `--pruebas`: su línea de la cabecera, `PRUEBAS_DIR`, `PRUEBAS_CONNECT` y `PRUEBAS_ID`, el parámetro
    `pruebas` de `stage` (y su bloque) y el de `main`. El parámetro `connect` de `csp_meta` y `page` puede quedarse.
 3. En `tests/run.sh`, las líneas de la versión de pruebas; en `.github/workflows/pruebas.yml`, el paso «Versión de pruebas»

@@ -16,7 +16,7 @@
      vez. Un alias no hereda la de su código canónico, ni al revés.
    · hold no se anota nunca desde el catálogo; review y un grupo con conflicto piden comprobar la etiqueta cada vez.
    · g y ml no se convierten entre sí.
-   Define: API_VERSION, DATA_REV, QUERY_MIN, QUERY_MAX, SEARCH_LIMIT, CATEGORY_MAX, CODE_RE, LIST_RE, MACRO_FIELDS, VITAMINS, MINERALS, NUTRI_LETTERS, apiNum, apiInt, code14, cleanCode, upcA, listCode, offCode, cleanQuery, apiText, nutriLetter, categoryId, searchRow, parseSearch, parseBrowse, foodPrint, foodOf, parseLookup, parseGet, catalogRev, parseLookups, DNI_LETTERS, dniOk, ibanOk, ibanPrefix, gtinLike, TLD, AT, DOT, STREET, NUM_WORD, LOT_BEFORE, UNIT_AFTER, TEXT_CUT, CUT_AS, TEXT_DOUBT, keepMatch, screenText, usableName, foodName, foodLabel, nutrients, BASIS_UNIT, hintUnit, confValid, unitFor, confirmedFor, checkNeeded, registerBlock, perAmount, QTY_MIN, QTY_MAX, validQty, snapshot, confirmation
+   Define: API_VERSION, DATA_REV, QUERY_MIN, QUERY_MAX, SEARCH_LIMIT, CATEGORY_MAX, CODE_RE, LIST_RE, MACRO_FIELDS, VITAMINS, MINERALS, MICROS, NUTRI_LETTERS, apiNum, apiInt, code14, cleanCode, upcA, listCode, offCode, cleanQuery, apiText, nutriLetter, categoryId, searchRow, parseSearch, parseBrowse, foodPrint, foodOf, parseLookup, parseGet, catalogRev, parseLookups, DNI_LETTERS, dniOk, ibanOk, ibanPrefix, gtinLike, TLD, AT, DOT, STREET, NUM_WORD, LOT_BEFORE, UNIT_AFTER, TEXT_CUT, CUT_AS, TEXT_DOUBT, keepMatch, screenText, usableName, foodName, foodLabel, nutrients, BASIS_UNIT, hintUnit, confValid, unitFor, confirmedFor, checkNeeded, registerBlock, perAmount, QTY_MIN, QTY_MAX, validQty, snapshot, confirmation
 */
 /** La versión de la API y la de los datos importados (la revisión de Open Food Facts de la importación): van en las claves de la
     caché y en lo anotado, y una confirmación de unidad de otra versión ya no vale. */
@@ -39,6 +39,8 @@ const MACRO_FIELDS = [['kcal', 'kcal_x10', 10, 'kcal'], ['fat', 'fat_x100', 100,
 /** Las 13 vitaminas y los 15 minerales: [campo de la API (en mg), nombre, unidad en la que se enseña]. En µg, el valor por 1000. */
 export const VITAMINS = [['vitamin_a_mg', 'Vitamina A', 'µg'], ['vitamin_b1_mg', 'Vitamina B1', 'mg'], ['vitamin_b2_mg', 'Vitamina B2', 'mg'], ['vitamin_pp_mg', 'Vitamina B3', 'mg'], ['pantothenic_acid_mg', 'Vitamina B5', 'mg'], ['vitamin_b6_mg', 'Vitamina B6', 'mg'], ['biotin_mg', 'Vitamina B7', 'µg'], ['vitamin_b9_mg', 'Vitamina B9', 'µg'], ['vitamin_b12_mg', 'Vitamina B12', 'µg'], ['vitamin_c_mg', 'Vitamina C', 'mg'], ['vitamin_d_mg', 'Vitamina D', 'µg'], ['vitamin_e_mg', 'Vitamina E', 'mg'], ['vitamin_k_mg', 'Vitamina K', 'µg']];
 export const MINERALS = [['calcium_mg', 'Calcio', 'mg'], ['iron_mg', 'Hierro', 'mg'], ['magnesium_mg', 'Magnesio', 'mg'], ['potassium_mg', 'Potasio', 'mg'], ['phosphorus_mg', 'Fósforo', 'mg'], ['zinc_mg', 'Zinc', 'mg'], ['sodium_mg', 'Sodio', 'mg'], ['copper_mg', 'Cobre', 'mg'], ['manganese_mg', 'Manganeso', 'mg'], ['selenium_mg', 'Selenio', 'µg'], ['iodine_mg', 'Yodo', 'µg'], ['fluoride_mg', 'Flúor', 'mg'], ['chloride_mg', 'Cloruro', 'mg'], ['chromium_mg', 'Cromo', 'µg'], ['molybdenum_mg', 'Molibdeno', 'µg']];
+/* las 28 juntas, en ese orden (la huella de una ficha y sus campos) */
+const MICROS = VITAMINS.concat(MINERALS);
 /** Nutri-Score: 1 a 5 son A a E. */
 const NUTRI_LETTERS = ['', 'a', 'b', 'c', 'd', 'e'];
 /** Un número que vale: finito y no negativo; cualquier otra cosa (null, un texto, NaN) es «sin dato». @param {any} v */
@@ -132,7 +134,7 @@ export const parseBrowse = (j, cat) => {
     los valores): si cambia algo, la confirmación de la unidad ya no vale. 8 cifras hexadecimales (FNV-1a de 32 bits).
     @param {any} f */
 const foodPrint = f => {
-  const s = JSON.stringify([f.status, f.basis, f.flag, MACRO_FIELDS.map(m => f[m[1]]), VITAMINS.concat(MINERALS).map(v => f[v[0]])]);
+  const s = JSON.stringify([f.status, f.basis, f.flag, MACRO_FIELDS.map(m => f[m[1]]), MICROS.map(v => f[v[0]])]);
   let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++)
     h = Math.imul(h ^ s.charCodeAt(i), 0x01000193) >>> 0;
@@ -148,7 +150,7 @@ const foodOf = (f, status, scanned, hint, cat, via) => {
   const food = { status, code: f.code, scanned, name: apiText(f.name, 120), name_es: apiText(f.name_es, 120), name_en: apiText(f.name_en, 120), brand: apiText(f.brand, 60), es: f.in_spain === true, basis: [0, 1, 2].includes(f.basis) ? f.basis : 0, hint: apiInt(hint), flag: apiInt(f.basis_group_flag), ns: nutriLetter(f.nutriscore), cat, via };
   for (const m of MACRO_FIELDS)
     food[m[1]] = apiNum(f[m[1]]);
-  for (const v of VITAMINS.concat(MINERALS))
+  for (const v of MICROS)
     food[v[0]] = apiNum(f[v[0]]);
   food.fp = foodPrint(food);
   return food;

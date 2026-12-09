@@ -43,6 +43,15 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   escribiéndolos, y la cuenta atrás se elige con un toque.
 
 ### Interno
+- Versión de pruebas (09-12-2026), sin cambios en la app publicada: la hoja de Nutrición V5, más fluida, y dos cosas retiradas
+  solo en ella. La lista de Alimentos se enseña por tramos (60 filas y, al bajar, 60 más): abrir la hoja pasa de unos 240 a
+  unos 70 ms (Chromium con la CPU frenada ×4) y cambiar la comida de destino, de unos 150 a 3 ms (solo se pintan los
+  habituales). «Ver más» añade sus filas sin volver a pintar las que ya estaban (de hasta 155 ms por toque a menos de 10). Al
+  elegir la referencia o marcar la comprobación, la ficha ya no vuelve arriba, y los avisos de «Añadir» salen a la vista.
+  «Buscando…» se pinta una vez y lo que llega de una búsqueda ya sustituida no se pinta; los elegidos hace poco se ponen al
+  día sin repintar la hoja. Retirado, por ahora solo aquí (`src/css/pruebas/retirado.css`, sin tocar los módulos de la app):
+  en un día de descanso, «+ Convertir en día de entreno»; en Nutrición, el tipo de día de la cabecera. El detalle, en
+  [src/js/nutrition/v5/README.md](src/js/nutrition/v5/README.md#fluidez) y [pruebas/README.md](pruebas/README.md#lo-retirado-solo-aquí).
 - Versión de pruebas (07-12-2026), sin cambios en la app publicada: la atribución de la Librería, más corta y discreta, con
   el texto que propone Open Food Facts: «© Open Food Facts contributors · ODbL», con su enlace y el de la licencia, al pie de
   la Librería, de cada lista y de cada ficha. La completa, con la copia de la base, sigue en el Aviso legal.
