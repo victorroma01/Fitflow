@@ -5,9 +5,10 @@
    deslizar para cerrar y el foco funcionan igual.
    Alimentos usa lo de siempre (nutrition/add y nutrition/templates): los habituales y la comida de ayer con un toque, la lista
    con sus grupos y su buscador, «Mis alimentos» con su borrado, los gramos y «Añadir», que guardan y cierran como siempre. Aquí
-   solo cambia cómo se ven y que, al elegir un alimento, la hoja no se cambia por la de antes (los envoltorios del final: fuera
-   de esta hoja, cada acción hace lo de siempre). Nuevo es el formulario de siempre, que además dice qué falta o qué no vale.
-   Define: N5_TABS, TITLES, lastView, shell, closeBtn, dayNote, destRow, head, foodsTab, pickView, NEW_FIELDS, newTab, body, focusKey, refocus, after, keepFoodQuery, paint, paintBody, openSheet  · acciones/registros: 6
+   solo cambia cómo se ven, que la lista se enseña por tramos (FOODS_FIRST: medir sus casi 500 filas era casi todo lo que tardaba
+   en abrirse la hoja) y que, al elegir un alimento, la hoja no se cambia por la de antes (los envoltorios del final: fuera de
+   esta hoja, cada acción hace lo de siempre). Nuevo es el formulario de siempre, que además dice qué falta o qué no vale.
+   Define: N5_TABS, TITLES, lastView, FOODS_FIRST, FOODS_STEP, FOOD_ROW_MIN, foodsAll, foodsShown, foodsNext, foodsTrimmed, foodRows, trimFoods, moreFoods, shell, closeBtn, dayNote, destRow, head, foodsTab, pickView, NEW_FIELDS, newTab, body, focusKey, refocus, after, keepFoodQuery, paint, paintBody, openSheet  · acciones/registros: 6
 */
 import { S, addState, nutriDate, nutriDayOffset, saveState, setAddState } from '../../core/state.js';
 import { $, clampNum, fmtDate, typedNum } from '../../core/util.js';
@@ -30,6 +31,51 @@ const N5_TABS = [['foods', 'Alimentos'], ['lib', 'Librería'], ['new', 'Nuevo'],
 const TITLES = { '': 'Añadir alimento', pick: 'Añadir alimento', detail: 'Ficha del producto', save: 'Guardar plato', scan: 'Escanear código' };
 /* lo que enseñaba la hoja la última vez que se pintó (al cambiar, el foco va al principio de lo nuevo) */
 let lastView = '';
+/** La lista de Alimentos (la de siempre, nutrition/add: unas 500 filas) se enseña por tramos: de entrada, sus FOODS_FIRST
+    primeras filas (o las que hagan falta para llenar dos pantallas, si la pantalla es muy alta: FOOD_ROW_MIN es lo mínimo que
+    mide una fila) y, al acercarse al final de lo que se ve (o al llegar a él con el teclado), FOODS_STEP más cada vez. Las demás
+    están en la página (se buscan y se cuentan igual), pero sin enseñarse no se miden ni se pintan, que era casi todo lo que
+    tardaba en abrirse la hoja. */
+const FOODS_FIRST = 60;
+const FOODS_STEP = 60;
+const FOOD_ROW_MIN = 40;
+/* cuántas filas tiene la lista que hay pintada y cuántas enseña, y cuántas tiene que enseñar la próxima que se pinte (0: las
+   primeras; al volver de la ficha de un alimento, las que había, para que la lista quede donde estaba) */
+let foodsAll = 0;
+let foodsShown = 0;
+let foodsNext = 0;
+/* la primera fila de cada lista ya recortada: una acción de siempre que al final no vuelve a pintar la lista no la recorta otra vez */
+/** @type {WeakSet<Element>} */
+const foodsTrimmed = new WeakSet();
+/** Las filas de la lista de Alimentos de esta hoja. @returns {HTMLElement[]} */
+const foodRows = () => {
+  const rs = document.querySelector('#sh .n5-sheet #rs');
+  return rs ? /** @type {HTMLElement[]} */ (Array.from(rs.children)).filter(e => e.classList.contains('item')) : [];
+};
+/** De la lista recién pintada, deja a la vista las primeras filas: las de entrada o, si son más, `min` o las que pida foodsNext.
+    @param {number} [min] */
+const trimFoods = (min = 0) => {
+  const rows = foodRows();
+  if (rows.length && foodsTrimmed.has(rows[0]))
+    return;
+  if (rows.length)
+    foodsTrimmed.add(rows[0]);
+  foodsAll = rows.length;
+  foodsShown = Math.min(rows.length, Math.max(FOODS_FIRST, 2 * Math.ceil(window.innerHeight / FOOD_ROW_MIN), min, foodsNext));
+  foodsNext = 0;
+  for (let i = foodsShown; i < rows.length; i++)
+    rows[i].hidden = true;
+};
+/** Enseña el tramo siguiente, si queda. */
+const moreFoods = () => {
+  if (foodsShown >= foodsAll)
+    return;
+  const rows = foodRows();
+  const to = Math.min(rows.length, foodsShown + FOODS_STEP);
+  for (let i = foodsShown; i < to; i++)
+    rows[i].hidden = false;
+  foodsShown = Math.max(foodsShown, to);
+};
 /* la hoja: su título (oculto), el tirador, la cabecera y el contenido; los rellena paint */
 const shell = () => html`
   <h2 id="n5t" class="visually-hidden">Añadir alimento</h2>
@@ -70,19 +116,21 @@ const head = () => {
             data-a="n5Tab" data-v="${t[0]}">${t[1]}</button>`)}
     </div>`;
 };
-/* Alimentos: los habituales (y la comida de ayer), el buscador, los grupos y la lista (la de siempre: la pinta U.foodSearch) */
+/* Alimentos: los habituales (y la comida de ayer) en su hueco (#n5hab: al cambiar la comida de destino solo se pintan ellos), el
+   buscador, los grupos y la lista (la de siempre: la pinta U.foodSearch) */
 const foodsTab = () => {
   const cat = addState && addState.cat >= 0 ? addState.cat : -1;
+  const groups = groupNames();
   return html`
-    ${raw(habitsCard(st.meal))}
+    <div id="n5hab">${raw(habitsCard(st.meal))}</div>
     <div class="n5-search">
       ${ico('search', 18)}
       <input type="search" enterkeyhint="search" autocomplete="off" placeholder="Buscar alimento" aria-label="Buscar alimento"
           data-u="foodSearch" value="${st.fq}">
     </div>
     <div class="food-groups" role="group" aria-label="Grupos de alimentos">
-      ${[-1].concat(groupNames().map((x, i) => i)).map(i => html`
-        <button class="chip${cat == i ? ' on' : ''}" data-a="foodGroup" data-i="${i}">${i < 0 ? 'Todos' : groupNames()[i]}</button>`)}
+      ${[-1].concat(groups.map((x, i) => i)).map(i => html`
+        <button class="chip${cat == i ? ' on' : ''}" data-a="foodGroup" data-i="${i}">${i < 0 ? 'Todos' : groups[i]}</button>`)}
     </div>
     <div id="rs" class="n5-foods"></div>`;
 };
@@ -151,8 +199,10 @@ const keepFoodQuery = () => {
   if (e)
     st.fq = e.value.slice(0, 80);
 };
-/** Pinta la hoja entera (cabecera y contenido). */
-const paint = () => {
+/** Pinta la hoja entera (cabecera y contenido). Con `keep`, si enseña lo mismo que antes (la misma ficha, la misma pestaña), el
+    contenido se queda donde estaba (al elegir la referencia de una ficha o marcar su comprobación, que están a media página, no
+    vuelve arriba); si no, arriba. @param {boolean} [keep] */
+const paint = (keep = false) => {
   const s = /** @type {HTMLElement | null} */ (document.querySelector('#sh .n5-sheet'));
   if (!s)
     return;
@@ -167,8 +217,9 @@ const paint = () => {
   s.setAttribute('aria-labelledby', 'n5t');
   /** @type {HTMLElement} */ (s.querySelector('.n5-head')).innerHTML = head();
   const b = /** @type {HTMLElement} */ (s.querySelector('#n5body'));
+  const y = keep && !changed ? b.scrollTop : 0;
   b.innerHTML = body();
-  b.scrollTop = 0;
+  b.scrollTop = y;
   applyStyles(s);
   after();
   if (changed) {
@@ -181,11 +232,18 @@ const paint = () => {
     refocus(k);
 };
 ui.paint = paint;
-/** Pinta solo el contenido (al cambiar la comida de destino: el selector sigue con el foco). */
+/** Pinta solo el contenido (al cambiar la comida de destino: el selector sigue con el foco). En Alimentos, de la comida solo
+    dependen los habituales y «Repetir comida de ayer»: se pintan ellos, y la lista y lo buscado se quedan como están. */
 const paintBody = () => {
   const b = document.getElementById('n5body');
   if (!b)
     return;
+  const hab = st.view == '' && st.tab == 'foods' ? document.getElementById('n5hab') : null;
+  if (hab) {
+    hab.innerHTML = habitsCard(st.meal);
+    applyStyles(hab);
+    return;
+  }
   const y = b.scrollTop;
   keepFoodQuery();
   scanStop();
@@ -200,7 +258,8 @@ const paintBody = () => {
 export const openSheet = (tab, meal = null, view = '', still = false) => {
   libraryAbort();
   scanStop();
-  Object.assign(st, { tab: N5_TABS.some(t => t[0] == tab) ? tab : 'foods', view, fq: '', q: '', cat: '', res: null, br: null, item: null, scroll: 0, busy: false, grams: '100' });
+  Object.assign(st, { tab: N5_TABS.some(t => t[0] == tab) ? tab : 'foods', view, fq: '', q: '', cat: '', res: null, br: null, item: null, scroll: 0, rows: 0, busy: false, grams: '100' });
+  foodsNext = 0;
   setAddState({ m: 0, tab: 0 });
   setMeal(meal == null ? defaultMeal() : meal);
   if (view == 'save')
@@ -242,6 +301,7 @@ A.n5PickBack = () => {
   if (addState)
     addState.pick = null;
   st.view = '';
+  foodsNext = st.rows || 0;
   paint();
   bodyScroll(st.scroll);
 };
@@ -290,11 +350,39 @@ ADD_HOOKS.pick = () => {
   if (!isOpen() || !addState || !addState.pick)
     return false;
   st.scroll = bodyScroll();
+  st.rows = foodsShown;
   st.grams = '100';
   st.view = 'pick';
   paint();
   return true;
 };
+/* la lista de Alimentos la pinta lo de siempre (nutrition/add) al buscar (U.foodSearch, también desde aquí: after), al elegir un
+   grupo (A.foodGroup) y al borrar un alimento propio (A.ownFoodDelete): en esta hoja, tras cada una, se queda con su primer
+   tramo; al borrar (`keep`), con las filas que se estaban enseñando, para que la lista siga donde estaba */
+for (const [reg, name, keep] of /** @type {[Record<string, any>, string, boolean][]} */ ([[U, 'foodSearch', false], [A, 'foodGroup', false], [A, 'ownFoodDelete', true]])) {
+  const orig = reg[name];
+  if (typeof orig == 'function')
+    reg[name] = (/** @type {any[]} */ ...a) => {
+      const min = keep && isOpen() ? foodsShown : 0;
+      const r = orig(...a);
+      if (isOpen())
+        trimFoods(min);
+      return r;
+    };
+}
+/* el tramo siguiente: al acercarse al final de lo que se enseña (a menos de dos pantallas) y al llegar con el foco a su última
+   fila (las que no se enseñan no lo reciben: sin esto, el tabulador saltaría de ahí al final de la hoja) */
+document.addEventListener('scroll', e => {
+  const b = /** @type {HTMLElement | null} */ (e.target instanceof HTMLElement ? e.target : null);
+  if (b && b.id == 'n5body' && st.view == '' && st.tab == 'foods' && b.scrollHeight - b.scrollTop - b.clientHeight < 2 * b.clientHeight)
+    moreFoods();
+}, { capture: true, passive: true });
+document.addEventListener('focusin', e => {
+  const row = e.target instanceof Element ? e.target.closest('#sh .n5-sheet #rs > .item') : null;
+  const next = row && row.nextElementSibling;
+  if (next instanceof HTMLElement && next.hidden)
+    moreFoods();
+});
 /* lo que llevan los gramos escritos: kcal y macros con sus colores; si la cantidad no vale, cuánto se añadiría (lo de siempre:
    100 g, nutrition/add typedGrams) */
 U.n5Grams = v => {

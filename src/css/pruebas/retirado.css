@@ -1,0 +1,18 @@
+/* ═══ css/pruebas/retirado ═══ Lo que se retira, por ahora solo en la versión de pruebas (09-12-2026, a petición del
+   propietario). Va aquí, sin tocar los módulos de la app publicada (workout/day y nutrition/home), para que la app publicada
+   siga idéntica hasta que se autorice llevarlo a ella: entonces se quita de esos módulos (el botón de restDayCard y el
+   .day-type de nutritionDayHead, con su CSS de 98-nutrition) y este archivo se borra. Lo prueba tests/v5_fluidez.py. */
+/* Workout, un día de descanso: sin «+ Convertir en día de entreno» (el botón que sigue a su tarjeta). La tarjeta queda seguida
+   de los atajos, con la separación de siempre entre tarjetas. «+ Añadir ejercicio», al editar un día de entreno (tras una
+   tarjeta que no es .hero), sigue. */
+#app .card.hero+button[data-a="openPicker"] {
+  display:none;
+}
+/* Nutrición, la cabecera del día: sin el tipo de día («Día de entreno» o «Día de descanso»). «Mi nutrición», que iba a su
+   derecha, se queda ahí. Las plantillas siguen yendo por tipo de día (nutrition/templates) y su tarjeta lo sigue diciendo. */
+.nutri-day .day-type {
+  display:none;
+}
+.nutri-day {
+  justify-content:flex-end;
+}
