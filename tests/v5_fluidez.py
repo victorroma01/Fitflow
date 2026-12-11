@@ -4,7 +4,7 @@ cuando la prueba quiera).
 - Lo que se quita, solo en la versión de pruebas (la app publicada sigue igual, y se comprueba): en un día de descanso, «+ Convertir
   en día de entreno» (la tarjeta queda seguida de los atajos, «Completar descanso» sigue, y «+ Añadir ejercicio» al editar un día de
   entreno también); en Nutrición, el tipo de día de la cabecera («Día de entreno» o «Día de descanso»), con «Mi nutrición» en su
-  sitio y las plantillas, que siguen yendo por tipo de día, funcionando.
+  sitio y la plantilla (una sola desde el 11-12: tests/v5_plantilla.py) funcionando.
 - La lista de Alimentos, por tramos: todas las filas están en la página, pero se enseñan las primeras y, al bajar o al llegar con
   el teclado, las siguientes; al volver de un alimento, la lista queda donde estaba; buscar y elegir un grupo la dejan en su
   primer tramo; cambiar la comida de destino solo pinta los habituales (la lista, lo buscado y por dónde va no se tocan).
@@ -132,11 +132,12 @@ def main(path, prod):
         pg.wait_for_timeout(250)
         kind = ev("document.querySelector('#app details.card summary').textContent.trim()")
         ev("S.meals[%s]={0:[{n:'Arroz de prueba',g:150,b:[130,28,2.7,0.3,0.4,0]}]};R();A.templateSave()" % json.dumps(today))
-        tpl = ev("JSON.stringify(S.mealTemplates||{})")
+        tpl = ev("JSON.stringify(S.dayTemplate||{})")
         ev("S.meals[%s]={};R();A.templateApply()" % json.dumps(today))
         m = ev("S.meals[%s]" % json.dumps(today)) or {}
-        check('las plantillas siguen yendo por tipo de día (su tarjeta lo dice) y funcionan: guardar el día y aplicarlo',
-              kind in ('Plantillas · día de entreno', 'Plantillas · día de descanso') and 'Arroz de prueba' in tpl and (m.get('0') or [{}])[0].get('n') == 'Arroz de prueba', kind + ' ' + tpl[:200])
+        check('la plantilla, que desde el 11-12 es una sola (tests/v5_plantilla.py), funciona: guardar el día y aplicarlo',
+              kind == 'Plantilla' and 'Arroz de prueba' in tpl and (m.get('0') or [{}])[0].get('n') == 'Arroz de prueba', kind + ' ' + tpl[:200])
+        ev("delete S.dayTemplate;S.meals[%s]={};R()" % json.dumps(today))
 
         print('La lista de Alimentos, por tramos')
         bottom = lambda: ev("(b=>{b.scrollTop=b.scrollHeight})(document.getElementById('n5body'))")

@@ -200,7 +200,11 @@ interface State {
   meals: Record<string, DayMeals>;
   myFoods: Food[];
   savedDishes: { n: string, it: FoodItem[] }[];
+  /** las plantillas de comidas de siempre, una por tipo de día: t, la de los días de entreno; r, la de los de descanso */
   mealTemplates?: Record<string, DayMeals>;
+  /** Nutrición V5 (solo la versión de pruebas, desde el 11-12-2026): la plantilla de comidas única (nutrition/v5/template). Las de
+      mealTemplates no se tocan */
+  dayTemplate?: DayMeals;
   /** los habituales: cuántas veces, cuándo, valores y gramos; e, el código del producto (Nutrición V5, desde el 07-12-2026: los que
       deja lo anotado con código de barras, para comprobarlo en la Librería al volver a añadirlo) */
   frequentFoods?: Record<string, { c: number, t: number, b: number[], g?: number, e?: string }>;

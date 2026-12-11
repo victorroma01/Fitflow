@@ -276,6 +276,11 @@ body.n5-fab-on #app {
   border-radius:19px;
   padding:10px 13px;
 }
+/* La tarjeta de plantillas de siempre («Plantillas · día de…», nutrition/templates) no se enseña: en V5 hay una sola plantilla
+   y su tarjeta es #n5tpl (nutrition/v5/template), con los mismos botones */
+#app details.card:not(#n5tpl):has([data-a="templateApply"]) {
+  display:none;
+}
 /* «Ver más» mientras carga la página siguiente: el mismo botón, apagado (mide lo mismo: la lista no se mueve) */
 .n5-more-wait {
   opacity:.6;

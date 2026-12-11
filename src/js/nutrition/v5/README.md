@@ -44,6 +44,10 @@ esa versión. La app publicada no lleva nada de esto: solo unos enganches vacío
 - **En la pestaña** (`rows.js`): lo anotado desde la Librería en ml lleva «ml» junto a su cantidad, lo que no tiene dato sale
   con «—» y, si a algo del día le faltan kcal, hidratos, proteínas o grasas, bajo el resumen se avisa de que los totales están
   incompletos.
+- **La plantilla** (`template.js`), desde el 11-12-2026: una sola, en vez de una para los días de entreno y otra para los de
+  descanso ([más abajo](#la-plantilla-única)). Su tarjeta, «Plantilla», va bajo el resumen del día; la de siempre («Plantillas ·
+  día de…») no se enseña. Con lo retirado el 09-12 ([pruebas/README.md](../../../../pruebas/README.md#lo-retirado-solo-aquí)),
+  Nutrición ya no dice el tipo de día por ningún lado.
 
 ## Módulos
 
@@ -61,7 +65,8 @@ esa versión. La app publicada no lleva nada de esto: solo unos enganches vacío
 | `reuse.js` | Que lo bloqueado en la Librería no vuelva a anotarse por otro camino: las copias de lo ya anotado (con los nombres de ahora) y lo que lleva código de barras. |
 | `off.js` | El buscador de Open Food Facts en V5: el código de cada resultado tal cual, todos comprobados en la Librería en una llamada, y los textos de fuera limpios. |
 | `fab.js` | El botón + y su menú. |
-| `rows.js` | Lo que cambia en la pestaña: los botones de cada comida, las filas de lo anotado y el aviso de totales incompletos. |
+| `rows.js` | Lo que cambia en la pestaña: los botones de cada comida, las filas de lo anotado, el aviso de totales incompletos y dónde va la tarjeta «Plantilla». |
+| `template.js` | La plantilla única: su tarjeta, guardarla, aplicarla (con la comprobación de `reuse.js`) y, con dos plantillas de antes distintas, elegir cuál se queda. |
 
 Además: `src/js/i18n/en-nutricion5.js` (el inglés), `src/css/pruebas/nutricion5.css` (los estilos, oscuro como el diseño y
 adaptado al tema claro) y `src/img/nutrition/*.webp` (los 16 iconos del paquete, tal cual).
@@ -78,6 +83,8 @@ Solo enganches vacíos, que la versión de pruebas rellena, y lo que necesitan l
 - `build.py` (`--pruebas`: los módulos de `src/js` que solo importan los de `pruebas/`, su CSS de `src/css/pruebas` y los iconos
   en `MEDIA.nutri`), `tools/modules.js` (`pruebasTree`), `tools/check.js` (los analiza detrás de los de `main.js`, y el CSS sin
   usar también en `src/css/pruebas`) y `tools/format_css.js`.
+- `src/types/state.d.ts`: los tipos de lo que V5 guarda con la cuenta (`foodLib` y `dayTemplate`). Son solo para el
+  comprobador de tipos: no van en la app.
 
 Comprobado el 29-11-2026 con `tests/samehtml.py --mas` (124 pantallas de la app publicada, frente a `main`): 122 iguales en
 dos pasadas; las dos del entreno rápido salieron distintas por el momento en que se pintan sus figuras, y comparadas solas son
@@ -179,6 +186,36 @@ iguales.
 - **Entre dos móviles**: `S.foodLib` va entero en la parte core, que se une clave a clave y, si una clave cambió en los dos,
   se queda la más reciente (`cloud/merge`). Si se confirman productos distintos en dos móviles antes de que sincronicen, las
   confirmaciones de uno se pierden (se pide la unidad otra vez); lo anotado no, porque las comidas se unen por día.
+
+## La plantilla única
+
+Desde el 11-12-2026 (decisión del propietario, la 28 del informe), solo en la versión de pruebas. La app publicada sigue con
+sus dos plantillas, una por tipo de día (`nutrition/templates`): la que se aplica y la que se guarda dependen de si ese día es
+de entreno o de descanso según la rutina.
+
+- **La tarjeta «Plantilla»** (`templateCardV5`): los dos botones de siempre, «Aplicar plantilla» y «Guardar día como
+  plantilla», con su ayuda (que ya no habla del tipo de día), y debajo lo que hay guardado («Plantilla guardada · N kcal») o
+  que todavía no hay. La tarjeta de siempre sigue en la página, porque la pinta `nutrition/home`, pero no se enseña
+  (`nutricion5.css`). Las acciones son las de siempre (`A.templateApply` y `A.templateSave`), que `template.js` sustituye.
+- **Dónde se guarda**: en `S.dayTemplate`, con la cuenta (en el núcleo). Es una clave propia, que la app publicada no conoce:
+  la conserva tal cual (`core/schema`), no la usa y no la cuenta en sus copias de seguridad (que sí la llevan). Entre dos
+  dispositivos se une aparte de las plantillas de siempre (`cloud/merge`, clave a clave): guardar la única en uno no pisa la
+  de entreno o la de descanso guardada en otro con la app publicada.
+- **Las plantillas de siempre no se tocan** (`S.mealTemplates`: `t`, la de los días de entreno; `r`, la de los de descanso):
+  ni se cambian ni se borran, y la app publicada las sigue usando. Mientras no hay una única guardada:
+  - con una sola de antes (o dos iguales), esa hace de plantilla, tal cual está;
+  - con dos distintas, la app no elige por nadie: la tarjeta lo explica y pregunta cuál se queda («La de entreno · N kcal» o
+    «La de descanso · N kcal»). Hasta entonces «Aplicar plantilla» no aplica nada. Elegir una la copia a la única, y se puede
+    deshacer.
+- **Guardar** escribe como única las comidas del día que tienen algo (una copia). Si había plantilla, la sustituye y se puede
+  deshacer (vuelve a lo que había). Un día vacío no se guarda.
+- **Aplicar** rellena solo las comidas vacías del día, con copias, y antes pasa por la comprobación de la Librería
+  ([Lo bloqueado](#lo-bloqueado-en-la-librería)): con algo bloqueado no se copia nada; sin poder comprobarlo, se copia y se
+  apunta para después.
+
+Para llevarla a la app publicada (con autorización): pasar esto a `nutrition/templates` (la tarjeta en su sitio de siempre,
+debajo de «Agua»), añadir `dayTemplate` a la tabla de `core/schema` (con su mismo nombre, para no migrar nada), contar la
+única en la copia de seguridad (`system/backup`) y decidir qué se hace con las dos de antes.
 
 ## Lo bloqueado en la Librería
 
@@ -357,6 +394,10 @@ versiones alternadas en la misma máquina (cuatro pasadas de nueve medidas; de u
 - **EAN-8 y UPC-E con la cámara del iPhone**: pide ampliar el lector propio (`extras/foods-online`), de la app publicada.
 - **Lo que ocupa cada alimento anotado** desde la Librería (unas cuatro veces más que uno de la lista): se puede guardar más
   corto (`mi`, `rv`, `fp`) si el espacio en Firestore lo pidiera.
+- **Dónde queda la tarjeta «Plantilla»**: encima de «Agua», y la de siempre iba debajo. Sale por el enganche `afterTotals`, que
+  está antes del agua; ponerla debajo pide tocar `nutrition/home`, que es de la app publicada.
+- **Las dos plantillas de antes** (entreno y descanso) siguen en la cuenta aunque se haya elegido una: borrarlas, o no, es una
+  decisión para cuando la plantilla única llegue a la app publicada.
 
 ## Pruebas
 
@@ -374,9 +415,13 @@ versiones alternadas en la misma máquina (cuatro pasadas de nueve medidas; de u
 - `tests/v5_fluidez.py`: lo de [Fluidez](#fluidez) (los tramos de la lista, la comida de destino, «Ver más», la búsqueda en
   marcha, los elegidos hace poco y la ficha que no vuelve arriba) y lo retirado solo en la versión de pruebas
   ([pruebas/README.md](../../../../pruebas/README.md#lo-retirado-solo-aquí)), con la app publicada igual.
+- `tests/v5_plantilla.py`: [la plantilla única](#la-plantilla-única) (la tarjeta, guardar, aplicar, deshacer, las plantillas de
+  antes y la elección entre dos, la comprobación en la Librería y el inglés), y que la app publicada sigue con las suyas y
+  conserva la única sin usarla ni contarla.
 
 ## Cómo quitarla
 
 Borrar `src/js/nutrition/v5/`, `pruebas/nutricion.js`, `src/css/pruebas/nutricion5.css`, `src/img/nutrition/`,
 `src/js/i18n/en-nutricion5.js` y sus pruebas (y sus líneas de `tests/run.sh`), y quitar los enganches (`NUTRI_HOOKS`,
-`ADD_HOOKS`, `scanCamera`) si no se van a usar. `node tools/i18n.js --prune` quita lo que sobre del diccionario.
+`ADD_HOOKS`, `scanCamera`) si no se van a usar. `node tools/i18n.js --prune` quita lo que sobre del diccionario. Lo que V5
+guardó en cada cuenta (`foodLib` y `dayTemplate`) se queda ahí sin que nada lo use, y sus tipos, en `src/types/state.d.ts`.
