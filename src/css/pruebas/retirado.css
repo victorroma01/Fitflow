@@ -9,7 +9,7 @@
   display:none;
 }
 /* Nutrición, la cabecera del día: sin el tipo de día («Día de entreno» o «Día de descanso»). «Mi nutrición», que iba a su
-   derecha, se queda ahí. Las plantillas siguen yendo por tipo de día (nutrition/templates) y su tarjeta lo sigue diciendo. */
+   derecha, se queda ahí. Las plantillas, que iban por tipo de día, son una sola desde el 11-12-2026 (nutrition/v5/template). */
 .nutri-day .day-type {
   display:none;
 }

@@ -3,9 +3,10 @@
    rediseño aprobado de Nutrición y la Librería de alimentos de Supabase: el botón + con su menú (fab), la hoja «Añadir alimento»
    con sus cuatro pestañas (sheet, library, dishes) y el escáner (scan), sobre lo de siempre; reuse, que no deja volver a
    anotar por otro camino (copias, el buscador de antes) un producto bloqueado en la Librería; y off, el buscador de Open Food
-   Facts con sus resultados mirados en la Librería y sus textos limpios. En la pestaña cambian solo los
-   botones de cada comida y las filas de lo anotado (rows, por los enganches de nutrition/home); los datos, los objetivos, el
-   agua, las plantillas, «Mis alimentos», los habituales y los platos son los de siempre, en la misma cuenta.
+   Facts con sus resultados mirados en la Librería y sus textos limpios. En la pestaña cambian los botones de cada comida y
+   las filas de lo anotado (rows, por los enganches de nutrition/home) y, desde el 11-12-2026, la plantilla, que es una sola
+   (template); los datos, los objetivos, el agua, «Mis alimentos», los habituales y los platos son los de siempre, en la
+   misma cuenta.
    Qué hace cada pieza, qué pide a Supabase y qué falta: src/js/nutrition/v5/README.md.
    Define: —
 */

@@ -1,8 +1,8 @@
 /* ═══ nutrition/v5/reuse ═══
    Nutrición V5 (solo en la versión de pruebas). Que un producto bloqueado en la Librería (hold: sus datos tienen problemas o
    no es un alimento, como la comida de mascotas o un aceite esencial) no vuelva a anotarse como alimento por otro camino.
-   · Copiar lo ya anotado: «Repetir comida de ayer» y «Aplicar plantilla» (nutrition/templates) y añadir un plato guardado
-     (dishes.js, con nutrition/add) copian lo anotado tal cual, sin pasar por la Librería. Antes, aquí se pregunta al servidor
+   · Copiar lo ya anotado: «Repetir comida de ayer» (nutrition/templates), «Aplicar plantilla» (template.js) y añadir un plato
+     guardado (dishes.js, con nutrition/add) copian lo anotado tal cual, sin pasar por la Librería. Antes, aquí se pregunta al servidor
      por todos los productos de la Librería que van en la copia en una sola llamada (lookup_foods_v1, sin caché, con su código:
      src 'off' y c, de catalog.snapshot): si alguno está en hold, no se copia nada y se dice cuál (para quitarlo del plato o de
      la plantilla y añadir lo demás). Si todo está bien, la acción de siempre lo copia, y lo copiado de la Librería lleva el
@@ -32,14 +32,13 @@ import { addState, mealList, S, nutriDate, saveState } from '../../core/state.js
 import { dayKey, LANG } from '../../core/util.js';
 import { say, tr } from '../../core/i18n.js';
 import { toast } from '../../core/toast.js';
-import { mealItems } from '../../core/calc.js';
 import { mealsPart } from '../../core/parts.js';
 import { R } from '../../core/render.js';
 import { isOffline } from '../../core/platform.js';
 import { html } from '../../core/html.js';
 import { dialog } from '../../core/ui.js';
 import { account } from '../../cloud/session.js';
-import { dayType } from '../templates.js';
+import '../templates.js';
 import '../add.js';
 import { foodLabel, listCode, offCode, screenText, usableName } from './catalog.js';
 import { lookupFood, lookupFoods, sessionOk } from './api.js';
@@ -342,19 +341,8 @@ wrap('copyYesterday', orig => () => {
       noteAdd(m);
   }, true);
 });
-/* «Aplicar plantilla» (la pestaña Nutrición): lo de la plantilla que iría a las comidas vacías del día */
-wrap('templateApply', orig => () => {
-  const k = dayKey(nutriDate());
-  const tp = (S.mealTemplates || {})[dayType(k)];
-  const m = S.meals[k] || {};
-  /** @type {any[]} */
-  const items = [];
-  if (tp)
-    for (let i = 0; i < (+(S.nutritionGoals && S.nutritionGoals.n) || 0); i++)
-      if (!mealItems(m, i).length && Array.isArray(tp[i]))
-        items.push(...tp[i]);
-  return guardCopy(items, orig);
-});
+/* «Aplicar plantilla» (la pestaña Nutrición) pasa también por guardCopy, pero desde template.js: desde el 11-12-2026 la plantilla
+   es una sola y la acción es suya */
 /** Lo que se dice cuando no se puede comprobar un producto con código porque la sesión ha caducado. */
 const SESSION_ADD = 'Para añadir un producto con código de barras hay que comprobarlo antes en la Librería. Vuelve a entrar y añádelo después; lo demás sigue funcionando.';
 /* añadir lo buscado en internet en Open Food Facts (el buscador de antes) o un alimento de «Mis alimentos» con su código de barras: si su código

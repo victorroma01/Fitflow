@@ -144,13 +144,16 @@ con estilos de la versión de pruebas (`src/css/pruebas/retirado.css`), sin toca
   queda seguida de los atajos, con la separación de siempre. «+ Añadir ejercicio», al editar un día de entreno o desde su
   overview, sigue. Ese botón era la única forma de añadir ejercicios a un día vacío desde la pestaña: sin él, un día al que se
   le quitan todos sus ejercicios se queda en descanso (hasta cambiar de rutina o montar una personalizada).
-- **Nutrición, la cabecera del día:** sin «Día de entreno» / «Día de descanso». «Mi nutrición» se queda a la derecha. El
-  tipo de día sigue existiendo por dentro: las plantillas de comidas son una por tipo (`nutrition/templates`), y su tarjeta
-  («Plantillas · día de…») lo sigue diciendo, porque sin eso no se sabría cuál se aplica.
+- **Nutrición, la cabecera del día:** sin «Día de entreno» / «Día de descanso». «Mi nutrición» se queda a la derecha.
+- **Nutrición, las plantillas** (desde el 11-12-2026): una sola, en vez de una por tipo de día, con su tarjeta «Plantilla»; la
+  de siempre («Plantillas · día de…») no se enseña. Esto no va solo con estilos: es de Nutrición V5 (`nutrition/v5/template`,
+  [su README](../src/js/nutrition/v5/README.md#la-plantilla-única)). Con ello, Nutrición ya no dice el tipo de día por ningún
+  lado, aunque por dentro sigue existiendo (`nutrition/templates`, y la app publicada lo usa).
 
 Para llevarlo a la app publicada (con autorización): quitar el botón de `restDayCard` (`workout/day`) y el `.day-type` de
 `nutritionDayHead` (`nutrition/home`, con su CSS de `98-nutrition.css` y la prueba de `tests/features.py` que lo mira), y
 borrar `src/css/pruebas/retirado.css`. Lo prueba `tests/v5_fluidez.py`, que comprueba también que la app publicada sigue igual.
+La plantilla única tiene sus pasos en el README de V5, y la prueba `tests/v5_plantilla.py`.
 
 ## La versión del panel
 

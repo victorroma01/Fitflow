@@ -43,6 +43,12 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   escribiéndolos, y la cuenta atrás se elige con un toque.
 
 ### Interno
+- Versión de pruebas (11-12-2026), sin cambios en la app publicada: en Nutrición V5, una sola plantilla de comidas, en vez de
+  una para los días de entreno y otra para los de descanso. Su tarjeta, «Plantilla», va bajo el resumen del día (encima de
+  «Agua»), con los botones de siempre; la de siempre no se enseña, y Nutrición ya no dice el tipo de día por ningún lado. Se
+  guarda aparte (`dayTemplate`), y las dos plantillas de antes no se tocan: la app publicada las sigue usando. Quien tenía
+  una sola (o dos iguales) la sigue teniendo como plantilla; con dos distintas, la tarjeta pregunta una vez cuál se queda.
+  El detalle, en [src/js/nutrition/v5/README.md](src/js/nutrition/v5/README.md#la-plantilla-única).
 - Versión de pruebas (09-12-2026), sin cambios en la app publicada: la hoja de Nutrición V5, más fluida, y dos cosas retiradas
   solo en ella. La lista de Alimentos se enseña por tramos (60 filas y, al bajar, 60 más): abrir la hoja pasa de unos 240 a
   unos 70 ms (Chromium con la CPU frenada ×4) y cambiar la comida de destino, de unos 150 a 3 ms (solo se pintan los
