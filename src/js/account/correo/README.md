@@ -4,10 +4,10 @@ Solo en la versión de pruebas (<https://victorroma01.github.io/Fitflow/pruebas/
 que las cuentas se registren con su correo personal, que las de antes vean un aviso para añadirlo (sin obligar) y que el
 apartado «Cuenta» mejore. La app publicada no cambia hasta que lo autorice.
 
-**Necesita las reglas de Firestore de esta misma rama** ([abajo](#las-reglas-de-firestore)): con las de ahora, una cuenta de
-correo personal no entra en nada (ni su perfil ni sus datos), y una de antes que se pasa a su correo deja de ver lo suyo. Las
-reglas se despliegan solas al fusionar en `main`, para la app publicada y la de pruebas a la vez (el mismo proyecto de
-Firebase): por eso esto no se fusiona sin la autorización expresa del propietario.
+**Necesita las reglas de Firestore que lo admiten** ([abajo](#las-reglas-de-firestore)): con las de antes, una cuenta de
+correo personal no entraba en nada (ni su perfil ni sus datos), y una de antes que se pasara a su correo dejaba de ver lo suyo.
+Las reglas se despliegan solas al fusionar en `main`, para la app publicada y la de pruebas a la vez (el mismo proyecto de
+Firebase). El propietario autorizó el cambio el 14-12-2026, con los textos legales actualizados en la versión de pruebas.
 
 ## Qué hace
 
@@ -41,6 +41,18 @@ Firebase): por eso esto no se fusiona sin la autorización expresa del propietar
 - Los correos los manda Firebase (plan Spark: 1.000 al día para confirmar, 1.000 para cambiar el correo, 150 para recuperar
   la contraseña). La app pide uno por minuto como mucho.
 - El usuario de una cuenta de correo es su nombre: no se usa para entrar, así que otra cuenta de correo podría llevar el mismo.
+
+## Los textos legales de la versión de pruebas
+
+El 14-12-2026 el propietario pidió que la versión de pruebas lleve los textos actualizados. Son los publicados (1.0) con los
+cambios del correo, en `pruebas/parches.json` (veinte parches): en `data/legal.js` y en `i18n/en-legal.js`, los datos de la
+cuenta (el correo, para qué sirve, dónde se guarda y cómo se recupera la contraseña), que el correo es un dato personal, los
+mensajes de la cuenta entre las finalidades, su base (6.1.b), que el panel no muestra el correo, que Firebase manda los correos,
+que «Borrar todos los datos» no lo borra, la tarjeta del registro y, en el Aviso legal, que el correo sea propio y esté al día;
+y en `cloud/consent.js`, la versión 1.0.1 de las condiciones y de la política, del 14-12-2026. La 1.0 sigue valiendo (el correo
+no obliga a las cuentas de antes): nadie tiene que volver a aceptar, y quien crea la cuenta en la versión de pruebas acepta la
+1.0.1, que la app publicada da por buena (es posterior a la suya). La app publicada sigue con la 1.0. Los mismos cambios van
+al borrador 1.1 (PR #104), que sigue en borrador.
 
 ## Las reglas de Firestore
 
@@ -85,10 +97,11 @@ versión de pruebas:
 `tests/cuenta_correo.py`, con el Firebase de prueba (`tests/fakefb.py`: sus correos se «abren» con `open_link`, y no deja
 entrar en Firestore a una cuenta que las reglas no admiten): la app publicada, igual; crear una cuenta con correo; Cuenta y
 confirmar el correo; entrar con el correo y con el usuario; una cuenta de antes que añade su correo, también desde otro móvil;
-recuperar la contraseña; y el inglés. Las reglas, en `tests/rules.test.mjs`.
+recuperar la contraseña; los textos legales (la app publicada, la 1.0; aquí, la 1.0.1, también en inglés, y la app publicada
+no los vuelve a pedir); y el inglés. Las reglas, en `tests/rules.test.mjs`.
 
 ## Para llevarlo a la app publicada
 
-Con autorización: hacer en sus módulos lo que hacen los parches, con import en vez de `globalThis.ffPruebas`; pasar los textos
-legales (que hoy dicen que no se pide el correo); borrar esta carpeta, `pruebas/cuenta.js`, su parte de `pruebas/parches.json`
+Con autorización: hacer en sus módulos lo que hacen los parches, con import en vez de `globalThis.ffPruebas`; publicar los
+textos legales con el correo (los de la 1.1, o los de la 1.0.1 de aquí); borrar esta carpeta, `pruebas/cuenta.js`, su parte de `pruebas/parches.json`
 y `src/js/i18n/en-cuenta-correo.js`; y pasar la prueba a la batería de la app. Las reglas ya irían desplegadas.

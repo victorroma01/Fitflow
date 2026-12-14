@@ -18,6 +18,8 @@ tests/fakefb.py (sus enlaces, en `mails`, se «abren» con open_link).
   sesión caduca y «Vuelve a entrar» pide el correo; con él, entra en la misma cuenta. Cambiar la contraseña sigue funcionando.
 - «¿Has olvidado la contraseña?»: el enlace al correo, la misma respuesta haya o no una cuenta con él, uno por minuto; con él,
   otra contraseña, y se entra con ella.
+- Los textos legales: la app publicada, los de siempre (1.0); la versión de pruebas, los de la 1.0.1, con el correo (también en
+  inglés), que acepta quien crea la cuenta en ella; y la app publicada no los pide otra vez a quien los aceptó allí.
 - En inglés, todo traducido; y sin errores de página.
 
   python3 build.py && python3 build.py --pruebas && python3 tests/cuenta_correo.py [dist/pruebas/index.html] [dist/stratafit.html]
@@ -107,6 +109,11 @@ def main(path, prod):
             pg.evaluate("A.closeSheet();A.openSettings();A.openSettingsPage(0,{dataset:{v:'cuenta'}})")
             pg.wait_for_timeout(500)
 
+        def legal(pg, kind):
+            pg.evaluate("A.openLegal(0,{dataset:{v:'%s'}})" % kind)
+            pg.wait_for_timeout(500)
+            return pg.evaluate("document.getElementById('sh').innerText.replace(/\\s+/g,' ')")
+
         def mails(kind=None, to=None):
             return [m for m in fb.mails if (not kind or m['type'] == kind) and (not to or m['to'] == to)]
 
@@ -130,6 +137,26 @@ def main(path, prod):
         s = ev(SHEET)
         check('Cuenta es la de siempre', not ev("!!document.querySelector('#sh [data-a=ffMailForm]')") and 'Usuario leo Tipo de cuenta Usuario Sincronización' in s
               and 'seguridad' not in s.lower() and 'correo' not in s.lower(), s[:300])
+        c.close()
+
+        c, pg = device(prod)
+        t, t2 = legal(pg, 'privacy'), legal(pg, 'terms')
+        check('sus textos legales, los de siempre (1.0: el registro, con usuario y contraseña)', 'Para registrarte necesitas un nombre de usuario y una contraseña.' in t
+              and '· Versión 1.0 ' in t + ' ' and 'Versión 1.0.1' not in t and 'Sin necesidad de facilitar tu nombre real, correo electrónico o teléfono.' in t
+              and 'Si la cuenta tiene correo electrónico' not in t2, t[:300])
+        c.close()
+
+        print('Los textos legales de la versión de pruebas (1.0.1)')
+        c, pg = device(path)
+        t, t2 = legal(pg, 'privacy'), legal(pg, 'terms')
+        check('la Política de privacidad dice que se pide el correo, para qué y dónde se guarda, con la versión 1.0.1 de hoy',
+              'Para registrarte necesitas un correo electrónico, un nombre de usuario y una contraseña.' in t and 'Las cuentas creadas antes de que se pidiera el correo pueden añadirlo' in t
+              and 'no se usa para enviarte comunicaciones comerciales' in t and 'no se guardan en la base de datos de tus registros' in t
+              and 'enviarte los mensajes necesarios de tu cuenta' in t and 'gestión de la cuenta (también su correo electrónico)' in t
+              and 'la contraseña que tú eliges, tu correo electrónico' in t and 'autenticación (también el envío de los correos de la cuenta)' in t
+              and 'se conservan tu usuario, tu correo y tu contraseña' in t and 'El correo electrónico es un dato personal' in t
+              and 'Correo, usuario y contraseña, sin tu nombre real ni teléfono.' in t and 'Versión 1.0.1' in t and '14 de diciembre de 2026' in t, t[:400])
+        check('y el Aviso legal, que el correo sea propio y esté al día', 'Si la cuenta tiene correo electrónico, debe ser uno propio y al que el usuario tenga acceso' in t2 and 'Versión 1.0.1' in t2, t2[:300])
         c.close()
 
         print('Crear una cuenta con correo')
@@ -169,6 +196,7 @@ def main(path, prod):
         check('con correo, usuario y contraseña se crea: el correo en minúsculas, el usuario como su nombre y el enlace para confirmarlo, en español',
               ok and u.get('name') == 'Ana_1' and u.get('pw') == 'contraseña-1' and not u.get('verified') and len(m) == 1 and m[0]['locale'] == 'es', str([ok, u, m]))
         check('la sesión: el usuario y el correo, sin confirmar', ev(ACCT) == json.dumps({'u': 'Ana_1', 'em': 'ana@example.com', 'ev': 0, 'pe': '', 'x': 0}, separators=(',', ':')), ev(ACCT))
+        check('acepta las condiciones de la versión de pruebas (1.0.1) y el consentimiento de siempre (1.0)', ev("account.cs.t.v+'|'+account.cs.h.v") == '1.0.1|1.0', ev("JSON.stringify(account.cs)"))
         tok = claims(ev('account.it'))
         check('y su token ya lleva el usuario como nombre de la cuenta (las reglas de Firestore lo piden)', tok.get('name') == 'Ana_1' and tok.get('email') == 'ana@example.com', str(tok))
         pg.wait_for_timeout(500)
@@ -349,7 +377,17 @@ def main(path, prod):
         miss = ev("[...(window.__i18nMiss||[])].filter(x=>!/[=#]/.test(x)&&/correo|Correo|contraseña|enlace|Cuenta|cuenta|Seguridad|Reenviar|abierto/.test(x))")
         check('el inicio de sesión, el aviso y Cuenta, traducidos', login_en == 'Email or username,Password|Forgot your password?' and notice.startswith('Add your email With your email')
               and 'your account' in page.lower() and 'Add your email' in page and 'security' in page.lower() and 'Your password' in page and not miss, str([login_en, notice, page[:300], miss]))
+        t = legal(pg, 'privacy')
+        check('y los textos legales en inglés, con el correo', 'To sign up, you need an email address, a username, and a password.' in t
+              and 'Email, username, and password, without your real name or phone number.' in t and 'Version 1.0.1' in t, t[:400])
         check('sin errores de página en inglés', not errs and not errs2, str(errs[:5]))
+        c.close()
+        c, pg = device(prod)
+        login(pg, 'eva', 'clave-eva-1')
+        wait(pg, "!!document.querySelector('[data-a=consentAccept]') || (window.__ffok && !document.getElementById('lgw'))", 15000)
+        pg.wait_for_timeout(800)
+        check('la app publicada da por buenas las condiciones 1.0.1 aceptadas en la versión de pruebas: no las pide otra vez',
+              not pg.evaluate("!!document.querySelector('[data-a=consentAccept]')") and not pg.evaluate("!!document.getElementById('lgw')"))
         c.close()
         b.close()
     print(f'\n{len(passes)} correctas, {len(fails)} fallan')

@@ -15,8 +15,8 @@ pedidas por el propietario (las dos primeras, el 29-11-2026; la tercera, el 09-1
   `parches.json` ([más abajo](#los-parches));
 - **el correo personal en las cuentas** (`cuenta.js`): crear la cuenta con correo, usuario y contraseña; entrar con el correo;
   recuperar la contraseña con un enlace; un aviso, que no obliga, para que las cuentas de antes lo añadan; y la página «Cuenta»,
-  mejorada. Su código está en [src/js/account/correo](../src/js/account/correo/README.md). Necesita las reglas de Firestore de
-  su misma rama, que se despliegan al fusionar: no se fusiona sin la autorización del propietario.
+  mejorada, con los textos legales de la versión 1.0.1. Su código está en [src/js/account/correo](../src/js/account/correo/README.md).
+  Necesita las reglas de Firestore de su misma rama, que se despliegan al fusionar (autorizado por el propietario el 14-12-2026).
 
 Lo que se anota en Nutrición con la versión de pruebas va a la misma cuenta que la app: se ve también en la app publicada (lo
 de la Librería, con sus valores; lo que no tiene dato, como 0, que es como la app cuenta siempre lo que falta).
@@ -173,9 +173,10 @@ a la copia que compila (`pruebas_parches`), así que `src/js` no cambia y la app
 un parche no está en su módulo una sola vez, la compilación para y dice cuál: el módulo ha cambiado y hay que revisarlo.
 
 El código que ponen no importa nada: llama a lo que los módulos de aquí dejan en `globalThis.ffPruebas` (con esto,
-`tools/check.js` y `tools/types.js`, que no ven los parches, siguen comprobando todo lo demás). Hoy son veintiséis: doce de
-los programas fijos, en `workout/week`, `workout/overview`, `library/browse` y `core/ui` ([su README](../src/js/programs/fijos/README.md)),
-y catorce del correo personal, en `account/login`, `account/account` y `cloud/auth` ([su README](../src/js/account/correo/README.md)).
+`tools/check.js` y `tools/types.js`, que no ven los parches, siguen comprobando todo lo demás). Hoy son cuarenta y seis: doce
+de los programas fijos, en `workout/week`, `workout/overview`, `library/browse` y `core/ui` ([su README](../src/js/programs/fijos/README.md)),
+y treinta y cuatro del correo personal: catorce en `account/login`, `account/account` y `cloud/auth`, y veinte en los textos
+legales (`data/legal`, `i18n/en-legal` y su versión en `cloud/consent`: [su README](../src/js/account/correo/README.md#los-textos-legales-de-la-versión-de-pruebas)).
 Al llevar algo a la app publicada, se hace en su módulo, con import, y se quita su parche.
 
 ## La versión del panel

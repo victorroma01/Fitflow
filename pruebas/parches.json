@@ -184,6 +184,126 @@
       "para": "correo personal: los mensajes de sus errores (account/correo/acceso, authHint)",
       "busca": "export const authMessage = e => AUTH_MESSAGES[e && e.code] ||",
       "pon": "export const authMessage = e => (ffP.authMessage && ffP.authMessage(e)) || AUTH_MESSAGES[e && e.code] ||"
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "correo personal, textos legales de la versión de pruebas (1.0.1): Aviso legal, 5: el correo, propio y al día",
+      "busca": "Se recomienda utilizar una contraseña segura y diferente de las utilizadas en otros servicios.",
+      "pon": "Se recomienda utilizar una contraseña segura y diferente de las utilizadas en otros servicios. Si la cuenta tiene correo electrónico, debe ser uno propio y al que el usuario tenga acceso, y conviene mantenerlo actualizado en Ajustes → Cuenta: con él se entra en la aplicación y se recupera la contraseña."
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "correo personal, textos legales de la versión de pruebas (1.0.1): Privacidad, 2: los datos de la cuenta, con el correo",
+      "busca": "**Datos de la cuenta.** Para registrarte necesitas un nombre de usuario y una contraseña. No es necesario proporcionar tu nombre y apellidos reales, correo electrónico personal, teléfono, documento de identidad, dirección postal, ubicación precisa ni datos bancarios para utilizar las funcionalidades descritas en esta política. Te recomendamos elegir un nombre de usuario que no te identifique directamente. Las credenciales se gestionan mediante Firebase Authentication, que para ello asocia a tu nombre de usuario un identificador técnico que no es un buzón de correo real; las contraseñas se protegen mediante mecanismos criptográficos y no se muestran al administrador de StrataFit. La única excepción es la contraseña temporal que el administrador genera si le pides restablecer la tuya: puede verla durante 24 horas para entregártela y la aplicación te obliga a sustituirla por una nueva al entrar.",
+      "pon": "**Datos de la cuenta.** Para registrarte necesitas un correo electrónico, un nombre de usuario y una contraseña. Las cuentas creadas antes de que se pidiera el correo pueden añadirlo cuando quieran, sin obligación; mientras no lo hagan, siguen entrando con su nombre de usuario. El correo sirve para entrar, confirmar los cambios de la cuenta y recuperar la contraseña, y no se usa para enviarte comunicaciones comerciales. No es necesario proporcionar tu nombre y apellidos reales, teléfono, documento de identidad, dirección postal, ubicación precisa ni datos bancarios para utilizar las funcionalidades descritas en esta política. Te recomendamos elegir un nombre de usuario que no te identifique directamente. Las credenciales, también el correo, se gestionan mediante Firebase Authentication y no se guardan en la base de datos de tus registros; en una cuenta sin correo, Firebase asocia a tu nombre de usuario un identificador técnico que no es un buzón de correo real. Las contraseñas se protegen mediante mecanismos criptográficos y no se muestran al administrador de StrataFit. Si olvidas la tuya, puedes elegir otra con un enlace que te enviamos al correo. En una cuenta sin correo, la única excepción es la contraseña temporal que el administrador genera si le pides restablecer la tuya: puede verla durante 24 horas para entregártela y la aplicación te obliga a sustituirla por una nueva al entrar."
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "correo personal, textos legales de la versión de pruebas (1.0.1): Privacidad, 2: el correo es un dato personal",
+      "busca": "Aunque no se soliciten datos identificativos directos, el nombre de usuario y otra información asociada a una cuenta pueden constituir datos personales.",
+      "pon": "El correo electrónico es un dato personal, y el nombre de usuario y otra información asociada a una cuenta también pueden serlo."
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "correo personal, textos legales de la versión de pruebas (1.0.1): Privacidad, 3: los mensajes de la cuenta",
+      "busca": "atender tus avisos y solicitudes;",
+      "pon": "atender tus avisos y solicitudes; enviarte los mensajes necesarios de tu cuenta (confirmar el correo, cambiarlo y restablecer la contraseña), sin comunicaciones comerciales;"
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "correo personal, textos legales de la versión de pruebas (1.0.1): Privacidad, 4: la base del correo",
+      "busca": "- **Prestación del servicio (art. 6.1.b RGPD):** gestión de la cuenta, autenticación,",
+      "pon": "- **Prestación del servicio (art. 6.1.b RGPD):** gestión de la cuenta (también su correo electrónico), autenticación,"
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "correo personal, textos legales de la versión de pruebas (1.0.1): Privacidad, 6: el panel no muestra el correo",
+      "busca": "El panel ordinario de administración no permite consultar la contraseña que tú eliges, tus entrenamientos,",
+      "pon": "El panel ordinario de administración no permite consultar la contraseña que tú eliges, tu correo electrónico, tus entrenamientos,"
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "correo personal, textos legales de la versión de pruebas (1.0.1): Privacidad, 12: Firebase manda los correos de la cuenta",
+      "busca": "- **Firebase (Google):** autenticación, almacenamiento,",
+      "pon": "- **Firebase (Google):** autenticación (también el envío de los correos de la cuenta), almacenamiento,"
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "correo personal, textos legales de la versión de pruebas (1.0.1): Privacidad, 16: borrar los datos no borra el correo",
+      "busca": "No elimina la cuenta de acceso: se conservan tu usuario y contraseña,",
+      "pon": "No elimina la cuenta de acceso: se conservan tu usuario, tu correo y tu contraseña,"
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "correo personal, textos legales de la versión de pruebas (1.0.1): la tarjeta del registro",
+      "busca": "Registro con los datos imprescindibles|Sin necesidad de facilitar tu nombre real, correo electrónico o teléfono.",
+      "pon": "Registro con los datos imprescindibles|Correo, usuario y contraseña, sin tu nombre real ni teléfono."
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "correo personal, textos legales de la versión de pruebas (1.0.1): en inglés, Aviso legal, 5",
+      "busca": "We recommend using a strong password that is different from those used for other services.",
+      "pon": "We recommend using a strong password that is different from those used for other services. If the account has an email address, it must be the user’s own and one they can access, and it should be kept up to date in Settings → Account: it is used to sign in to the application and to recover the password."
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "correo personal, textos legales de la versión de pruebas (1.0.1): en inglés, Privacidad, 2: los datos de la cuenta",
+      "busca": "**Account data.** To sign up, you need a username and a password. You do not need to provide your real first and last name, personal email address, phone number, identity document, postal address, precise location, or bank details to use the features described in this policy. We recommend choosing a username that does not identify you directly. Credentials are managed through Firebase Authentication, which links your username to a technical identifier that is not a real mailbox; passwords are protected by cryptographic mechanisms and are not shown to the StrataFit administrator. The only exception is the temporary password that the administrator generates if you ask to reset yours: the administrator can see it for 24 hours in order to give it to you, and the application requires you to replace it with a new one when you sign in.",
+      "pon": "**Account data.** To sign up, you need an email address, a username, and a password. Accounts created before the email address was requested can add one whenever they wish, with no obligation; until they do, they keep signing in with their username. The email address is used to sign in, confirm account changes, and recover the password, and it is not used to send you commercial communications. You do not need to provide your real first and last name, phone number, identity document, postal address, precise location, or bank details to use the features described in this policy. We recommend choosing a username that does not identify you directly. Credentials, including the email address, are managed through Firebase Authentication and are not stored in the database of your records; for an account without an email address, Firebase links your username to a technical identifier that is not a real mailbox. Passwords are protected by cryptographic mechanisms and are not shown to the StrataFit administrator. If you forget yours, you can choose a new one with a link we send to your email address. For an account without an email address, the only exception is the temporary password that the administrator generates if you ask to reset yours: the administrator can see it for 24 hours in order to give it to you, and the application requires you to replace it with a new one when you sign in."
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "correo personal, textos legales de la versión de pruebas (1.0.1): en inglés, Privacidad, 2: el correo es un dato personal",
+      "busca": "Even though no directly identifying data is requested, the username and other information associated with an account may constitute personal data.",
+      "pon": "Your email address is personal data, and the username and other information associated with an account may also be."
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "correo personal, textos legales de la versión de pruebas (1.0.1): en inglés, Privacidad, 3",
+      "busca": "handle your reports and requests;",
+      "pon": "handle your reports and requests; send you the messages your account needs (confirming your email address, changing it, and resetting your password), with no commercial communications;"
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "correo personal, textos legales de la versión de pruebas (1.0.1): en inglés, Privacidad, 4",
+      "busca": "- **Performance of the service (Art. 6.1.b GDPR):** account management, authentication,",
+      "pon": "- **Performance of the service (Art. 6.1.b GDPR):** account management (including its email address), authentication,"
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "correo personal, textos legales de la versión de pruebas (1.0.1): en inglés, Privacidad, 6",
+      "busca": "The ordinary administration panel does not allow anyone to see the password you choose, your workouts,",
+      "pon": "The ordinary administration panel does not allow anyone to see the password you choose, your email address, your workouts,"
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "correo personal, textos legales de la versión de pruebas (1.0.1): en inglés, Privacidad, 12",
+      "busca": "- **Firebase (Google):** authentication, storage,",
+      "pon": "- **Firebase (Google):** authentication (including sending account emails), storage,"
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "correo personal, textos legales de la versión de pruebas (1.0.1): en inglés, Privacidad, 16",
+      "busca": "It does not delete the sign-in account: your username and password,",
+      "pon": "It does not delete the sign-in account: your username, email address, and password,"
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "correo personal, textos legales de la versión de pruebas (1.0.1): en inglés, la tarjeta del registro",
+      "busca": "Sign-up with only the essentials|No need to provide your real name, email address, or phone number.",
+      "pon": "Sign-up with only the essentials|Email, username, and password, without your real name or phone number."
+    },
+    {
+      "archivo": "cloud/consent.js",
+      "para": "correo personal, textos legales de la versión de pruebas (1.0.1): la versión de las condiciones: la 1.0 sigue valiendo (el correo no obliga a las cuentas de antes) y quien las acepta aquí acepta la 1.0.1",
+      "busca": "  terms: { v: '1.0', date: '2026-11-27', valid: ['1.0'] },",
+      "pon": "  terms: { v: '1.0.1', date: '2026-12-14', valid: ['1.0', '1.0.1'] },"
+    },
+    {
+      "archivo": "cloud/consent.js",
+      "para": "correo personal, textos legales de la versión de pruebas (1.0.1): la versión de la Política de privacidad",
+      "busca": "  privacy: { v: '1.0', date: '2026-11-27' },",
+      "pon": "  privacy: { v: '1.0.1', date: '2026-12-14' },"
     }
   ]
 }
