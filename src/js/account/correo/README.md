@@ -25,6 +25,8 @@ Firebase): por eso esto no se fusiona sin la autorización expresa del propietar
   en otro que entraba con el usuario, «Vuelve a entrar» pide también el correo. Lo que hay en cada móvil no se pierde.
 - **Cuenta** (Ajustes): «Tu cuenta» (usuario, correo y tipo), el correo (añadirlo, confirmarlo con «Reenviar» y «Ya lo he
   abierto», o cambiarlo), «Sincronización», «Seguridad» (contraseña y correo), «Cerrar sesión» y «Eliminar cuenta».
+- **La app publicada entra solo con usuario** (con el correo técnico). Una cuenta con correo personal, nueva o de antes, no
+  entra en ella hasta que la app publicada lo admita: lo dicen el registro y el formulario de añadir el correo.
 
 ## Cómo se guarda
 

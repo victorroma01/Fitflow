@@ -140,8 +140,10 @@ def main(path, prod):
               and 'Pídele al administrador' not in ev("document.getElementById('lgw').innerText"), str(labels))
         pg.click('[data-a=loginMode][data-v=up]')
         pg.wait_for_timeout(200)
-        check('crear la cuenta pide correo, usuario y contraseña', ev("[...document.querySelectorAll('#lgw input')].map(i=>i.id).join()") == 'lgm,lgu,lgp,lgp2,lgc1,lgc2'
-              and ev("[...document.querySelectorAll('#lgw label')].map(l=>l.textContent.trim()).slice(0,2)") == ['Correo', 'Usuario'])
+        check('crear la cuenta pide correo, usuario y contraseña, y avisa de que esa cuenta solo entra en la versión de pruebas',
+              ev("[...document.querySelectorAll('#lgw input')].map(i=>i.id).join()") == 'lgm,lgu,lgp,lgp2,lgc1,lgc2'
+              and ev("[...document.querySelectorAll('#lgw label')].map(l=>l.textContent.trim()).slice(0,2)") == ['Correo', 'Usuario']
+              and 'Por ahora, una cuenta con correo solo entra en la versión de pruebas' in ev("document.getElementById('lgw').innerText"))
         pg.fill('#lgu', 'Ana_1')
         pg.fill('#lgp', 'contraseña-1')
         pg.fill('#lgp2', 'contraseña-1')
@@ -228,8 +230,9 @@ def main(path, prod):
         check('pasadas, vuelve', wait(pg, "!!document.querySelector('#dg [data-v=ffMailNow]')", 15000))
         ev("document.querySelector('#dg [data-v=ffMailNow]').click()")
         pg.wait_for_timeout(600)
-        check('«Añadir correo» abre Cuenta con el formulario: correo y contraseña', ev("!!document.querySelector('#sh #ffam') && !!document.querySelector('#sh #ffap')")
-              and 'Añadir tu correo' in ev(SHEET) and 'Correo Sin añadir' in ev(SHEET), ev(SHEET)[:300])
+        check('«Añadir correo» abre Cuenta con el formulario: correo y contraseña, y el aviso de que la app publicada entra solo con usuario',
+              ev("!!document.querySelector('#sh #ffam') && !!document.querySelector('#sh #ffap')") and 'Añadir tu correo' in ev(SHEET) and 'Correo Sin añadir' in ev(SHEET)
+              and 'La app publicada todavía entra solo con el usuario' in ev(SHEET), ev(SHEET)[:400])
         pg.fill('#ffam', 'Pepe@Example.com')
         pg.fill('#ffap', 'no-es-la-clave')
         ev("document.querySelector('#sh [data-a=ffMailSend]').click()")

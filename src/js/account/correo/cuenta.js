@@ -51,6 +51,9 @@ const mailForm = (/** @type {string} */ m) => html`
   <div class="card">
     <b>${m ? 'Cambiar el correo' : 'Añadir tu correo'}</b>
     <p class="muted fs-13 mt-4">Te mandaremos un enlace a ese correo. Cuando lo abras, será el de tu cuenta y entrarás con él.</p>
+    <p class="muted fs-13 mt-4">
+      La app publicada todavía entra solo con el usuario: desde entonces, con esta cuenta solo podrás entrar en la versión de pruebas.
+    </p>
     <label for="ffam">Correo</label>
     <input id="ffam" type="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254"
         data-enter="ffMailSend">

@@ -32,6 +32,9 @@ export const signUpMore = eye => html`
   <input id="lgp2" type="${eye ? 'text' : 'password'}" autocomplete="new-password" maxlength="100" data-enter="loginSubmit">
   <p class="muted login-hint">
     Te mandaremos un enlace para confirmar el correo: con él entrarás y podrás recuperar la contraseña. El usuario es tu nombre en la app: de 3 a 20 caracteres, letras sin tilde, números, punto, guion y guion bajo. Contraseña de 8 caracteres o más.
+  </p>
+  <p class="muted login-hint">
+    Por ahora, una cuenta con correo solo entra en la versión de pruebas: la app publicada entra solo con usuario.
   </p>`;
 /** Bajo el formulario de entrar: recuperar la contraseña. */
 export const forgotNote = () => html`
