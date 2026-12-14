@@ -43,6 +43,13 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   escribiéndolos, y la cuenta atrás se elige con un toque.
 
 ### Interno
+- Versión de pruebas (14-12-2026), sin cambios en la app publicada: los programas predefinidos, fijos. En ellos solo se
+  cambia un ejercicio por otro («Cambiar» en Overview, el Swap del entreno y «Rotar ejercicios») y el orden de los días de la
+  semana en curso, con «Ordenar esta semana» en el menú: la semana siguiente vuelve al orden del programa. Lo demás que
+  cambiaría el programa no se hace y lo dice. En un programa propio se edita todo, y quitar el último ejercicio de un día
+  pregunta antes, porque el día pasa a ser de descanso. Lo que cambia en módulos de la app publicada va en
+  `pruebas/parches.json`, que `build.py --pruebas` aplica a la copia que compila. El detalle, en
+  [src/js/programs/fijos/README.md](src/js/programs/fijos/README.md).
 - Versión de pruebas (11-12-2026), sin cambios en la app publicada: en Nutrición V5, una sola plantilla de comidas, en vez de
   una para los días de entreno y otra para los de descanso. Su tarjeta, «Plantilla», va bajo el resumen del día (encima de
   «Agua»), con los botones de siempre; la de siempre no se enseña, y Nutrición ya no dice el tipo de día por ningún lado. Se

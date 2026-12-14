@@ -205,6 +205,10 @@ interface State {
   /** Nutrición V5 (solo la versión de pruebas, desde el 11-12-2026): la plantilla de comidas única (nutrition/v5/template). Las de
       mealTemplates no se tocan */
   dayTemplate?: DayMeals;
+  /** Versión de pruebas, desde el 14-12-2026 (programs/fijos/orden): en un programa predefinido, el orden de los días de una
+      semana cambiado solo para ella. k: el programa y su nivel («0:int»); w: la semana; o: los siete días, o[j] el día del
+      programa (0-6, en su orden de siempre) que se hace el día j */
+  weekOrder?: { k: string, w: number, o: number[] };
   /** los habituales: cuántas veces, cuándo, valores y gramos; e, el código del producto (Nutrición V5, desde el 07-12-2026: los que
       deja lo anotado con código de barras, para comprobarlo en la Librería al volver a añadirlo) */
   frequentFoods?: Record<string, { c: number, t: number, b: number[], g?: number, e?: string }>;

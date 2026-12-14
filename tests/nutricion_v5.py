@@ -40,6 +40,9 @@ CARDS = ['carne-aves', 'pescado-marisco', 'huevos-lacteos', 'frutas', 'verduras-
          'panaderia-reposteria', 'aceites-grasas', 'bebidas', 'platos-preparados', 'salsas-condimentos', 'dulces-snacks', 'nutricion-deportiva', 'otros-alimentos']
 passes, fails = [], []
 NET_NOISE = re.compile(r'Failed to load resource|Cross-Origin Request Blocked|NetworkError when attempting to fetch|CORS request did not succeed')
+# lo mismo en WebKit, que lo da como error de página: «Fetch API cannot load https://….googleapis.com/… due to access control
+# checks.» (Playwright lo parte por su primer «:»). Solo con la dirección de Google que la prueba corta: otro fallo sigue contando
+CUT_NOISE = re.compile(r'googleapis\.com/\S* due to access control checks\.?\s*$')
 
 
 def rd(n):
@@ -307,9 +310,10 @@ def page(b, path, lib, errs, width=390, lang='es', theme=''):
     c.route(re.compile(r'^https://[^/]*googleapis\.com/'), lambda r: r.abort())
     c.route(re.compile(r'^https://www\.(google|gstatic)\.com/'), lambda r: r.abort())
     pg = c.new_page()
-    pg.on('pageerror', lambda e: errs.append(str(e)[:300]))
+    pg.on('pageerror', lambda e: None if CUT_NOISE.search(str(e)) else errs.append(str(e)[:300]))
     # en la consola, los errores de la app; no los de las peticiones que la prueba corta (Firebase, App Check), que cada motor
-    # cuenta a su manera (Chromium: «Failed to load resource»; Firefox: «Cross-Origin Request Blocked»)
+    # cuenta a su manera (Chromium: «Failed to load resource»; Firefox: «Cross-Origin Request Blocked»; WebKit, como error de
+    # página: CUT_NOISE)
     pg.on('console', lambda m: errs.append('consola: ' + m.text[:300]) if m.type == 'error' and not NET_NOISE.search(m.text) else None)
     pg.goto(app_url(path))
     until(pg, 'window.__ffok')

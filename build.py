@@ -12,10 +12,12 @@ el código, y typescript, con el que tools/templates.js lee las plantillas html`
   python3 build.py --version       → escribe la versión (APPV) y termina
   python3 build.py --notes         → escribe la entrada de CHANGELOG.md de esa versión (notas de la publicación en GitHub)
   python3 build.py --pruebas       → dist/pruebas/index.html: la versión de pruebas, el archivo único con lo de pruebas/ (el
-                                     diagnóstico de Supabase y Nutrición V5, src/js/nutrition/v5, con sus estilos de
-                                     src/css/pruebas y sus iconos de src/img/nutrition); GitHub Pages la publica en /pruebas/ y la
-                                     app publicada no lleva nada de eso (pruebas/README.md). Con ella, dist/pruebas/version.json:
-                                     su huella, que también lleva la página (<meta name="ff-pruebas">), para avisar de una nueva
+                                     diagnóstico de Supabase, Nutrición V5, src/js/nutrition/v5, y los programas fijos,
+                                     src/js/programs/fijos, con sus estilos de src/css/pruebas y sus iconos de src/img/nutrition)
+                                     y los parches de pruebas/parches.json en la copia que compila (pruebas_parches); GitHub
+                                     Pages la publica en /pruebas/ y la app publicada no lleva nada de eso (pruebas/README.md).
+                                     Con ella, dist/pruebas/version.json: su huella, que también lleva la página (<meta
+                                     name="ff-pruebas">), para avisar de que hay una nueva (pruebas/supabase.js)
 
 Estructura (todo vive en src/):
   src/index.html          plantilla (@@CSS@@ y @@JS@@ se sustituyen al compilar)
@@ -620,7 +622,37 @@ def stage(generated, deploy, emu=False, appcheck=False, pruebas=False):
         if t.count(boot) != 1:
             die('main.js debe importar una vez ./core/boot.js')
         write(p, t.replace(boot, ''.join("import './pruebas/%s';\n" % f for f in mods) + boot))
+        pruebas_parches(st)
     return st
+
+
+def pruebas_parches(st):
+    """Los parches de la versión de pruebas (pruebas/parches.json): lo que cambia en módulos de la app publicada, que solo lleva
+    la versión de pruebas. Se aplican a la copia que compila (dist/.stage, con las plantillas ya en una línea: flat_js), nunca a
+    src/js, así que la app publicada sale igual. Cada parche busca en su módulo un texto que tiene que estar una sola vez y lo
+    cambia por otro («busca» y «pon»: un texto o una lista de líneas). Si no está, o está más de una vez, la compilación para:
+    el módulo ha cambiado y hay que revisar el parche. El código que ponen llama a lo que dejan los módulos de pruebas/ en
+    globalThis.ffPruebas, sin importarlos."""
+    if not os.path.isfile(PRUEBAS_PARCHES):
+        return
+    try:
+        data = json.loads(read(PRUEBAS_PARCHES))
+    except ValueError as e:
+        die('pruebas/parches.json no es un JSON válido: %s' % e)
+    text = lambda v: '\n'.join(v) if isinstance(v, list) else v
+    for n, x in enumerate(data.get('parches', []), 1):
+        f = x.get('archivo', '')
+        busca, pon = text(x.get('busca', '')), text(x.get('pon', ''))
+        p = os.path.normpath(os.path.join(st, f))
+        if not f.endswith('.js') or not p.startswith(os.path.join(st, '')) or f.startswith('pruebas/') or not os.path.isfile(p):
+            die('pruebas/parches.json, parche %d: «%s» no es un módulo de src/js' % (n, f))
+        if not busca or not pon or busca == pon:
+            die('pruebas/parches.json, parche %d (%s): le falta «busca» o «pon»' % (n, f))
+        t = read(p)
+        if t.count(busca) != 1:
+            die('pruebas/parches.json, parche %d (%s): lo que busca está %d veces y tiene que estar una (¿ha cambiado el módulo?):\n%s'
+                % (n, f, t.count(busca), busca))
+        write(p, t.replace(busca, pon))
 
 
 def bundle_single(st):
@@ -730,6 +762,8 @@ PRUEBAS_ID = 'ff-pruebas'
 # subcarpetas) y los iconos de las categorías de la Librería de Nutrición V5 (src/img/nutrition, en MEDIA.nutri)
 PRUEBAS_CSS = os.path.join(SRC, 'css', 'pruebas')
 NUTRI_IMG = os.path.join(IMG, 'nutrition')
+# los cambios que la versión de pruebas lleva en módulos de la app publicada (pruebas_parches)
+PRUEBAS_PARCHES = os.path.join(PRUEBAS_DIR, 'parches.json')
 # la configuración de prueba de «--appcheck» (no existe en Firebase: reCAPTCHA y App Check van simulados en tests/cloud.py)
 APPCHECK_TEST = ('clave-de-prueba', '1:1234:web:abcd')
 

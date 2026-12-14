@@ -172,6 +172,7 @@ hacen las series (por rondas dentro de un bloque) lo da `workout/order`; no se g
 | `lib` (`savedDishes`) | `[{ n, it }]` | Platos guardados (librería de comidas). |
 | `tp` (`mealTemplates`) | `{ 't' \| 'r': { comida: [...] } }` | Plantillas de día de entreno / descanso. El tipo de cada día ya no se guarda: sale de la rutina (la semana de entreno va de lunes a domingo y sigue el ciclo del plan) y de los entrenos registrados (`nutrition/templates`, `dayInfo`); hasta la 1.23 se elegía a mano en `dt`, que se borra al arrancar. |
 | `dayTemplate` | `{ comida: [...] }` | Solo la versión de pruebas (Nutrición V5, desde el 11-12-2026): la plantilla de comidas única (`nutrition/v5/template`). No está en la tabla de `core/schema`: se guarda con su nombre, y la app publicada la conserva sin usarla. Las de `tp` no se tocan. |
+| `weekOrder` | `{ k, w, o }` | Solo la versión de pruebas (programas fijos, desde el 14-12-2026: `programs/fijos/orden`): en un programa predefinido, el orden de los días de una semana cambiado solo para ella. `k`, el programa y su nivel («0:int»); `w`, la semana; `o`, los siete días (`o[j]`: el día, en el orden del programa, que toca el día `j`). No está en la tabla de `core/schema`: se guarda con su nombre, y la app publicada la conserva sin usarla. |
 | `fq` (`frequentFoods`) | `{ alimento: { c, t, b } }` | Alimentos frecuentes (hábitos). |
 | `wt` (`water`) | `{ fecha: ml }` | Agua. |
 | `bc` (`barcodeCache`) | `{ código: { n, b, t, ns? } }` | Caché de códigos de barras consultados (200 como mucho), con su Nutri-Score. |
