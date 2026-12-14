@@ -3,7 +3,7 @@ de tests/nutricion_v5.py (aquí, además, puede retener las búsquedas y la pues
 cuando la prueba quiera).
 - Lo que se quita, solo en la versión de pruebas (la app publicada sigue igual, y se comprueba): en un día de descanso, «+ Convertir
   en día de entreno» (la tarjeta queda seguida de los atajos, «Completar descanso» sigue, y «+ Añadir ejercicio» al editar un día de
-  entreno también); en Nutrición, el tipo de día de la cabecera («Día de entreno» o «Día de descanso»), con «Mi nutrición» en su
+  entreno de un programa propio también: en uno predefinido, desde el 14-12, no se edita, tests/programas_fijos.py); en Nutrición, el tipo de día de la cabecera («Día de entreno» o «Día de descanso»), con «Mi nutrición» en su
   sitio y la plantilla (una sola desde el 11-12: tests/v5_plantilla.py) funcionando.
 - La lista de Alimentos, por tramos: todas las filas están en la página, pero se enseñan las primeras y, al bajar o al llegar con
   el teclado, las siguientes; al volver de un alimento, la lista queda donde estaba; buscar y elegir un grupo la dejan en su
@@ -92,6 +92,9 @@ def main(path, prod):
         lib = Lib()
         pg = nv.page(b, path, lib, errs)
         ev = pg.evaluate
+        # con un programa propio: el de la cuenta de prueba es predefinido y, desde el 14-12, en uno predefinido no se edita la
+        # semana (tests/programas_fijos.py)
+        ev("S.ownPrograms=[{n:'Mío',plan:JSON.parse(JSON.stringify(S.plan)),t:1}];S.ownProgramIndex=0;S.plan=JSON.parse(JSON.stringify(S.plan));R()")
         today = ev("(d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10))(new Date())")
         rest = ev(PICK_DAY % 'true')
         pg.wait_for_timeout(200)
@@ -113,7 +116,7 @@ def main(path, prod):
         train = ev(PICK_DAY % 'false')
         ev("A.toggleWeekView()")
         pg.wait_for_timeout(200)
-        check('al editar un día de entreno, «+ Añadir ejercicio» sigue', train >= 0 and shown(pg, '#app button[data-a=openPicker]')
+        check('al editar un día de entreno de un programa propio, «+ Añadir ejercicio» sigue', train >= 0 and shown(pg, '#app button[data-a=openPicker]')
               and ev("document.querySelector('#app button[data-a=openPicker]').textContent.trim()") == '+ Añadir ejercicio', str(train))
         ev("document.querySelector('#app button[data-a=openPicker]').click()")
         pg.wait_for_timeout(200)
