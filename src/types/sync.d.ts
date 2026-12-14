@@ -62,6 +62,12 @@ interface Account {
   /** constancia de la aceptación de las condiciones y del consentimiento (cloud/consent) y 1 si aún no ha subido a la nube */
   cs?: Consent;
   csu?: number;
+  /** Versión de pruebas, desde el 14-12-2026 (account/correo): em, el correo personal con el que se entra; ev, 1 si está
+      confirmado; pe, el que se ha pedido y aún no se ha confirmado; ea, cuándo se dijo «Ahora no» al aviso de añadirlo */
+  em?: string;
+  ev?: number;
+  pe?: string;
+  ea?: number;
 }
 /** Una marca de la constancia: versión del texto, cuándo y, en el consentimiento, su estado (1 dado, 0 retirado; retirado,
     `ga` es cuándo se había dado). */

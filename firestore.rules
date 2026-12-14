@@ -5,9 +5,11 @@ rules_version = '2';
 // · El admin (custom claim role: 'admin', que solo se pone desde GitHub Actions: tools/admin) lee además los perfiles de
 //   todas las cuentas y las contraseñas temporales (adminInbox), y borra estas al entregarlas. Nunca ve los entrenos, las
 //   comidas, las medidas ni la foto de nadie.
-// · Solo valen cuentas con correo técnico: usuario@stratafit-960ec.firebaseapp.com, el dominio del propio proyecto, o, mientras
-//   las cuentas se pasan a él (tools/admin/dominio.mjs), el anterior, usuario@stratafit.app. Una cuenta creada a mano con otro
-//   correo no entra en nada.
+// · Valen dos clases de cuenta. Las de usuario, con correo técnico: usuario@stratafit-960ec.firebaseapp.com, el dominio del
+//   propio proyecto, o, mientras las cuentas se pasan a él (tools/admin/dominio.mjs), el anterior, usuario@stratafit.app. Y las
+//   de correo personal (src/js/account/correo, desde el 14-12-2026): entran con su correo y su usuario va como nombre de la
+//   cuenta (displayName: name en el token), que tiene que tener la forma de un usuario. Una cuenta con otro correo y sin ese
+//   nombre (creada a mano) no entra en nada.
 // · La copia de seguridad (users/{uid}/backup: meta y trozos c0…c23) es solo de su dueño, como el resto de sus datos.
 // · Fallos y sugerencias (reports/{uid}-{ms}): cada cuenta crea los suyos, pendientes y con su usuario, y lee solo los suyos;
 //   el admin los lee todos y solo cambia el estado (pendiente, vista, arreglada) y la respuesta.
@@ -23,16 +25,26 @@ service cloud.firestore {
       return request.auth != null && request.auth.token.email is string
         && request.auth.token.email.matches('^[a-z0-9._-]{3,20}@(stratafit-960ec[.]firebaseapp[.]com|stratafit[.]app)$');
     }
-    // ¿es `u` el usuario de la cuenta? Su correo técnico es ese usuario, en minúsculas, con uno de los dos dominios
+    // una cuenta de correo personal: otro correo, con el usuario como nombre de la cuenta
+    function mailUser() {
+      return request.auth != null && request.auth.token.email is string && !techUser()
+        && request.auth.token.get('name', '') is string && request.auth.token.get('name', '').matches('^[A-Za-z0-9._-]{3,20}$');
+    }
+    function appUser() {
+      return techUser() || mailUser();
+    }
+    // ¿es `u` el usuario de la cuenta? En una de usuario, su correo técnico es ese usuario, en minúsculas, con uno de los dos
+    // dominios; en una de correo personal, es su nombre, tal cual
     function ownName(u) {
       return u is string && (u.lower() + '@stratafit-960ec.firebaseapp.com' == request.auth.token.email
-        || u.lower() + '@stratafit.app' == request.auth.token.email);
+        || u.lower() + '@stratafit.app' == request.auth.token.email
+        || mailUser() && u == request.auth.token.name);
     }
     function isOwner(uid) {
-      return techUser() && request.auth.uid == uid;
+      return appUser() && request.auth.uid == uid;
     }
     function isAdmin() {
-      return techUser() && request.auth.token.get('role', '') == 'admin';
+      return appUser() && request.auth.token.get('role', '') == 'admin';
     }
     // preferencias (cloud/sync, PREF_KEYS): tema, color (acx: el propio, #rrggbb), Cristal, animaciones, unidades, sonido y
     // vibración, pestaña al abrir la app y si ya se vio el recorrido
@@ -147,14 +159,14 @@ service cloud.firestore {
 
     // fallos y sugerencias (F-27): el id es el uid de quien lo envía y el momento (ms), así nadie crea uno en nombre de otro
     match /reports/{id} {
-      allow get: if techUser() && (resource == null || isAdmin() || resource.data.uid == request.auth.uid);
+      allow get: if appUser() && (resource == null || isAdmin() || resource.data.uid == request.auth.uid);
       // el admin los lista todos; cada cuenta, solo los suyos (la consulta tiene que pedirlos así: where uid == el suyo)
-      allow list: if isAdmin() || techUser() && resource.data.uid == request.auth.uid;
-      allow create: if techUser() && id == request.auth.uid + '-' + string(request.resource.data.ca) && validReport(request.resource.data);
+      allow list: if isAdmin() || appUser() && resource.data.uid == request.auth.uid;
+      allow create: if appUser() && id == request.auth.uid + '-' + string(request.resource.data.ca) && validReport(request.resource.data);
       allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st', 'rp', 'ra', 'sa', 'm'])
         && validReview(request.resource.data);
       // los borra el admin y, al eliminar su cuenta, quien los envió
-      allow delete: if isAdmin() || techUser() && resource.data.uid == request.auth.uid;
+      allow delete: if isAdmin() || appUser() && resource.data.uid == request.auth.uid;
     }
   }
 }

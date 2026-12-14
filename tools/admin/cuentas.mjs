@@ -36,7 +36,8 @@ export async function allAccounts(auth) {
 
 /** Reparte las cuentas: `done`, ya en el dominio de ahora; `move`, en el anterior y con su usuario libre en el de ahora;
     `clash`, en el anterior pero con otra cuenta que ya usa ese usuario en el de ahora (no se pueden pasar solas); `other`,
-    con cualquier otro correo (no entran en nada: las reglas de Firestore no las admiten). */
+    con cualquier otro correo: las de correo personal (src/js/account/correo, que las reglas de Firestore admiten si llevan su
+    usuario como nombre) o, sin ese nombre, ninguna que la app use. */
 export function sortAccounts(users) {
   const done = users.filter(u => domainOf(u.email) == TECH_DOMAIN);
   const taken = new Set(done.map(u => localOf(u.email)));
@@ -214,7 +215,7 @@ export async function moveAccounts(auth, io, { mode, rules }) {
     notes.push('Hay ' + before.clash.length + ' del dominio anterior cuyo usuario ya lo tiene otra cuenta en el nuevo (se registró con ese nombre antes de pasarlas): ' + before.clash.map(u => u.uid).join(', ') + '. No se pasan solas: en la consola de Firebase, borra la cuenta que sobre y vuelve a lanzar esto.');
   }
   if (before.other.length)
-    rows.push(['Con otro correo (no entran en nada)', before.other.length]);
+    rows.push(['Con correo personal u otro (no se pasan: no tienen correo técnico)', before.other.length]);
   let left = before.move.length + before.clash.length;
   if (go) {
     const after = sortAccounts(await allAccounts(auth));

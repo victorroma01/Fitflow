@@ -206,8 +206,10 @@ después, como cualquier cambio hecho sin conexión.
   preferencias que conoce la app (el color propio como `#rrggbb`, la pestaña al abrir de 0 a 3, el recorrido y las animaciones 0 o 1)
   y lo aceptado con su forma (`cs`: versión, momento y estado, sin campos de más); cada cuenta borra su perfil y busca y borra
   sus avisos, nunca los de otra (V1.0.4, para «Eliminar cuenta»);
-  solo valen cuentas con correo técnico (con el dominio de ahora o, mientras [se pasan](#el-dominio-de-las-cuentas), con el
-  anterior; un correo que solo se les parezca no entra en nada); lo demás está denegado.
+  valen las cuentas con correo técnico (con el dominio de ahora o, mientras [se pasan](#el-dominio-de-las-cuentas), con el
+  anterior; un correo que solo se les parezca no entra en nada) y, desde el 14-12-2026 (el correo personal de la versión de
+  pruebas: [su README](../../src/js/account/correo/README.md)), las de correo personal que llevan su usuario como nombre de la
+  cuenta (`mailUser`: `name` en el token; `u` del perfil y de los avisos es ese nombre); lo demás está denegado.
 - **Pruebas**: `tests/rules.test.mjs` las comprueba con el emulador en cada cambio (CI, «Reglas y nube»), junto con la app entera
   contra el emulador (`tests/cloud.py`). Se despliegan desde GitHub Actions al fusionar en `main` («Desplegar reglas»), antes de publicar la app.
 - La clave de administrador (cuenta de servicio) solo existe como secreto de GitHub, `FIREBASE_SERVICE_ACCOUNT`: nunca en el código,
