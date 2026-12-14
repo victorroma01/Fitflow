@@ -304,6 +304,36 @@
       "para": "correo personal, textos legales de la versión de pruebas (1.0.1): la versión de la Política de privacidad",
       "busca": "  privacy: { v: '1.0', date: '2026-11-27' },",
       "pon": "  privacy: { v: '1.0.1', date: '2026-12-14' },"
+    },
+    {
+      "archivo": "programs/levels.js",
+      "para": "Híbrido ondulante (programs/ondulante): en principiante, sin los circuitos finales (bloques de tres ejercicios o más: sus EMOM y AMRAP), antes de los cambios de ejercicio; ningún otro programa predefinido los tiene",
+      "busca": "  const src = d.ex.map(e => levelTech({ ...e, rg: e.rg ? e.rg.slice() : e.rg }, lv));",
+      "pon": "  const src = (lv == 'ini' ? d.ex.filter(e => e.b == null || d.ex.filter(x => x.b == e.b).length < 3) : d.ex).map(e => levelTech({ ...e, rg: e.rg ? e.rg.slice() : e.rg }, lv));"
+    },
+    {
+      "archivo": "programs/create.js",
+      "para": "Híbrido ondulante: en la vista de un programa, un bloque de tres ejercicios o más con su código (TS, SG, CIR) y no como superserie (programs/ondulante/bloques): el acceso a sus funciones",
+      "busca": "import { html, raw } from '../core/html.js';",
+      "pon": "import { html, raw } from '../core/html.js';\nconst ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});"
+    },
+    {
+      "archivo": "programs/create.js",
+      "para": "Híbrido ondulante: en la vista de un programa, un bloque de tres ejercicios o más con su código (TS, SG, CIR) y no como superserie (programs/ondulante/bloques): en la leyenda, no es una superserie",
+      "busca": "    else if (e.b != null)\n      blk = true;",
+      "pon": "    else if (e.b != null && !(ffP.bigBlock && ffP.bigBlock(d, e)))\n      blk = true;"
+    },
+    {
+      "archivo": "programs/create.js",
+      "para": "Híbrido ondulante: en la vista de un programa, un bloque de tres ejercicios o más con su código (TS, SG, CIR) y no como superserie (programs/ondulante/bloques): en la leyenda, lo que es",
+      "busca": ".concat(blk && !c.has('SS') ? [['SS', 'Superserie']] : []);",
+      "pon": ".concat(blk && !c.has('SS') ? [['SS', 'Superserie']] : []).concat(ffP.blockLegend ? ffP.blockLegend(pl) : []);"
+    },
+    {
+      "archivo": "programs/create.js",
+      "para": "Híbrido ondulante: en la vista de un programa, un bloque de tres ejercicios o más con su código (TS, SG, CIR) y no como superserie (programs/ondulante/bloques): la etiqueta de cada ejercicio",
+      "busca": "${raw(techLabel(e) ? html`<b class=\"technique-code\">${techLabel(e)}</b>` : '')}",
+      "pon": "${raw((ffP.techCode ? ffP.techCode(d, e) : techLabel(e)) ? html`<b class=\"technique-code\">${ffP.techCode ? ffP.techCode(d, e) : techLabel(e)}</b>` : '')}"
     }
   ]
 }
