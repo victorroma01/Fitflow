@@ -49,7 +49,7 @@ Te recomendamos exportar copias independientes de tus registros importantes. Pod
 
 ## 5. Cuenta y seguridad
 
-Mantén tus credenciales confidenciales y utiliza una contraseña robusta y distinta de las de otros servicios. Comunica los accesos sospechosos lo antes posible. Podemos adoptar medidas proporcionadas ante incidentes. Puedes eliminar tu cuenta desde Ajustes → Cuenta → Eliminar cuenta o desde Privacidad. Las cuentas con dos años sin actividad se eliminan automáticamente, como se explica en la [Política de privacidad](#privacy).
+Mantén tus credenciales confidenciales y utiliza una contraseña robusta y distinta de las de otros servicios. Si tu cuenta tiene correo, debe ser tuyo y debes tener acceso a él; mantenlo al día en Ajustes → Cuenta: con él entras y recuperas la contraseña. Comunica los accesos sospechosos lo antes posible. Podemos adoptar medidas proporcionadas ante incidentes. Puedes eliminar tu cuenta desde Ajustes → Cuenta → Eliminar cuenta o desde Privacidad. Las cuentas con dos años sin actividad se eliminan automáticamente, como se explica en la [Política de privacidad](#privacy).
 
 ## 6. Uso permitido y conductas prohibidas
 
@@ -129,7 +129,7 @@ StrataFit no tiene designado un delegado de protección de datos. Se aplican el 
 
 ## 2. Información que tratamos
 
-**Cuenta.** Nombre de usuario, identificador de cuenta, credenciales gestionadas por Firebase Authentication y un identificador con formato de correo que no necesita ser un buzón real. No exigimos nombre real, correo personal, teléfono, documento de identidad, dirección, ubicación precisa ni datos bancarios. Elige un usuario que no te identifique directamente. La contraseña que eliges no se muestra en el panel de administración. Si pides restablecerla, la contraseña temporal que genera el administrador puede estar visible para él durante 24 horas y debes cambiarla al entrar.
+**Cuenta.** Correo electrónico, nombre de usuario, identificador de cuenta y credenciales gestionadas por Firebase Authentication. El correo es obligatorio al crear una cuenta y opcional en las creadas antes de pedirlo, que mantienen un identificador con formato de correo que no es un buzón real hasta que lo añaden. Sirve para entrar, confirmar los cambios de la cuenta y recuperar la contraseña; lo guarda Firebase Authentication, no la base de datos de tus registros. No exigimos nombre real, teléfono, documento de identidad, dirección, ubicación precisa ni datos bancarios. Elige un usuario que no te identifique directamente. La contraseña que eliges no se muestra en el panel de administración. Si la olvidas, puedes elegir otra con un enlace a tu correo. En una cuenta sin correo, si pides restablecerla, la contraseña temporal que genera el administrador puede estar visible para él durante 24 horas y debes cambiarla al entrar.
 
 **Entrenamiento, nutrición y progreso.** Rutinas, ejercicios, series, repeticiones, cargas, esfuerzo, notas, sesiones, marcas, historial, alimentos, cantidades, comidas, calorías, nutrientes, agua, objetivos, peso, medidas, edad, altura, sexo, actividad y estadísticas derivadas, según los datos que aportes. Estos datos pueden revelar información de salud, por eso pedimos tu consentimiento explícito antes de tratarlos. No pedimos diagnósticos, medicación ni enfermedades.
 
@@ -139,11 +139,11 @@ StrataFit no tiene designado un delegado de protección de datos. Se aplican el 
 
 **Fallos y sugerencias.** Texto, usuario, versión de la app y, si autorizas adjuntarlos, información técnica del navegador y errores recientes. Evita escribir información sanitaria o privada innecesaria en los mensajes y diagnósticos.
 
-**Datos técnicos y consultas.** Categoría del sistema operativo del último dispositivo (iPhone, Android u otro); datos de conexión como la IP, el navegador, los identificadores de sesión y las solicitudes. Las consultas de la Librería y sus contadores se explican en los apartados 8, 10 y 15. Aunque no pidamos datos identificativos directos, la información vinculada a una cuenta puede ser personal.
+**Datos técnicos y consultas.** Categoría del sistema operativo del último dispositivo (iPhone, Android u otro); datos de conexión como la IP, el navegador, los identificadores de sesión y las solicitudes. Las consultas de la Librería y sus contadores se explican en los apartados 8, 10 y 15. El correo es un dato identificativo, y la información vinculada a una cuenta también puede ser personal.
 
 ## 3. Finalidades
 
-Gestionar cuentas y accesos; guardar, recuperar y sincronizar registros; personalizar la experiencia; calcular y mostrar el seguimiento deportivo y nutricional; consultar información de productos; recordar confirmaciones nutricionales; atender avisos y solicitudes; proteger la infraestructura, prevenir abusos, mantener la disponibilidad, mejorar la compatibilidad técnica y cumplir obligaciones legales.
+Gestionar cuentas y accesos; guardar, recuperar y sincronizar registros; personalizar la experiencia; calcular y mostrar el seguimiento deportivo y nutricional; consultar información de productos; recordar confirmaciones nutricionales; atender avisos y solicitudes; enviar los mensajes necesarios de la cuenta (confirmar el correo, cambiarlo y restablecer la contraseña), sin comunicaciones comerciales; proteger la infraestructura, prevenir abusos, mantener la disponibilidad, mejorar la compatibilidad técnica y cumplir obligaciones legales.
 
 No vendemos ni alquilamos datos personales, no comercializamos tus diarios ni los utilizamos para publicidad. Las confirmaciones de unidades no se reutilizan para entrenar modelos ni para actualizar automáticamente la Librería.
 
@@ -154,7 +154,7 @@ No vendemos ni alquilamos datos personales, no comercializamos tus diarios ni lo
 - Artículo 6.1.f, interés legítimo: seguridad, prevención de abusos, mantenimiento y estadísticas técnicas básicas, con necesidad, minimización y ponderación de derechos. No es por sí solo una excepción del artículo 9 para tratar datos de salud.
 - Artículo 6.1.c, obligaciones legales que resulten aplicables.
 
-El usuario y las credenciales son necesarios para tener una cuenta. Las funciones de seguimiento de StrataFit tratan datos de salud: sin el consentimiento no pueden prestarse. Aun así, leer los textos legales, exportar o borrar tus datos, eliminar la cuenta y usar el contacto directo no dependen de ese consentimiento. Los datos opcionales pueden omitirse. Puedes retirar tu consentimiento en cualquier momento, sin que afecte a la licitud del tratamiento anterior.
+El usuario, las credenciales y, en las cuentas nuevas, el correo son necesarios para tener una cuenta. Las funciones de seguimiento de StrataFit tratan datos de salud: sin el consentimiento no pueden prestarse. Aun así, leer los textos legales, exportar o borrar tus datos, eliminar la cuenta y usar el contacto directo no dependen de ese consentimiento. Los datos opcionales pueden omitirse. Puedes retirar tu consentimiento en cualquier momento, sin que afecte a la licitud del tratamiento anterior.
 
 ## 5. Almacenamiento y sincronización
 
@@ -164,7 +164,7 @@ Firebase (Google) gestiona la autenticación, el almacenamiento y la sincronizac
 
 ## 6. Acceso y confidencialidad
 
-Los registros privados no se destinan a otros usuarios. Su acceso ordinario se protege con autenticación y reglas de acceso por cuenta. El panel de administración puede mostrar el usuario, el sexo, la fecha de alta, las preferencias de apariencia, unidades y sonido, el estado del recorrido, la categoría del sistema operativo, la constancia de la aceptación y del consentimiento y los avisos que envíes. El panel no muestra la contraseña que eliges, los entrenamientos, las comidas, el historial, las medidas, las confirmaciones nutricionales, la copia de seguridad ni la foto.
+Los registros privados no se destinan a otros usuarios. Su acceso ordinario se protege con autenticación y reglas de acceso por cuenta. El panel de administración puede mostrar el usuario, el sexo, la fecha de alta, las preferencias de apariencia, unidades y sonido, el estado del recorrido, la categoría del sistema operativo, la constancia de la aceptación y del consentimiento y los avisos que envíes. El panel no muestra el correo, la contraseña que eliges, los entrenamientos, las comidas, el historial, las medidas, las confirmaciones nutricionales, la copia de seguridad ni la foto.
 
 Pueden existir accesos técnicos privilegiados a la infraestructura y a los registros del servicio; se limitan a lo necesario para la seguridad, la resolución justificada de incidencias o las obligaciones legales, con confidencialidad y control. Los proveedores autorizados pueden intervenir conforme a sus funciones y garantías contractuales.
 
@@ -196,7 +196,7 @@ No mostramos publicidad de terceros ni utilizamos herramientas de seguimiento pu
 
 ## 12. Proveedores y destinatarios
 
-- [Firebase (Google)](https://firebase.google.com/support/privacy?hl=es): autenticación, almacenamiento, sincronización, seguridad y servicios asociados.
+- [Firebase (Google)](https://firebase.google.com/support/privacy?hl=es): autenticación (también el envío de los correos de la cuenta), almacenamiento, sincronización, seguridad y servicios asociados.
 - Google reCAPTCHA Enterprise: prevención de abusos, por cuenta de StrataFit, como encargado del tratamiento.
 - [GitHub Pages](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement): alojamiento de la web y datos técnicos de acceso.
 - [Supabase](https://supabase.com/legal/customer-resources/data-processing-addendum): alojamiento y API de la Librería, con el tratamiento de las consultas, del token y de los datos técnicos, como encargado en el ámbito del servicio contratado. Entidad contractual: Supabase Pte. Ltd. (Singapur).
@@ -230,7 +230,7 @@ Puede existir una conservación residual limitada y justificada por seguridad, c
 
 **Cerrar sesión.** Elimina la sesión y los datos privados del dispositivo actual; los registros sincronizados se quedan en la cuenta.
 
-**Borrar todos los datos.** Elimina los registros activos del dispositivo y de la cuenta, las confirmaciones nutricionales, la foto, el sexo y la copia privada en la nube, sin eliminar el usuario, las credenciales, las preferencias, los avisos ni las constancias que deban mantenerse. Se informa antes de confirmar.
+**Borrar todos los datos.** Elimina los registros activos del dispositivo y de la cuenta, las confirmaciones nutricionales, la foto, el sexo y la copia privada en la nube, sin eliminar el usuario, el correo, las credenciales, las preferencias, los avisos ni las constancias que deban mantenerse. Se informa antes de confirmar.
 
 **Retirar el consentimiento.** Desde Privacidad → Tus datos → Retirar el consentimiento. Se detiene el tratamiento que depende de él, se eliminan los registros conforme al procedimiento de borrado y se mantiene la cuenta. La exportación previa, el borrado y los derechos no dependen de volver a consentir. Si vuelves a usar el seguimiento, se te pedirá un consentimiento nuevo; no se restauran automáticamente los datos eliminados.
 
@@ -306,7 +306,7 @@ Conservamos la versión de este texto que aceptaste, la fecha y la hora del cons
 Además de retirar el consentimiento, puedes ejercer los derechos de acceso, rectificación, supresión, limitación, portabilidad y oposición cuando correspondan. Utiliza el [contacto de privacidad](#contact) o el contacto directo, también si no tienes acceso a tu cuenta. Puedes reclamar ante la Agencia Española de Protección de Datos. Los plazos, los destinatarios y las garantías están en la Política de privacidad.
 `,
   cards: `
-Registro con los datos imprescindibles|Sin necesidad de facilitar tu nombre real, correo electrónico o teléfono.
+Registro con los datos imprescindibles|Correo, usuario y contraseña, sin tu nombre real ni teléfono.
 Información protegida|Tus registros están asociados a tu cuenta mediante mecanismos de autenticación y seguridad.
 Almacenamiento y sincronización|Tus registros, en una base configurada en Madrid; la Librería de alimentos, en Irlanda (UE). Otros servicios pueden operar fuera de España.
 Sin publicidad ni seguimiento comercial|No vendemos tus datos ni los utilizamos para personalizar anuncios.
