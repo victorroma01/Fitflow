@@ -91,6 +91,99 @@
       "para": "programas fijos: la entrada del menú, entre «Rotar ejercicios» y «Reiniciar semana»",
       "busca": "['rotationShow', 'swp', 'Rotar ejercicios'], ['resetWeek', 'reset', 'Reiniciar semana']]",
       "pon": "['rotationShow', 'swp', 'Rotar ejercicios'], ...(ffP.menuItems ? ffP.menuItems() : []), ['resetWeek', 'reset', 'Reiniciar semana']]"
+    },
+    {
+      "archivo": "account/login.js",
+      "para": "correo personal: lo que llama a account/correo (globalThis.ffPruebas)",
+      "busca": "import { html, raw } from '../core/html.js';",
+      "pon": [
+        "import { html, raw } from '../core/html.js';",
+        "const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});"
+      ]
+    },
+    {
+      "archivo": "account/login.js",
+      "para": "correo personal: al entrar, «Correo o usuario»; al crear la cuenta, «Correo» y «Usuario» (account/correo/acceso, loginFields)",
+      "busca": "${raw(loginField('lgu', 'Usuario', { ac: 'username', go: 'loginSubmit' }))}",
+      "pon": "${raw(ffP.loginFields ? ffP.loginFields(up) : loginField('lgu', 'Usuario', { ac: 'username', go: 'loginSubmit' }))}"
+    },
+    {
+      "archivo": "account/login.js",
+      "para": "correo personal: al crear la cuenta, qué se pide (signUpExtra)",
+      "busca": "const signUpExtra = () => html`",
+      "pon": "const signUpExtra = () => ffP.signUpExtra ? ffP.signUpExtra(loginState.eye) : html`"
+    },
+    {
+      "archivo": "account/login.js",
+      "para": "correo personal: «¿Has olvidado la contraseña?» manda un enlace al correo (forgotNote)",
+      "busca": "${up ? '' : html`<p class=\"muted login-note\">¿Has olvidado la contraseña? Pídele al administrador una temporal.</p>`}",
+      "pon": "${up ? '' : ffP.forgotNote ? ffP.forgotNote() : html`<p class=\"muted login-note\">¿Has olvidado la contraseña? Pídele al administrador una temporal.</p>`}"
+    },
+    {
+      "archivo": "account/login.js",
+      "para": "correo personal: qué falta en el formulario (loginProblem)",
+      "busca": "const pr = userProblem(u) || passProblem(p)",
+      "pon": "const pr = (ffP.loginProblem ? ffP.loginProblem(u, up) : userProblem(u)) || passProblem(p)"
+    },
+    {
+      "archivo": "account/login.js",
+      "para": "correo personal: crear la cuenta con el correo y entrar con el correo o con el usuario (signUp, signIn)",
+      "busca": "s = up ? await signUp(u, p) : await signIn(u, p);",
+      "pon": "s = up ? await (ffP.signUp ? ffP.signUp(u, p) : signUp(u, p)) : await (ffP.signIn ? ffP.signIn(u, p) : signIn(u, p));"
+    },
+    {
+      "archivo": "account/login.js",
+      "para": "correo personal: lo escrito en el correo (lgm) se conserva al repintar",
+      "busca": "const keep = ['lgu', 'lgp', 'lgp2']",
+      "pon": "const keep = ['lgu', 'lgm', 'lgp', 'lgp2']"
+    },
+    {
+      "archivo": "account/login.js",
+      "para": "correo personal: volver a entrar con el correo, si la cuenta lo tiene (relogin)",
+      "busca": "const s = await signIn(account.u, p);",
+      "pon": "const s = await (ffP.relogin ? ffP.relogin(p) : signIn(account.u, p));"
+    },
+    {
+      "archivo": "account/login.js",
+      "para": "correo personal: en «Vuelve a entrar», el correo, si con el usuario no entra (se le añadió en otro móvil: account/correo/acceso, reloginMore)",
+      "busca": "<p id=\"lre\" class=\"form-error\" role=\"alert\"></p>",
+      "pon": "${ffP.reloginMore?ffP.reloginMore():''}<p id=\"lre\" class=\"form-error\" role=\"alert\"></p>"
+    },
+    {
+      "archivo": "account/account.js",
+      "para": "correo personal: lo que llama a account/correo",
+      "busca": "import { html, raw } from '../core/html.js';",
+      "pon": [
+        "import { html, raw } from '../core/html.js';",
+        "const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});"
+      ]
+    },
+    {
+      "archivo": "account/account.js",
+      "para": "Cuenta, mejorada (account/correo/cuenta, accountPage)",
+      "busca": "export const accountPage = () => html`",
+      "pon": "export const accountPage = () => ffP.accountPage ? ffP.accountPage() : html`"
+    },
+    {
+      "archivo": "account/account.js",
+      "para": "correo personal: al cambiar la contraseña, la actual se comprueba con el correo, si la cuenta lo tiene",
+      "busca": "const s = await signIn(account.u, v('acp0'));",
+      "pon": "const s = await (ffP.relogin ? ffP.relogin(v('acp0')) : signIn(account.u, v('acp0')));"
+    },
+    {
+      "archivo": "cloud/auth.js",
+      "para": "correo personal: lo que llama a account/correo",
+      "busca": "import { account, acctSave } from './session.js';",
+      "pon": [
+        "import { account, acctSave } from './session.js';",
+        "const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});"
+      ]
+    },
+    {
+      "archivo": "cloud/auth.js",
+      "para": "correo personal: los mensajes de sus errores (account/correo/acceso, authHint)",
+      "busca": "export const authMessage = e => AUTH_MESSAGES[e && e.code] ||",
+      "pon": "export const authMessage = e => (ffP.authMessage && ffP.authMessage(e)) || AUTH_MESSAGES[e && e.code] ||"
     }
   ]
 }

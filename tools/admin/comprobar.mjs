@@ -29,7 +29,7 @@ try {
   const by = sortAccounts(users);
   const old = by.move.length + by.clash.length;
   row('Dominio de las cuentas', !old, by.done.length + ' con el de ahora' + (old ? ' · ' + old + ' con el anterior, por pasar (Actions → «Pasar las cuentas al dominio nuevo»)' : '')
-    + (by.other.length ? ' · ' + by.other.length + ' con otro correo (no entran en nada)' : ''), false);
+    + (by.other.length ? ' · ' + by.other.length + ' con correo personal' : ''), false);
 }
 catch (e) {
   row('Authentication', false, why(e));

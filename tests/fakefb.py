@@ -2,6 +2,10 @@
 
 Se engancha a un contexto de Playwright con `install(contexto)`: las peticiones a *.googleapis.com las contesta este objeto,
 sin red. Dos contextos con el mismo FakeFirebase son dos móviles con la misma nube.
+También lo del correo personal de la versión de pruebas (account/correo): el nombre de la cuenta (displayName), el correo
+confirmado o no, y los enlaces que Firebase manda (sendOobCode: confirmar el correo, recuperar la contraseña y cambiar el
+correo), que quedan en `mails` y se «abren» con `open_link`. Como en Firebase con la protección contra la enumeración de
+correos, el correo no se cambia con accounts:update y pedir un enlace para un correo que no es de nadie responde igual.
 Las reglas de verdad (firestore.rules) se prueban aparte con el emulador (tests/rules.test.mjs); aquí solo se aplica lo
 esencial: cada cuenta lo suyo, el admin además los perfiles y adminInbox, y los avisos (reports): cada cuenta crea los suyos
 (id con su uid), los lee, los busca (runQuery, solo pidiendo los suyos) y los borra; el admin los lista, los cambia y los
@@ -17,13 +21,26 @@ DOMAIN = 'stratafit-960ec.firebaseapp.com'  # el del correo técnico de las cuen
 OLD_DOMAIN = 'stratafit.app'                # el de antes de la V1.0.32 (OLD_TECH_DOMAIN)
 
 
+# como firestore.rules (appUser): una cuenta de usuario, con su correo técnico, o una de correo personal con su usuario como
+# nombre (name en el token); otra no entra en nada
+TECH_RE = re.compile(r'^[a-z0-9._-]{3,20}@(stratafit-960ec\.firebaseapp\.com|stratafit\.app)$')
+NAME_RE = re.compile(r'^[A-Za-z0-9._-]{3,20}$')
+
+
+def _app_user(c):
+    e = str(c.get('email', ''))
+    return bool(TECH_RE.match(e)) or (bool(e) and bool(NAME_RE.match(str(c.get('name', '')))))
+
+
 def _b64(o):
     return base64.urlsafe_b64encode(json.dumps(o).encode()).decode().rstrip('=')
 
 
 class FakeFirebase:
     def __init__(self):
-        self.users = {}          # email → {uid, pw, claims, valid_after}
+        self.users = {}          # email → {uid, pw, claims, valid_after; y name (displayName) y verified, si los hay}
+        self.mails = []          # enlaces mandados: {'type', 'to', 'code', 'uid', 'locale'} (sendOobCode)
+        self.change_revokes = True  # al cambiar el correo con su enlace, las sesiones de la cuenta se cierran
         self.refresh = {}        # token de renovación → (uid, emitido)
         self.docs = {}           # ruta → {'fields': {...}, 'updateTime': '...'}
         self.off = set()        # contextos (móviles) sin red
@@ -82,6 +99,37 @@ class FakeFirebase:
             self.users[e.split('@')[0] + '@' + DOMAIN] = u
         return len(old)
 
+    def has_email(self, email):
+        return email.lower() in self.users
+
+    def user_by_email(self, email):
+        return self.users.get(email.lower())
+
+    def open_link(self, code, password=None):
+        """Abre un enlace de `mails`: confirma el correo, cambia el correo (con las sesiones cerradas, como Firebase) o, con
+        `password`, pone la contraseña nueva. Devuelve False si el enlace ya no vale."""
+        m = next((x for x in self.mails if x['code'] == code and not x.get('used')), None)
+        if not m:
+            return False
+        email = next((e for e, x in self.users.items() if x['uid'] == m['uid']), None)
+        if not email:
+            return False
+        u = self.users[email]
+        if m['type'] == 'VERIFY_EMAIL':
+            u['verified'] = True
+        elif m['type'] == 'VERIFY_AND_CHANGE_EMAIL':
+            if m['to'] in self.users:
+                return False
+            self.users[m['to']] = self.users.pop(email)
+            u['verified'] = True
+            if self.change_revokes:
+                u['valid_after'] = self._now()
+        elif m['type'] == 'PASSWORD_RESET':
+            u['pw'] = password
+            u['valid_after'] = self._now()
+        m['used'] = True
+        return True
+
     def set_role(self, user, role):
         self.users[self._email(user)]['claims'] = {'role': role} if role == 'admin' else {}
 
@@ -128,7 +176,10 @@ class FakeFirebase:
     # ── tokens ─────────────────────────────────────────────────────────────────────────────────────────────────────────
     def _tokens(self, email):
         u = self.users[email]
-        it = 'h.' + _b64(dict({'user_id': u['uid'], 'email': email, 'iat': self._now()}, **u['claims'])) + '.s'
+        c = {'user_id': u['uid'], 'email': email, 'email_verified': bool(u.get('verified')), 'iat': self._now()}
+        if u.get('name'):
+            c['name'] = u['name']
+        it = 'h.' + _b64(dict(c, **u['claims'])) + '.s'
         rt = secrets.token_hex(12)
         self.refresh[rt] = (u['uid'], self._now())
         return it, rt
@@ -170,13 +221,13 @@ class FakeFirebase:
             if url.netloc == 'firestore.googleapis.com':
                 status, out = self._firestore(req, unquote(url.path), parse_qs(url.query), body)
             else:
-                status, out = self._auth(url.netloc, url.path, body)
+                status, out = self._auth(url.netloc, url.path, body, req.headers.get('x-firebase-locale', ''))
         except _Fail as f:
             status, out = f.status, {'error': {'code': f.status, 'message': f.msg, 'status': f.st}}
         route.fulfill(status=status, content_type='application/json', body=json.dumps(out),
                       headers={'access-control-allow-origin': '*'})
 
-    def _auth(self, host, path, b):
+    def _auth(self, host, path, b, locale=''):
         self.calls.append(('auth', path.split(':')[-1] if ':' in path else path))
         if host == 'securetoken.googleapis.com':
             ent = self.refresh.get(b.get('refresh_token'))
@@ -191,6 +242,8 @@ class FakeFirebase:
         op = path.split(':')[-1]
         email = str(b.get('email', '')).lower()
         if op == 'signUp':
+            if '@' not in email or email.startswith('@') or email.endswith('@'):
+                raise _Fail(400, 'INVALID_EMAIL')
             if email in self.users:
                 raise _Fail(400, 'EMAIL_EXISTS')
             if len(b.get('password', '')) < 6:
@@ -205,8 +258,45 @@ class FakeFirebase:
             if not p:
                 raise _Fail(400, 'INVALID_ID_TOKEN')
             email = next(e for e, x in self.users.items() if x['uid'] == p['user_id'])
-            self.users[email]['pw'] = b['password']
-            self.users[email]['valid_after'] = self._now()
+            if 'email' in b:
+                # con la protección contra la enumeración de correos, el correo no se cambia así (sendOobCode)
+                raise _Fail(400, 'OPERATION_NOT_ALLOWED')
+            if 'displayName' in b:
+                self.users[email]['name'] = b['displayName']
+            if 'password' in b:
+                self.users[email]['pw'] = b['password']
+                self.users[email]['valid_after'] = self._now()
+            if not b.get('returnSecureToken', 'password' in b):
+                return 200, {'localId': p['user_id'], 'email': email, 'displayName': self.users[email].get('name', '')}
+        elif op == 'sendOobCode':
+            t = b.get('requestType')
+            code = 'oob-' + secrets.token_hex(6)
+            if t == 'PASSWORD_RESET':
+                # responde igual haya o no una cuenta con ese correo
+                if email in self.users:
+                    self.mails.append({'type': t, 'to': email, 'code': code, 'uid': self.users[email]['uid'], 'locale': locale})
+                return 200, {'email': email}
+            p = self._who(_Req(b.get('idToken')))
+            if not p:
+                raise _Fail(400, 'INVALID_ID_TOKEN')
+            mine = next(e for e, x in self.users.items() if x['uid'] == p['user_id'])
+            if t == 'VERIFY_EMAIL':
+                self.mails.append({'type': t, 'to': mine, 'code': code, 'uid': p['user_id'], 'locale': locale})
+                return 200, {'email': mine}
+            if t == 'VERIFY_AND_CHANGE_EMAIL':
+                new = str(b.get('newEmail', '')).lower()
+                if '@' not in new:
+                    raise _Fail(400, 'INVALID_NEW_EMAIL')
+                if new not in self.users:
+                    self.mails.append({'type': t, 'to': new, 'code': code, 'uid': p['user_id'], 'locale': locale})
+                return 200, {'email': mine}
+            raise _Fail(400, 'INVALID_REQ_TYPE')
+        elif op == 'lookup':
+            p = self._who(_Req(b.get('idToken')))
+            if not p:
+                raise _Fail(400, 'INVALID_ID_TOKEN')
+            e, u = next((e, x) for e, x in self.users.items() if x['uid'] == p['user_id'])
+            return 200, {'users': [{'localId': u['uid'], 'email': e, 'emailVerified': bool(u.get('verified')), 'displayName': u.get('name', '')}]}
         elif op == 'delete':
             # eliminar la propia cuenta: con su token de sesión; `no_delete` simula un proyecto que no lo permite
             p = self._who(_Req(b.get('idToken')))
@@ -219,10 +309,14 @@ class FakeFirebase:
         else:
             raise _Fail(400, 'OPERATION_NOT_ALLOWED')
         it, rt = self._tokens(email)
-        return 200, {'localId': self.users[email]['uid'], 'email': email, 'idToken': it, 'refreshToken': rt, 'expiresIn': '3600'}
+        out = {'localId': self.users[email]['uid'], 'email': email, 'idToken': it, 'refreshToken': rt, 'expiresIn': '3600'}
+        if op == 'signInWithPassword':
+            out['displayName'] = self.users[email].get('name', '')
+            out['registered'] = True
+        return 200, out
 
     def _can(self, who, path, write, delete=False):
-        if not who:
+        if not who or not _app_user(who):
             return False
         if delete and path in self.fail_delete:
             return False

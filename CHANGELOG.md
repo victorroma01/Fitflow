@@ -43,6 +43,13 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   escribiéndolos, y la cuenta atrás se elige con un toque.
 
 ### Interno
+- Versión de pruebas (14-12-2026), sin cambios en la app publicada: el correo personal en las cuentas. Una cuenta nueva se
+  crea con correo, usuario y contraseña, y entra con el correo; la contraseña se recupera con un enlace al correo; las cuentas
+  de antes ven un aviso, que no obliga, para añadirlo (con su contraseña y un enlace de Firebase al correo nuevo); y la página
+  «Cuenta» se reorganiza (tu cuenta y el correo, sincronización, seguridad, cerrar sesión y eliminar la cuenta). El correo
+  va solo a Firebase Authentication, no a Firestore. Necesita que las reglas de Firestore admitan las cuentas de correo
+  personal (con su usuario como nombre de la cuenta); van en la misma rama y se despliegan al fusionar, solo con la
+  autorización del propietario. El detalle, en [src/js/account/correo/README.md](src/js/account/correo/README.md).
 - Versión de pruebas (14-12-2026), sin cambios en la app publicada: los programas predefinidos, fijos. En ellos solo se
   cambia un ejercicio por otro («Cambiar» en Overview, el Swap del entreno y «Rotar ejercicios») y el orden de los días de la
   semana en curso, con «Ordenar esta semana» en el menú: la semana siguiente vuelve al orden del programa. Lo demás que

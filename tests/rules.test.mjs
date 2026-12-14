@@ -35,6 +35,22 @@ const account = async (email, password = 'contraseña-1', up = true) => {
   assert.equal(r.status, 200, JSON.stringify(r.j));
   return { uid: r.j.localId, t: r.j.idToken };
 };
+// una cuenta de correo personal (src/js/account/correo): su usuario va como nombre de la cuenta (displayName); el token de
+// después de ponerlo lo lleva (name)
+const named = async (email, name, password = 'contraseña-1') => {
+  const a = await account(email, password);
+  const r = await call(AUTH + '/identitytoolkit.googleapis.com/v1/accounts:update?key=x', { method: 'POST', body: { idToken: a.t, displayName: name, returnSecureToken: true } });
+  assert.equal(r.status, 200, JSON.stringify(r.j));
+  return { uid: a.uid, t: (await account(email, password, false)).t };
+};
+// lo que lleva un token (su segunda parte)
+const claims = t => JSON.parse(Buffer.from(String(t).split('.')[1], 'base64url').toString());
+// lo que hace el enlace de Firebase al cambiar el correo de una cuenta (VERIFY_AND_CHANGE_EMAIL), aquí con el acceso de
+// administrador del emulador: el correo nuevo, confirmado
+const changeEmail = async (who, email) => {
+  const r = await call(AUTH + '/identitytoolkit.googleapis.com/v1/projects/' + P + '/accounts:update', { method: 'POST', token: 'owner', body: { localId: who.uid, email, emailVerified: true } });
+  assert.equal(r.status, 200, JSON.stringify(r.j));
+};
 const enc = v => typeof v == 'string' ? { stringValue: v } : typeof v == 'boolean' ? { booleanValue: v } : Number.isInteger(v) ? { integerValue: String(v) } : typeof v == 'number' ? { doubleValue: v } : v && typeof v == 'object' ? { mapValue: { fields: fields(v) } } : { nullValue: null };
 const fields = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, enc(v)]));
 const get = (path, token) => call(DOCS + '/' + path, { token });
@@ -46,7 +62,7 @@ const part = (j, extra = {}) => Object.assign({ j, m: Date.now(), r: 'v1', v: 1,
 const allowed = r => r.status == 200;
 const denied = r => r.status == 403 || r.status == 401;
 
-let ana, bea, adm, ext, old;
+let ana, bea, adm, ext, old, mia, nom;
 before(async () => {
   await call(FS + '/emulator/v1/projects/' + P + '/databases/(default)/documents', { method: 'DELETE' });
   await call(AUTH + '/emulator/v1/projects/' + P + '/accounts', { method: 'DELETE' });
@@ -55,6 +71,8 @@ before(async () => {
   adm = await account('victoradmin_' + NEW);
   ext = await account('alguien@gmail.com');
   old = await account('vieja_1' + OLD);
+  mia = await named('mia@example.com', 'Mia_2');
+  nom = await named('nom@example.com', 'Nombre Apellido');
   const r = await call(AUTH + '/identitytoolkit.googleapis.com/v1/projects/' + P + '/accounts:update', { method: 'POST', token: 'owner', body: { localId: adm.uid, customAttributes: JSON.stringify({ role: 'admin' }) } });
   assert.equal(r.status, 200, JSON.stringify(r.j));
   adm.t = (await account('victoradmin_' + NEW, 'contraseña-1', false)).t;
@@ -178,10 +196,14 @@ test('adminInbox: solo el admin la lee y la borra; desde la app no se crea', asy
   assert.ok(allowed(await del('adminInbox/r1', adm.t)));
 });
 
-test('cuentas sin correo técnico y peticiones sin sesión: nada', async () => {
+test('cuentas con otro correo y sin un usuario como nombre, y peticiones sin sesión: nada', async () => {
   assert.ok(denied(await set('users/' + ext.uid, { u: 'alguien', ca: 1, m: 1 }, ext.t, { pre: { exists: false } })));
   assert.ok(denied(await get('users/' + ext.uid, ext.t)));
   assert.ok(denied(await set('users/' + ext.uid + '/data/core', part('{}'), ext.t)));
+  assert.equal(claims(nom.t).name, 'Nombre Apellido');
+  assert.ok(denied(await set('users/' + nom.uid, { u: 'Nombre Apellido', ca: 1, m: 1 }, nom.t, { pre: { exists: false } })), 'un nombre que no es un usuario');
+  assert.ok(denied(await get('users/' + nom.uid, nom.t)));
+  assert.ok(denied(await set('users/' + nom.uid + '/data/core', part('{}'), nom.t)));
   assert.ok(denied(await get('users/' + ana.uid)));
   assert.ok(denied(await get('adminInbox')));
 });
@@ -352,4 +374,61 @@ test('«Eliminar cuenta»: cada cuenta lista y borra sus documentos y, al final,
   assert.equal((await get(u, ana.t)).status, 404, 'ya no está');
   assert.ok(allowed(await del(u, ana.t)), 'repetirlo no falla: si la eliminación se quedó a medias, se vuelve a pedir');
   assert.ok(allowed(await get('users/' + bea.uid, bea.t)), 'el de la otra cuenta sigue');
+});
+
+// las cuentas de correo personal (versión de pruebas, desde el 14-12-2026: src/js/account/correo)
+test('correo personal: con su usuario como nombre de la cuenta, como una de usuario: su perfil, sus datos y sus avisos', async () => {
+  const now = Date.now();
+  assert.equal(claims(mia.t).name, 'Mia_2', 'el token lleva el nombre de la cuenta');
+  assert.ok(denied(await set('users/' + mia.uid, { u: 'Otra', ca: now, m: now }, mia.t, { pre: { exists: false } })), 'con otro usuario');
+  assert.ok(denied(await set('users/' + mia.uid, { u: 'mia_2', ca: now, m: now }, mia.t, { pre: { exists: false } })), 'el nombre va tal cual');
+  assert.ok(denied(await set('users/' + mia.uid, { u: 'Mia_2', em: 'mia@example.com', ca: now, m: now }, mia.t, { pre: { exists: false } })), 'el correo no va al perfil');
+  assert.ok(allowed(await set('users/' + mia.uid, { u: 'Mia_2', sx: 'F', pr: {}, ca: now, m: now }, mia.t, { pre: { exists: false } })), 'su perfil');
+  assert.ok(allowed(await get('users/' + mia.uid, mia.t)));
+  assert.ok(allowed(await set('users/' + mia.uid, { sx: '', m: now + 1 }, mia.t, { mask: ['sx', 'm'] })), 'lo cambia como cualquiera');
+  assert.ok(denied(await set('users/' + mia.uid, { u: 'Otra', m: now + 2 }, mia.t, { mask: ['u', 'm'] })), 'pero no su usuario');
+  const core = 'users/' + mia.uid + '/data/core';
+  assert.ok(allowed(await set(core, part('{"plan":[]}'), mia.t)), 'sus datos');
+  assert.ok(allowed(await get(core, mia.t)));
+  assert.ok(denied(await get(core, ana.t)), 'otra cuenta no los lee');
+  assert.ok(denied(await get('users/' + ana.uid, mia.t)), 'ni ella lo de otra');
+  assert.ok(denied(await get('users', mia.t)), 'ni la lista de cuentas');
+  assert.ok(allowed(await get('users/' + mia.uid, adm.t)), 'el admin ve su perfil, como el de todas');
+  const [id, d] = report(mia, 'Mia_2');
+  assert.ok(allowed(await set('reports/' + id, d, mia.t, { pre: { exists: false } })), 'un aviso con su usuario');
+  assert.ok(allowed(await get('reports/' + id, mia.t)));
+  await new Promise(r => setTimeout(r, 5));
+  const [id2, d2] = report(mia, 'Ana_1');
+  assert.ok(denied(await set('reports/' + id2, d2, mia.t, { pre: { exists: false } })), 'un aviso con el usuario de otra cuenta');
+  assert.ok(allowed(await del('reports/' + id, mia.t)), 'y, al eliminar su cuenta, borra los suyos');
+});
+
+test('una cuenta de usuario que pasa a su correo personal sigue con lo suyo: datos, perfil, avisos y rol', async () => {
+  const leo = await account('leo_3' + NEW);
+  const now = Date.now();
+  assert.ok(allowed(await set('users/' + leo.uid, { u: 'Leo_3', ca: now, m: now }, leo.t, { pre: { exists: false } })), 'antes, con su correo técnico');
+  const core = 'users/' + leo.uid + '/data/core';
+  assert.ok(allowed(await set(core, part('{"plan":[1]}'), leo.t)));
+  // la app pone el usuario como nombre de la cuenta y Firebase cambia el correo al abrir el enlace; la sesión se vuelve a abrir
+  // con el correo nuevo
+  const r = await call(AUTH + '/identitytoolkit.googleapis.com/v1/accounts:update?key=x', { method: 'POST', body: { idToken: leo.t, displayName: 'Leo_3', returnSecureToken: true } });
+  assert.equal(r.status, 200, JSON.stringify(r.j));
+  await changeEmail(leo, 'leo@example.com');
+  const now2 = await account('leo@example.com', 'contraseña-1', false);
+  assert.equal(now2.uid, leo.uid, 'la misma cuenta, con la misma contraseña');
+  assert.equal(claims(now2.t).email, 'leo@example.com');
+  assert.ok(allowed(await get(core, now2.t)), 'lee lo que escribió antes');
+  assert.ok(allowed(await set(core, part('{"plan":[2]}'), now2.t)), 'y lo cambia');
+  assert.ok(allowed(await set('users/' + leo.uid, { sx: 'M', m: Date.now() }, now2.t, { mask: ['sx', 'm'] })), 'su perfil, creado con el correo técnico');
+  const [id, d] = report(now2, 'Leo_3');
+  assert.ok(allowed(await set('reports/' + id, d, now2.t, { pre: { exists: false } })), 'un aviso con su usuario');
+  // un admin que pasa a su correo sigue siendo admin (el rol va en la cuenta, no en el correo)
+  const jefa = await account('jefa_4' + NEW);
+  const ra = await call(AUTH + '/identitytoolkit.googleapis.com/v1/projects/' + P + '/accounts:update', { method: 'POST', token: 'owner', body: { localId: jefa.uid, displayName: 'Jefa_4', customAttributes: JSON.stringify({ role: 'admin' }) } });
+  assert.equal(ra.status, 200, JSON.stringify(ra.j));
+  await changeEmail(jefa, 'jefa@example.com');
+  const jt = (await account('jefa@example.com', 'contraseña-1', false)).t;
+  assert.ok(allowed(await get('users', jt)), 'el admin lista las cuentas');
+  assert.ok(allowed(await get('adminInbox', jt)), 'y lee las contraseñas temporales');
+  assert.ok(denied(await get(core, jt)), 'pero no los datos de nadie');
 });
