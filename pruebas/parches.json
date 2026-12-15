@@ -334,6 +334,211 @@
       "para": "Híbrido ondulante: en la vista de un programa, un bloque de tres ejercicios o más con su código (TS, SG, CIR) y no como superserie (programs/ondulante/bloques): la etiqueta de cada ejercicio",
       "busca": "${raw(techLabel(e) ? html`<b class=\"technique-code\">${techLabel(e)}</b>` : '')}",
       "pon": "${raw((ffP.techCode ? ffP.techCode(d, e) : techLabel(e)) ? html`<b class=\"technique-code\">${ffP.techCode ? ffP.techCode(d, e) : techLabel(e)}</b>` : '')}"
+    },
+    {
+      "archivo": "extras/motor3d.js",
+      "para": "Híbrido ondulante: las figuras de los ejercicios nuevos (programs/ondulante/ejercicios.js) en el motor 3D, el high pull de arrancada (oly pull high): tras la extensión, los codos altos y la barra al pecho",
+      "busca": [
+        "      if (pull) {",
+        "        /* el tirón de cargada: hasta la extensión, con los brazos estirados, y de vuelta */"
+      ],
+      "pon": [
+        "      if (pull && w('high')) {",
+        "        /* (versión de pruebas) el high pull: tras la extensión, sin volver a flexionar las piernas, los codos suben altos y",
+        "           por fuera hasta llevar la barra al pecho; baja a los muslos, de pie, y de ahí al suelo */",
+        "        const hi = legs({ ...P, ps: 2, pt: 89, heel: 12 }, { tilt: -3, spine: -2, neck: -6, shrug: 9, reach: 2, mH: 0, mP: 1, mR: 0, mO: 0, hz: zb });",
+        "        segs.push([hi, 260, .8], [hi, 240, .12], [sHangTop, 560, .8], ...lower.slice(1));",
+        "      }",
+        "      else if (pull) {",
+        "        /* el tirón de cargada: hasta la extensión, con los brazos estirados, y de vuelta */"
+      ]
+    },
+    {
+      "archivo": "extras/motor3d.js",
+      "para": "Híbrido ondulante: las figuras de los ejercicios nuevos (programs/ondulante/ejercicios.js) en el motor 3D, la sentadilla sin peso (squat air): los brazos estirados al frente",
+      "busca": "    else if (has(f, 'jump')) return jumpSquat(f);",
+      "pon": [
+        "    else if (has(f, 'air')) {",
+        "      /* (versión de pruebas) sin peso, la del CrossFit: los pies algo más juntos y los brazos estirados al frente, a la altura",
+        "         de los hombros, para el equilibrio */",
+        "      Object.assign(V, { w: 34, toe: 16 });",
+        "      arms = F => ({ hands: both(s => add(shoulder(F, s), [0, -4, 138])), elbow: both(() => [.25, -1, 0]), fist: false, palm: both(() => [0, -1, 0]), load: [] });",
+        "    }",
+        "    else if (has(f, 'jump')) return jumpSquat(f);"
+      ]
+    },
+    {
+      "archivo": "extras/motor3d.js",
+      "para": "Híbrido ondulante: las figuras de los ejercicios nuevos (programs/ondulante/ejercicios.js) en el motor 3D, el glute-ham raise (legCurl nordic ghd): el curl nórdico en alto, sobre el GHD",
+      "busca": "      const xk = 18, K = s => [sd(s, [xk, 0, 0])[0], 14, 0], A = s =>",
+      "pon": "      const ghd = w('ghd'), UPG = ghd ? 158 : 0, GHR_FOOT = 90, GHR_PAD = [19, 12], GHR_PLATE = 26, xk = 18, K = s => [sd(s, [xk, 0, 0])[0], 14 + UPG, 0], A = s =>"
+    },
+    {
+      "archivo": "extras/motor3d.js",
+      "para": "Híbrido ondulante: las figuras de los ejercicios nuevos (programs/ondulante/ejercicios.js) en el motor 3D, el glute-ham raise: baja hasta la horizontal",
+      "busca": "const th = mix(0, 62, t), root = [0, 14 + LEN.thigh * cos(RAD(th)), LEN.thigh * sin(RAD(th))];",
+      "pon": "const th = mix(0, ghd ? 84 : 62, t), root = [0, 14 + UPG + LEN.thigh * cos(RAD(th)), LEN.thigh * sin(RAD(th))];"
+    },
+    {
+      "archivo": "extras/motor3d.js",
+      "para": "Híbrido ondulante: las figuras de los ejercicios nuevos (programs/ondulante/ejercicios.js) en el motor 3D, el glute-ham raise: los pies contra la plataforma",
+      "busca": "feet: both(s => footAt(A(s), 0, 180)) };",
+      "pon": "feet: both(s => footAt(A(s), 0, ghd ? GHR_FOOT : 180)) };"
+    },
+    {
+      "archivo": "extras/motor3d.js",
+      "para": "Híbrido ondulante: las figuras de los ejercicios nuevos (programs/ondulante/ejercicios.js) en el motor 3D, el glute-ham raise: los brazos, cruzados sobre el pecho todo el gesto",
+      "busca": "        const u = span(t, .4, 1);",
+      "pon": "        const u = ghd ? 0 : span(t, .4, 1);"
+    },
+    {
+      "archivo": "extras/motor3d.js",
+      "para": "Híbrido ondulante: las figuras de los ejercicios nuevos (programs/ondulante/ejercicios.js) en el motor 3D, el glute-ham raise: el GHD",
+      "busca": "      return { view: 'front', up: 'a', rest: 'a', cam: [-70, 12], feetOff: true, at: at_, gear };",
+      "pon": [
+        "      /* (versión de pruebas) el GHD del glute-ham raise: el acolchado bajo las rodillas (al bajar se apoyan en él los muslos), los",
+        "         dos rodillos de los tobillos (uno sobre el tendón y otro bajo el empeine), la plataforma de los pies detrás de las",
+        "         plantas y el armazón hasta el suelo */",
+        "      const ghrGear = (q, F, cam) => {",
+        "        const { J } = pose(q), a = mix(J.L.ankle, J.R.ankle, .5), k = mix(J.L.knee, J.R.knee, .5);",
+        "        const pad = [0, k[1] - GHR_PAD[0], k[2] + GHR_PAD[1]], top = add(a, [0, 15, 3]), low = add(a, [0, -13, 8]), pz = a[2] - GHR_PLATE;",
+        "        const frame = [...GR.beam(cam, [0, pad[1] - 12, pad[2]], [0, 4, pad[2]], 7), ...GR.beam(cam, [0, 4, pad[2] + 46], [0, 4, pz - 34], 7),",
+        "          ...GR.beam(cam, [-40, 4, pad[2] + 46], [40, 4, pad[2] + 46], 6), ...GR.beam(cam, [-40, 4, pz - 34], [40, 4, pz - 34], 6),",
+        "          ...GR.beam(cam, [0, 4, pz - 8], [0, top[1], pz - 8], 6), ...GR.beam(cam, [0, top[1], pz - 8], [0, top[1], top[2]], 5),",
+        "          GR.obox(cam, [0, a[1] - 6, pz], [[1, 0, 0], UP], [30, 24, 2.5], GR.C.frame)];",
+        "        return [...GR.under(frame, 1), ...GR.tube(cam, add(pad, [-30, 0, 0]), add(pad, [30, 0, 0]), 30, GR.C.pad, 3),",
+        "          ...GR.tube(cam, add(top, [-28, 0, 0]), add(top, [28, 0, 0]), 7, GR.C.pad, 2), ...GR.tube(cam, add(low, [-28, 0, 0]), add(low, [28, 0, 0]), 7, GR.C.pad, 2)];",
+        "      };",
+        "      return { view: 'front', up: 'a', rest: 'a', cam: [-70, 12], feetOff: true, at: at_, gear: ghd ? ghrGear : gear };"
+      ]
+    },
+    {
+      "archivo": "extras/motor3d.js",
+      "para": "Híbrido ondulante: las figuras de los ejercicios nuevos (programs/ondulante/ejercicios.js) en el motor 3D, el high pull de arrancada: la barra, arriba, a la altura del esternón (en la arrancada, de la clavícula)",
+      "busca": "        if (wP) c = add(c, mul(at(F.thorax, snatch ? [0, 94, 27] : [0, 70, 31]), wP));",
+      "pon": "        if (wP) c = add(c, mul(at(F.thorax, snatch && !w('high') ? [0, 94, 27] : [0, 62, 31]), wP));"
+    },
+    {
+      "archivo": "workout/session.js",
+      "para": "Híbrido ondulante: los finales, EMOM y AMRAP, como bloques propios con su reloj (programs/ondulante/finales), en el entreno",
+      "busca": "import { html, raw } from '../core/html.js';",
+      "pon": [
+        "import { html, raw } from '../core/html.js';",
+        "const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});"
+      ]
+    },
+    {
+      "archivo": "workout/session.js",
+      "para": "Híbrido ondulante: los finales, EMOM y AMRAP, como bloques propios con su reloj (programs/ondulante/finales), en el entreno: la tarjeta del final en lugar de sus ejercicios (finishSession)",
+      "busca": [
+        "const exerciseSection = (day, blocks, blockOf, exercise, exIndex, current) => {",
+        "  const w = live();"
+      ],
+      "pon": [
+        "const exerciseSection = (day, blocks, blockOf, exercise, exIndex, current) => {",
+        "  const fin = ffP.finishSession ? ffP.finishSession(day, exIndex, current, () => blockHeader(blocks, blockOf[exIndex][0], current)) : null;",
+        "  if (fin != null)",
+        "    return fin;",
+        "  const w = live();"
+      ]
+    },
+    {
+      "archivo": "workout/overview.js",
+      "para": "Híbrido ondulante: los finales, EMOM y AMRAP, como bloques propios con su reloj (programs/ondulante/finales), en el Overview: su tarjeta (finishOverview)",
+      "busca": "const overviewBlock = (d, k, n, editing) => {",
+      "pon": [
+        "const overviewBlock = (d, k, n, editing) => {",
+        "  const fin = ffP.finishOverview ? ffP.finishOverview(d, k, n, editing, overviewEditButtons) : null;",
+        "  if (fin)",
+        "    return fin;"
+      ]
+    },
+    {
+      "archivo": "workout/technique.js",
+      "para": "Híbrido ondulante: los finales, EMOM y AMRAP, como bloques propios con su reloj (programs/ondulante/finales), sin descanso tras sus series: lo lleva su reloj",
+      "busca": "import { restAt } from './rest.js';",
+      "pon": [
+        "import { restAt } from './rest.js';",
+        "const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});"
+      ]
+    },
+    {
+      "archivo": "workout/technique.js",
+      "para": "Híbrido ondulante: los finales, EMOM y AMRAP, como bloques propios con su reloj (programs/ondulante/finales), sin descanso tras sus series (inFinish)",
+      "busca": [
+        "export const restAfterSet = (i, j) => {",
+        "  const d = S.plan[S.selectedDay];"
+      ],
+      "pon": [
+        "export const restAfterSet = (i, j) => {",
+        "  const d = S.plan[S.selectedDay];",
+        "  if (ffP.inFinish && ffP.inFinish(d, i))",
+        "    return 0;"
+      ]
+    },
+    {
+      "archivo": "workout/targets.js",
+      "para": "Híbrido ondulante: los finales, EMOM y AMRAP, como bloques propios con su reloj (programs/ondulante/finales), los minutos del día cuentan los del final",
+      "busca": "import { html, raw } from '../core/html.js';",
+      "pon": [
+        "import { html, raw } from '../core/html.js';",
+        "const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});"
+      ]
+    },
+    {
+      "archivo": "workout/targets.js",
+      "para": "Híbrido ondulante: los finales, EMOM y AMRAP, como bloques propios con su reloj (programs/ondulante/finales), los minutos del día: los del final (finishSeconds), no sus series",
+      "busca": [
+        "  let t = 300;",
+        "  d.ex.forEach((e, i) => {"
+      ],
+      "pon": [
+        "  let t = 300 + (ffP.finishSeconds ? ffP.finishSeconds(d) : 0);",
+        "  d.ex.forEach((e, i) => {",
+        "    if (ffP.inFinish && ffP.inFinish(d, i))",
+        "      return;"
+      ]
+    },
+    {
+      "archivo": "library/howto.js",
+      "para": "Híbrido ondulante: los ejercicios nuevos (programs/ondulante/ejercicios y libreria), con su consejo y cómo se hacen",
+      "busca": "import { commas, html, raw } from '../core/html.js';",
+      "pon": [
+        "import { commas, html, raw } from '../core/html.js';",
+        "const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});"
+      ]
+    },
+    {
+      "archivo": "library/howto.js",
+      "para": "Híbrido ondulante: los ejercicios nuevos (programs/ondulante/ejercicios y libreria), con su consejo y cómo se hacen, en el catálogo al cargarlo (moreExInfo)",
+      "busca": [
+        "    return [n, { t, h }];",
+        "  }));",
+        "};"
+      ],
+      "pon": [
+        "    return [n, { t, h }];",
+        "  }));",
+        "  (ffP.moreExInfo ? ffP.moreExInfo() : []).forEach((/** @type {string[]} */ [n, t, h]) => info.set(n, { t, h }));",
+        "};"
+      ]
+    },
+    {
+      "archivo": "programs/create.js",
+      "para": "Híbrido ondulante: los finales, EMOM y AMRAP, como bloques propios con su reloj (programs/ondulante/finales), en la vista de un programa, sin el descanso de sus ejercicios: no descansan",
+      "busca": "${e.n} · ${raw(planLine(e))} · ${raw(fmtMinSec(restAt(d, i)))}",
+      "pon": "${e.n} · ${raw(planLine(e))}${raw(ffP.inFinish && ffP.inFinish(d, i) ? '' : ' · ' + fmtMinSec(restAt(d, i)))}"
+    },
+    {
+      "archivo": "data/figboxes.js",
+      "para": "Híbrido ondulante: los encuadres de las figuras de los ejercicios nuevos (programs/ondulante/ejercicios.js), que calcula tools/pruebas_figuras.js (no se edita a mano)",
+      "busca": "export const FIG_BOXES = {",
+      "pon": [
+        "export const FIG_BOXES = {",
+        "  \"Snatch high pull\": [-168, -398, 365, 417, 0.5, -158, -395, 355, 409, -168, -395, 365, 414, 0, 0.5],",
+        "  \"Glute-ham raise\": [-155, -452, 425, 467, 1, -155, -209, 425, 224, -155, -452, 425, 467, 0, 1],",
+        "  \"Sentadilla sin peso\": [-75, -386, 234, 401, 1, -75, -251, 230, 266, -75, -386, 230, 401, 0, 1],"
+      ]
     }
   ]
 }

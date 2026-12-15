@@ -1,8 +1,9 @@
 # Híbrido ondulante (versión de pruebas)
 
 Un programa predefinido nuevo, solo en la versión de pruebas (<https://victorroma01.github.io/Fitflow/pruebas/>). El
-propietario lo pidió el 14-12-2026 a partir de su rutina «Entrenamiento híbrido (Ondulante)», en PDF. La app publicada no
-cambia.
+propietario lo pidió el 14-12-2026 a partir de su rutina «Entrenamiento híbrido (Ondulante)», en PDF, y el 15-12-2026 pidió
+mejorarlo: crear los ejercicios que la librería no tenía y que los EMOM y AMRAP se vean como lo que son, con un reloj y sin
+tempos. La app publicada no cambia.
 
 ## Cómo es
 
@@ -18,10 +19,10 @@ Cada día se centra en una cualidad, que cambia de una semana a otra, y acaba co
 - **Fuerza:** 3-4 repeticiones (90-100 % del 1RM), 3 min de descanso.
 - **Potencia:** 4-6 repeticiones (75-90 %, mejor 75-80 %), 2 min.
 - **Hipertrofia:** 8-10 repeticiones (75 %), 90 s.
-- **Los finales**, cada uno una serie gigante de 4 ejercicios: EMOM 1 (16 min: flexiones 25, saltos al cajón 15, kettlebell
-  swings 20 y dominadas 6), EMOM 2 (16 min: thrusters 10, subidas al cajón 16, flexiones 25 y sit-ups 25), AMRAP 1 (15 min:
-  dominadas 5, flexiones 20, sentadillas sin peso 15 y sit-ups 25) y AMRAP 2 (15 min: power cleans 10, flexiones 20, saltos al
-  cajón 15 y russian twists 20).
+- **Los finales**, cada uno de 4 ejercicios: EMOM 1 (16 min: flexiones 25, saltos al cajón 15, kettlebell swings 20 y
+  dominadas 6), EMOM 2 (16 min: thrusters 10, subidas al cajón 16, flexiones 25 y sit-ups 25), AMRAP 1 (15 min: dominadas 5,
+  flexiones 20, sentadillas sin peso 15 y sit-ups 25) y AMRAP 2 (15 min: power cleans 10, flexiones 20, saltos al cajón 15 y
+  russian twists 20).
 
 El plan es un ciclo de 21 días (`workout/week`, planIndex): la semana 4 vuelve a empezar por la 1.
 
@@ -30,9 +31,9 @@ El plan es un ciclo de 21 días (`workout/week`, planIndex): la semana 4 vuelve 
 - **Los días:** lunes, miércoles y viernes. La rutina no dice cuáles; con «Ordenar esta semana» se mueven los de la semana en
   curso.
 - **El descanso:** el más largo de cada rango de la rutina (2-3 min → 3 min; 90-120 s → 2 min).
-- **Los finales:** como series gigantes de 4 rondas. En el EMOM de 16 min salen 4 rondas, una por minuto. En el AMRAP de 15 min,
-  las que se puedan: el plan propone 4. El entreno pone 10 s entre ejercicios y 30 s entre rondas, porque no lleva el reloj
-  del EMOM ni el del AMRAP. Para cronometrarlos está el Temporizador WOD (`extras/wod`), y la nota del programa lo dice.
+- **Los finales:** en el plan, sus 4 ejercicios unidos en un bloque, con 4 series (sus rondas). Desde el 15-12-2026 no se ven
+  como una serie gigante más, sino como lo que son (`finales.js`; el detalle, [más abajo](#los-finales-emom-y-amrap)). Qué
+  final lleva cada día lo dice el programa por el nombre del día, así que vale también para un plan elegido antes.
 - **Las cargas:** no van en el programa. Los kilos de la rutina son los del propietario. La app propone las de cada persona
   con su historial, y la nota da el porcentaje del 1RM de cada cualidad.
 - **Los ejercicios**, de la librería:
@@ -49,12 +50,12 @@ El plan es un ciclo de 21 días (`workout/week`, planIndex): la semana 4 vuelve 
   | Peso muerto hexagonal | Peso muerto con barra hexagonal |
   | Remo (semana 2) | Remo con barra |
   | Abductor | Abducción en máquina |
-  | High pull (arrancada) | Clean pull: en la librería no hay high pull |
-  | Femoral GHD | Curl nórdico: en la librería no está el glute-ham raise |
+  | High pull (arrancada) | Snatch high pull, nuevo (hasta el 15-12-2026, clean pull) |
+  | Femoral GHD | Glute-ham raise, nuevo (hasta el 15-12-2026, curl nórdico) |
   | «abs», sin series ni repeticiones | Crunch en polea, 3 × 12-15 con 60 s, como en los demás programas |
   | Saltos al cajón | Box jump |
   | Subida al cajón con impulso, a una pierna | Step up |
-  | Sentadillas sin peso | Sentadilla: en la librería no hay sentadilla sin peso |
+  | Sentadillas sin peso | Sentadilla sin peso, nuevo (hasta el 15-12-2026, la sentadilla con barra) |
   | Sit ups, power cleans, russian twists, thrusters | Sit-ups, Power clean, Russian twist, Thruster |
 
   El resto se llama igual. Como en todos los predefinidos, un ejercicio se puede cambiar por otro.
@@ -62,20 +63,72 @@ El plan es un ciclo de 21 días (`workout/week`, planIndex): la semana 4 vuelve 
 - **Los niveles:** el intermedio es la rutina tal cual. El principiante y el avanzado salen como en los demás programas
   (`programs/levels`). En principiante, además, sin los finales: un parche hace que deje fuera los bloques de tres ejercicios o
   más, que solo tiene este programa. También cambia lo técnico o exigente que solo lleva este programa: las dominadas lastradas
-  por asistidas, el clean pull por kettlebell swings y el curl nórdico por curl femoral (`LEVEL_SWAPS.ini`). El principiante
-  pierde lo ondulante (8-10 repeticiones en casi todo); su nota lo dice.
+  por asistidas, el snatch high pull por kettlebell swings y el glute-ham raise por curl femoral (`LEVEL_SWAPS.ini`). El
+  principiante pierde lo ondulante (8-10 repeticiones en casi todo); su nota lo dice.
+
+## Los ejercicios nuevos
+
+Tres ejercicios de la rutina que la librería no tenía, desde el 15-12-2026 y solo en la versión de pruebas
+(`ejercicios.js`, solo datos; `libreria.js` los pone en la librería al cargar):
+
+| Ejercicio | Grupo | Músculos (principales; secundarios) | Material | Figura | Se encuentra también por |
+| --- | --- | --- | --- | --- | --- |
+| Snatch high pull | CrossFit, halterofilia | glúteo, isquios y trapecio superior; deltoides lateral y posterior, erectores, cuádriceps, gemelos y antebrazos | barra | `oly snatch pull high bar`: el tirón de la arrancada, que tras la extensión sube los codos altos y por fuera y lleva la barra al pecho | high pull de arrancada, high pull, tirón alto de arrancada |
+| Glute-ham raise | Isquios y glúteos, curl femoral | isquios; glúteo, gemelos y erectores | peso corporal | `legCurl nordic ghd`: el curl nórdico en alto, sobre el GHD (acolchado bajo las rodillas, rodillos en los tobillos, plataforma de los pies), del cuerpo erguido a la horizontal | GHR, femoral en GHD, curl femoral en GHD |
+| Sentadilla sin peso | Cuádriceps, sentadilla | cuádriceps y glúteo; isquios, aductores y core | peso corporal | `squat air`: la sentadilla sin barra, con los brazos estirados al frente | air squat, sentadilla al aire, sentadilla con peso corporal |
+
+Cada uno va en la lista junto al ejercicio del que es variante, con su consejo y cómo se hace (los de la versión de pruebas
+los añade un parche de `library/howto` al catálogo cuando se carga; en inglés, del diccionario) y su nombre en inglés (Snatch
+high pull, Glute-ham raise y Air squat). Sus figuras son del motor 3D de la app (`src/fig3d`), con tres variantes nuevas que
+añaden los parches de `extras/motor3d` (el motor que compone `build.py`): el high pull en la familia de halterofilia, la
+sentadilla sin peso en la de sentadilla y el GHD en la del curl femoral. Los encuadres de sus figuras van en otro parche, el de
+`data/figboxes`, que calcula `tools/pruebas_figuras.js` como `tools/figboxes.js` los de la app (`node tools/pruebas_figuras.js`;
+con `--check`, en la batería, falla si no están al día; con `--html archivo`, una página para revisarlas a ojo).
+
+## Los finales: EMOM y AMRAP
+
+Desde el 15-12-2026 (`finales.js`, con sus estilos en `src/css/pruebas/ondulante.css`):
+
+- **En el Overview**, el final va en su tarjeta: «EMOM · 16 min» o «AMRAP · 15 min», lo que se hace y sus ejercicios en filas
+  cortas, con sus repeticiones y, en el EMOM, su minuto (Min 1, Min 2…), sin tempo, RIR ni descanso. Al editar (como
+  predefinido, solo «Cambiar»), cada fila lleva sus botones.
+- **En el entreno**, la tarjeta lleva su reloj, un anillo que se vacía con lo que queda, y sus ejercicios en filas: la imagen
+  (al tocarla, cómo se hace), «Cambiar», las repeticiones y, si lleva peso que apuntar (no los de peso corporal), el peso,
+  para todas sus rondas, y una casilla por ronda. «− Ronda» y «+ Ronda» quitan o añaden una a todos sus ejercicios. Sin
+  tempo, RIR ni descanso: sus series no lanzan el descanso (parche de `workout/technique`, restAfterSet).
+- **El reloj del EMOM:** 5 s para prepararse y, después, minuto a minuto (16: uno por ejercicio y ronda), con la cuenta atrás
+  del minuto, cuál es («Min 3/16»), la ronda y el ejercicio que toca, resaltado en su fila. Suena al empezar cada minuto (con
+  vibración) y en sus 3 últimos segundos. El minuto que acaba deja hecho su ejercicio (se puede desmarcar). Al acabar, todo
+  hecho y el anillo en verde; si con eso está todo el entreno, pregunta si se guarda, como con la última serie.
+- **El del AMRAP:** 5 s para prepararse y la cuenta atrás de los 15 min, con «+1 ronda», que apunta una ronda entera (si ya
+  estaban las del plan, añade otra), y las rondas hechas (también las que van empezadas). Al acabar, el tiempo y las rondas.
+- Los dos se paran y siguen («Pausa», «Seguir»), se reinician (preguntándolo; las rondas marcadas se quedan) y vuelven a
+  empezar al acabar («Otra vez»). Guardan su hora en el entreno en curso (`W.wodClock`), que se guarda con lo demás: si la app
+  se cierra y se reanuda el entreno, siguen donde iban. Corren aunque se cambie de pestaña dentro de la app.
+- **Los minutos del día** cuentan los del final (16 o 15) en lugar de sus series (parche de `workout/targets`, dayMinutes).
+- **En la vista del programa**, sus ejercicios llevan su código, EMOM o AMRAP, con su leyenda, y sin descanso.
 
 ## Dónde está
 
 | Archivo | Qué |
 | --- | --- |
 | `index.js` | El programa: sus días, sus finales y cómo se escribe en `PROGRAMS`; su nota, las de sus niveles, sus cambios de principiante y su portada (crossfit). Lo añade al final de las listas al cargar, antes de que arranque la app. |
-| `bloques.js` | En la vista de un programa, un bloque de tres ejercicios o más sale con su código (TS, SG, CIR) y no como superserie (SS). |
+| `bloques.js` | En la vista de un programa, un bloque de tres ejercicios o más sale con su código (TS, SG, CIR; EMOM o AMRAP en los finales) y no como superserie (SS). |
+| `finales.js` | Los finales, EMOM y AMRAP: su tarjeta en el Overview y en el entreno, su reloj, sus acciones y lo que hacen los parches de sus finales. |
+| `ejercicios.js` y `libreria.js` | Los ejercicios nuevos: sus datos, y ponerlos en la librería (con sus otros nombres, su figura y cómo se hacen). |
+| `src/css/pruebas/ondulante.css` | Los estilos de los finales. |
+| `tools/pruebas_figuras.js` | Los encuadres de las figuras de los ejercicios nuevos, en su parche. |
 | `pruebas/ondulante.js` | Lo carga en la versión de pruebas. |
-| `src/js/i18n/en-hibrido-ondulante.js` | El inglés: el nombre, los días y las notas. |
+| `src/js/i18n/en-hibrido-ondulante.js` | El inglés: el nombre, los días, las notas, los finales y los ejercicios nuevos. |
 
-En `pruebas/parches.json`: el de `programs/levels` (principiante sin los finales) y los cuatro de `programs/create` (las
-etiquetas de los bloques).
+En `pruebas/parches.json`, veinticuatro:
+- el de `programs/levels` (principiante sin los finales) y cinco de `programs/create` (las etiquetas de los bloques y, en los
+  finales, sin descanso);
+- siete de los finales: dos en `workout/session` (su tarjeta en lugar de sus ejercicios), uno en `workout/overview` (su
+  tarjeta), dos en `workout/technique` (sin descanso tras sus series) y dos en `workout/targets` (los minutos del día);
+- dos de los ejercicios nuevos en `library/howto` (su consejo y cómo se hacen);
+- ocho en el motor de las figuras (`extras/motor3d`: el high pull, la sentadilla sin peso y el glute-ham raise en el GHD) y el
+  de los encuadres de sus figuras (`data/figboxes`, de `tools/pruebas_figuras.js`).
 
 ## Con la app publicada
 
@@ -84,6 +137,12 @@ publicada, esta no lo conoce. Al arrancar pone el primero (Bro Split) en `S.prog
 el ondulante. En la versión de pruebas se arregla solo con el nivel intermedio (`core/repair`, repairPrograms). Con otro
 nivel, hay que volver a elegirlo.
 
+La app publicada tampoco conoce los ejercicios nuevos ni los finales como EMOM y AMRAP: en ella, los finales se ven como una
+serie gigante, y un ejercicio nuevo que esté en el plan o en el historial sale como uno que no está en la librería, sin figura
+ni músculos. Lo guardado no cambia: al volver a la versión de pruebas se ve igual que
+antes. Un plan elegido antes del 15-12-2026 lleva los ejercicios de entonces (clean pull, curl nórdico y la sentadilla con
+barra): sus finales ya se ven como EMOM y AMRAP, y los ejercicios nuevos salen al volver a elegir el programa.
+
 ## Pruebas
 
 `tests/ondulante.py`:
@@ -91,7 +150,10 @@ nivel, hay que volver a elegirlo.
 - el programa entero, día a día, contra la rutina;
 - la tarjeta y la vista previa;
 - elegirlo y el reparto de las semanas;
-- Overview, fijo, y «Ordenar esta semana»;
+- los ejercicios nuevos: en la librería, con su figura, cómo se hacen y sus otros nombres; y no en la app publicada;
+- Overview, con el final en su tarjeta y sin tempo, fijo, y «Ordenar esta semana»; los minutos del día;
+- en el entreno, el EMOM (su tarjeta, sin tempo ni descanso; el reloj minuto a minuto, lo que deja hecho, pausa, seguir,
+  el final y reiniciar) y el AMRAP (+1 ronda, rondas de más o de menos, las rondas hechas y el final);
 - los niveles y sus notas;
 - el inglés.
 
@@ -101,6 +163,12 @@ Con autorización:
 1. Su texto, al final de `PROGRAMS`, con su nota en `PROGRAM_NOTES`.
 2. Sus notas de nivel en `LEVEL_PROGRAM_NOTES`, sus cambios de principiante en `LEVEL_SWAPS` y su portada en `PROGRAM_COVERS`.
 3. En `programs/levels` y `programs/create`, lo que hacen los parches.
-4. El inglés, en `i18n/en-programs`.
-5. Borrar esta carpeta, `pruebas/ondulante.js`, sus parches y `src/js/i18n/en-hibrido-ondulante.js`.
-6. Pasar la prueba a la batería de la app.
+4. Los ejercicios nuevos, en `data/library` (`EX_DETAILS`), `data/aliases`, `data/figposes` y `data/exinfo` (y en inglés, en
+   `i18n/en-library` e `i18n/en-exinfo`); las variantes de sus figuras, en `src/fig3d` (de los parches de `extras/motor3d`), y
+   sus encuadres con `node tools/figboxes.js`. Después, borrar `tools/pruebas_figuras.js`.
+5. Los finales: `finales.js` en su sitio (`workout`), sus estilos en `src/css`, y lo de sus parches en `workout/session`,
+   `workout/overview`, `workout/technique` y `workout/targets`.
+6. El inglés, en `i18n/en-programs` (y lo de la interfaz, en `i18n/en-ui`).
+7. Borrar esta carpeta, `pruebas/ondulante.js`, sus parches, `src/css/pruebas/ondulante.css` y
+   `src/js/i18n/en-hibrido-ondulante.js`, y quitar de `tools/i18n-skip.json` lo que ya no se busque (`node tools/i18n.js --prune`).
+8. Pasar la prueba a la batería de la app.

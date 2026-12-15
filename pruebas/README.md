@@ -18,8 +18,10 @@ pedidas por el propietario (las dos primeras, el 29-11-2026; la tercera, el 09-1
   mejorada, con los textos legales de la versión 1.0.1. Su código está en [src/js/account/correo](../src/js/account/correo/README.md).
   Necesita las reglas de Firestore de su misma rama, que se despliegan al fusionar (autorizado por el propietario el 14-12-2026);
 - **el programa predefinido «Híbrido ondulante»** (`ondulante.js`), de la rutina del propietario: tres semanas de tres días,
-  cada día con una cualidad (fuerza, potencia o hipertrofia) que rota de una semana a otra y un final de EMOM o AMRAP. Su código
-  está en [src/js/programs/ondulante](../src/js/programs/ondulante/README.md).
+  cada día con una cualidad (fuerza, potencia o hipertrofia) que rota de una semana a otra y un final de EMOM o AMRAP. Desde
+  el 15-12-2026 por la tarde, los finales van en su tarjeta, sin tempo ni descanso y con un reloj pequeño, y lleva tres
+  ejercicios nuevos, con su figura (snatch high pull, glute-ham raise y sentadilla sin peso). Su código está en
+  [src/js/programs/ondulante](../src/js/programs/ondulante/README.md).
 
 Lo que se anota en Nutrición con la versión de pruebas va a la misma cuenta que la app: se ve también en la app publicada (lo
 de la Librería, con sus valores; lo que no tiene dato, como 0, que es como la app cuenta siempre lo que falta).
@@ -176,11 +178,14 @@ a la copia que compila (`pruebas_parches`), así que `src/js` no cambia y la app
 un parche no está en su módulo una sola vez, la compilación para y dice cuál: el módulo ha cambiado y hay que revisarlo.
 
 El código que ponen no importa nada: llama a lo que los módulos de aquí dejan en `globalThis.ffPruebas` (con esto,
-`tools/check.js` y `tools/types.js`, que no ven los parches, siguen comprobando todo lo demás). Hoy son cincuenta y uno: doce
+`tools/check.js` y `tools/types.js`, que no ven los parches, siguen comprobando todo lo demás). Hoy son setenta: doce
 de los programas fijos, en `workout/week`, `workout/overview`, `library/browse` y `core/ui` ([su README](../src/js/programs/fijos/README.md));
 treinta y cuatro del correo personal: catorce en `account/login`, `account/account` y `cloud/auth`, y veinte en los textos
 legales (`data/legal`, `i18n/en-legal` y su versión en `cloud/consent`: [su README](../src/js/account/correo/README.md#los-textos-legales-de-la-versión-de-pruebas));
-y cinco del Híbrido ondulante, en `programs/levels` y `programs/create` ([su README](../src/js/programs/ondulante/README.md)).
+y veinticuatro del Híbrido ondulante ([su README](../src/js/programs/ondulante/README.md#dónde-está)): seis en `programs/levels` y
+`programs/create`; siete de sus finales, en `workout/session`, `workout/overview`, `workout/technique` y `workout/targets`; dos de
+sus ejercicios nuevos en `library/howto`; ocho en el motor de las figuras 3D (`extras/motor3d`, el que compone `build.py`) y el
+de los encuadres de sus figuras (`data/figboxes`), que calcula `tools/pruebas_figuras.js`.
 Al llevar algo a la app publicada, se hace en su módulo, con import, y se quita su parche.
 
 ## La versión del panel
