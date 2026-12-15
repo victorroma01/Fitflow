@@ -263,13 +263,21 @@ después, como cualquier cambio hecho sin conexión.
 - La clave sigue en el historial de git, que no se borra, y en la app publicada, donde tiene que estar. Por eso lo que de verdad
   importa es cómo está restringida en Google Cloud.
 
+Estado a 16-12-2026: hechos los pasos 1 a 3 de abajo y cerrada la alerta, como *Won't fix*. La clave tenía permitidas 25 APIs,
+las que pone Firebase al crearla (entre ellas Firebase AI Logic API, que deja usar Gemini); el propietario dejó solo las cinco del
+paso 2, con la web de la app. En los 30 días anteriores no había tráfico de Firebase AI Logic ni de Generative Language, y unas
+pocas peticiones a otras APIs (BigQuery, Logging, Pub/Sub…) acabaron todas con error. Con las restricciones nuevas, la app y la
+versión de pruebas entran y sincronizan.
+
 **Lo que revisa el propietario en Google Cloud** (consola → *APIs y servicios → Credenciales* → «Browser key (auto created by
 Firebase)», la que usa la app):
 1. *Restricciones de aplicaciones → Sitios web*: solo `https://victorroma01.github.io/*`.
 2. *Restricciones de API → Restringir clave*: solo las APIs de Firebase que usa la app. Son Identity Toolkit API y Token Service
    API (Authentication), Cloud Firestore API y Cloud Datastore API (Firestore) y Firebase App Check API. Ninguna más; en
-   particular, no *Generative Language API* (Gemini), que con esta clave dejaría a cualquiera gastar la cuota del proyecto.
-3. Su uso (*APIs y servicios → Métricas*, por credencial): solo tráfico de esas APIs, del tamaño de siempre.
+   particular, ni *Generative Language API* ni *Firebase AI Logic API*, que con esta clave dejarían a cualquiera gastar en
+   Gemini la cuota del proyecto.
+3. Su uso (el panel de *APIs y servicios*, con 30 días; por credencial, en las *Métricas* de cada API): solo tráfico de esas
+   APIs, del tamaño de siempre.
 4. Si se quiere, bajar la cuota de Identity Toolkit a lo que usa la app (*Cuotas*), contra los intentos de adivinar contraseñas.
 
 **Cerrar la alerta** (*Security → Secret scanning* → la alerta → *Close alert*): GitHub no la cierra sola, aunque la clave ya no
