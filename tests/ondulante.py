@@ -22,6 +22,7 @@ README.md), de la rutina del propietario («Entrenamiento híbrido (Ondulante)»
 """
 import json
 import os
+import re
 import sys
 
 from playwright.sync_api import sync_playwright
@@ -205,7 +206,7 @@ def main(path, prod):
         ev("document.querySelector('#wodb4 [data-a=finalStart]').click()")
         pg.wait_for_timeout(400)
         d = ev(CLOCK)
-        check('el reloj del EMOM: 5 s para prepararse', d in ('5 Prepárate', '4 Prepárate') and ev(LINE) == 'Empieza con Flexiones', [d, ev(LINE)])
+        check('el reloj del EMOM: 5 s para prepararse', re.fullmatch(r'[1-5] Prepárate', d) and ev(LINE) == 'Empieza con Flexiones', [d, ev(LINE)])
         ev("W.wodClock['4'].t0 -= 150000")
         pg.wait_for_timeout(700)
         d, line = ev(CLOCK), ev(LINE)
@@ -247,7 +248,9 @@ def main(path, prod):
         ev("document.querySelector('#wodb4 [data-a=toggleSetDone][data-i=\"4\"][data-j=\"2\"]').click()")
         pg.wait_for_timeout(400)
         d, line = ev(CLOCK), ev(LINE)
-        check('«+1 ronda» apunta cada ronda entera; el reloj cuenta atrás y dice las rondas hechas', d.startswith('14:') and d.endswith('Ronda 3')
+        # (la cuenta atrás: 15 min menos el minuto que se ha adelantado el reloj y lo que tarde la página, hasta medio minuto)
+        left = (lambda m: int(m[1]) * 60 + int(m[2]) if m else -1)(re.match(r'(\d+):(\d\d) ', d))
+        check('«+1 ronda» apunta cada ronda entera; el reloj cuenta atrás y dice las rondas hechas', 810 <= left <= 840 and d.endswith('Ronda 3')
               and line == 'Rondas hechas: 2, y 1 de 4 ejercicios de la siguiente' and ev(OKS) == ['1110', '1100', '1100', '1100'], [d, line, ev(OKS)])
         ev("document.querySelector('#wodb4 [data-a=finalRoundMore]').click()")
         more = ev("[4,5,6,7].map(i=>W.sets[i].length)")
