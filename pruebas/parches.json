@@ -530,6 +530,53 @@
       "pon": "${e.n} · ${raw(planLine(e))}${raw(ffP.inFinish && ffP.inFinish(d, i) ? '' : ' · ' + fmtMinSec(restAt(d, i)))}"
     },
     {
+      "archivo": "workout/session.js",
+      "para": "Híbrido ondulante: el reloj de los finales (programs/ondulante/reloj), que se para y sigue con el entreno (workoutPause)",
+      "busca": [
+        "    W.pausedAt = 0;",
+        "  }",
+        "  else",
+        "    W.pausedAt = Date.now();",
+        "  R();",
+        "};"
+      ],
+      "pon": [
+        "    W.pausedAt = 0;",
+        "  }",
+        "  else",
+        "    W.pausedAt = Date.now();",
+        "  if (ffP.workoutPause)",
+        "    ffP.workoutPause(!!W.pausedAt);",
+        "  R();",
+        "};"
+      ]
+    },
+    {
+      "archivo": "workout/resume.js",
+      "para": "Híbrido ondulante: el reloj de los finales (programs/ondulante/reloj), que, al reanudar un entreno de la app cerrada, espera parado donde iba",
+      "busca": "import { workoutFromStored, workoutToStored } from '../core/schema.js';",
+      "pon": [
+        "import { workoutFromStored, workoutToStored } from '../core/schema.js';",
+        "const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});"
+      ]
+    },
+    {
+      "archivo": "workout/resume.js",
+      "para": "Híbrido ondulante: el reloj de los finales (programs/ondulante/reloj), que, al reanudar un entreno de la app cerrada, espera parado donde iba (resumeClocks): el tiempo con la app cerrada no cuenta, como en el cronómetro del entreno",
+      "busca": [
+        "  w.pausedAt = 0;",
+        "  w.lastBeep = 0;",
+        "  w.restAfter = undefined;"
+      ],
+      "pon": [
+        "  if (ffP.resumeClocks)",
+        "    ffP.resumeClocks(w, p > 0 && p < z.t ? p : z.t);",
+        "  w.pausedAt = 0;",
+        "  w.lastBeep = 0;",
+        "  w.restAfter = undefined;"
+      ]
+    },
+    {
       "archivo": "data/figboxes.js",
       "para": "Híbrido ondulante: los encuadres de las figuras de los ejercicios nuevos (programs/ondulante/ejercicios.js), que calcula tools/pruebas_figuras.js (no se edita a mano)",
       "busca": "export const FIG_BOXES = {",
