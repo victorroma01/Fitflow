@@ -237,6 +237,54 @@ después, como cualquier cambio hecho sin conexión.
   App Check simulados sobre una compilación con su CSP de verdad (`python3 build.py --appcheck`); que funciona con los de
   Google se ve en la consola (paso 4).
 
+### La clave web de Firebase
+
+- **Qué es.** La clave web (`apiKey` de `cloud/config`) identifica el proyecto de Firebase ante Google en cada petición de la
+  app: Authentication y App Check la llevan en la dirección (`?key=`). No da acceso a ningún dato. Lo protegen App Check, exigido
+  desde el 28-11-2026 (sin un token de la app publicada, Authentication y Firestore rechazan la petición), y las reglas de
+  Firestore. Firebase dice que una clave así no hace falta tratarla como secreta si solo vale para sus APIs
+  ([Firebase: claves de API](https://firebase.google.com/docs/projects/api-keys)). Va en la app publicada, como en cualquier
+  app web: cualquiera la puede ver en el código de la página.
+- **La alerta de GitHub.** El secret scanning de GitHub la encontró en el repositorio (alerta 1, «Google API Key», marcada como
+  *Public leak*) en `cloud/config.js`, `build.py` y `tools/admin/firebase.mjs`. En un repositorio público, GitHub avisa además
+  a Google de las claves suyas que encuentra.
+- **Desde el 15-12-2026 no está en el repositorio.** `cloud/config.js` lleva su marca (`@@FIREBASE_API_KEY@@`) y `build.py` la
+  cambia al compilar por la de verdad: la del secreto de GitHub `FIREBASE_API_KEY` o, en un ordenador, la de la variable de
+  entorno del mismo nombre o la del archivo `.firebase-api-key` de la raíz (una línea; `.gitignore` lo deja fuera de git). Solo
+  acepta una clave de API de Google («AIza» y 35 caracteres), porque se escribe dentro del código de la app. El propietario creó
+  el secreto el 15-12-2026, con la misma clave de siempre.
+  - Sin clave, compila con una de relleno y lo avisa. Vale para las pruebas, que nunca hablan con Firebase de verdad, pero no
+    para publicar. Lo que se publica (en `pruebas.yml`, el paquete de GitHub Pages y la versión de pruebas) se compila con
+    `FIREBASE_KEY_REQUIRED=1`: sin el secreto, la compilación para y no se publica nada.
+  - Con el secreto, la app compilada es la misma, byte a byte, que cuando la clave estaba en el código.
+  - `tools/admin/firebase.mjs`, en el ensayo de *Pasar las cuentas al dominio nuevo*, la toma del mismo secreto
+    (`admin-dominio.yml`).
+  - `tests/claves.test.mjs` falla si un archivo del repositorio vuelve a llevar una clave de API de Google o una clave privada.
+- La clave sigue en el historial de git, que no se borra, y en la app publicada, donde tiene que estar. Por eso lo que de verdad
+  importa es cómo está restringida en Google Cloud.
+
+**Lo que revisa el propietario en Google Cloud** (consola → *APIs y servicios → Credenciales* → «Browser key (auto created by
+Firebase)», la que usa la app):
+1. *Restricciones de aplicaciones → Sitios web*: solo `https://victorroma01.github.io/*`.
+2. *Restricciones de API → Restringir clave*: solo las APIs de Firebase que usa la app. Son Identity Toolkit API y Token Service
+   API (Authentication), Cloud Firestore API y Cloud Datastore API (Firestore) y Firebase App Check API. Ninguna más; en
+   particular, no *Generative Language API* (Gemini), que con esta clave dejaría a cualquiera gastar la cuota del proyecto.
+3. Su uso (*APIs y servicios → Métricas*, por credencial): solo tráfico de esas APIs, del tamaño de siempre.
+4. Si se quiere, bajar la cuota de Identity Toolkit a lo que usa la app (*Cuotas*), contra los intentos de adivinar contraseñas.
+
+**Cerrar la alerta** (*Security → Secret scanning* → la alerta → *Close alert*): GitHub no la cierra sola, aunque la clave ya no
+esté en el código. Con la clave restringida como arriba, como *Won't fix*, con un comentario como «Clave web de Firebase:
+identificador público de la app, restringido a sus APIs y a su web, con App Check exigido; desde el 15-12-2026 no está en el
+repositorio (secreto FIREBASE_API_KEY)». Si se cambia la clave, como *Revoked*.
+
+**Cambiar la clave.** Solo hace falta si su uso no es el esperado o no se puede restringir. Cambia la app publicada, así que va
+con la autorización del propietario:
+1. En *Credenciales*, crear una clave nueva con las mismas restricciones (pasos 1 y 2 de arriba).
+2. Ponerla en el secreto `FIREBASE_API_KEY` y publicar: la siguiente fusión en `main`, o volver a lanzar la última publicación.
+3. Esperar unos días a que los móviles tengan la versión nueva (la app avisa) y borrar la clave vieja: desde entonces, la del
+   historial ya no vale. Un móvil sin actualizar no podría entrar ni sincronizar hasta actualizarse.
+4. Cerrar la alerta como *Revoked*.
+
 ### Activar App Check
 
 Estado a 28-11-2026: hechos los pasos 1 a 4. Las métricas de los siete días anteriores daban en Cloud Firestore 732 de 733

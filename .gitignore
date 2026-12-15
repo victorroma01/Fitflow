@@ -10,3 +10,5 @@ ui-debug.log
 *service-account*.json
 *serviceAccount*.json
 *-firebase-adminsdk-*.json
+# la clave web de Firebase de este ordenador, para compilar la app de verdad (build.py): en GitHub, el secreto FIREBASE_API_KEY
+.firebase-api-key

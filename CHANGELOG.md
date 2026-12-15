@@ -43,6 +43,13 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   escribiéndolos, y la cuenta atrás se elige con un toque.
 
 ### Interno
+- La clave web de Firebase ya no está en el repositorio, tras la alerta del secret scanning de GitHub (15-12-2026): `build.py`
+  la pone al compilar, del secreto `FIREBASE_API_KEY` (en un ordenador, de esa variable o de `.firebase-api-key`, fuera de
+  git), y sin él compila con una de relleno que vale para las pruebas; lo que se publica la exige. La app publicada sale igual,
+  byte a byte. `tests/claves.test.mjs` falla si vuelve a aparecer una clave en el repositorio. La clave no es secreta (va en la
+  app, y la protegen App Check y las reglas), pero tiene que estar restringida a las APIs de Firebase y a la web de la app:
+  qué revisar en Google Cloud, cómo cerrar la alerta y cómo cambiar la clave, en
+  [docs/tecnica/backend.md](docs/tecnica/backend.md#la-clave-web-de-firebase).
 - Versión de pruebas (15-12-2026), sin cambios en la app publicada: el programa predefinido «Híbrido ondulante», de la
   rutina del propietario. Tres semanas de tres días (tren inferior, tren superior y cuerpo entero), cada día con una cualidad
   (fuerza, potencia o hipertrofia) que rota de una semana a otra y un final de EMOM o AMRAP. Los finales van en su tarjeta,

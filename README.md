@@ -89,6 +89,11 @@ npm run format            # formato, cabeceras de los módulos y mapa de módulo
 bash tests/run.sh         # reglas (también código muerto) y todas las pruebas, en Chrome; SF_BROWSER=webkit para Safari
 ```
 
+Para compilar la app de verdad hace falta la clave web de Firebase, que no está en el repositorio: en la variable de entorno
+`FIREBASE_API_KEY` o en el archivo `.firebase-api-key` (fuera de git); en GitHub Actions, el secreto del mismo nombre. Sin ella,
+`build.py` compila con una de relleno, que vale para las pruebas
+([La clave web de Firebase](docs/tecnica/backend.md#la-clave-web-de-firebase)).
+
 Cómo añadir una función, las reglas de calidad y cómo se publica una versión, en [Desarrollo](docs/tecnica/desarrollo.md).
 
 ## Licencia
