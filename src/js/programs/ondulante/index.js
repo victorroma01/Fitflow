@@ -6,7 +6,8 @@
    (data/levels), con sus cambios de principiante en LEVEL_SWAPS y con su portada en PROGRAM_COVERS (data/photos). Un programa
    nuevo va siempre al final, porque S.program guarda su posición. Cómo sale de la rutina y lo que se ha decidido al pasarla,
    en README.md. Desde el 15-12-2026, con los ejercicios de la rutina que la librería no tenía (programs/ondulante/ejercicios y
-   libreria) y con los finales como EMOM y AMRAP, con su reloj, y no como una serie gigante más (programs/ondulante/finales).
+   libreria) y con los finales como EMOM y AMRAP, en su tarjeta y con su reloj, y no como una serie gigante más
+   (programs/ondulante/finales, tarjeta y reloj).
    Define: ONDULANTE, FUERZA, POTENCIA, HIPERTROFIA, AMRAP_MIN, FINALES, ONDULANTE_DAYS, ondulanteToken, ondulanteDay, week
 */
 import { PROGRAM_NAMES, PROGRAM_NOTES, PROGRAMS } from '../../data/library.js';
@@ -15,6 +16,7 @@ import { PROGRAM_COVERS } from '../../data/photos.js';
 import '../../i18n/en-hibrido-ondulante.js';
 import './libreria.js';
 import './bloques.js';
+import './tarjeta.js';
 import { defineFinishes } from './finales.js';
 const ONDULANTE = 'Híbrido ondulante';
 /* el descanso de cada cualidad: el más largo de los de la rutina (fuerza, de 2 a 3 min; potencia, de 90 s a 2 min) */

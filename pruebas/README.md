@@ -178,14 +178,14 @@ a la copia que compila (`pruebas_parches`), así que `src/js` no cambia y la app
 un parche no está en su módulo una sola vez, la compilación para y dice cuál: el módulo ha cambiado y hay que revisarlo.
 
 El código que ponen no importa nada: llama a lo que los módulos de aquí dejan en `globalThis.ffPruebas` (con esto,
-`tools/check.js` y `tools/types.js`, que no ven los parches, siguen comprobando todo lo demás). Hoy son setenta: doce
+`tools/check.js` y `tools/types.js`, que no ven los parches, siguen comprobando todo lo demás). Hoy son setenta y tres: doce
 de los programas fijos, en `workout/week`, `workout/overview`, `library/browse` y `core/ui` ([su README](../src/js/programs/fijos/README.md));
 treinta y cuatro del correo personal: catorce en `account/login`, `account/account` y `cloud/auth`, y veinte en los textos
 legales (`data/legal`, `i18n/en-legal` y su versión en `cloud/consent`: [su README](../src/js/account/correo/README.md#los-textos-legales-de-la-versión-de-pruebas));
-y veinticuatro del Híbrido ondulante ([su README](../src/js/programs/ondulante/README.md#dónde-está)): seis en `programs/levels` y
-`programs/create`; siete de sus finales, en `workout/session`, `workout/overview`, `workout/technique` y `workout/targets`; dos de
-sus ejercicios nuevos en `library/howto`; ocho en el motor de las figuras 3D (`extras/motor3d`, el que compone `build.py`) y el
-de los encuadres de sus figuras (`data/figboxes`), que calcula `tools/pruebas_figuras.js`.
+y veintisiete del Híbrido ondulante, en `programs/levels`, `programs/create`, `workout/overview`, `workout/session`,
+`workout/resume`, `workout/technique`, `workout/targets`, `library/howto`, el motor de las figuras 3D (`extras/motor3d`, el que
+compone `build.py`) y los encuadres de sus figuras (`data/figboxes`, que calcula `tools/pruebas_figuras.js`): la tabla, en
+[su README](../src/js/programs/ondulante/README.md#cómo-funciona-por-dentro).
 Al llevar algo a la app publicada, se hace en su módulo, con import, y se quita su parche.
 
 ## La versión del panel
