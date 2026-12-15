@@ -1,0 +1,152 @@
+/* ═══ css/pruebas/ondulante ═══ Versión de pruebas: los finales del Híbrido ondulante, EMOM y AMRAP (programs/ondulante/finales):
+   su tarjeta, con el reloj (un anillo que se vacía con lo que queda: del minuto en el EMOM, del total en el AMRAP; en ámbar
+   al prepararse y en verde al acabar) y sus ejercicios en filas cortas; en el entreno, con sus repeticiones, su peso y una
+   casilla por ronda, y resaltado el que toca en el minuto del EMOM */
+.final-card {
+  margin-top:6px;
+}
+.final-block.card {
+  margin:14px 0;
+  padding:12px 12px 10px;
+  border-color:color-mix(in srgb,var(--a2) 40%,var(--ln));
+}
+.final-top {
+  display:flex;
+  gap:14px;
+  align-items:center;
+  margin:4px 0 10px;
+}
+.final-dial {
+  position:relative;
+  flex:none;
+  width:76px;
+  height:76px;
+  display:grid;
+  place-content:center;
+  text-align:center;
+}
+.final-dial::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:50%;
+  background:conic-gradient(var(--a2) calc(var(--p,1) * 1turn),var(--ln) 0);
+  -webkit-mask:radial-gradient(closest-side,transparent 85%,#000 86%);
+  mask:radial-gradient(closest-side,transparent 85%,#000 86%);
+}
+.final-dial.pre::before {
+  background:conic-gradient(var(--wnx) calc(var(--p,1) * 1turn),var(--ln) 0);
+}
+.final-dial.end::before {
+  background:var(--okx);
+}
+.final-dial b {
+  position:relative;
+  font-size:20px;
+  font-weight:800;
+  line-height:1.1;
+  font-variant-numeric:tabular-nums;
+}
+.final-dial small {
+  position:relative;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.04em;
+  color:var(--mu);
+}
+.final-ctl {
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin-top:8px;
+}
+.final-ctl button {
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:8px 13px;
+  font-size:13px;
+  border-radius:999px;
+}
+.final-item {
+  display:flex;
+  gap:12px;
+  align-items:center;
+  padding:9px 0;
+  border-top:1px solid var(--ln);
+}
+.final-item .thumb,.final-row .thumb {
+  width:52px;
+  height:52px;
+  border-radius:12px;
+}
+.final-name {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  min-width:0;
+}
+.final-name b {
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.final-tag {
+  flex:none;
+  padding:2px 7px;
+  border-radius:999px;
+  font-size:11px;
+  font-weight:800;
+  background:color-mix(in srgb,var(--a2) 18%,transparent);
+  color:var(--at);
+}
+.final-row.set-row {
+  display:flex;
+  gap:10px;
+  align-items:center;
+  text-align:left;
+  margin:2px -6px 0;
+  padding:8px 6px;
+  border-top:1px solid var(--ln);
+  border-radius:12px;
+}
+.final-row.final-now {
+  background:color-mix(in srgb,var(--a2) 22%,transparent);
+  box-shadow:inset 3px 0 0 var(--a2);
+}
+.final-line {
+  display:flex;
+  gap:8px;
+  margin-top:6px;
+}
+.final-num {
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  font-size:12px;
+  color:var(--mu);
+}
+.final-row .final-num input {
+  width:54px;
+  padding:7px 4px;
+  font-size:15px;
+}
+.final-checks {
+  flex:none;
+  display:grid;
+  grid-template-columns:repeat(2,38px);
+  gap:6px;
+}
+.final-checks .check {
+  width:38px;
+  height:38px;
+  font-size:14px;
+  font-weight:700;
+}
+.final-swap {
+  flex:none;
+  padding:4px;
+  border:0;
+  background:none;
+  color:var(--mu);
+}

@@ -45,9 +45,13 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
 ### Interno
 - Versión de pruebas (15-12-2026), sin cambios en la app publicada: el programa predefinido «Híbrido ondulante», de la
   rutina del propietario. Tres semanas de tres días (tren inferior, tren superior y cuerpo entero), cada día con una cualidad
-  (fuerza, potencia o hipertrofia) que rota de una semana a otra y un final de EMOM o AMRAP en una serie gigante. En
-  principiante, sin los finales. En la vista de un programa, un bloque de tres ejercicios o más sale con su código (TS, SG,
-  CIR) y no como superserie. El detalle, en [src/js/programs/ondulante/README.md](src/js/programs/ondulante/README.md).
+  (fuerza, potencia o hipertrofia) que rota de una semana a otra y un final de EMOM o AMRAP. Los finales van en su tarjeta,
+  en el Overview y en el entreno, sin tempo ni descanso y con un reloj pequeño: el del EMOM cuenta minuto a minuto, dice el
+  ejercicio que toca y lo deja hecho al acabar su minuto; el del AMRAP cuenta atrás, con «+1 ronda». El día cuenta sus
+  minutos. En principiante, sin los finales. Tres ejercicios nuevos, solo en la versión de pruebas y con su figura: snatch
+  high pull, glute-ham raise y sentadilla sin peso. En la vista de un programa, un bloque de tres ejercicios o más sale con
+  su código (TS, SG o CIR; EMOM o AMRAP en los finales) y no como superserie. El detalle, en
+  [src/js/programs/ondulante/README.md](src/js/programs/ondulante/README.md).
 - Versión de pruebas (14-12-2026), sin cambios en la app publicada: el correo personal en las cuentas. Una cuenta nueva se
   crea con correo, usuario y contraseña, y entra con el correo; la contraseña se recupera con un enlace al correo; las cuentas
   de antes ven un aviso, que no obliga, para añadirlo (con su contraseña y un enlace de Firebase al correo nuevo); y la página
