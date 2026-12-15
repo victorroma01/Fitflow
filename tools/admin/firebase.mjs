@@ -12,9 +12,11 @@ import { OLD_TECH_DOMAIN, TECH_DOMAIN } from './cuentas.mjs';
 import { restCall, webSession } from './web.mjs';
 
 export const PROJECT = 'stratafit-960ec';
-/** La clave web del proyecto (la de cloud/config; no es secreta) y la dirección de la app publicada, que es desde donde vale:
-    para hacer desde aquí lo que hace un móvil (entrar y renovar la sesión), en el ensayo de tools/admin/dominio.mjs. */
-export const API_KEY = 'AIzaSyC_KSQkQPwNjw7dDMRZ9ALzpZ3ikTUw4P4';
+/** La clave web del proyecto (la de cloud/config, que pone build.py) y la dirección de la app publicada, que es desde donde
+    vale: para hacer desde aquí lo que hace un móvil (entrar y renovar la sesión), en el ensayo de tools/admin/dominio.mjs. La
+    clave no está en el repositorio: llega, como a build.py, del secreto de GitHub FIREBASE_API_KEY (docs/tecnica/backend.md,
+    «La clave web de Firebase»). */
+export const API_KEY = process.env.FIREBASE_API_KEY || '';
 export const APP_URL = 'https://victorroma01.github.io/Fitflow/';
 export const EMULATOR = !!(process.env.FIREBASE_AUTH_EMULATOR_HOST && process.env.FIRESTORE_EMULATOR_HOST);
 
@@ -100,6 +102,8 @@ export async function liveRules(app) {
 export async function authIo(app) {
   const host = EMULATOR ? 'http://' + process.env.FIREBASE_AUTH_EMULATOR_HOST + '/' : 'https://';
   const project = EMULATOR ? 'demo-stratafit' : PROJECT;
+  if (!EMULATOR && !API_KEY)
+    fail('Falta el secreto FIREBASE_API_KEY (GitHub → Settings → Secrets and variables → Actions): el ensayo entra como un móvil, con la clave web de la app.');
   const key = EMULATOR ? 'emulador' : API_KEY;
   const admin = EMULATOR ? 'owner' : (await app.options.credential.getAccessToken()).access_token;
   const call = restCall();

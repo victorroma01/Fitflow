@@ -234,6 +234,11 @@ Actions (cuando están en `main`), y *Desplegar reglas* se lanza solo al publica
 (también se puede lanzar a mano). Todos usan el secreto
 `FIREBASE_SERVICE_ACCOUNT`; nunca guardes la clave en el repositorio.
 
+**La clave web de Firebase** tampoco está en el repositorio: `build.py` la toma del secreto `FIREBASE_API_KEY` (en GitHub
+Actions) o, en un ordenador, de la variable de entorno del mismo nombre o del archivo `.firebase-api-key` de la raíz (una línea,
+fuera de git). Sin ella compila con una de relleno, que vale para las pruebas pero no para publicar. Por qué, y cómo se revisa y
+se cambia: [Servidor: la clave web de Firebase](backend.md#la-clave-web-de-firebase).
+
 **Orden al cambiar las reglas.** Desde la V1.0.2 (T-24), al fusionar en `main` GitHub Actions pasa las pruebas, mira si cambian
 `firestore.rules` (o cómo se despliegan) y, si cambian, despliega primero las reglas (*Desplegar reglas*, llamado desde `pruebas.yml`)
 y solo después publica la app. Si el despliegue falla, la app no se publica. Así, una app nueva que escribe un campo o un documento

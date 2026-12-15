@@ -7,6 +7,9 @@
 #    compilada de este código (tools/pages.py).
 #  · En main, si todo pasa: etiqueta vX.Y.Z con sus notas (de CHANGELOG.md) la primera vez que aparece una versión y,
 #    si GitHub Pages publica desde GitHub Actions (Settings → Pages → Source), publica la app.
+#  · La clave web de Firebase no está en el repositorio: cada compilación la toma del secreto FIREBASE_API_KEY (build.py). Sin
+#    él, las pruebas compilan con una de relleno, que no habla con Firebase de verdad (ninguna prueba lo hace), y lo que se
+#    publica no se compila (FIREBASE_KEY_REQUIRED): docs/tecnica/backend.md, «La clave web de Firebase».
 name: Pruebas
 
 on:
@@ -44,6 +47,8 @@ jobs:
         run: |
           npm audit --audit-level=high || echo "::warning title=npm audit::Hay avisos de seguridad altos o críticos en las dependencias de desarrollo (esbuild, acorn o typescript): revísalos con npm audit"
       - name: Formato, compilación, reglas y pruebas
+        env:
+          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
         run: bash tests/run.sh
       # con «Deploy from a branch» lo publicado es la copia de la raíz: tiene que ser la app que sale de este código
       - name: Copia publicada (GitHub Pages)
@@ -75,6 +80,7 @@ jobs:
       - name: Pruebas en WebKit
         env:
           SF_BROWSER: webkit
+          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
         run: bash tests/run.sh
 
   # informativo: las mismas pruebas con el motor de Firefox (Gecko). No detiene la publicación: quien usa la app está en Safari
@@ -101,6 +107,7 @@ jobs:
       - name: Pruebas en Firefox
         env:
           SF_BROWSER: firefox
+          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
         run: bash tests/run.sh
 
   # cuentas y nube: las reglas de Firestore (tests/rules.test.mjs) y la app con el emulador de Firebase (tests/cloud.py), con
@@ -157,6 +164,8 @@ jobs:
           pip install -r tests/requirements.txt
           python -m playwright install --with-deps chromium
       - name: Compilar las dos versiones
+        env:
+          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
         run: |
           python3 build.py --only single
           cp dist/stratafit.html /tmp/nueva.html
@@ -212,13 +221,20 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
+      # lo que se publica, siempre con la clave web de Firebase de verdad: sin el secreto, build.py para (FIREBASE_KEY_REQUIRED)
       - name: Compilar el paquete
+        env:
+          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+          FIREBASE_KEY_REQUIRED: '1'
         run: |
           npm install --no-audit --no-fund
           python3 build.py --only app
       # la versión de pruebas (pruebas/README.md: temporal), en /pruebas/ de la misma web: la app publicada no la lleva. Con su
       # version.json (su huella), para que el panel avise si la página que se ve es una copia vieja
       - name: Versión de pruebas
+        env:
+          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+          FIREBASE_KEY_REQUIRED: '1'
         run: |
           python3 build.py --pruebas
           mkdir -p dist/app/pruebas

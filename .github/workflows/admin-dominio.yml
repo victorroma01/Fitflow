@@ -4,7 +4,8 @@
 # las sesiones abiertas se conservan. «aplicar» las pasa solo si se conservan (nadie tiene que volver a entrar);
 # «aplicar-todo», aunque haya que volver a entrar una vez en cada móvil.
 # El registro es público: no escribe usuarios ni correos, solo recuentos. Usa la cuenta de servicio de Firebase, que solo
-# existe como secreto del repositorio (FIREBASE_SERVICE_ACCOUNT). Código: tools/admin/dominio.mjs.
+# existe como secreto del repositorio (FIREBASE_SERVICE_ACCOUNT), y, para el ensayo, la clave web de la app (el secreto
+# FIREBASE_API_KEY, como al compilar). Código: tools/admin/dominio.mjs.
 name: Pasar las cuentas al dominio nuevo
 
 on:
@@ -47,4 +48,5 @@ jobs:
         env:
           MODO: ${{ inputs.modo }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
         run: node tools/admin/dominio.mjs "$MODO"

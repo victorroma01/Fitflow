@@ -19,6 +19,12 @@ el código, y typescript, con el que tools/templates.js lee las plantillas html`
                                      Con ella, dist/pruebas/version.json: su huella, que también lleva la página (<meta
                                      name="ff-pruebas">), para avisar de que hay una nueva (pruebas/supabase.js)
 
+La clave web de Firebase (cloud/config, FIREBASE.apiKey) no está en el repositorio: el código lleva su marca y cada compilación
+pone la de verdad, de la variable de entorno FIREBASE_API_KEY (en GitHub Actions, el secreto del mismo nombre) o del archivo
+.firebase-api-key de la raíz (fuera de git). Sin ninguna, pone una de relleno y lo avisa: la app compila y pasa las pruebas, que
+no hablan con Firebase de verdad, pero no sirve para publicar. Con FIREBASE_KEY_REQUIRED=1 (lo que se publica: pruebas.yml), sin
+clave se para. Por qué, y cómo se cambia la clave: docs/tecnica/backend.md, «La clave web de Firebase».
+
 Estructura (todo vive en src/):
   src/index.html          plantilla (@@CSS@@ y @@JS@@ se sustituyen al compilar)
   src/css/NN-nombre.css   trozos de CSS; se concatenan por orden alfabético (el orden importa por la cascada)
@@ -582,6 +588,13 @@ def stage(generated, deploy, emu=False, appcheck=False, pruebas=False):
         if not head or len(re.findall(r'^export const ' + name + r'\s*=', t, re.M)) != 1:
             die('%s debe tener su cabecera y una sola línea «export const %s = …»' % (m, name))
         write(p, head.group(0) + code + '\n')
+    # la clave web de Firebase en lugar de su marca (con el emulador, la de mentira: EMU_CONFIG)
+    p = os.path.join(st, 'cloud', 'config.js')
+    t = read(p)
+    if t.count(FIREBASE_KEY_MARK) != 1:
+        die('cloud/config.js debe llevar una vez la marca de la clave web de Firebase, ' + FIREBASE_KEY_MARK)
+    if not emu:
+        write(p, t.replace(FIREBASE_KEY_MARK, firebase_key()))
     if emu:
         p = os.path.join(st, 'cloud', 'config.js')
         t = read(p)
@@ -726,11 +739,43 @@ HEAD_TAGS = '''<link rel="manifest" href="manifest.webmanifest">
 # de otro sitio). frame-ancestors, sandbox y report-uri no valen en <meta>: no se ponen.
 CSP_CONNECT = ('https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com '
                'https://world.openfoodfacts.org https://search.openfoodfacts.org')
+# La clave web de Firebase (cloud/config, FIREBASE.apiKey), que el repositorio no lleva: en su lugar, su marca, que stage() cambia
+# por la de verdad (firebase_key). Solo vale una clave de API de Google («AIza» y 35 letras, cifras, «-» o «_»), porque se escribe
+# dentro del código de la app. La de relleno no la acepta Firebase: con ella la app no entra ni sincroniza
+FIREBASE_KEY_MARK = '@@FIREBASE_API_KEY@@'
+FIREBASE_KEY_FILE = os.path.join(ROOT, '.firebase-api-key')
+FIREBASE_KEY_RE = re.compile(r'AIza[0-9A-Za-z_-]{35}')
+FIREBASE_KEY_FILLER = 'clave-de-relleno-sin-firebase'
+FIREBASE_KEY_WARNED = []
+
+
+def firebase_key():
+    """La clave web de Firebase de esta compilación: la de la variable FIREBASE_API_KEY o, sin ella, la de .firebase-api-key. Sin
+    ninguna, la de relleno, con un aviso (una vez); salvo con FIREBASE_KEY_REQUIRED=1, que para. Si no es una clave de API de
+    Google, para."""
+    k, src = os.environ.get('FIREBASE_API_KEY', '').strip(), 'la variable FIREBASE_API_KEY'
+    if not k and os.path.isfile(FIREBASE_KEY_FILE):
+        k, src = read(FIREBASE_KEY_FILE).strip(), '.firebase-api-key'
+    if k:
+        if not FIREBASE_KEY_RE.fullmatch(k):
+            die('%s no es una clave web de Firebase (una clave de API de Google: «AIza» y 35 caracteres más)' % src)
+        return k
+    if os.environ.get('FIREBASE_KEY_REQUIRED') == '1':
+        die('falta la clave web de Firebase: el secreto FIREBASE_API_KEY (GitHub → Settings → Secrets and variables → Actions), '
+            'o .firebase-api-key en un ordenador (docs/tecnica/backend.md, «La clave web de Firebase»)')
+    if not FIREBASE_KEY_WARNED:
+        FIREBASE_KEY_WARNED.append(1)
+        msg = ('sin la clave web de Firebase (FIREBASE_API_KEY o .firebase-api-key): esta compilación lleva una de relleno; vale '
+               'para las pruebas, pero no para publicar')
+        print(('::warning title=Clave web de Firebase::' if os.environ.get('GITHUB_ACTIONS') else 'AVISO: ') + msg)
+    return FIREBASE_KEY_FILLER
+
+
 # --emulador: el archivo único habla con el emulador de Firebase de este ordenador (pruebas: tests/cloud.py), con un proyecto
 # «demo-» que no existe en la nube. Solo cambian las direcciones de cloud/config y la CSP.
 EMU_AUTH, EMU_FIRESTORE = 'http://127.0.0.1:9099', 'http://127.0.0.1:8080'
 EMU_CONFIG = {
-    "export const FIREBASE = { apiKey: 'AIzaSyC_KSQkQPwNjw7dDMRZ9ALzpZ3ikTUw4P4', projectId: 'stratafit-960ec' };":
+    "export const FIREBASE = { apiKey: '" + FIREBASE_KEY_MARK + "', projectId: 'stratafit-960ec' };":
         "export const FIREBASE = { apiKey: 'emulador', projectId: 'demo-stratafit' };",
     "export const AUTH_URL = 'https://identitytoolkit.googleapis.com/v1/';": "export const AUTH_URL = '" + EMU_AUTH + "/identitytoolkit.googleapis.com/v1/';",
     "export const TOKEN_URL = 'https://securetoken.googleapis.com/v1/token';": "export const TOKEN_URL = '" + EMU_AUTH + "/securetoken.googleapis.com/v1/token';",

@@ -35,6 +35,7 @@ run node tools/types.js
 run node tools/classes.js --check tests/clases-1.0.32.txt
 run node tools/i18n.js --check
 run python3 tests/changelog.py
+run node --test --test-reporter=dot tests/claves.test.mjs
 run node --test --test-reporter=dot tests/aviso.test.mjs
 run node --test --test-reporter=dot tests/templates.test.mjs
 run node --test --test-reporter=dot tests/classes.test.mjs

@@ -139,9 +139,11 @@ test('los dos dominios son los de la app, los de las reglas y los del servidor d
   assert.ok(RULES.includes("u.lower() + '" + NEW + "' == request.auth.token.email") && RULES.includes("u.lower() + '" + OLD + "' == request.auth.token.email"), 'firestore.rules: ownName, con los dos');
   const fakefb = read('tests/fakefb.py');
   assert.ok(fakefb.includes("DOMAIN = '" + TECH_DOMAIN + "'") && fakefb.includes("OLD_DOMAIN = '" + OLD_TECH_DOMAIN + "'"), 'tests/fakefb.py');
-  // la clave web y el proyecto con los que las herramientas hacen de móvil son los de la app
+  // la clave web y el proyecto con los que las herramientas hacen de móvil son los de la app: la clave, de su secreto
+  // FIREBASE_API_KEY (la app, por su marca, que cambia build.py), nunca escrita en el repositorio
   const tools = read('tools/admin/firebase.mjs');
-  assert.equal((tools.match(/export const API_KEY = '([^']+)'/) || [])[1], (cfg.match(/apiKey: '([^']+)'/) || [])[1], 'tools/admin/firebase.mjs: API_KEY');
+  assert.ok(tools.includes("export const API_KEY = process.env.FIREBASE_API_KEY || '';"), 'tools/admin/firebase.mjs: API_KEY, del secreto FIREBASE_API_KEY');
+  assert.ok(cfg.includes("apiKey: '@@FIREBASE_API_KEY@@'"), 'cloud/config: la marca de la clave web');
   assert.equal((tools.match(/export const PROJECT = '([^']+)'/) || [])[1], (cfg.match(/projectId: '([^']+)'/) || [])[1], 'tools/admin/firebase.mjs: PROJECT');
   assert.ok(read('README.md').includes((tools.match(/export const APP_URL = '([^']+)'/) || [])[1]), 'tools/admin/firebase.mjs: APP_URL es la dirección de la app');
   // y los modos, los que ofrece el flujo de GitHub
