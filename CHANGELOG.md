@@ -43,6 +43,13 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   escribiéndolos, y la cuenta atrás se elige con un toque.
 
 ### Interno
+- La versión de pruebas, más ligera y algo más rápida (16-12-2026): sus fotos e iconos van aparte, en `img/`, como en el
+  paquete, y la página pasa de 3,8 a 2 MB (comprimida, lo que se descarga, de 2 a 0,66 MB); con la CPU de un móvil lento, se
+  ve en 0,5 s en vez de 0,75, y Dashboard se abre antes la primera vez. Dos parches de `core/util` abaratan las fechas (el formato de cada objeto de opciones,
+  recordado, y los datos del idioma, cargados en un rato libre). Revisado, sin cambios: ni código muerto ni fallos en cuatro
+  paseos al azar. `tests/enganches.test.mjs` comprueba que cada enganche que usan los parches lo pone un módulo de pruebas, y uno
+  solo. La app publicada sale igual, byte a byte. Lo medido, en
+  [docs/tecnica/rendimiento.md](docs/tecnica/rendimiento.md#la-versión-de-pruebas-el-16-12-2026).
 - La clave web de Firebase ya no está en el repositorio, tras la alerta del secret scanning de GitHub (15-12-2026): `build.py`
   la pone al compilar, del secreto `FIREBASE_API_KEY` (en un ordenador, de esa variable o de `.firebase-api-key`, fuera de
   git), y sin él compila con una de relleno que vale para las pruebas; lo que se publica la exige. La app publicada sale igual,

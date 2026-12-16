@@ -30,8 +30,10 @@ de la Librería, con sus valores; lo que no tiene dato, como 0, que es como la a
   App Check y la restricción de la clave de Firebase (`https://victorroma01.github.io/*`) la dejan pasar igual, y no hay que
   tocar nada de eso. En el iPhone, Safari no comparte la sesión con la app instalada en la pantalla de inicio: se entra con el
   usuario y la contraseña de siempre.
-- **Qué es:** el archivo único de la app (sin service worker) con los módulos de aquí dentro, una cinta «Versión de pruebas»
-  sobre la barra de pestañas y, en su CSP, la dirección de Supabase. No sale en los buscadores (`noindex`).
+- **Qué es:** la app en una sola página (sin service worker) con los módulos de aquí dentro, una cinta «Versión de pruebas»
+  sobre la barra de pestañas y, en su CSP, la dirección de Supabase. No sale en los buscadores (`noindex`). Sus fotos e iconos
+  van aparte, en `img/`, como en el paquete de la app publicada, y cada uno se descarga al verse: hasta el 16-12-2026 iban dentro
+  y la página pesaba el doble (3,8 MB; 2 MB comprimida, ahora 0,66), [más abajo](#el-rendimiento).
 - **Quién:** cualquiera que abra la dirección ve la app de siempre con la cinta. Con la sesión iniciada, la cinta es el botón
   «Pruebas · Supabase», que abre el diagnóstico. Hasta el 29-11-2026 solo se abría con la cuenta de admin; desde entonces, con
   cualquier cuenta, para validar también una normal mientras duren las pruebas. No da permisos de admin a nadie, no abre nada
@@ -178,15 +180,37 @@ a la copia que compila (`pruebas_parches`), así que `src/js` no cambia y la app
 un parche no está en su módulo una sola vez, la compilación para y dice cuál: el módulo ha cambiado y hay que revisarlo.
 
 El código que ponen no importa nada: llama a lo que los módulos de aquí dejan en `globalThis.ffPruebas` (con esto,
-`tools/check.js` y `tools/types.js`, que no ven los parches, siguen comprobando todo lo demás). Hoy son setenta y tres: doce
+`tools/check.js` y `tools/types.js`, que no ven los parches, siguen comprobando todo lo demás). Hoy son setenta y cinco: doce
 de los programas fijos, en `workout/week`, `workout/overview`, `library/browse` y `core/ui` ([su README](../src/js/programs/fijos/README.md));
 treinta y cuatro del correo personal: catorce en `account/login`, `account/account` y `cloud/auth`, y veinte en los textos
 legales (`data/legal`, `i18n/en-legal` y su versión en `cloud/consent`: [su README](../src/js/account/correo/README.md#los-textos-legales-de-la-versión-de-pruebas));
 y veintisiete del Híbrido ondulante, en `programs/levels`, `programs/create`, `workout/overview`, `workout/session`,
 `workout/resume`, `workout/technique`, `workout/targets`, `library/howto`, el motor de las figuras 3D (`extras/motor3d`, el que
 compone `build.py`) y los encuadres de sus figuras (`data/figboxes`, que calcula `tools/pruebas_figuras.js`): la tabla, en
-[su README](../src/js/programs/ondulante/README.md#cómo-funciona-por-dentro).
+[su README](../src/js/programs/ondulante/README.md#cómo-funciona-por-dentro); y dos del rendimiento, en `core/util`
+([más abajo](#el-rendimiento)).
 Al llevar algo a la app publicada, se hace en su módulo, con import, y se quita su parche.
+
+`tests/enganches.test.mjs` comprueba, sin compilar, que cada enganche que usa un parche o un módulo lo pone un módulo de aquí,
+y uno solo (si no, el parche no haría nada y nadie lo diría), que no queda ninguno sin usar y que cada parche dice para qué es.
+
+## El rendimiento
+
+Desde el 16-12-2026, medido con `tests/perf.py` y, con la CPU cuatro veces más lenta (como un móvil), con una sonda de cada
+pantalla, con los datos de muchos años de uso de `tests/perf.py` (los números, en
+[docs/tecnica/rendimiento.md](../docs/tecnica/rendimiento.md#la-versión-de-pruebas-el-16-12-2026)):
+
+- **La página, la mitad.** Las 181 fotos e iconos (las portadas de los días, el material, las categorías, los de la Librería
+  de Nutrición V5…: 1,3 MB) van en `img/`, al lado de la página, y no dentro: la página pasa de 3,8 a 2 MB, y comprimida, que
+  es lo que se descarga, de 2 MB a 0,66. Cada foto se descarga al verse y el navegador la guarda.
+- **Las fechas** (`core/util`, dos parches): `fmtDate` recuerda el formato de cada objeto de opciones en vez de pasarlas a texto
+  en cada fecha, y la primera fecha de la sesión, que carga los datos del idioma (17 ms en Chromium; unos 60 con la CPU lenta),
+  se escribe en un rato libre poco después de arrancar, y no al abrir Dashboard, Registros o Peso. Con la CPU lenta, abrir
+  Dashboard la primera vez baja de 93 a 74 ms (la peor vez, de 143 a 85); el resto de pantallas, igual.
+- **Lo revisado sin cambios:** ni código muerto (de las 761 exportaciones de la app, solo `Html`, de `core/html`, no la importa
+  nadie, y se usa dentro de su módulo; ninguna función, acción, enganche o clase de CSS de la versión de pruebas queda sin uso),
+  ni fallos en cuatro paseos al azar de 150 pasos (`tests/walk.py trace`). Lo que más tarda la primera vez, las miniaturas de las figuras 3D, se dibuja una vez y queda
+  guardado en el móvil (`extras/pictures`).
 
 ## La versión del panel
 
@@ -196,7 +220,7 @@ nueva sale al recargar otra vez). Así, el 04-12-2026, Chrome hizo una prueba de
 service worker, el navegador también puede tenerla guardada: GitHub Pages le deja hacerlo 10 minutos.
 
 - `build.py --pruebas` pone en la página su **huella** (`<meta name="ff-pruebas">`: las 10 primeras cifras del SHA-256 de la
-  página, la misma si no cambia nada) y la escribe en `dist/pruebas/version.json`; la publicación lo copia a
+  página y sus fotos, la misma si no cambia nada) y la escribe en `dist/pruebas/version.json`; la publicación lo copia a
   `/pruebas/version.json`, al lado de la página.
 - El panel pide `version.json` sin caché (el service worker no lo toca: lo deja ir a la red) al abrir la página, al volver a
   ella o abrir el panel (una vez por minuto como mucho, y no con una prueba en marcha) y al pulsar «Esperar y empezar».
@@ -259,11 +283,11 @@ En la misma pestaña (las tandas se guardan en ella), con cada una de las dos cu
    programas fijos, el correo personal y el Híbrido ondulante, igual ([el de los programas](../src/js/programs/fijos/README.md#para-llevarlo-a-la-app-publicada),
    [el del correo](../src/js/account/correo/README.md#para-llevarlo-a-la-app-publicada) y
    [el del ondulante](../src/js/programs/ondulante/README.md#para-llevarlo-a-la-app-publicada)).
-1. Borrar esta carpeta (`pruebas/`, con `parches.json`) y `tests/supabase_pruebas.py`; y `src/css/pruebas/retirado.css`, si lo
+1. Borrar esta carpeta (`pruebas/`, con `parches.json`), `tests/supabase_pruebas.py` y `tests/enganches.test.mjs`; y `src/css/pruebas/retirado.css`, si lo
    retirado no ha pasado a la app.
 2. En `build.py`, la opción `--pruebas`: su línea de la cabecera, `PRUEBAS_DIR`, `PRUEBAS_CONNECT`, `PRUEBAS_ID` y
    `PRUEBAS_PARCHES`, el parámetro `pruebas` de `stage` (y su bloque), `pruebas_parches` y el de `main`. El parámetro `connect`
    de `csp_meta` y `page` puede quedarse.
 3. En `tests/run.sh`, las líneas de la versión de pruebas; en `.github/workflows/pruebas.yml`, el paso «Versión de pruebas»
-   (copia la página y su `version.json`).
+   (copia la página, su `version.json` y sus fotos).
 4. En `docs/tecnica/pruebas.md`, su fila. Con la siguiente publicación, `/pruebas/` deja de estar en la web.

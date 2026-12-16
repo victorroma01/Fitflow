@@ -119,7 +119,8 @@ Los saltos de línea de una plantilla sin la etiqueta `html` (un texto, un CSV) 
 - Portadas de día: `src/img/day/<clave>.jpg` y su orden en `src/img/day/order.txt`.
 
 `build.py` las convierte en el módulo `data/media`: en el paquete son archivos que el service worker guarda para usar sin conexión; en
-el archivo único van incrustadas.
+el archivo único van incrustadas. La versión de pruebas, desde el 16-12-2026, las lleva aparte, en `img/`, como el paquete
+([pruebas/README.md](../../pruebas/README.md#el-rendimiento)).
 
 Los ejercicios no llevan foto: su imagen es una [figura](figuras.md), que es código. Los otros nombres con los que se busca
 un ejercicio están en `src/js/data/aliases.js`.

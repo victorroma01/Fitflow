@@ -4,8 +4,8 @@ El rediseño aprobado de Nutrición (paquete `StrataFit_Integracion_Nutricion_V5
 (especificación técnica del paso 9), pedido por el propietario el 29-11-2026, y desde el 30-11-2026 con la **API v2** (anexo
 9A.8–9A.12: las 16 categorías reales, kcal y Nutri-Score en las listas, la ficha exacta y los gramos y mililitros). Solo está
 en la **versión de pruebas**
-(`/pruebas/` de la web): la importa `pruebas/nutricion.js`, y `python3 build.py --pruebas` la compila en el archivo único de
-esa versión. La app publicada no lleva nada de esto: solo unos enganches vacíos (más abajo) que no cambian lo que pinta.
+(`/pruebas/` de la web): la importa `pruebas/nutricion.js`, y `python3 build.py --pruebas` la compila en la página de esa
+versión (sus iconos, aparte, en `img/nutrition/`). La app publicada no lleva nada de esto: solo unos enganches vacíos (más abajo) que no cambian lo que pinta.
 
 ## Qué ve el usuario de la versión de pruebas
 
