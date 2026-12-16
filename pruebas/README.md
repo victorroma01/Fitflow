@@ -37,7 +37,8 @@ las tres últimas, el 16-12-2026):
   Supabase (qué se envía, los contadores y cuánto duran, que no se guarda lo que se busca) y lo que guarda Nutrición V5, y un
   consentimiento para los datos de salud más detallado, como en otras apps de entrenamiento: el 1.0.1, con qué datos son, para
   qué y para qué no, que es aparte de las condiciones y cómo retirarlo. Su casilla dice qué abarca y que se puede retirar, y se
-  vuelve a pedir a quien dio el de antes. Siguen siendo borradores. Su código está en
+  vuelve a pedir a quien dio el de antes. Y la edad mínima de 18 años (antes, 16), con las condiciones de uso 1.0.2, que se
+  vuelven a aceptar, y la Política de privacidad 1.0.3. Siguen siendo borradores. Su código está en
   [src/js/account/privacidad](../src/js/account/privacidad/README.md).
 
 Lo que se anota en Nutrición con la versión de pruebas va a la misma cuenta que la app: se ve también en la app publicada (lo
@@ -197,7 +198,7 @@ a la copia que compila (`pruebas_parches`), así que `src/js` no cambia y la app
 un parche no está en su módulo una sola vez, la compilación para y dice cuál: el módulo ha cambiado y hay que revisarlo.
 
 El código que ponen no importa nada: llama a lo que los módulos de aquí dejan en `globalThis.ffPruebas` (con esto,
-`tools/check.js` y `tools/types.js`, que no ven los parches, siguen comprobando todo lo demás). Hoy son ciento catorce: doce
+`tools/check.js` y `tools/types.js`, que no ven los parches, siguen comprobando todo lo demás). Hoy son ciento veintidós: doce
 de los programas fijos, en `workout/week`, `workout/overview`, `library/browse` y `core/ui` ([su README](../src/js/programs/fijos/README.md));
 treinta y cuatro del correo personal: catorce en `account/login`, `account/account` y `cloud/auth`, y veinte en los textos
 legales (`data/legal`, `i18n/en-legal` y su versión en `cloud/consent`: [su README](../src/js/account/correo/README.md#los-textos-legales-de-la-versión-de-pruebas));
@@ -207,9 +208,9 @@ compone `build.py`) y los encuadres de sus figuras (`data/figboxes`, que calcula
 [su README](../src/js/programs/ondulante/README.md#cómo-funciona-por-dentro); dos del rendimiento, en `core/util`
 ([más abajo](#el-rendimiento)); diez de mover arrastrando, en `programs/create`, `workout/overview` y `core/swipe`
 ([su README](../src/js/programs/arrastrar/README.md#dónde-está)); y cinco de las animaciones de los ejercicios, en
-`extras/pictures` ([su README](../src/js/extras/animaciones/README.md#cómo-funciona-por-dentro)); y veinticuatro de la
-protección de datos: veinte en los textos legales (`data/legal` e `i18n/en-legal`), dos en sus versiones (`cloud/consent`) y
-dos en `account/login`, la casilla y el aviso ([su README](../src/js/account/privacidad/README.md#dónde-está)).
+`extras/pictures` ([su README](../src/js/extras/animaciones/README.md#cómo-funciona-por-dentro)); y treinta y dos de la
+protección de datos y la edad: veinticuatro en los textos legales (`data/legal` e `i18n/en-legal`), cuatro en sus versiones
+(`cloud/consent`) y cuatro en `account/login`, las casillas y los avisos ([su README](../src/js/account/privacidad/README.md#dónde-está)).
 Al llevar algo a la app publicada, se hace en su módulo, con import, y se quita su parche.
 
 `tests/enganches.test.mjs` comprueba, sin compilar, que cada enganche que usa un parche o un módulo lo pone un módulo de aquí,
