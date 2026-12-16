@@ -43,6 +43,13 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   escribiéndolos, y la cuenta atrás se elige con un toque.
 
 ### Interno
+- Versión de pruebas (16-12-2026), sin cambios en la app publicada: las animaciones masculinas de los lotes 01 a 10 (101 fichas
+  de la entrega del propietario). Las 91 que se llaman exactamente como un ejercicio de la librería se ven en lugar de su figura
+  3D: la portada como miniatura y el vídeo en «Cómo se hace», en bucle, sin sonido ni controles y tal cual llegó (H.264,
+  960 × 540, 60 FPS). Las 10 que no coinciden quedan sin vincular hasta que el propietario diga cuál es cada una. Cada vídeo se
+  descarga al verse y se guarda en el móvil, y se suelta al cerrar la hoja. `tools/animaciones.py` importa y comprueba la
+  entrega (SHA-256, códec, tamaño, FPS, fotogramas y duración) sin tocar sus archivos. El detalle, en
+  [src/js/extras/animaciones/README.md](src/js/extras/animaciones/README.md).
 - Versión de pruebas (16-12-2026), sin cambios en la app publicada: los días y los ejercicios se mueven manteniéndolos pulsados
   y arrastrándolos, en lugar de con flechas. Vale en «Ordenar esta semana», en los días de un programa propio (al crearlo y en
   «Ordenar semana») y en Overview al editar, también en los programas predefinidos, donde ahora se puede cambiar el orden de los

@@ -239,7 +239,7 @@ jobs:
           python3 build.py --pruebas
           mkdir -p dist/app/pruebas
           cp -R dist/pruebas/. dist/app/pruebas/
-          test -f dist/app/pruebas/index.html && test -f dist/app/pruebas/version.json && test -d dist/app/pruebas/img
+          test -f dist/app/pruebas/index.html && test -f dist/app/pruebas/version.json && test -d dist/app/pruebas/img && test -d dist/app/pruebas/media/ejercicios/m
       - name: Paquete para GitHub Pages
         uses: actions/upload-pages-artifact@v5
         with:

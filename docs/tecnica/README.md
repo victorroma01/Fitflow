@@ -137,9 +137,10 @@ el que usan la mayoría de las pruebas.
 │   │   ├── cloud/          Firebase por REST: configuración, peticiones, sesión, cuentas, Firestore, fusión y sincronización
 │   │   └── account/        inicio de sesión y registro, la cuenta en Ajustes y Administración
 │   ├── css/                trozos NN-nombre.css (el número fija el orden de la cascada)
-│   └── img/                day/ (portadas, order.txt; las de mujer, en mujer/), brand/ (el logo: fuentes y
-│                           lo que genera tools/marca.py), equipment/ (los iconos del material: tools/equipamiento.py) y
-│                           catalog/ (las tarjetas de los grupos de la librería: tools/catalogo.py)
+│   ├── img/                day/ (portadas, order.txt; las de mujer, en mujer/), brand/ (el logo: fuentes y
+│   │                       lo que genera tools/marca.py), equipment/ (los iconos del material: tools/equipamiento.py) y
+│   │                       catalog/ (las tarjetas de los grupos de la librería: tools/catalogo.py)
+│   └── media/              ejercicios/ (las animaciones de los ejercicios, solo en la versión de pruebas: tools/animaciones.py)
 ├── static/                 sw.js (plantilla), manifiesto, iconos de la app y de los accesos directos (tools/marca.py)
 ├── tools/                  comprobaciones: check.js (reglas, con globals.json), types.js (tipos), classes.js (clases CSS),
 │                           i18n.js (el inglés, con i18n-skip.json), same.js (un cambio de formato no cambia el programa);
@@ -147,7 +148,7 @@ el que usan la mayoría de las pruebas.
 │                           templates.js (plantillas HTML) y modules.js (el orden de los módulos); figboxes.js (encuadres de
 │                           las figuras 3D); imágenes: marca.py (logo e iconos), fondo.py (el fondo del inicio de sesión),
 │                           portadas.py y variantes.py (las portadas de los días y sus otras fotos), equipamiento.py (los
-│                           iconos del material) y catalogo.py
+│                           iconos del material), catalogo.py y animaciones.py (las animaciones de los ejercicios)
 │                           (las tarjetas de la librería); rename.js (renombrar globales) y pages.py (GitHub Pages)
 │   ├── figuras3d/          las pruebas y la página de revisión de las figuras 3D por lotes, y huella.js (README)
 │   └── admin/              scripts de administración de Firebase para GitHub Actions (contraseña temporal, rol, comprobar,

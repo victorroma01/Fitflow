@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 /* los módulos de la versión de pruebas: pruebas/ y lo que solo ella importa */
-const DIRS = ['pruebas', 'src/js/nutrition/v5', 'src/js/programs/fijos', 'src/js/account/correo', 'src/js/programs/ondulante', 'src/js/programs/arrastrar'];
+const DIRS = ['pruebas', 'src/js/nutrition/v5', 'src/js/programs/fijos', 'src/js/account/correo', 'src/js/programs/ondulante', 'src/js/programs/arrastrar', 'src/js/extras/animaciones'];
 const files = DIRS.flatMap(d => readdirSync(join(ROOT, d)).filter(f => f.endsWith('.js')).map(f => join(ROOT, d, f)));
 const data = JSON.parse(readFileSync(join(ROOT, 'pruebas', 'parches.json'), 'utf8'));
 const text = v => Array.isArray(v) ? v.join('\n') : String(v || '');

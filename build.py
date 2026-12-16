@@ -641,6 +641,18 @@ def stage(generated, deploy, emu=False, appcheck=False, pruebas=False):
     return st
 
 
+def anim_media():
+    """Los archivos de las animaciones de los ejercicios (solo la versión de pruebas: src/js/extras/animaciones, que importa y
+    comprueba tools/animaciones.py): los vídeos, las portadas y las miniaturas de src/media/ejercicios/<sexo>/, que van al
+    lado de la página, en media/ejercicios/<sexo>/, y se descargan al verse. [(ruta en la web, ruta en el disco)]"""
+    out = []
+    for sx in ('m', 'f'):
+        d = os.path.join(ROOT, 'src', 'media', 'ejercicios', sx)
+        if os.path.isdir(d):
+            out += [('media/ejercicios/%s/%s' % (sx, f), os.path.join(d, f)) for f in sorted(os.listdir(d)) if not f.startswith('.')]
+    return out
+
+
 def pruebas_parches(st):
     """Los parches de la versión de pruebas (pruebas/parches.json): lo que cambia en módulos de la app publicada, que solo lleva
     la versión de pruebas. Se aplican a la copia que compila (dist/.stage, con las plantillas ya en una línea: flat_js), nunca a
@@ -982,9 +994,10 @@ def main():
         # su huella (PRUEBAS_ID): las 10 primeras cifras del SHA-256 de la página, la misma si no cambia nada. Va en la página y
         # en version.json, que GitHub Pages publica a su lado: si no coinciden, la que se ve es una copia vieja (la que guarda el
         # service worker de la app publicada, o el navegador) y el panel lo avisa (pruebas/supabase.js, «La versión del panel»)
-        # (y de sus fotos: una que cambie también es una versión nueva)
+        # (y de sus fotos y sus animaciones: una que cambie también es una versión nueva)
+        anim = anim_media()
         hid = hashlib.sha256(html.encode('utf-8'))
-        for rel, p in sorted(mp['files']):
+        for rel, p in sorted(mp['files'] + anim):
             with open(p, 'rb') as f:
                 hid.update(b'\0' + rel.encode('utf-8') + b'\0' + f.read())
         pid = hid.hexdigest()[:10]
@@ -999,13 +1012,16 @@ def main():
         os.makedirs(out)
         write(os.path.join(out, 'index.html'), html)
         write(os.path.join(out, 'version.json'), json.dumps({'id': pid}) + '\n')
-        size = 0
-        for rel, p in mp['files']:
+        size = asize = 0
+        for rel, p in mp['files'] + anim:
             os.makedirs(os.path.dirname(os.path.join(out, rel)), exist_ok=True)
             shutil.copy(p, os.path.join(out, rel))
-            size += os.path.getsize(p)
-        print('  dist/pruebas/index.html  %d bytes (versión de pruebas: el código, con lo de pruebas/) + %d fotos en img/ (%d KB); GitHub Pages la publica en /pruebas/' % (
-            len(html.encode('utf-8')), len(mp['files']), size // 1024))
+            if rel.startswith('media/'):
+                asize += os.path.getsize(p)
+            else:
+                size += os.path.getsize(p)
+        print('  dist/pruebas/index.html  %d bytes (versión de pruebas: el código, con lo de pruebas/) + %d fotos en img/ (%d KB) + %d archivos de las animaciones en media/ (%d KB); GitHub Pages la publica en /pruebas/' % (
+            len(html.encode('utf-8')), len(mp['files']), size // 1024, len(anim), asize // 1024))
         print('  dist/pruebas/version.json  (su huella: %s)' % pid)
         return
     if a.appcheck:
