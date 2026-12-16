@@ -1,0 +1,12 @@
+/* ═══ i18n/en-privacidad ═══
+   Inglés (de Estados Unidos): la protección de datos de la versión de pruebas (account/privacidad). Cada clave es la frase en
+   español tal como la busca la app (core/i18n: el texto fijo de una plantilla html, con {0}, {1}… donde van sus valores; un
+   say`…`; o un texto suelto) y su valor, la frase en inglés. tools/i18n.js saca las claves del código y comprueba que no falta
+   ni sobra ninguna. Los textos legales en inglés van en i18n/en-legal (con sus parches, pruebas/parches.json).
+*/
+import { addEnglish } from '../core/i18n.js';
+addEnglish({
+  "Doy mi consentimiento explícito para que StrataFit trate mis datos de salud (entrenamientos, alimentación, peso, medidas y lo que se calcula con ellos) solo para mi seguimiento, según el": "I give my explicit consent for StrataFit to process my health data (workouts, nutrition, weight, measurements, and what is calculated from them) only for my own tracking, as described in the",
+  ". Puedo retirarlo cuando quiera.": ". I can withdraw it at any time.",
+  "Hemos ampliado el consentimiento para tratar tus datos de salud: ahora detalla qué datos son, para qué los usamos y para qué no. Léelo y, si estás de acuerdo, vuelve a marcar las casillas. Hasta entonces, la app no usa ni sincroniza tus datos.": "We have expanded the consent to process your health data: it now details what data it covers, what we use it for, and what we do not. Read it and, if you agree, check the boxes again. Until then, the app does not use or sync your data."
+});

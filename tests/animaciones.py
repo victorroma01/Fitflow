@@ -82,7 +82,9 @@ def main(path, prod):
         # (desde que el propietario vinculó 9 más, el día 1 lleva animación en todos sus ejercicios: uno sin ella, para comparar)
         ev("S.plan[S.selectedDay].ex.push({n:'Sentadilla frontal',s:3});R()")
         ev("A.openOverview()")
-        pg.wait_for_timeout(900)
+        # las miniaturas van con loading="lazy" y decoding="async": se espera a que estén cargadas (en Firefox tardan más que
+        # un tiempo fijo; si alguna no carga, la comprobación lo dice)
+        nv.until(pg, "(i=>i.length>0&&i.every(x=>x.complete&&x.naturalWidth>0))([...document.querySelectorAll('#app .exercise-row .thumb img.anim-mini')])", 10000)
         rows = ev("[...document.querySelectorAll('#app .exercise-row')].map(r=>({n:r.querySelector('b').textContent,"
                   "img:(i=>i?{cls:i.className,src:i.getAttribute('src'),nw:i.naturalWidth,w:Math.round(i.getBoundingClientRect().width),"
                   "box:Math.round(i.parentElement.getBoundingClientRect().width)}:null)(r.querySelector('.thumb img'))}))")
