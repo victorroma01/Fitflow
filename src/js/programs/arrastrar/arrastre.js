@@ -3,36 +3,55 @@
    arrastrándola (pedido por el propietario el 16-12-2026), en lugar de con flechas: los días al ordenar un programa o la
    semana, y los ejercicios al editar un día.
    Una lista son los elementos con el mismo data-drag (la acción que la reordena, en el registro A) y su data-i (su sitio en la
-   lista, de 0 en adelante). Al soltar, se llama a A[data-drag](orden), con orden[k] = el data-i de la tarjeta que queda en el
-   sitio k; esa acción cambia los datos y repinta. Una tarjeta con data-drag-fixed no se mueve ni deja que otra ocupe su sitio
-   (un día ya hecho, el EMOM o el AMRAP del final).
+   lista, de 0 en adelante), todos en el mismo contenedor. Al soltar, se llama a A[data-drag](orden), con orden[k] = el data-i
+   de la tarjeta que queda en el sitio k; esa acción cambia los datos y repinta. Una tarjeta con data-drag-fixed no se mueve ni
+   deja que otra ocupe su sitio (un día ya hecho, el EMOM o el AMRAP del final).
    - Con el dedo: se mantiene pulsada en cualquier parte (HOLD_MS); si antes se mueve, es desplazar la página y no se levanta.
-     Sobre su asa (.drag-handle, las tres rayas) se levanta al momento. Levantada, la página no se desplaza con el dedo
-     (touchmove, que no es pasivo, lo impide) y se desplaza sola cerca del borde de la zona que se desplaza.
+     Mientras se mantiene, se hunde un poco (se ve que va a pasar algo); al levantarse, crece y lleva sombra. Sobre su asa
+     (.drag-handle, las tres rayas) se levanta al momento. Levantada, la página no se desplaza con el dedo (touchmove, que no
+     es pasivo, lo impide) y, cuando el dedo la lleva cerca del borde, se desplaza sola, más deprisa cuanto más cerca.
    - Con el ratón, igual (pulsar y mantener, o el asa).
    - Con el teclado: en el asa, las flechas arriba y abajo la mueven un sitio.
-   Al levantarse, vibra un poco (si el móvil puede y está activado en Ajustes: profile/feedback, buzz).
+   Fluidez (rehecho el 16-12-2026 a petición del propietario): mientras se arrastra, nada cambia de sitio en la página. La
+   tarjeta y las demás solo se desplazan (translate), que el navegador mueve sin recolocar nada, y en cada fotograma solo se mira
+   dónde está la lista (las posiciones de las tarjetas se toman una vez, al levantarla). Una tarjeta le deja el sitio cuando la
+   que se arrastra la cubre hasta la mitad (su borde pasa el centro de la otra, más HYST px para que no tiemble en la frontera)
+   y se aparta deslizándose (SLIDE_MS, con la curva de iOS); si cambia de destino a medio camino, sigue desde donde va. Al
+   soltar, la tarjeta se posa en su sitio con la misma curva y, cuando llega, las tarjetas se colocan en su orden nuevo y se
+   quitan los desplazamientos en el mismo fotograma: no se ve ningún salto. Al pasar a otro sitio, el móvil da un toque muy
+   corto (si puede y está activado en Ajustes: profile/feedback, buzz). Con «Reducir animaciones», todo va sin deslizarse.
    El clic que sigue a soltar no hace nada (no abre «Cambiar» ni ningún botón de la tarjeta), y lo que se escribe (campos,
    selectores) no levanta la tarjeta.
-   Define: HOLD_MS, SLOP, EDGE, SETTLE, press, drag, quietUntil, lastTouch, itemOf, isField, listOf, isFixed, scroller, viewport, cancelPress, begin, place, frame, reorder, move, dropCard, keyMove, startPress, setup, validOrder, LINES, dragHandle
+   Define: HOLD_MS, PRESS_MS, SLOP, EDGE, MAX_SPEED, SLIDE_MS, HYST, SPLIT, press, drag, settling, quietUntil, lastTouch, itemOf, isField, listOf, isFixed, still, setY, origin, noEntry, scroller, cancelPress, layout, begin, frame, dropCard, keyMove, startPress, setup, validOrder, LINES, dragHandle
 */
 import { A } from '../../core/registry.js';
 import { say } from '../../core/i18n.js';
 import { html, raw } from '../../core/html.js';
 import { buzz } from '../../profile/feedback.js';
-/* lo que se mantiene pulsada antes de levantarse (ms), lo que puede moverse el dedo antes (px), el margen del borde en que la
-   página se desplaza sola (px) y lo que tarda en asentarse al soltar (ms) */
-const HOLD_MS = 350;
+/* lo que se mantiene pulsada antes de levantarse y antes de hundirse (ms), y lo que puede moverse el dedo antes (px) */
+const HOLD_MS = 300;
+const PRESS_MS = 110;
 const SLOP = 8;
-const EDGE = 72;
-const SETTLE = 160;
-/** @typedef {{ it: HTMLElement, x: number, y: number, ly: number, timer: number }} Press */
-/** @typedef {{ name: string, el: HTMLElement, items: HTMLElement[], fixed: boolean[], grab: number, y: number, ty: number,
-    sc: Element, raf: number }} Drag */
+/* el margen del borde en que la página se desplaza sola (px) y su velocidad más alta (px por ms, junto al borde) */
+const EDGE = 80;
+const MAX_SPEED = 1.1;
+/* lo que tarda una tarjeta en apartarse o en posarse (ms; con su curva, en css/pruebas/arrastrar.css) */
+const SLIDE_MS = 220;
+/* lo que el borde de la que se arrastra tiene que pasar el centro de otra para quitarle el sitio (px) */
+const HYST = 6;
+/* las propiedades translate y scale por separado (Safari 14.1, Chrome 104): la tarjeta crece con su transición mientras sigue
+   al dedo sin ninguna. Sin ellas, transform (y no crece) */
+const SPLIT = typeof CSS != 'undefined' && !!CSS.supports && CSS.supports('translate', '0 1px') && CSS.supports('scale', '1');
+/** @typedef {{ it: HTMLElement, x: number, y: number, ly: number, timer: number, sink: number }} Press */
+/** @typedef {{ name: string, el: HTMLElement, items: HTMLElement[], fixed: boolean[], from: number, box: HTMLElement,
+    top: number[], h: number[], gap: number[], order: number[], slotTop: number[], grab: number, y: number, y0: number,
+    armed: boolean, sc: HTMLElement | null, sb: string, vtop: number, vbottom: number, acc: number, raf: number, last: number }} Drag */
 /** @type {Press | null} una pulsación que aún no ha levantado la tarjeta */
 let press = null;
 /** @type {Drag | null} la tarjeta levantada */
 let drag = null;
+/** @type {null | (() => void)} lo que falta al posarse una tarjeta (mientras, no se levanta otra) */
+let settling = null;
 /* hasta cuándo no vale un clic (el que sigue a soltar) y la última vez que se tocó la pantalla (el ratón que el navegador simula
    después no cuenta) */
 let quietUntil = 0;
@@ -44,134 +63,209 @@ const isField = (/** @type {EventTarget | null} */ t) => t instanceof Element &&
 /** Las tarjetas de la lista `name`, en el orden en que están. @param {string} name */
 const listOf = name => /** @type {HTMLElement[]} */ ([...document.querySelectorAll('[data-drag][data-i]')].filter(x => /** @type {HTMLElement} */ (x).dataset.drag == name));
 const isFixed = (/** @type {Element} */ x) => x.hasAttribute('data-drag-fixed');
-/** La zona que se desplaza con la tarjeta dentro: la primera que tiene más contenido que alto, o la página. @param {Element} el */
-const scroller = el => {
-  for (let p = el.parentElement; p && p != document.body; p = p.parentElement) {
-    const s = getComputedStyle(p).overflowY;
-    if ((s == 'auto' || s == 'scroll') && p.scrollHeight > p.clientHeight)
-      return p;
-  }
-  return document.scrollingElement || document.documentElement;
+/* «Reducir animaciones» (Ajustes, o el del sistema): las tarjetas no se deslizan (css/77-experience), así que no se espera */
+const still = () => document.documentElement.classList.contains('reduce-motion') || typeof matchMedia == 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** Desplaza `el` `y` px en vertical (0: a su sitio). @param {HTMLElement} el @param {number} y */
+const setY = (el, y) => {
+  if (SPLIT)
+    el.style.translate = y ? `0 ${y}px` : '';
+  else
+    el.style.transform = y ? `translate3d(0,${y}px,0)` : '';
 };
-/* lo que se ve de esa zona, arriba y abajo, en la pantalla */
-const viewport = (/** @type {Element} */ sc) => {
-  if (sc == document.scrollingElement || sc == document.documentElement)
-    return { top: 0, bottom: innerHeight };
-  const r = sc.getBoundingClientRect();
-  return { top: Math.max(0, r.top), bottom: Math.min(innerHeight, r.bottom) };
+/** Dónde empieza en la pantalla el contenido de `box`: su borde, menos lo que lleva desplazado si es él el que se desplaza
+    (una ventana cuyas tarjetas van sueltas en ella). @param {HTMLElement} box */
+const origin = box => box.getBoundingClientRect().top - (box == document.documentElement ? 0 : box.scrollTop);
+/** Repintada la lista, sin su entrada: las tarjetas que se pintan de nuevo en una ventana entran deslizándose y apareciendo
+    (css/40-sheets-motion, rsi); tras moverlas, ya estaban a la vista y en su sitio, así que esa entrada (y la de lo que llevan
+    dentro) se da por acabada (no parpadean ni bajan 10 px). Al momento y en el fotograma siguiente, por si se repinta después.
+    @param {string} name */
+const noEntry = name => {
+  const done = () => listOf(name).forEach(x => x.getAnimations && x.getAnimations({ subtree: true }).forEach(a => {
+    if ('animationName' in a)
+      a.finish();
+  }));
+  done();
+  requestAnimationFrame(done);
+};
+/** Lo que se desplaza con la tarjeta dentro: la primera zona con más contenido que alto o, si no hay, la página. Nada si antes
+    hay una capa fija (una ventana que cabe entera): desplazar la página de detrás no la movería.
+    @param {Element} el @returns {HTMLElement | null} */
+const scroller = el => {
+  for (let p = el.parentElement; p && p != document.body && p != document.documentElement; p = p.parentElement) {
+    const s = getComputedStyle(p);
+    if ((s.overflowY == 'auto' || s.overflowY == 'scroll') && p.scrollHeight > p.clientHeight)
+      return p;
+    if (s.position == 'fixed')
+      return null;
+  }
+  return /** @type {HTMLElement} */ (document.scrollingElement || document.documentElement);
 };
 const cancelPress = () => {
-  if (press)
+  if (press) {
     clearTimeout(press.timer);
+    clearTimeout(press.sink);
+    press.it.classList.remove('drag-pressing');
+  }
   press = null;
 };
-/* levanta la tarjeta de la pulsación: la lista, qué no se mueve y dónde se agarró */
+/** Las posiciones de la lista con las tarjetas en `order` (order[k]: la que va en el sitio k): cada una a continuación de la
+    anterior, con el hueco que había entre esos dos sitios. Las demás se deslizan a la suya; la levantada no (va con el dedo):
+    se apunta dónde se posará. @param {Drag} d @param {number[]} order */
+const layout = (d, order) => {
+  let at = d.top[0];
+  order.forEach((i, k) => {
+    if (k)
+      at += d.h[order[k - 1]] + d.gap[k - 1];
+    d.slotTop[i] = at;
+    if (i != d.from)
+      setY(d.items[i], at - d.top[i]);
+  });
+  d.order = order;
+};
+/* levanta la tarjeta de la pulsación: la lista, qué no se mueve, dónde está cada tarjeta dentro de su contenedor (una sola vez:
+   después no se mide nada más que dónde está el contenedor) y por dónde se agarró */
 const begin = () => {
   const p = press;
   cancelPress();
-  if (!p || !p.it.isConnected)
+  if (!p || !p.it.isConnected || drag || settling)
     return;
   const name = /** @type {string} */ (p.it.dataset.drag);
   const items = listOf(name);
   const fixed = items.map(isFixed);
-  if (fixed[items.indexOf(p.it)] || items.filter((_, k) => !fixed[k]).length < 2)
+  const from = items.indexOf(p.it);
+  const box = /** @type {HTMLElement} */ (p.it.parentElement);
+  if (fixed[from] || items.filter((_, k) => !fixed[k]).length < 2 || items.some(x => x.parentElement != box))
     return;
-  /* se agarra por donde está ahora el dedo (puede haberse movido un poco al mantenerla) */
-  drag = { name, el: p.it, items, fixed, grab: p.ly - p.it.getBoundingClientRect().top, y: p.ly, ty: 0, sc: scroller(p.it), raf: 0 };
+  const base = origin(box);
+  const rects = items.map(x => x.getBoundingClientRect());
+  /* la pulsada aún se está hundiendo: su tamaño de verdad, sin la escala */
+  const s = parseFloat(getComputedStyle(p.it).scale) || 1;
+  const top = rects.map((r, k) => k == from ? r.top - (r.height / s - r.height) / 2 - base : r.top - base);
+  const h = rects.map((r, k) => k == from ? r.height / s : r.height);
+  const gap = top.slice(1).map((t, k) => t - top[k] - h[k]);
+  const sc = scroller(p.it);
+  const doc = sc == document.scrollingElement || sc == document.documentElement;
+  const view = sc && !doc ? sc.getBoundingClientRect() : null;
+  drag = { name, el: p.it, items, fixed, from, box, top, h, gap, order: items.map((_, k) => k), slotTop: top.slice(), grab: p.ly - base - top[from],
+    y: p.ly, y0: p.ly, armed: false, sc, sb: sc ? sc.style.scrollBehavior : '', vtop: view ? Math.max(0, view.top) : 0,
+    vbottom: view ? Math.min(innerHeight, view.bottom) : innerHeight, acc: 0, raf: 0, last: 0 };
+  /* la página se desplaza sola a saltos de un fotograma: sin el desplazamiento suave de la app (css/20-visual-refresh) */
+  if (sc)
+    sc.style.scrollBehavior = 'auto';
   document.documentElement.classList.add('dragging');
-  p.it.classList.add('drag-lifted');
+  items.forEach((x, k) => x.classList.add(k == from ? 'drag-lifted' : 'drag-shift'));
   buzz(12);
   drag.raf = requestAnimationFrame(frame);
 };
-/** Pone la tarjeta levantada bajo el dedo, esté donde esté en la lista. @param {Drag} d */
-const place = d => {
-  const top = d.el.getBoundingClientRect().top - d.ty;
-  d.ty = d.y - d.grab - top;
-  d.el.style.transform = `translateY(${d.ty}px) scale(1.02)`;
-};
-/* cada fotograma, mientras está levantada: se desplaza sola cerca del borde, busca su sitio y la pone bajo el dedo */
-const frame = () => {
+/** Cada fotograma, mientras está levantada: la página se desplaza sola si el dedo está cerca del borde (según el tiempo pasado,
+    para que vaya igual a 60 y a 120 fotogramas por segundo; no al levantarla, hasta que el dedo se mueve), la tarjeta va bajo
+    el dedo y, si cubre hasta la mitad la de al lado, cambian de sitio (de una en una, las que haga falta). @param {number} now */
+const frame = now => {
   const d = drag;
   if (!d)
     return;
   if (!d.el.isConnected) {
-    dropCard();
+    dropCard(true);
     return;
   }
-  const v = viewport(d.sc);
-  const by = d.y < v.top + EDGE ? -Math.ceil((v.top + EDGE - d.y) / EDGE * 14) : d.y > v.bottom - EDGE ? Math.ceil((d.y - v.bottom + EDGE) / EDGE * 14) : 0;
-  if (by)
-    d.sc.scrollTop += by;
-  reorder(d);
-  place(d);
+  const dt = d.last ? Math.min(34, now - d.last) : 16;
+  d.last = now;
+  d.armed = d.armed || Math.abs(d.y - d.y0) > SLOP;
+  const into = !d.sc || !d.armed ? 0 : d.y < d.vtop + EDGE ? -(d.vtop + EDGE - d.y) : d.y > d.vbottom - EDGE ? d.y - d.vbottom + EDGE : 0;
+  if (into && d.sc) {
+    const k = Math.min(1, Math.abs(into) / EDGE);
+    d.acc += Math.sign(into) * MAX_SPEED * k * k * dt;
+    const step = Math.trunc(d.acc);
+    if (step) {
+      d.sc.scrollTop += step;
+      d.acc -= step;
+    }
+  }
+  /* la tarjeta, dentro de su contenedor: donde está el dedo, menos por dónde se agarró */
+  const at = d.y - d.grab - origin(d.box);
+  setY(d.el, at - d.top[d.from]);
+  /* la de al lado que se mueve (las fijas no: se pasa por encima), abajo (1) o arriba (-1) */
+  const next = (/** @type {number} */ by) => {
+    let k = d.order.indexOf(d.from) + by;
+    while (k >= 0 && k < d.order.length && d.fixed[d.order[k]])
+      k += by;
+    return k >= 0 && k < d.order.length ? d.order[k] : -1;
+  };
+  const mid = (/** @type {number} */ i) => d.slotTop[i] + d.h[i] / 2;
+  let moved = false;
+  for (let n = d.items.length; n > 0; n--) {
+    const down = next(1);
+    const up = next(-1);
+    const to = down >= 0 && at + d.h[d.from] - HYST > mid(down) ? down : up >= 0 && at + HYST < mid(up) ? up : -1;
+    if (to < 0)
+      break;
+    /* se cambian: las que se mueven, en su orden con estas dos al revés; las fijas, en su sitio */
+    const moving = d.order.filter(i => !d.fixed[i]).map(i => i == d.from ? to : i == to ? d.from : i);
+    layout(d, d.fixed.map((f, k) => f ? k : /** @type {number} */ (moving.shift())));
+    moved = true;
+  }
+  if (moved)
+    buzz(8);
   d.raf = requestAnimationFrame(frame);
 };
-/** Su sitio: el de las demás que se mueven cuyo centro queda por encima del suyo. Los centros se miden donde está cada tarjeta
-    en la página (offsetTop), no donde se ve mientras se desliza: así no va y viene. Si cambia, se recolocan las tarjetas (las
-    fijas, en su sitio) y las que se mueven se deslizan al nuevo. @param {Drag} d */
-const reorder = d => {
-  const cur = listOf(d.name);
-  const others = cur.filter(x => x != d.el && !isFixed(x));
-  /* de la página a la pantalla: lo que hay entre el sitio de la levantada en la página y en la pantalla, sin su desplazamiento */
-  const base = d.el.getBoundingClientRect().top - d.ty - d.el.offsetTop;
-  const mid = d.y - d.grab + d.el.offsetHeight / 2;
-  const m = others.filter(x => base + x.offsetTop + x.offsetHeight / 2 < mid).length;
-  const moving = cur.filter(x => !isFixed(x));
-  if (moving.indexOf(d.el) == m)
-    return;
-  others.splice(m, 0, d.el);
-  /* las fijas, en el sitio que tenían al empezar; las demás, en orden, en los huecos */
-  const next = d.items.map((x, k) => d.fixed[k] ? x : /** @type {HTMLElement} */ (others.shift()));
-  const before = new Map(cur.map(x => [x, x.getBoundingClientRect().top]));
-  const parent = /** @type {Node} */ (cur[0].parentNode);
-  let ref = /** @type {ChildNode | null} */ (cur[0]);
-  /* desde donde empieza la lista: todas juntas, en el orden nuevo */
-  for (const x of next) {
-    if (x != ref)
-      parent.insertBefore(x, ref);
-    ref = /** @type {ChildNode | null} */ (x.nextSibling);
-  }
-  /* cada una sale de donde se veía (también si aún se deslizaba) y se desliza a su sitio nuevo */
-  for (const x of next) {
-    if (x == d.el)
-      continue;
-    x.classList.remove('drag-slide');
-    x.style.transform = '';
-    const dy = /** @type {number} */ (before.get(x)) - x.getBoundingClientRect().top;
-    if (!dy)
-      continue;
-    x.style.transform = `translateY(${dy}px)`;
-    void x.offsetHeight;
-    x.classList.add('drag-slide');
-    x.style.transform = '';
-  }
-};
-/** El dedo o el ratón se mueve a `y` (en la pantalla). @param {number} y */
-const move = y => {
-  if (drag)
-    drag.y = y;
-};
-/** Suelta la tarjeta: se asienta en su sitio y, si el orden cambió, se llama a su acción con el nuevo. */
-const dropCard = () => {
+/** Suelta la tarjeta: se posa en su sitio y, al llegar, las tarjetas se colocan en su orden nuevo y se quitan los
+    desplazamientos, en el mismo fotograma (no se ve ningún salto); entonces, si el orden cambió, se llama a su acción.
+    `lost`: la lista ya no está (se repintó mientras): se deja todo como estaba, sin acción. @param {boolean} [lost] */
+const dropCard = lost => {
   const d = drag;
   drag = null;
   if (!d)
     return;
   cancelAnimationFrame(d.raf);
   document.documentElement.classList.remove('dragging');
+  if (d.sc)
+    d.sc.style.scrollBehavior = d.sb;
   quietUntil = Date.now() + 450;
-  const order = listOf(d.name).map(x => +(x.dataset.i || 0));
-  d.el.classList.add('drag-slide');
-  d.el.style.transform = '';
-  setTimeout(() => {
-    d.el.classList.remove('drag-lifted', 'drag-slide');
-    for (const x of d.items) {
-      x.classList.remove('drag-slide');
-      x.style.transform = '';
+  const changed = d.order.some((i, k) => i != k);
+  let timer = 0;
+  const settle = () => {
+    clearTimeout(timer);
+    settling = null;
+    d.items.forEach(x => {
+      x.classList.remove('drag-lifted', 'drag-shift', 'drag-settle');
+      setY(x, 0);
+    });
+    if (lost || !d.el.isConnected)
+      return;
+    /* en su orden nuevo, de una vez: donde ya se veían */
+    let ref = /** @type {ChildNode | null} */ (d.items[0]);
+    for (const i of d.order) {
+      const x = d.items[i];
+      if (x != ref)
+        d.box.insertBefore(x, ref);
+      ref = /** @type {ChildNode | null} */ (x.nextSibling);
     }
-    if (order.some((v, k) => v != k) && typeof A[d.name] == 'function')
-      A[d.name](order);
-  }, SETTLE);
+    if (changed && typeof A[d.name] == 'function') {
+      const sc = d.sc;
+      const keep = sc ? sc.scrollTop : 0;
+      A[d.name](d.order.map(i => +(d.items[i].dataset.i || 0)));
+      noEntry(d.name);
+      /* y la página, donde estaba (si al repintarla se ha vuelto arriba) */
+      const now = listOf(d.name)[0];
+      const sc2 = sc && sc.isConnected ? sc : now && scroller(now);
+      if (sc2 && sc2.scrollTop != keep) {
+        const b = sc2.style.scrollBehavior;
+        sc2.style.scrollBehavior = 'auto';
+        sc2.scrollTop = keep;
+        sc2.style.scrollBehavior = b;
+      }
+    }
+  };
+  if (lost || still()) {
+    settle();
+    return;
+  }
+  /* se posa: se desliza a su sitio y, a la vez, deja de crecer y de llevar sombra */
+  d.el.classList.add('drag-settle');
+  d.el.classList.remove('drag-lifted');
+  setY(d.el, d.slotTop[d.from] - d.top[d.from]);
+  settling = settle;
+  timer = setTimeout(settle, SLIDE_MS + 20);
 };
 /** Con el teclado, en el asa: la tarjeta sube (-1) o baja (1) un sitio, saltando las fijas. @param {HTMLElement} it @param {number} by */
 const keyMove = (it, by) => {
@@ -186,6 +280,7 @@ const keyMove = (it, by) => {
   const order = items.map(x => +(x.dataset.i || 0));
   [order[k], order[t]] = [order[t], order[k]];
   A[name](order);
+  noEntry(name);
   /* repintada, el asa de la tarjeta en su sitio nuevo sigue con el foco, para seguir moviéndola */
   requestAnimationFrame(() => {
     const h = listOf(name).find(x => x.dataset.i == String(t));
@@ -194,13 +289,14 @@ const keyMove = (it, by) => {
       b.focus();
   });
 };
-/** Una pulsación en `t`, en (x, y): sobre el asa, levanta la tarjeta al momento; en el resto, al mantenerla. @param {EventTarget | null} t @param {number} x @param {number} y */
+/** Una pulsación en `t`, en (x, y): sobre el asa, levanta la tarjeta al momento; en el resto, al mantenerla (y, antes, se
+    hunde un poco). Mientras otra se posa, nada. @param {EventTarget | null} t @param {number} x @param {number} y */
 const startPress = (t, x, y) => {
   cancelPress();
   const it = itemOf(t);
-  if (!it || drag || isFixed(it) || isField(t))
+  if (!it || drag || settling || isFixed(it) || isField(t))
     return;
-  press = { it, x, y, ly: y, timer: setTimeout(begin, HOLD_MS) };
+  press = { it, x, y, ly: y, timer: setTimeout(begin, HOLD_MS), sink: setTimeout(() => it.classList.add('drag-pressing'), PRESS_MS) };
   if (t instanceof Element && t.closest('.drag-handle'))
     begin();
 };
@@ -226,7 +322,7 @@ const setup = () => {
     if (drag) {
       if (e.cancelable)
         e.preventDefault();
-      move(t.clientY);
+      drag.y = t.clientY;
     }
     else if (far(t.clientX, t.clientY))
       cancelPress();
@@ -247,7 +343,7 @@ const setup = () => {
   document.addEventListener('mousemove', e => {
     if (drag) {
       e.preventDefault();
-      move(e.clientY);
+      drag.y = e.clientY;
     }
     else if (far(e.clientX, e.clientY))
       cancelPress();

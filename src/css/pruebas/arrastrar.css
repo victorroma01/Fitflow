@@ -1,6 +1,7 @@
 /* ═══ css/pruebas/arrastrar ═══ Versión de pruebas: mover días y ejercicios manteniendo pulsada su tarjeta y arrastrándola
-   (programs/arrastrar): las tres rayas a la derecha de cada tarjeta, la tarjeta levantada (por encima de las demás, algo más
-   grande y con sombra) y las demás deslizándose a su sitio nuevo */
+   (programs/arrastrar): las tres rayas a la derecha de cada tarjeta; la tarjeta que se mantiene pulsada (se hunde un poco), la
+   levantada (por encima de las demás, algo más grande y con sombra), las demás apartándose y la que se posa al soltarla. Todo se
+   mueve con translate y scale, con la curva de iOS; con «Reducir animaciones», sin deslizarse (css/77-experience) */
 .drag-handle {
   flex:none;
   width:36px;
@@ -37,29 +38,67 @@
 .drag-item {
   position:relative;
 }
-/* la levantada: por encima, opaca y con un margen de su color alrededor (una sombra, que no mueve nada), con cualquier tema; sin
+/* al dejar de mantenerla sin levantarla (o al posarse), vuelve a su tamaño poco a poco */
+[data-drag][data-i] {
+  transition:scale .2s cubic-bezier(.2,.8,.2,1);
+}
+/* mientras se mantiene pulsada, antes de levantarse */
+[data-drag].drag-pressing {
+  scale:.985;
+  transition:scale .25s ease-out;
+}
+/* la levantada: por encima y algo más grande; crece poco a poco, pero sigue al dedo sin retraso (translate no se anima). Sin
    desenfoque de fondo (en iPhone, mover una capa con desenfoque la deja en negro a ratos: I-20) */
-.drag-lifted {
+[data-drag].drag-lifted,[data-drag].drag-settle {
   position:relative;
   z-index:30;
-  border-radius:16px;
-  background:color-mix(in srgb,var(--a2) 7%,var(--bg))!important;
   -webkit-backdrop-filter:none!important;
   backdrop-filter:none!important;
-  box-shadow:0 0 0 8px color-mix(in srgb,var(--a2) 7%,var(--bg)),0 0 0 9px color-mix(in srgb,var(--a2) 50%,#0000),0 18px 36px #0008!important;
   will-change:transform;
 }
-.drag-slide {
-  transition:transform .16s ease;
-}
-/* mientras se arrastra: la mano que agarra y, como la página se desplaza sola cerca del borde un poco en cada fotograma, sin el
-   desplazamiento suave de la app (css/20-visual-refresh), que lo haría a saltos */
-html.dragging,html.dragging * {
+[data-drag].drag-lifted {
+  scale:1.03;
+  transition:scale .2s cubic-bezier(.2,.8,.2,1);
   cursor:grabbing;
-  scroll-behavior:auto!important;
 }
-@media (prefers-reduced-motion:reduce) {
-  .drag-slide {
-    transition:none;
+/* su color (opaco, con cualquier tema), un margen de su color alrededor y la sombra van en una capa por debajo de lo que lleva
+   dentro, que aparece (y, al posarse, se va) cambiando solo su opacidad: así no se repinta en cada fotograma, como pasaría
+   animando la sombra o el fondo de la tarjeta */
+[data-drag].drag-lifted::after,[data-drag].drag-settle::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  border-radius:inherit;
+  background:color-mix(in srgb,var(--a2) 7%,var(--bg));
+  box-shadow:0 0 0 8px color-mix(in srgb,var(--a2) 7%,var(--bg)),0 0 0 9px color-mix(in srgb,var(--a2) 50%,#0000),0 18px 36px #0008;
+  pointer-events:none;
+}
+[data-drag].drag-lifted::after {
+  animation:drag-glow .2s ease both;
+}
+[data-drag].drag-settle::after {
+  opacity:0;
+  transition:opacity .22s ease;
+}
+@keyframes drag-glow {
+  from {
+    opacity:0;
   }
+}
+/* un bloque de Overview no es una tarjeta: sus esquinas, solo mientras se levanta */
+.drag-item.drag-lifted,.drag-item.drag-settle {
+  border-radius:16px;
+}
+/* las demás se apartan deslizándose y la que se suelta se posa en su sitio, con la misma curva */
+[data-drag].drag-shift {
+  transition:translate .22s cubic-bezier(.2,.8,.2,1),transform .22s cubic-bezier(.2,.8,.2,1);
+  will-change:transform;
+}
+[data-drag].drag-settle {
+  transition:translate .22s cubic-bezier(.2,.8,.2,1),transform .22s cubic-bezier(.2,.8,.2,1),scale .22s cubic-bezier(.2,.8,.2,1);
+}
+/* mientras se arrastra con el ratón, la mano que agarra */
+html.dragging,html.dragging .drag-lifted * {
+  cursor:grabbing;
 }
