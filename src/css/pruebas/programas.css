@@ -1,0 +1,27 @@
+/* ═══ css/pruebas/programas ═══ Versión de pruebas: en Programas (programs/manager), las tarjetas de los programas, más grandes
+   (pedido por el propietario el 16-12-2026): más altas (de 112 px a casi 16:9 en un móvil: 180 px como poco y 240 como mucho),
+   con más foto a la vista, el nombre (de 17 a 24 px, o 21 en una pantalla estrecha) y las cifras más grandes y más aire entre
+   ellas. Lo demás, como en css/79-workout-hub */
+.pg-card {
+  min-height:clamp(180px,52vw,240px);
+  margin:0 0 14px;
+  padding:18px 18px 16px;
+}
+.pg-card .program-row {
+  margin-bottom:4px;
+}
+/* el nombre lleva .fs-17, con !important (programs/levels, programRow): por eso hace falta aquí también. Hay sitio, así que en
+   una pantalla estrecha pasa a dos líneas en lugar de cortarse con puntos suspensivos */
+.pg-card .program-row b {
+  font-size:clamp(21px,6.2vw,24px)!important;
+  letter-spacing:-.01em;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+.pg-card .program-row .level-tag {
+  font-size:13px;
+}
+.pg-card small {
+  margin-top:3px;
+  font-size:14.5px;
+}

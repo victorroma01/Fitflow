@@ -43,6 +43,11 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   escribiéndolos, y la cuenta atrás se elige con un toque.
 
 ### Interno
+- Versión de pruebas (16-12-2026), sin cambios en la app publicada: en Programas, las tarjetas de los programas, más grandes
+  (lo pidió el propietario). Pasan de 112 px de alto a casi 16:9 (203 px en un móvil de 390 px; entre 180 y 240), con más foto
+  a la vista y el nombre de 24 px. Antes medía 17 px: su clase `.fs-17` lleva `!important` y la regla de 21 px de
+  `css/79-workout-hub` nunca llegaba a aplicarse. En una pantalla estrecha, el nombre pasa a dos líneas en lugar de cortarse
+  (`src/css/pruebas/programas.css`; lo comprueba `tests/ondulante.py`).
 - Versión de pruebas (16-12-2026), sin cambios en la app publicada: 9 animaciones más, las que el propietario confirmó a mano
   (el mismo movimiento con otro nombre en la librería): Flexiones con manos elevadas, Flexiones con pies elevados, Press banca,
   Press inclinado barra, Press banca mancuernas, Press inclinado mancuernas, Aperturas mancuernas, Remo mancuerna y Fondos.

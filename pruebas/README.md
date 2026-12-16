@@ -13,8 +13,9 @@ las dos últimas, el 16-12-2026):
 - **los programas fijos** (`programas.js`): un programa predefinido solo cambia un ejercicio por otro, el orden de los
   ejercicios de un día y el de los días de la semana en curso, y en uno propio se pregunta antes de que un día se quede sin
   ejercicios. Su código está en
-  [src/js/programs/fijos](../src/js/programs/fijos/README.md). Lo que cambia en módulos de la app publicada va en
-  `parches.json` ([más abajo](#los-parches));
+  [src/js/programs/fijos](../src/js/programs/fijos/README.md). Desde el 16-12-2026, en Programas, las tarjetas de los
+  programas son más grandes: casi 16:9, con más foto y el nombre de 24 px (`src/css/pruebas/programas.css`). Lo que cambia en
+  módulos de la app publicada va en `parches.json` ([más abajo](#los-parches));
 - **el correo personal en las cuentas** (`cuenta.js`): crear la cuenta con correo, usuario y contraseña; entrar con el correo;
   recuperar la contraseña con un enlace; un aviso, que no obliga, para que las cuentas de antes lo añadan; y la página «Cuenta»,
   mejorada, con los textos legales de la versión 1.0.1. Su código está en [src/js/account/correo](../src/js/account/correo/README.md).

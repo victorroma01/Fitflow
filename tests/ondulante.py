@@ -6,7 +6,8 @@ README.md), de la rutina del propietario («Entrenamiento híbrido (Ondulante)»
   descanso de su cualidad, y un final de EMOM o AMRAP: un bloque de 4 ejercicios y 4 rondas.
 - Los tres ejercicios que la librería no tenía (programs/ondulante/ejercicios): en la librería, con su figura, sus músculos,
   cómo se hacen y sus otros nombres al buscar; no en la app publicada.
-- Desde Programas: su tarjeta (3 entrenos por semana) y su vista previa (la nota, el ciclo de 21 días, los días y los finales
+- Desde Programas: su tarjeta (3 entrenos por semana), con las demás más grandes que en la app publicada (16-12-2026: casi 16:9,
+  css/pruebas/programas.css), y su vista previa (la nota, el ciclo de 21 días, los días y los finales
   con su código, EMOM o AMRAP, sin descanso, y no como superseries: programs/ondulante/bloques); al elegirlo, el plan es el
   suyo. Las tres semanas, cada una con su reparto, y la cuarta vuelve a la primera. En Overview, el final en su tarjeta, con
   su reloj y sin tempo (programs/ondulante/finales); como predefinido, fijo (solo «Cambiar») y con «Ordenar esta semana» en el
@@ -89,6 +90,8 @@ def main(path, prod):
               and 'Híbrido ondulante' not in open(prod, encoding='utf-8').read(), ev("PROGRAM_NAMES"))
         check('ni los ejercicios nuevos', not ev("EXERCISES.filter(e=>%s.includes(e.n)).length" % json.dumps(list(NEW)))
               and not any(n in open(prod, encoding='utf-8').read() for n in ('Snatch high pull', 'Glute-ham raise', 'Sentadilla sin peso')))
+        sizes = ev("[...document.querySelectorAll('#sh .pg-card')].map(c=>{const r=c.getBoundingClientRect(),b=c.querySelector('.program-row b');return [Math.round(r.width),Math.round(r.height),parseFloat(getComputedStyle(b).fontSize)]})")
+        check('sus tarjetas de Programas, como siempre: 112 px de alto y el nombre de 17 px', sizes and all(h == 112 and f == 17 for w, h, f in sizes), str(sizes))
         pg.context.close()
 
         print('El programa')
@@ -129,6 +132,11 @@ def main(path, prod):
         cards = ev("[...document.querySelectorAll('#sh .pg-card')].map(c=>c.innerText.replace(/\\s+/g,' ').trim())")
         mine = [c for c in cards if NAME in c]
         check('en Programas, su tarjeta: 3 entrenos por semana', len(mine) == 1 and '3 entrenos por semana' in mine[0] and ev("!!document.querySelector('#sh .pg-card[data-i=\"7\"]')"), str(cards))
+        # las tarjetas de Programas, más grandes (16-12-2026): a lo ancho y casi 16:9 (a 390 px, 203 de alto), con el nombre de 24 px
+        sizes = ev("[...document.querySelectorAll('#sh .pg-card')].map(c=>{const r=c.getBoundingClientRect(),b=c.querySelector('.program-row b');return [Math.round(r.width),Math.round(r.height),parseFloat(getComputedStyle(b).fontSize)]})")
+        vw = ev("innerWidth")
+        check('las tarjetas de Programas, más grandes: a lo ancho, casi 16:9 (más de 180 px de alto) y el nombre de 24 px',
+              len(sizes) == 8 and all(w >= vw - 40 and 180 <= h <= 240 and abs(h - .52 * vw) < 3 and f == 24 for w, h, f in sizes), str([vw, sizes]))
         ev("A.openProgramPreview(7,{})")
         pg.wait_for_timeout(500)
         s = ev(SHEET)
