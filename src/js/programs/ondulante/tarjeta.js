@@ -96,7 +96,8 @@ const finishOverviewRow = (d, f, i, j, editing, edit) => {
     </div>`;
 };
 /* el final en el Overview (k: el bloque; n: su número, que da su letra; edit: los botones de un ejercicio al editar, los de
-   workout/overview); null si el bloque no es un final */
+   workout/overview); null si el bloque no es un final. Al editar, los demás ejercicios se mueven arrastrándolos
+   (programs/arrastrar) y el final no: lo dice */
 cardHooks.finishOverview = (/** @type {PlanDay} */ d, /** @type {{ x: number[] }} */ k, /** @type {number} */ n, /** @type {boolean} */ editing, /** @type {any} */ edit) => {
   const f = finishOf(d, k.x[0]);
   if (!f)
@@ -111,6 +112,7 @@ cardHooks.finishOverview = (/** @type {PlanDay} */ d, /** @type {{ x: number[] }
         ${dialHtml(clockView(d, f, null))}
         <div class="minw-0"><b class="fs-18">${finishTitle(f)}</b><div class="muted fs-13">${finishHow(f, roundsIn(d, f.x))}</div></div>
       </div>
+      ${editing ? html`<p class="muted fs-13 m-0-0-6">Va siempre al final del entreno: no se mueve.</p>` : ''}
       ${f.x.map((i, j) => finishOverviewRow(d, f, i, j, editing, edit))}
     </div>`;
 };

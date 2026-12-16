@@ -37,6 +37,7 @@ addEnglish({
   "+1 ronda": "+1 round",
   "Peso, {0}": "Weight, {0}",
   "Cambiar {0}": "Change {0}",
+  "Va siempre al final del entreno: no se mueve.": "It always goes at the end of the workout: it doesn't move.",
   "Repeticiones, {0}": "Reps, {0}",
   "Ronda {0} hecha, {1}": "Round {0} done, {1}",
   "− Ronda": "− Round",

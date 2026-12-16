@@ -2,8 +2,10 @@
    Solo en la versión de pruebas (pruebas/programas.js; README.md), pedido por el propietario el 14-12-2026 (la decisión 29
    del informe):
    - Un programa predefinido no se modifica: solo se cambia un ejercicio por otro («Cambiar» en Overview, el Swap del entreno y
-     «Rotar ejercicios») y el orden de los días de la semana en curso (orden.js), que la semana siguiente vuelve al del
-     programa. Las acciones que lo cambiarían no hacen nada y lo dicen; en Overview, al editar, solo queda «Cambiar».
+     «Rotar ejercicios»), el orden de los ejercicios de un día (en Overview, al editar, arrastrándolos: programs/arrastrar,
+     pedido el 16-12-2026) y el orden de los días de la semana en curso (orden.js), que la semana siguiente vuelve al del
+     programa. Las acciones que lo cambiarían no hacen nada y lo dicen; en Overview, al editar, de cada ejercicio quedan
+     «Cambiar» y sus tres rayas para moverlo.
    - En un programa propio, quitar el último ejercicio de un día lo deja de descanso: antes se pregunta.
    Lo que se ve distinto en módulos de la app publicada (Overview, la Librería, el menú y el reparto de los días de la semana)
    va en pruebas/parches.json, que build.py aplica a la copia de la versión de pruebas. Esos parches llaman a lo que este módulo
@@ -20,7 +22,7 @@ import { R } from '../../core/render.js';
 import { html } from '../../core/html.js';
 import { fixedPlan, menuItems, weekSlot } from './orden.js';
 import '../../i18n/en-programas-fijos.js';
-const LOCKED = 'En los programas predefinidos solo se cambian ejercicios por otros y el orden de esta semana';
+const LOCKED = 'En los programas predefinidos solo se cambian unos ejercicios por otros, su orden y el de los días de esta semana';
 const lockedToast = () => {
   toast(LOCKED);
   R();
@@ -73,12 +75,13 @@ const clearOrder = (/** @type {string} */ name) => wrapAction(A, name, (o, ...a)
   return r;
 });
 ['programSelectConfirmed', 'ownProgramApply', 'levelChoose', 'levelConfirm'].forEach(clearOrder);
-/* Overview, al editar un día de un predefinido (parche): de cada ejercicio, solo «Cambiar»; y, arriba, qué se puede cambiar */
+/* Overview, al editar un día de un predefinido (parche): de cada ejercicio, solo «Cambiar» (y sus tres rayas, que pone
+   programs/arrastrar); y, arriba, qué se puede cambiar */
 const swapOnly = (/** @type {number} */ i) => html`
   <div class="d-flex gap-6 wrap mt-6"><button data-a="openSwap" data-i="${i}">Cambiar</button></div>`;
 const fixedNote = () => html`
   <p class="muted fs-13 m-12-0">
-    Es un programa predefinido: puedes cambiar un ejercicio por otro con «Cambiar». Para mover los días de esta semana, abre el menú y toca «Ordenar esta semana».
+    Es un programa predefinido: puedes cambiar un ejercicio por otro con «Cambiar» y moverlo manteniéndolo pulsado y arrastrándolo. Para mover los días de esta semana, abre el menú y toca «Ordenar esta semana».
   </p>`;
 /* la Librería (parche): «+ Al día» no sale con un predefinido */
 const addButton = (/** @type {string} */ b) => fixedPlan() ? '' : b;

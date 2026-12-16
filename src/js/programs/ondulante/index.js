@@ -64,7 +64,7 @@ if (!PROGRAM_NAMES.includes(ONDULANTE)) {
     ava: 'Una serie más en los tres primeros ejercicios de cada día (hasta 5), 3-5 repeticiones en los dos primeros de fuerza y potencia y 7-9 en los de hipertrofia, 30 s más de descanso en fuerza y potencia y variantes más exigentes: dominadas lastradas, sentadilla búlgara y rueda abdominal.' });
   /* en principiante, en lugar de lo más técnico o exigente que solo lleva este programa (ningún otro lo tiene en su plan base) */
   Object.assign(LEVEL_SWAPS.ini, { 'Dominadas lastradas': 'Dominadas asistidas en máquina', 'Snatch high pull': 'Kettlebell swing', 'Glute-ham raise': 'Curl femoral' });
-  PROGRAM_COVERS[ONDULANTE] = ['crossfit', 0];
+  PROGRAM_COVERS[ONDULANTE] = ['boxjumps', 0];
 }
 /* el final de cada día: EMOM o AMRAP, con los minutos del AMRAP */
 defineFinishes(Object.fromEntries(ONDULANTE_DAYS.map(([n, , , f]) => [n, [String(f).startsWith('emom') ? 'emom' : 'amrap', AMRAP_MIN]])));

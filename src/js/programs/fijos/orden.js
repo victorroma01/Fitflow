@@ -3,9 +3,10 @@
    semana en curso, cambiado solo para esa semana (pedido por el propietario el 14-12-2026): S.weekOrder = { k: el programa y
    su nivel, w: la semana, o: los siete días }, donde o[j] es el día del programa (0-6, en su orden de siempre) que se hace el
    día j de esa semana. Lo aplica workout/week (planIndex) con el parche de pruebas/parches.json, que llama a weekSlot. La
-   semana siguiente, otro nivel u otro programa vuelven al orden de siempre, y los días ya hechos no se mueven. La app
+   semana siguiente, otro nivel u otro programa vuelven al orden de siempre, y los días ya hechos no se mueven. Los días se
+   mueven manteniéndolos pulsados y arrastrándolos (programs/arrastrar, pedido el 16-12-2026), no con flechas. La app
    publicada no conoce S.weekOrder: lo conserva sin usarlo.
-   Define: SLOTS, presetProgram, fixedPlan, programKey, orderOf, weekSlot, orderDraft, presetDay, isDone, step, moveRow, orderRow, kept, orderPage, menuItems  · acciones/registros: 5
+   Define: SLOTS, presetProgram, fixedPlan, programKey, orderOf, weekSlot, orderDraft, presetDay, isDone, orderRow, kept, orderPage, menuItems  · acciones/registros: 4
 */
 import { say } from '../../core/i18n.js';
 import { A } from '../../core/registry.js';
@@ -13,11 +14,11 @@ import { S, saveState, W } from '../../core/state.js';
 import { toast } from '../../core/toast.js';
 import { fullPage, pgHead, sheet } from '../../core/ui.js';
 import { R } from '../../core/render.js';
-import { icon } from '../../core/icons.js';
 import { html, raw } from '../../core/html.js';
 import { planIndex, syncSel } from '../../workout/week.js';
 import { pendingResume } from '../../workout/resume.js';
 import { dayMinutes } from '../../workout/targets.js';
+import { dragHandle, validOrder } from '../arrastrar/arrastre.js';
 const SLOTS = [0, 1, 2, 3, 4, 5, 6];
 /** ¿El plan en uso es el de un programa predefinido (no uno propio, ni la cuenta sin programa)? */
 const presetProgram = () => !S.noProgram && !(S.ownProgramIndex >= 0);
@@ -45,40 +46,27 @@ let orderDraft = null;
 /* el día del plan del día `x` de la semana `wk` en el orden del programa: planIndex no aplica el de la semana a una copia del
    plan (weekSlot) */
 const presetDay = (x, wk) => S.plan[planIndex(x, wk, S.plan.slice())];
-const isDone = j => !!S.doneDays[S.week + '-' + j];
-/* el día sin hacer más cerca de `j` hacia arriba (`by` = -1) o hacia abajo (1); -1 si no hay */
-const step = (j, by) => {
-  for (let k = j + by; k >= 0 && k < 7; k += by)
-    if (!isDone(k))
-      return k;
-  return -1;
-};
-/* sube o baja el día `j` hasta el día sin hacer más cercano, que pasa a su sitio */
-const moveRow = (j, by) => {
-  const k = step(j, by);
-  if (!orderDraft || isDone(j) || k < 0)
-    return;
-  [orderDraft.o[j], orderDraft.o[k]] = [orderDraft.o[k], orderDraft.o[j]];
-  fullPage(orderPage());
-};
-/* un día de la semana: su número, su entreno o descanso, y sus flechas (o «Hecho», si ya está hecho, que no se mueve) */
+const isDone = (/** @type {number} */ j) => !!S.doneDays[S.week + '-' + j];
+/* un día de la semana: su número, su entreno o descanso y sus tres rayas; se mantiene pulsado y se arrastra a otro sitio
+   (programs/arrastrar). Si ya está hecho, «Hecho» y no se mueve */
 const orderRow = (/** @type {number} */ j) => {
   const wk = /** @type {{ w: number, o: number[] }} */ (orderDraft).w;
   const d = presetDay(/** @type {{ w: number, o: number[] }} */ (orderDraft).o[j], wk);
   const r = !d.ex.length;
-  const move = isDone(j) ? html`<small class="muted">Hecho ✓</small>` : html`
-    <span class="create-move">
-      <button data-a="weekOrderUp" data-i="${j}" aria-label="Subir"${step(j, -1) < 0 ? ' disabled' : ''}>${icon('chev', 18)}</button>
-      <button data-a="weekOrderDown" data-i="${j}" aria-label="Bajar"${step(j, 1) < 0 ? ' disabled' : ''}>${icon('chev', 18)}</button>
-    </span>`;
-  return html`
-    <div class="card create-day${r ? ' rest-day' : ''}">
-      <div class="row"><b>Día ${raw(j + 1)} · ${d.n}</b>${move}</div>
-      ${raw(r ? html`<div class="muted fs-13">Descanso</div>` : html`
-        <div class="muted fs-12 mt-2">
-          ${d.ex.length}
-          ${d.ex.length == 1 ? ' ejercicio' : ' ejercicios'} · ${raw(d.ex.reduce((s, e) => s + e.s, 0))} series · ~${dayMinutes(d)} min
-        </div>`)}
+  const body = r ? html`<div class="muted fs-13">Descanso</div>` : html`
+    <div class="muted fs-12 mt-2">
+      ${d.ex.length}
+      ${d.ex.length == 1 ? ' ejercicio' : ' ejercicios'} · ${raw(d.ex.reduce((s, e) => s + e.s, 0))} series · ~${dayMinutes(d)} min
+    </div>`;
+  return isDone(j) ? html`
+    <div class="card create-day${r ? ' rest-day' : ''}" data-drag="weekOrderMove" data-i="${j}" data-drag-fixed>
+      <div class="row"><b>Día ${raw(j + 1)} · ${d.n}</b><small class="muted">Hecho ✓</small></div>
+      ${body}
+    </div>
+  ` : html`
+    <div class="card create-day${r ? ' rest-day' : ''}" data-drag="weekOrderMove" data-i="${j}">
+      <div class="row"><b>Día ${raw(j + 1)} · ${d.n}</b>${dragHandle(say `Día ${j + 1} · ${d.n}`)}</div>
+      ${body}
     </div>`;
 };
 /* el orden del programa sin mover los días hechos: los demás, en su orden de siempre, en los huecos que quedan */
@@ -92,6 +80,7 @@ const orderPage = () => {
   return html`
     ${pgHead('Ordenar esta semana')}
     <p class="muted m-n6-0-8">${say `Semana ${x.w}. El cambio vale solo para esta semana: la siguiente vuelve al orden del programa.`}</p>
+    <p class="muted fs-13">Mantén pulsado un día o un descanso y arrástralo para moverlo.</p>
     ${SLOTS.some(isDone) ? html`<p class="muted fs-13">Los días ya hechos no se mueven.</p>` : ''}
     ${SLOTS.map(orderRow)}
     ${back ? html`<button class="w-full mt-8" data-a="weekOrderReset">Volver al orden del programa</button>` : ''}
@@ -112,8 +101,15 @@ A.weekOrderOpen = () => {
   orderDraft = { w: S.week, o: (orderOf(S.week) || SLOTS).slice() };
   fullPage(orderPage());
 };
-A.weekOrderUp = i => moveRow(+i, -1);
-A.weekOrderDown = i => moveRow(+i, 1);
+/* los días, en el orden en que se han dejado al arrastrarlos: order[j] es el sitio que tenía el que queda en el j. Los hechos no
+   se mueven: si alguno cambiara de sitio (la lista y lo hecho no casan), no se cambia nada */
+A.weekOrderMove = (/** @type {number[]} */ order) => {
+  const x = orderDraft;
+  if (x && validOrder(order, 7) && SLOTS.every(j => !isDone(j) || order[j] == j))
+    x.o = order.map(k => x.o[k]);
+  if (x)
+    fullPage(orderPage());
+};
 A.weekOrderReset = () => {
   if (!orderDraft)
     return;

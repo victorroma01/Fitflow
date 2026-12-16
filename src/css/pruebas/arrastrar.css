@@ -1,0 +1,65 @@
+/* ═══ css/pruebas/arrastrar ═══ Versión de pruebas: mover días y ejercicios manteniendo pulsada su tarjeta y arrastrándola
+   (programs/arrastrar): las tres rayas a la derecha de cada tarjeta, la tarjeta levantada (por encima de las demás, algo más
+   grande y con sombra) y las demás deslizándose a su sitio nuevo */
+.drag-handle {
+  flex:none;
+  width:36px;
+  height:36px;
+  margin-left:auto;
+  padding:0;
+  border:0;
+  border-radius:10px;
+  background:none;
+  color:var(--mu);
+  display:grid;
+  place-items:center;
+  cursor:grab;
+  touch-action:none;
+}
+.drag-handle:focus-visible {
+  outline:2px solid var(--a2);
+  outline-offset:1px;
+}
+/* en la fila de un ejercicio, a la derecha y centradas en su alto */
+.exercise-row > .drag-handle {
+  align-self:center;
+}
+/* lo que se mantiene pulsado no selecciona texto ni abre el menú de la imagen (iOS) */
+[data-drag],[data-drag] * {
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-touch-callout:none;
+}
+[data-drag] input,[data-drag] textarea,[data-drag] select {
+  -webkit-user-select:text;
+  user-select:text;
+}
+.drag-item {
+  position:relative;
+}
+/* la levantada: por encima, opaca y con un margen de su color alrededor (una sombra, que no mueve nada), con cualquier tema; sin
+   desenfoque de fondo (en iPhone, mover una capa con desenfoque la deja en negro a ratos: I-20) */
+.drag-lifted {
+  position:relative;
+  z-index:30;
+  border-radius:16px;
+  background:color-mix(in srgb,var(--a2) 7%,var(--bg))!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  box-shadow:0 0 0 8px color-mix(in srgb,var(--a2) 7%,var(--bg)),0 0 0 9px color-mix(in srgb,var(--a2) 50%,#0000),0 18px 36px #0008!important;
+  will-change:transform;
+}
+.drag-slide {
+  transition:transform .16s ease;
+}
+/* mientras se arrastra: la mano que agarra y, como la página se desplaza sola cerca del borde un poco en cada fotograma, sin el
+   desplazamiento suave de la app (css/20-visual-refresh), que lo haría a saltos */
+html.dragging,html.dragging * {
+  cursor:grabbing;
+  scroll-behavior:auto!important;
+}
+@media (prefers-reduced-motion:reduce) {
+  .drag-slide {
+    transition:none;
+  }
+}
