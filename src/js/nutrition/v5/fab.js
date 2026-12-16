@@ -2,12 +2,14 @@
    Nutrición V5 (solo en la versión de pruebas). El botón + de Nutrición (el menú flotante del diseño V5): un círculo blanco de
    44 px con un + negro, centrado encima de la barra de pestañas, solo en la pestaña Nutrición (no durante un entreno, en
    Overview, con algo encima ni mientras se escribe en un campo de la pestaña: el teclado lo taparía o lo subiría). Al tocarlo
-   se abre el menú: sus tres acciones, Añadir, Guardar plato y Escanear, salen en abanico desde el centro (360 ms, con 20, 70 y
-   120 ms de retraso) sobre el fondo un poco oscurecido, y el + gira −45° y se vuelve rojo (una X). Se cierra con la X, tocando
-   fuera, al elegir una acción, con «atrás» y con Escape.
+   se abre el menú: sus tres acciones, Añadir, Guardar plato y Escanear, salen en abanico desde el centro con un pequeño rebote
+   (420 ms, una tras otra con 35 ms de diferencia; su nombre aparece al llegar) sobre el fondo oscurecido (negro, más oscuro
+   abajo y más claro arriba del todo), y el + gira −45° y se vuelve rojo (una X). Se cierra con la X, tocando fuera, al elegir
+   una acción, con «atrás» y con Escape: las acciones vuelven al + más deprisa (240 ms) y se apagan al llegar. Si se toca el +
+   mientras se cierra, vuelve a abrirse desde donde iba. Los tiempos y las curvas, en css/pruebas/nutricion5.css.
    El menú abierto va en la capa de los avisos (#dg, core/ui): así «atrás» lo cierra (core/back), el foco entra en él y vuelve
    al botón al cerrarse, deslizar no hace nada mientras está y lo que sale solo (el recorrido, los avisos) espera a que se cierre.
-   Define: FAB_ID, CLOSE_MS, fabEl, menuEl, TYPING_IN_APP, typingInApp, fabWanted, syncTimer, fabSync, fabSyncSoon, reduced, closeMenu, menuAction  · acciones/registros: 5
+   Define: FAB_ID, CLOSE_MS, closeTimer, fabEl, menuEl, TYPING_IN_APP, typingInApp, fabWanted, syncTimer, fabSync, fabSyncSoon, reduced, closeMenu, menuAction  · acciones/registros: 5
 */
 import { S, W, overviewMode } from '../../core/state.js';
 import { $ } from '../../core/util.js';
@@ -17,8 +19,10 @@ import { html } from '../../core/html.js';
 import { ico, isOpen } from './state.js';
 import { openSheet } from './sheet.js';
 const FAB_ID = 'n5fab';
-/** Lo que tarda en cerrarse el menú (su transición más larga, ms). */
-const CLOSE_MS = 380;
+/** Lo que tarda en cerrarse el menú (su transición más larga, con margen; ms). */
+const CLOSE_MS = 300;
+/** @type {any} el cierre en curso (quitar el menú al acabar su animación) */
+let closeTimer = 0;
 /** @returns {HTMLButtonElement | null} */
 const fabEl = () => /** @type {any} */ (document.getElementById(FAB_ID));
 /** @returns {HTMLElement | null} */
@@ -85,7 +89,8 @@ const closeMenu = now => {
   }
   m.classList.remove('open');
   m.classList.add('closing');
-  setTimeout(clear, CLOSE_MS);
+  clearTimeout(closeTimer);
+  closeTimer = setTimeout(clear, CLOSE_MS);
 };
 /** Elegir una acción: el menú se cierra ya, el foco vuelve al botón (al que vuelve también al cerrar la hoja) y se abre lo
     elegido. @param {() => void} go */
@@ -116,6 +121,17 @@ document.addEventListener('keydown', e => {
 /* — manejadores (registros A / C / U) — */
 A.n5FabOpen = () => {
   const dg = $('#dg');
+  const old = menuEl();
+  /* tocado mientras se cierra: se abre otra vez desde donde va (las transiciones siguen desde ahí) */
+  if (old && old.classList.contains('closing') && fabWanted()) {
+    clearTimeout(closeTimer);
+    old.classList.remove('closing');
+    old.classList.add('open');
+    const b = fabEl();
+    if (b)
+      b.setAttribute('aria-expanded', 'true');
+    return;
+  }
   if (!dg || dg.firstChild || !fabWanted())
     return;
   dg.innerHTML = html`

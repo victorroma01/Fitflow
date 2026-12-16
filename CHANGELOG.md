@@ -43,6 +43,28 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   escribiéndolos, y la cuenta atrás se elige con un toque.
 
 ### Interno
+- Versión de pruebas (16-12-2026), sin cambios en la app publicada: en Programas, las tarjetas de los programas, más grandes
+  (lo pidió el propietario). Pasan de 112 px de alto a casi 16:9 (203 px en un móvil de 390 px; entre 180 y 240), con más foto
+  a la vista y el nombre de 24 px. Antes medía 17 px: su clase `.fs-17` lleva `!important` y la regla de 21 px de
+  `css/79-workout-hub` nunca llegaba a aplicarse. En una pantalla estrecha, el nombre pasa a dos líneas en lugar de cortarse
+  (`src/css/pruebas/programas.css`; lo comprueba `tests/ondulante.py`).
+- Versión de pruebas (16-12-2026), sin cambios en la app publicada: 9 animaciones más, las que el propietario confirmó a mano
+  (el mismo movimiento con otro nombre en la librería): Flexiones con manos elevadas, Flexiones con pies elevados, Press banca,
+  Press inclinado barra, Press banca mancuernas, Press inclinado mancuernas, Aperturas mancuernas, Remo mancuerna y Fondos.
+  Ya son 100 de las 101 fichas; L08-04 («Cruce de poleas alto») sigue sin vincular hasta que decida. Los archivos, tal cual
+  llegaron (`tools/animaciones.py --vincular`).
+- Revisado lo nuevo de la versión de pruebas del 16-12-2026: mover arrastrando, las animaciones de los lotes 01 a 10 y el menú
+  del botón +. Se ha corregido el parpadeo al soltar una tarjeta y se han hecho más fluidos el arrastre y el menú. Además, el
+  reproductor de las animaciones busca sus vídeos solo en la hoja, no en toda la página, cada vez que esta cambia. Queda
+  apuntado, para llevarlo a la app publicada, que su service worker guarda sin tope los vídeos y las portadas que se ven y
+  vuelve a preguntar por ellas a la red
+  ([src/js/extras/animaciones/README.md](src/js/extras/animaciones/README.md#para-llevarlo-a-la-app-publicada)).
+- Versión de pruebas (16-12-2026), sin cambios en la app publicada: el menú del botón + de Nutrición, más fluido. Las tres
+  acciones salen casi a la vez con un pequeño rebote y su nombre aparece al llegar: en un tercio de segundo están en su sitio
+  (antes, medio segundo). Al cerrarse vuelven juntas al +, más deprisa, sin pasarse y sin apagarse por el camino, y si se toca el
+  + mientras se cierra, vuelve a abrirse desde donde iba. El fondo, un degradado negro: más oscuro abajo, donde sale el menú, y
+  más claro arriba del todo. `tests/nutricion_v5.py` lo comprueba fotograma a fotograma. El detalle, en
+  [src/js/nutrition/v5/README.md](src/js/nutrition/v5/README.md).
 - Versión de pruebas (16-12-2026), sin cambios en la app publicada: mover arrastrando, más fluido. Mientras se arrastra, nada
   cambia de sitio en la página: la tarjeta y las demás solo se desplazan, y las posiciones se miden una vez, al levantarla. Las
   demás le dejan el sitio cuando las cubre hasta la mitad y se apartan deslizándose; al soltarla, se posa en su sitio y nada

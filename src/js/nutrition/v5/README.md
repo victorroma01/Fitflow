@@ -11,10 +11,15 @@ versión (sus iconos, aparte, en `img/nutrition/`). La app publicada no lleva na
 
 - **El botón +** (`fab.js`): un círculo blanco de 44 px con un + negro, centrado encima de la barra de pestañas, solo en
   Nutrición (no durante un entreno, en Overview ni mientras se escribe en un campo de la pestaña). Al tocarlo, sus tres acciones
-  salen en abanico desde el centro, en (−73, −45), (0, −80) y (73, −45) px: **Añadir**, **Guardar plato** y **Escanear**, con
-  el fondo un poco oscurecido; el + gira −45° y se vuelve rojo (#ED303C). Animación de 360 ms con la curva del diseño y 20, 70
-  y 120 ms de retraso; el color, 280 ms. Se cierra con la X, tocando fuera, al elegir una acción, con «atrás» y con Escape; sin
-  animaciones si el usuario las ha quitado (Ajustes) o lo pide su sistema. El menú abierto va en la capa de los avisos (`#dg`):
+  salen en abanico desde el centro, en (−73, −45), (0, −80) y (73, −45) px: **Añadir**, **Guardar plato** y **Escanear**; el
+  + gira −45° y se vuelve rojo (#ED303C). El fondo se oscurece con un degradado negro: más oscuro abajo, donde sale el menú, y
+  cada vez más claro hasta arriba del todo (del 88 % al 22 %, con una curva suave). Desde el 16-12-2026, más fluido (lo pidió
+  el propietario): al abrirse, las acciones salen con un pequeño rebote (420 ms, con la curva de la burbuja de la barra de
+  pestañas), una tras otra con 35 ms de diferencia, y su nombre aparece cuando llegan; en un tercio de segundo están en su
+  sitio (antes, medio segundo). Al cerrarse, vuelven juntas al + en 240 ms, sin rebote ni pasarse, y se apagan al llegar, no a
+  mitad de camino. Si se toca el + mientras se cierra, vuelve a abrirse desde donde iba. Solo se animan transform y opacity
+  (el navegador lo hace sin repintar), salvo el color de la X. Se cierra con la X, tocando fuera, al elegir una acción, con
+  «atrás» y con Escape; sin animaciones si el usuario las ha quitado (Ajustes) o lo pide su sistema. El menú abierto va en la capa de los avisos (`#dg`):
   así «atrás» lo cierra, el foco entra en él y vuelve al botón al cerrarse.
 - **Las comidas** se quedan sin botones: «Añadir», «Guardar plato» y «Scan» pasan al menú +, y «Buscar» (la búsqueda en
   internet de siempre) se quita, como pidió el propietario el 29-11-2026. Esa búsqueda sigue en la Librería («¿No está?») y en

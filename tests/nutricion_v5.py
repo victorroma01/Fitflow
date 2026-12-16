@@ -134,6 +134,13 @@ CAMERA = """(async()=>{let t=0,st=null,v=null;try{
   for(let i=0;i<50;i++){if(v.readyState>=2&&v.videoWidth)return true;await wait(60)}
   return false}catch(e){return false}finally{clearInterval(t);try{st&&st.getTracks().forEach(x=>x.stop())}catch(e){}if(v){v.srcObject=null;v.remove()}}})()"""
 
+
+# el menú del botón +, en cada fotograma: de cada acción, dónde está respecto al centro del + (x, y), su opacidad y la de su nombre
+FAB_REC = ("window.__fr=[];window.__on=true;(function l(){if(!window.__on)return;const m=document.querySelector('#dg .n5-fab-menu'),f=document.getElementById('n5fab');"
+           "const c=(r=>[r.left+r.width/2,r.top+r.height/2])(f.getBoundingClientRect());"
+           "window.__fr.push({t:performance.now(),a:m?[1,2,3].map(i=>{const e=m.querySelector('.n5-a'+i),r=e.getBoundingClientRect();"
+           "return[Math.round(r.left+r.width/2-c[0]),Math.round(r.top+r.height/2-c[1]),+(+getComputedStyle(e).opacity).toFixed(2),+(+getComputedStyle(e.querySelector('span')).opacity).toFixed(2)]}):null});"
+           "requestAnimationFrame(l)})()")
 class Library:
     """La Librería de prueba: search_foods_v2, browse_category_v1, get_food_v1 y lookup_food_v1 como la API v2 (también sin token:
     401). mode: 'ok', 'off' (sin conexión), 'limit' (429 con Retry-After), 'daily' (429 con el detalle «daily»: el cupo del día de
@@ -365,10 +372,49 @@ def main(path, prod):
               all(abs(a[0] - w[0]) <= 2 and abs(a[1] - w[1]) <= 2 and a[2] == w[2] and a[3] == 42 for a, w in zip(menu['act'], want)) and len(menu['act']) == 3, str(menu['act']))
         check('la X: roja (#ED303C) y el + girado −45°; es una ventana (el foco entra)',
               menu['bg'] == 'rgb(237, 48, 60)' and menu['tf'].startswith('matrix(0.707') and ', -0.707' in menu['tf'] and menu['dlg'] == 'true' and menu['exp'] == 'true' and menu['focus'], str(menu))
+        shade = ev("getComputedStyle(document.querySelector('#dg .n5-fab-shade')).backgroundImage")
+        alphas = [float(a) for a in re.findall(r'rgba\(0, 0, 0, ([0-9.]+)\)', shade)]
+        check('el fondo: negro, más oscuro abajo y cada vez más claro hasta arriba del todo',
+              shade.startswith('linear-gradient(to top') and len(alphas) >= 3 and alphas[0] >= .8 and alphas[-1] <= .3
+              and all(x > y for x, y in zip(alphas, alphas[1:])), shade)
         ev("document.querySelector('#dg .n5-fab-x').click()")
         pg.wait_for_timeout(500)
         check('la X lo cierra (con su animación) y el foco vuelve al +', not ev("!!document.querySelector('#dg').firstChild") and ev("document.activeElement.id") == 'n5fab'
               and ev("document.getElementById('n5fab').getAttribute('aria-expanded')") == 'false')
+        # fotograma a fotograma (requestAnimationFrame): dónde está cada acción respecto al centro del +, su opacidad y la de su nombre
+        ev(FAB_REC)
+        ev("document.getElementById('n5fab').click()")
+        pg.wait_for_timeout(700)
+        ev("window.__t1=performance.now();document.querySelector('#dg .n5-fab-x').click()")
+        pg.wait_for_timeout(500)
+        fr = ev("window.__on=false,window.__fr.map(f=>({...f,close:f.t>=window.__t1}))")
+        opn = [f for f in fr if not f['close'] and f['a']]
+        t0 = opn[0]['t'] if opn else 0
+        arrive = [next((f['t'] - t0 for f in opn if abs(f['a'][k][0] - w[0]) <= 2 and abs(f['a'][k][1] - w[1]) <= 2), 9e9) for k, w in enumerate(want)]
+        lab = [[f['a'][k][3] for f in opn] for k in range(3)]
+        check('al abrirse, las tres salen casi a la vez y en un tercio de segundo están en su sitio; su nombre aparece al llegar',
+              max(arrive) <= 380 and max(arrive) - min(arrive) <= 120 and all(x[0] == 0 and x[-1] == 1 for x in lab)
+              and all(f['a'][k][3] < .5 for f in opn for k in range(3) if f['t'] - t0 < 100), str([arrive, [x[:8] for x in lab]]))
+        cls = [f for f in fr if f['close']]
+        end = next((f['t'] - cls[0]['t'] for f in cls if not f['a']), 9e9) if cls else 9e9
+        far = [f for f in cls if f['a'] and abs(f['a'][0][0]) > 36]
+        check('al cerrarse, vuelven al + sin pasarse, sin apagarse por el camino, y el menú se quita en menos de 0,35 s',
+              cls and far and all(f['a'][k][2] >= .9 for f in far for k in range(3)) and all(f['a'][0][0] <= 1 and f['a'][2][0] >= -1 for f in cls if f['a'])
+              and end <= 350, str([end, [(f['t'] - cls[0]['t'], f['a']) for f in cls[:12]]]))
+        ev("document.getElementById('n5fab').click()")
+        pg.wait_for_timeout(700)
+        ev("document.querySelector('#dg .n5-fab-x').click()")
+        pg.wait_for_timeout(90)
+        c = ev("(r=>({x:r.left+r.width/2,y:r.top+r.height/2}))(document.getElementById('n5fab').getBoundingClientRect())")
+        pg.mouse.click(c['x'], c['y'])
+        pg.wait_for_timeout(700)
+        again = ev("""(m=>m&&{cls:m.className,act:[...m.querySelectorAll('.n5-fab-act')].map(a=>(r=>[Math.round(r.left+r.width/2),Math.round(r.top+r.height/2)])(a.getBoundingClientRect())),
+          exp:document.getElementById('n5fab').getAttribute('aria-expanded')})(document.querySelector('#dg .n5-fab-menu'))""")
+        check('si se toca el + mientras se cierra, vuelve a abrirse desde donde iba (y se queda abierto)',
+              bool(again) and again['cls'] == 'n5-fab-menu open' and again['exp'] == 'true'
+              and all(abs(a[0] - c['x'] - w[0]) <= 2 and abs(a[1] - c['y'] - w[1]) <= 2 for a, w in zip(again['act'], want)), str([again, c]))
+        ev("A.n5FabClose()")
+        pg.wait_for_timeout(500)
         ev("document.getElementById('n5fab').click()")
         pg.wait_for_timeout(100)
         ev("document.querySelector('.n5-fab-shade').click()")

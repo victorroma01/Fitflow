@@ -26,26 +26,28 @@ Cada ficha se vincula con el ejercicio de la librería que se llama **exactament
 identifica un ejercicio en el plan, el historial, los récords, las rutinas y la nube. No se ha creado ningún ejercicio ni se ha
 cambiado ningún nombre.
 
-- **91 vinculadas**, a 91 ejercicios distintos:
-  - **L05-01B**, la ficha adicional del lote 05 («Curl martillo alterno»), tiene sus propios archivos.
-  - **L10-02** («Jalón agarre neutro») reutiliza el vídeo y la portada de L09-10 («Jalón agarre estrecho»), por la
-    referencia del manifiesto maestro y su SHA-256: los archivos están una sola vez.
-- **10 sin vincular**: ningún ejercicio de la librería se llama así. Sus archivos no se han copiado. Si el propietario confirma
-  a qué ejercicio va cada una, se vinculan con `--vincular` (abajo). Para la tabla: el mismo movimiento con otro nombre
-  («Press banca» en la librería, «Press banca con barra» en la entrega), salvo L08-04.
+- **100 vinculadas**, a 100 ejercicios distintos:
+  - **91 por su nombre exacto**. Entre ellas, **L05-01B**, la ficha adicional del lote 05 («Curl martillo alterno»), con sus
+    propios archivos, y **L10-02** («Jalón agarre neutro»), que reutiliza el vídeo y la portada de L09-10 («Jalón agarre
+    estrecho»), por la referencia del manifiesto maestro y su SHA-256: los archivos están una sola vez.
+  - **9 confirmadas a mano por el propietario** (16-12-2026, a las 12:43). Es el mismo movimiento con otro nombre en la
+    librería (`--vincular`; en el JSON, `"vinculo": "confirmado por el propietario"`):
 
-| Ficha | Nombre en la entrega | Ejercicio de la librería que parece |
+| Ficha | Nombre en la entrega | Ejercicio de la librería |
 | --- | --- | --- |
 | L01-02 | Flexiones inclinadas | Flexiones con manos elevadas |
 | L01-03 | Flexiones declinadas | Flexiones con pies elevados |
 | L01-04 | Press banca con barra | Press banca |
 | L01-05 | Press inclinado con barra | Press inclinado barra |
-| L01-06 | Press banca con mancuernas | Press banca mancuernas (lo tiene entre sus otros nombres del buscador) |
+| L01-06 | Press banca con mancuernas | Press banca mancuernas |
 | L01-07 | Press inclinado con mancuernas | Press inclinado mancuernas |
 | L01-08 | Aperturas con mancuernas | Aperturas mancuernas |
-| L02-04 | Remo con mancuerna | Remo mancuerna (lo tiene entre sus otros nombres del buscador) |
-| L08-04 | Cruce de poleas alto | Cruce de poleas, que ya tiene la de L08-02 (la librería juntó los dos en uno) |
-| L09-01 | Fondos en paralelas inclinado adelante | Fondos (lo tiene entre sus otros nombres del buscador) |
+| L02-04 | Remo con mancuerna | Remo mancuerna |
+| L09-01 | Fondos en paralelas inclinado adelante | Fondos |
+
+- **1 sin vincular, L08-04** («Cruce de poleas alto»): ningún ejercicio de la librería se llama así, y el que más se parece,
+  «Cruce de poleas», ya tiene la de L08-02 (la librería juntó los dos en uno). El propietario lo decidirá. Mientras, sus
+  archivos no se copian y no se ve en ningún sitio.
 
 ## Los archivos
 
@@ -70,13 +72,13 @@ python3 tools/animaciones.py --comprobar        # que lo del repositorio cuadra,
 4. **Lo apunta** en `src/media/ejercicios/animaciones.json`: cada ficha, su ejercicio, sus huellas, su duración, de qué
    entrega viene, cuáles no se vincularon y por qué.
 5. **Escribe `indice.js`**, lo que lee la app: por cada ejercicio, una cadena corta con la ficha, las huellas y los segundos.
-   Ocupa 7 KB con 91 fichas; con las 1102 de todo el catálogo, unos 80.
+   Ocupa 8 KB con 100 fichas; con las 1102 de todo el catálogo, unos 80.
 
 **Las posturas no se copian.** El vídeo ya las lleva y la app no las usa. Siguen en la entrega, igual que las versiones del
 pantalón aclarado de L09-08 a L10-10: la entrega no trae las originales anteriores, que guarda el propietario.
 
 `build.py --pruebas` pone los archivos al lado de la página, en `media/ejercicios/m/`, y los cuenta en la huella de la versión.
-La app publicada no los lleva. Son 270 archivos (90 vídeos, 90 portadas y 90 miniaturas) y 15,3 MB.
+La app publicada no los lleva. Son 297 archivos (99 vídeos, 99 portadas y 99 miniaturas) y 16,5 MB.
 
 ## Cómo funciona por dentro
 
@@ -130,14 +132,15 @@ Medido en Chromium, sirviendo la página en local:
 
 - `tests/animaciones.test.mjs`, sin navegador:
   - cada archivo es el del JSON (SHA-256), con su huella en el nombre, y no sobra ni se repite ninguno;
-  - las 101 fichas: 91 vinculadas por su nombre exacto a 91 ejercicios distintos, y 10 sin vincular y sin sus archivos;
+  - las 101 fichas: 100 vinculadas a 100 ejercicios distintos (91 por su nombre exacto y las 9 que confirmó el propietario,
+    cada una con el suyo), y 1 sin vincular (L08-04) y sin sus archivos;
   - L05-01B y L10-02 → L09-10; las duraciones;
   - `indice.js` es el que sale del JSON, y la app publicada no lleva nada.
 - `tests/animaciones.py`, en el navegador:
   - la app publicada, igual;
-  - las miniaturas, y los 270 archivos en la web;
+  - las miniaturas, y los 297 archivos en la web;
   - el vídeo: 16:9, sin sonido, en bucle, sin controles, que se mueve y con las duraciones de la entrega;
-  - L10-02 y L05-01B; uno sin animación; que se guarda y la segunda vez no se pide; que se suelta al cerrar; uno a la vez;
+  - L10-02 y L05-01B; una de las 9 confirmadas a mano (press banca); uno sin animación (sentadilla frontal); que se guarda y la segunda vez no se pide; que se suelta al cerrar; uno a la vez;
     en segundo plano; «Reducir animaciones»;
   - sin conexión, con perfil de mujer y en inglés.
 
@@ -161,7 +164,12 @@ Con autorización:
 2. Que `build.py` copie `src/media/ejercicios` al paquete (`dist/app/media/`). No debe ir en la lista de precarga del service
    worker: se descarga al verse.
 3. Que el service worker no guarde los MP4 en su caché, porque ya van en `ffanim`. Las peticiones de vídeo con `Range` deben
-   ir a la red.
+   ir a la red. Las portadas y las miniaturas llevan su huella en el nombre, así que nunca cambian. El service worker debería
+   darlas de su caché sin volver a preguntar a la red, y con un tope o sin guardarlas (basta la caché del navegador).
+   Hoy, en la versión de pruebas, el service worker de la app publicada (cuyo alcance la incluye) guarda en `ff-app-2`, sin
+   tope, cada vídeo que se descarga la primera vez y cada portada y miniatura que se ve. Además, vuelve a preguntar por ellas a
+   la red cada vez que se enseñan (una respuesta 304, pequeña). Con 99 vídeos son unos 17 MB como mucho; con el catálogo
+   entero serían unos 190 MB. No se ha cambiado aquí porque es parte de la app publicada.
 
 Para el catálogo entero (551 masculinas y 551 femeninas, unos 145 MB de vídeo), el índice puede ir aparte y descargarse al
 abrir la librería, en vez de dentro de la página.

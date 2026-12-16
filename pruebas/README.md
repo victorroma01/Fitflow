@@ -13,8 +13,9 @@ las dos últimas, el 16-12-2026):
 - **los programas fijos** (`programas.js`): un programa predefinido solo cambia un ejercicio por otro, el orden de los
   ejercicios de un día y el de los días de la semana en curso, y en uno propio se pregunta antes de que un día se quede sin
   ejercicios. Su código está en
-  [src/js/programs/fijos](../src/js/programs/fijos/README.md). Lo que cambia en módulos de la app publicada va en
-  `parches.json` ([más abajo](#los-parches));
+  [src/js/programs/fijos](../src/js/programs/fijos/README.md). Desde el 16-12-2026, en Programas, las tarjetas de los
+  programas son más grandes: casi 16:9, con más foto y el nombre de 24 px (`src/css/pruebas/programas.css`). Lo que cambia en
+  módulos de la app publicada va en `parches.json` ([más abajo](#los-parches));
 - **el correo personal en las cuentas** (`cuenta.js`): crear la cuenta con correo, usuario y contraseña; entrar con el correo;
   recuperar la contraseña con un enlace; un aviso, que no obliga, para que las cuentas de antes lo añadan; y la página «Cuenta»,
   mejorada, con los textos legales de la versión 1.0.1. Su código está en [src/js/account/correo](../src/js/account/correo/README.md).
@@ -28,7 +29,7 @@ las dos últimas, el 16-12-2026):
   Overview al editar (también en los predefinidos), se mantiene pulsada la tarjeta y se arrastra, con tres rayas a su derecha,
   en lugar de flechas; el EMOM y el AMRAP del Híbrido ondulante no se mueven y van siempre al final. Su código está en
   [src/js/programs/arrastrar](../src/js/programs/arrastrar/README.md);
-- **las animaciones de los ejercicios** (`animaciones.js`): las masculinas de los lotes 01 a 10 (91 ejercicios), en lugar de
+- **las animaciones de los ejercicios** (`animaciones.js`): las masculinas de los lotes 01 a 10 (100 ejercicios), en lugar de
   la figura 3D: su portada como miniatura y su vídeo, en bucle y sin sonido, en «Cómo se hace». Sus archivos van aparte, en
   `media/ejercicios/`, y cada vídeo se descarga al verse y se guarda en el móvil. Su código está en
   [src/js/extras/animaciones](../src/js/extras/animaciones/README.md), con lo que no se vinculó y cómo volver atrás.
