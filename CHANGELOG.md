@@ -43,6 +43,11 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   escribiéndolos, y la cuenta atrás se elige con un toque.
 
 ### Interno
+- Versión de pruebas (16-12-2026), sin cambios en la app publicada: 9 animaciones más, las que el propietario confirmó a mano
+  (el mismo movimiento con otro nombre en la librería): Flexiones con manos elevadas, Flexiones con pies elevados, Press banca,
+  Press inclinado barra, Press banca mancuernas, Press inclinado mancuernas, Aperturas mancuernas, Remo mancuerna y Fondos.
+  Ya son 100 de las 101 fichas; L08-04 («Cruce de poleas alto») sigue sin vincular hasta que decida. Los archivos, tal cual
+  llegaron (`tools/animaciones.py --vincular`).
 - Revisado lo nuevo de la versión de pruebas del 16-12-2026: mover arrastrando, las animaciones de los lotes 01 a 10 y el menú
   del botón +. Se ha corregido el parpadeo al soltar una tarjeta y se han hecho más fluidos el arrastre y el menú. Además, el
   reproductor de las animaciones busca sus vídeos solo en la hoja, no en toda la página, cada vez que esta cambia. Queda

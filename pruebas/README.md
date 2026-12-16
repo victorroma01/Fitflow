@@ -28,7 +28,7 @@ las dos últimas, el 16-12-2026):
   Overview al editar (también en los predefinidos), se mantiene pulsada la tarjeta y se arrastra, con tres rayas a su derecha,
   en lugar de flechas; el EMOM y el AMRAP del Híbrido ondulante no se mueven y van siempre al final. Su código está en
   [src/js/programs/arrastrar](../src/js/programs/arrastrar/README.md);
-- **las animaciones de los ejercicios** (`animaciones.js`): las masculinas de los lotes 01 a 10 (91 ejercicios), en lugar de
+- **las animaciones de los ejercicios** (`animaciones.js`): las masculinas de los lotes 01 a 10 (100 ejercicios), en lugar de
   la figura 3D: su portada como miniatura y su vídeo, en bucle y sin sonido, en «Cómo se hace». Sus archivos van aparte, en
   `media/ejercicios/`, y cada vídeo se descarga al verse y se guarda en el móvil. Su código está en
   [src/js/extras/animaciones](../src/js/extras/animaciones/README.md), con lo que no se vinculó y cómo volver atrás.

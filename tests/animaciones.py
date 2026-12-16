@@ -2,11 +2,12 @@
 extras/pictures, en pruebas/parches.json), en el navegador.
 - La app publicada, igual: sus figuras 3D, sin vídeos ni nada de media/.
 - Las miniaturas: la de un ejercicio con animación es la de su portada (cuadrada, 216 × 216, en todo su recuadro); la de uno
-  sin animación, su figura 3D. Las 91 miniaturas, las 90 portadas y los 90 vídeos están en la web (media/ejercicios/m/), con
+  sin animación, su figura 3D. Las 99 miniaturas, las 99 portadas y los 99 vídeos están en la web (media/ejercicios/m/), con
   el tamaño de su archivo.
 - «Cómo se hace» de un ejercicio con animación: su vídeo en 16:9 sobre negro, sin sonido, en bucle, sin controles y en su
   sitio, que se mueve; con la duración, el tamaño (960 × 540) y la velocidad de la entrega (2,8 s; las flexiones arqueras,
-  5,6; con palmada, 2,85). L10-02 usa el vídeo de L09-10. Uno sin animación, su figura 3D. Con «Reducir animaciones», solo la
+  5,6; con palmada, 2,85). L10-02 usa el vídeo de L09-10. Una de las 9 que vinculó a mano el propietario (L01-04, press
+  banca), la suya. Uno sin animación (sentadilla frontal), su figura 3D. Con «Reducir animaciones», solo la
   portada, sin vídeo.
 - El vídeo se descarga una vez: se guarda en el móvil (IndexedDB «ffanim») y la segunda vez no se pide a la red. Al cerrar la
   hoja se suelta (no queda ningún vídeo en la página) y nunca hay más de uno a la vez; con la app en segundo plano, se para.
@@ -78,6 +79,8 @@ def main(path, prod):
         print('Las miniaturas')
         pg = nv.page(b, path, nv.Library(), errs)
         ev = pg.evaluate
+        # (desde que el propietario vinculó 9 más, el día 1 lleva animación en todos sus ejercicios: uno sin ella, para comparar)
+        ev("S.plan[S.selectedDay].ex.push({n:'Sentadilla frontal',s:3});R()")
         ev("A.openOverview()")
         pg.wait_for_timeout(900)
         rows = ev("[...document.querySelectorAll('#app .exercise-row')].map(r=>({n:r.querySelector('b').textContent,"
@@ -93,7 +96,7 @@ def main(path, prod):
                    % json.dumps(sorted({'media/ejercicios/m/' + r[k] for r in DATA['m'] for k in ('mp4', 'portada', 'mini')})))
         size_of = {('media/ejercicios/m/' + r[k]): os.path.getsize(os.path.join(ROOT, 'src', 'media', 'ejercicios', 'm', r[k])) for r in DATA['m'] for k in ('mp4', 'portada', 'mini')}
         bad = [s for s in sizes if s[1] != 200 or (s[2] and s[2] != size_of[s[0]])]
-        check('las 90 miniaturas, las 90 portadas y los 90 vídeos están en la web, con el tamaño de su archivo', len(sizes) == 270 and not bad, str(bad[:5]))
+        check('las 99 miniaturas, las 99 portadas y los 99 vídeos están en la web, con el tamaño de su archivo', len(sizes) == 297 and not bad, str(bad[:5]))
         ev("A.overviewBack()")
         pg.wait_for_timeout(300)
 
@@ -121,7 +124,10 @@ def main(path, prod):
               and v2['poster'].endswith(BY['Jalón agarre estrecho']['portada']) and BY['Jalón agarre neutro']['id'] == 'L10-02', str(v2))
         v3 = howto(pg, 'Curl martillo alterno')
         check('L05-01B (curl martillo alterno), el suyo', v3 and v3['anim'].split('/')[-1].startswith('L05-01B.'), str(v3))
-        check('uno sin animación (press banca, sin vincular), su figura 3D', not howto(pg, 'Press banca', 600) and ev("!!document.querySelector('#sh [data-f3]')"))
+        v4 = howto(pg, 'Press banca')
+        check('una de las 9 vinculadas a mano por el propietario (L01-04, press banca), la suya', v4 and v4['anim'].split('/')[-1].startswith('L01-04.')
+              and BY['Press banca']['vinculo'] == 'confirmado por el propietario', str(v4))
+        check('uno sin animación (sentadilla frontal), su figura 3D', not howto(pg, 'Sentadilla frontal', 600) and ev("!!document.querySelector('#sh [data-f3]')"))
         if h264:
             saved = ev(IDB)
             check('el vídeo se guarda en el móvil (IndexedDB «ffanim»)', r['mp4'] in saved, str(saved))

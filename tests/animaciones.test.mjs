@@ -2,8 +2,9 @@
 //   node --test tests/animaciones.test.mjs
 // Lo que se importó de la entrega de los lotes 01 a 10 (tools/animaciones.py, src/media/ejercicios/animaciones.json):
 // - cada archivo está y es el que dice el JSON (SHA-256), con su huella en el nombre; no sobra ninguno ni hay dos iguales;
-// - las 101 fichas están contadas: 91 vinculadas, por su nombre exacto, a 91 ejercicios distintos de la librería, y 10 sin
-//   vincular, sin sus archivos en el repositorio;
+// - las 101 fichas están contadas: 100 vinculadas a 100 ejercicios distintos de la librería (91 por su nombre exacto y las 9
+//   que el propietario confirmó a mano el 16-12-2026) y 1 sin vincular (L08-04, hasta que decida), sin sus archivos en el
+//   repositorio;
 // - L05-01B (la ficha adicional del lote 05) es la suya, «Curl martillo alterno»; L10-02 reutiliza los archivos de L09-10 y no
 //   se copian dos veces; las duraciones son las de la entrega (2,8 s; L09-05, 5,6 s; L09-06, 2,85 s);
 // - indice.js (lo que lee la app) es el que sale del JSON, y la app publicada no lleva nada de esto.
@@ -36,23 +37,32 @@ test('cada archivo es el del JSON, con su huella en el nombre; ni sobran ni se r
   assert.deepEqual(files.filter(f => !used.has(f)), [], 'archivos de más');
   const hashes = files.map(f => sha(new URL('m/' + f, MEDIA)));
   assert.equal(new Set(hashes).size, hashes.length, 'dos archivos iguales');
-  assert.equal(files.filter(f => f.endsWith('.mp4')).length, 90);
-  assert.equal(files.length, 270);
+  assert.equal(files.filter(f => f.endsWith('.mp4')).length, 99);
+  assert.equal(files.length, 297);
 });
 
-test('las 101 fichas: 91 vinculadas a 91 ejercicios distintos de la librería, por su nombre exacto, y 10 sin vincular', () => {
-  assert.equal(D.m.length, 91);
-  assert.equal(D.sin_vincular.length, 10);
+/* las 9 que el propietario confirmó a mano el 16-12-2026 (L08-04, «Cruce de poleas alto», la deja sin vincular hasta decidir) */
+const HAND = {
+  'L01-02': 'Flexiones con manos elevadas', 'L01-03': 'Flexiones con pies elevados', 'L01-04': 'Press banca',
+  'L01-05': 'Press inclinado barra', 'L01-06': 'Press banca mancuernas', 'L01-07': 'Press inclinado mancuernas',
+  'L01-08': 'Aperturas mancuernas', 'L02-04': 'Remo mancuerna', 'L09-01': 'Fondos'
+};
+
+test('las 101 fichas: 100 vinculadas a 100 ejercicios distintos de la librería (91 por su nombre exacto y 9 confirmadas a mano) y 1 sin vincular', () => {
+  assert.equal(D.m.length, 100);
+  assert.equal(D.sin_vincular.length, 1);
   assert.equal(new Set([...D.m.map(r => r.id), ...D.sin_vincular.map(r => r.id)]).size, 101);
   const names = D.m.map(r => r.ejercicio);
-  assert.equal(new Set(names).size, 91, 'un ejercicio con dos animaciones');
+  assert.equal(new Set(names).size, 100, 'un ejercicio con dos animaciones');
+  assert.deepEqual(Object.fromEntries(D.m.filter(r => r.vinculo != 'nombre exacto').map(r => [r.id, r.ejercicio])), HAND);
+  assert.deepEqual(D.m.filter(r => r.vinculo != 'nombre exacto').map(r => r.vinculo), Object.keys(HAND).map(() => 'confirmado por el propietario'));
   assert.deepEqual(names.filter(n => !LIB.has(n)), [], 'no son de la librería');
   assert.deepEqual(D.m.filter(r => r.vinculo == 'nombre exacto' && r.ejercicio != r.nombre_entrega).map(r => r.id), []);
   assert.deepEqual(D.sin_vincular.filter(r => LIB.has(r.nombre)).map(r => r.id), [], 'se podía vincular');
   /* sin vincular: sus archivos no están en el repositorio */
   const files = new Set(readdirSync(new URL('m/', MEDIA)));
   assert.deepEqual(D.sin_vincular.filter(r => [...files].some(f => f.startsWith(r.id + '.') || f.startsWith(r.id + '-'))).map(r => r.id), []);
-  assert.deepEqual(D.sin_vincular.map(r => r.id), ['L01-02', 'L01-03', 'L01-04', 'L01-05', 'L01-06', 'L01-07', 'L01-08', 'L02-04', 'L08-04', 'L09-01']);
+  assert.deepEqual(D.sin_vincular.map(r => r.id), ['L08-04']);
 });
 
 test('L05-01B es la suya, L10-02 reutiliza los archivos de L09-10 y las duraciones son las de la entrega', () => {
@@ -72,8 +82,8 @@ test('L05-01B es la suya, L10-02 reutiliza los archivos de L09-10 y las duracion
 
 test('indice.js, lo que lee la app, es el que sale del JSON (y tools/animaciones.py --comprobar no ve nada raro)', () => {
   const out = execFileSync('python3', [new URL('tools/animaciones.py', ROOT).pathname, '--comprobar'], { encoding: 'utf8' });
-  assert.match(out, /91 animaciones vinculadas, 270 archivos, 10 sin vincular: todo cuadra/);
-  assert.equal(Object.keys(ANIM.m).length, 91);
+  assert.match(out, /100 animaciones vinculadas, 297 archivos, 1 sin vincular: todo cuadra/);
+  assert.equal(Object.keys(ANIM.m).length, 100);
   assert.deepEqual(ANIM.f, {});
   for (const r of D.m) {
     const [key, hv, hp, hm, s] = ANIM.m[r.ejercicio].split(':');
