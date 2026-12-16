@@ -309,7 +309,7 @@ def page(b, path, lib, errs, width=390, lang='es', theme='', touch=False):
     # touch: con pantalla táctil (los eventos touch*, como en el móvil; tests/arrastrar.py)
     c = b.new_context(viewport={'width': width, 'height': 844}, locale='en-US' if lang == 'en' else 'es-ES', has_touch=touch, **context_opts(path))
     tok = token('n5')
-    sess = {'uid': UID, 'u': 'Prueba', 'it': tok, 'rt': 'rt-n5', 'exp': 4102444800000, 'cs': {'t': {'v': '1.0', 'at': 1}, 'h': {'v': '1.0', 'at': 1, 'st': 1}}}
+    sess = {'uid': UID, 'u': 'Prueba', 'it': tok, 'rt': 'rt-n5', 'exp': 4102444800000, 'cs': {'t': {'v': '1.0', 'at': 1}, 'h': {'v': '1.0.1', 'at': 1, 'st': 1}}}
     c.add_init_script("try{if(!sessionStorage.getItem('t-seeded')){sessionStorage.setItem('t-seeded','1');localStorage.setItem('ffacct',%s);localStorage.setItem('ffown',%s);%s}}catch(e){}"
                       % (json.dumps(json.dumps(sess)), json.dumps(UID), "localStorage.setItem('fflang','en');" if lang == 'en' else ''))
     c.add_init_script('window.__sfNet=1;window.__i18nMiss=new Set()')
@@ -496,7 +496,8 @@ def main(path, prod):
 
         print('Librería')
         ev("document.querySelector('[data-a=n5Tab][data-v=lib]').click()")
-        pg.wait_for_timeout(300)
+        # sus iconos, cargados (en Firefox tardan más que un tiempo fijo; si alguno no carga, la comprobación lo dice)
+        until(pg, "(i=>i.length==16&&i.every(x=>x.complete&&x.naturalWidth>0))([...document.querySelectorAll('.n5-cat img')])", 10000)
         cards = ev("[...document.querySelectorAll('.n5-cat')].map(c=>[c.dataset.v,c.querySelector('b').textContent.trim(),c.querySelector('img').naturalWidth>0])")
         check('las 16 categorías, en el orden del diseño, con su icono y sus nombres', [c[0] for c in cards] == CARDS and all(c[2] for c in cards)
               and [c[1] for c in cards][:3] == ['Carne y aves', 'Pescado y marisco', 'Huevos y lácteos'] and cards[15][1] == 'Otros alimentos', str(cards[:3]))

@@ -786,6 +786,472 @@
         "  \"Glute-ham raise\": [-155, -452, 425, 467, 1, -155, -209, 425, 224, -155, -452, 425, 467, 0, 1],",
         "  \"Sentadilla sin peso\": [-75, -386, 234, 401, 1, -75, -251, 230, 266, -75, -386, 230, 401, 0, 1],"
       ]
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "protección de datos (16-12): el consentimiento informado para los datos de salud 1.0.1, entero: más detallado (qué datos, para qué y para qué no, que es aparte de las condiciones, cómo retirarlo y la AEPD)",
+      "busca": [
+        "# Consentimiento informado para el tratamiento de datos de salud",
+        "",
+        "Es el consentimiento que das al marcar la casilla «Acepto el tratamiento de mis datos de salud por StrataFit» al crear tu cuenta o al aceptar las condiciones. Aquí te explicamos qué datos son, para qué los usamos, quién puede verlos y cómo puedes retirarlo. Complementa la [Política de privacidad](#privacy).",
+        "",
+        "## 1. Qué consientes",
+        "",
+        "Consientes de forma expresa que StrataFit trate los datos relativos a tu salud que decidas introducir en la aplicación, con la única finalidad de gestionar tu seguimiento físico, deportivo y nutricional.",
+        "",
+        "## 2. Qué datos son",
+        "",
+        "Son los registros que introduces y lo que la aplicación calcula a partir de ellos, porque pueden revelar información sobre tu salud:",
+        "",
+        "- **Entrenamiento:** rutinas, ejercicios, series, repeticiones, cargas, esfuerzo percibido, notas y marcas.",
+        "- **Nutrición:** comidas, calorías, macronutrientes, agua y objetivos nutricionales.",
+        "- **Cuerpo:** peso, medidas corporales y los datos del perfil que se usan en los cálculos, como el sexo, la edad, la altura, el nivel de actividad y el objetivo.",
+        "- **Progreso:** historial, récords, logros y estadísticas que salen de lo anterior.",
+        "",
+        "La aplicación no te pide diagnósticos, enfermedades ni medicación. Te recomendamos no escribirlos en las notas.",
+        "",
+        "## 3. Para qué los usamos",
+        "",
+        "Solo para prestarte las funciones de StrataFit: guardar y mostrar tus registros; calcular cifras como calorías, macronutrientes, cargas sugeridas y progresión; enseñarte tu evolución y tus récords; sincronizarlos entre tus dispositivos; y guardar tu copia de seguridad en la nube.",
+        "",
+        "No los vendemos, no los usamos con fines publicitarios y no se toman con ellos decisiones automatizadas que produzcan efectos jurídicos sobre ti.",
+        "",
+        "## 4. Base jurídica",
+        "",
+        "Tu consentimiento explícito (artículo 9.2.a del Reglamento General de Protección de Datos), junto con la base del artículo 6 que corresponda a cada uso, como explica la [Política de privacidad](#privacy).",
+        "",
+        "## 5. Quién puede verlos y dónde se guardan",
+        "",
+        "Tus registros están asociados a tu cuenta y protegidos mediante autenticación y reglas de seguridad: solo tú puedes verlos. El administrador de StrataFit no ve tus entrenamientos, tus comidas, tus medidas ni tu copia de seguridad; solo los datos de la cuenta que detalla la Política de privacidad, como el sexo indicado en el perfil.",
+        "",
+        "Se guardan en tu dispositivo y en la nube asociada a tu cuenta (Firebase, de Google, con la base de datos principal en Madrid). Los proveedores que intervienen y las transferencias internacionales se explican en la Política de privacidad.",
+        "",
+        "## 6. Si no lo das",
+        "",
+        "Darlo es voluntario. Como la función de StrataFit es precisamente registrar y analizar estos datos, sin tu consentimiento no puedes usar la aplicación con tu cuenta: hasta que lo des, no muestra ni sincroniza tus registros. Aun así, puedes exportar una copia, borrar tus datos o eliminar tu cuenta en cualquier momento.",
+        "",
+        "## 7. Cómo retirarlo",
+        "",
+        "Puedes retirarlo cuando quieras desde Privacidad → Tus datos → Retirar el consentimiento. Al hacerlo, la aplicación deja de tratar estos datos y borra tus registros de tu dispositivo y de tu cuenta, también de tus otros dispositivos en cuanto se conecten; tu usuario se conserva.",
+        "",
+        "Retirarlo no afecta a la licitud del tratamiento anterior. Si vuelves a darlo, empezarás con la cuenta vacía: si quieres conservar tus registros, exporta antes una copia.",
+        "",
+        "## 8. Constancia de tu consentimiento",
+        "",
+        "Guardamos, vinculadas a tu cuenta, la versión de este texto que aceptaste, la fecha y la hora y, si lo retiras, el momento en que lo hiciste. Puedes consultarlo en Privacidad → Tus datos. Si este texto cambia de forma que haga falta un consentimiento nuevo, te lo pediremos al abrir la aplicación.",
+        "",
+        "## 9. Tus derechos y contacto",
+        "",
+        "Además de retirar el consentimiento, puedes ejercer los derechos de acceso, rectificación, supresión, limitación, portabilidad y oposición, como se explica en la Política de privacidad. Para cualquier duda o solicitud, escríbenos por el [contacto de privacidad](#contact)."
+      ],
+      "pon": [
+        "# Consentimiento informado para el tratamiento de datos de salud",
+        "",
+        "Es el consentimiento que das al marcar su casilla al crear tu cuenta o al aceptar las condiciones. Es un consentimiento aparte: aceptar las condiciones de uso o leer la Política de privacidad no equivale a darlo. Aquí te explicamos qué datos son, para qué los usamos y para qué no, quién puede verlos y cómo retirarlo. Complementa la [Política de privacidad](#privacy).",
+        "",
+        "## 1. Qué consientes",
+        "",
+        "Consientes de forma expresa que StrataFit trate los datos relativos a tu salud que decidas introducir en la aplicación, y los que la aplicación calcula a partir de ellos, con una sola finalidad: prestarte las funciones de seguimiento físico, deportivo y nutricional que utilices.",
+        "",
+        "Tu consentimiento vale solo para esa finalidad. Si en el futuro StrataFit quisiera usar estos datos para algo distinto, por ejemplo compartirlos con otra persona o con otro servicio, te pediría un consentimiento aparte para ese uso concreto, y podrías negarte sin dejar de usar la aplicación.",
+        "",
+        "## 2. Qué datos son",
+        "",
+        "Son estos registros, porque pueden revelar información sobre tu salud:",
+        "",
+        "- **Entrenamiento:** tus programas y rutinas, el nivel elegido (principiante, intermedio o avanzado), los días de entreno y de descanso, los ejercicios, las series, las repeticiones, las cargas, los tiempos, el esfuerzo percibido, las rondas de los bloques EMOM y AMRAP, las notas y las marcas.",
+        "- **Alimentación:** lo que comes y en qué comida, las cantidades, las calorías, los hidratos, las proteínas, las grasas, la fibra, la sal y los demás nutrientes de cada alimento, el agua, tus alimentos propios, tus platos guardados, tu plantilla de comidas, tus elegidos de la Librería, las referencias de las etiquetas que confirmas y tus objetivos nutricionales.",
+        "- **Cuerpo:** el peso, las medidas corporales y los datos del perfil que se usan en los cálculos: el sexo, la edad, la altura, el nivel de actividad y el objetivo.",
+        "- **Progreso:** el historial, los récords, los logros, las estadísticas y las gráficas que salen de lo anterior.",
+        "",
+        "La aplicación no te pide diagnósticos, enfermedades, lesiones, medicación, frecuencia cardiaca ni datos de otros dispositivos o aplicaciones de salud. Te recomendamos no escribirlos en las notas.",
+        "",
+        "## 3. Para qué los usamos",
+        "",
+        "Para guardar y mostrarte tus registros; calcular cifras como las calorías y los macronutrientes de tus objetivos, las cargas sugeridas y tu progresión; enseñarte tu evolución y tus récords; sincronizarlos entre tus dispositivos; y guardar tu copia de seguridad en la nube.",
+        "",
+        "## 4. Para qué no los usamos",
+        "",
+        "- No los vendemos ni los cedemos a terceros.",
+        "- No los usamos para publicidad ni para hacer perfiles comerciales.",
+        "- No los publicamos ni se los enseñamos a otros usuarios: StrataFit no tiene perfiles públicos ni funciones sociales.",
+        "- No los enviamos a entrenadores, a servicios de inteligencia artificial ni a otras aplicaciones o dispositivos.",
+        "- No los usamos para investigar ni para crear funciones para otras personas.",
+        "- No tomamos con ellos decisiones automatizadas que produzcan efectos jurídicos sobre ti o te afecten de forma significativa.",
+        "",
+        "Aparte de las consultas a la Librería de alimentos que explica el punto 6, solo salen de tu cuenta si tú lo decides: al exportar una copia de seguridad o tus datos en CSV, o al compartir el código o el archivo de un programa, que lleva el programa y no tus registros.",
+        "",
+        "## 5. Base jurídica",
+        "",
+        "Tu consentimiento explícito (artículo 9.2.a del Reglamento General de Protección de Datos), junto con la base del artículo 6 que corresponda a cada uso, como explica la [Política de privacidad](#privacy).",
+        "",
+        "## 6. Quién puede verlos y dónde se guardan",
+        "",
+        "Tus registros están asociados a tu cuenta y protegidos mediante autenticación y reglas de seguridad: solo tú puedes verlos. El administrador de StrataFit no ve tus entrenamientos, tus comidas, tus medidas ni tu copia de seguridad; solo los datos de la cuenta que detalla la Política de privacidad, como el sexo indicado en el perfil.",
+        "",
+        "Se guardan en tu dispositivo y en la nube asociada a tu cuenta (Firebase, de Google, con la base de datos principal en Madrid). A la Librería de alimentos (Supabase) solo van tus consultas: lo que buscas y los códigos de los productos que abres, escaneas o la app comprueba, por ejemplo al copiar una comida; nunca las cantidades, las comidas ni el resto de tus registros. Los proveedores que intervienen y las transferencias internacionales se explican en la Política de privacidad.",
+        "",
+        "## 7. Si no lo das",
+        "",
+        "Darlo es voluntario, y su casilla aparece sin marcar. Como la función de StrataFit es precisamente registrar y analizar estos datos, sin tu consentimiento no puedes usar la aplicación con tu cuenta: hasta que lo des, no muestra ni sincroniza tus registros. Aun así, puedes exportar una copia, borrar tus datos o eliminar tu cuenta en cualquier momento.",
+        "",
+        "## 8. Cómo retirarlo",
+        "",
+        "Puedes retirarlo cuando quieras, de forma tan sencilla como lo diste, desde Privacidad → Tus datos → Retirar el consentimiento. Al hacerlo, la aplicación deja de tratar estos datos y borra en el momento tus registros de tu dispositivo y de tu cuenta, y de tus otros dispositivos en cuanto se conecten; tu usuario se conserva. Lo que pudiera quedar en los sistemas de los proveedores se elimina en los plazos que explica la Política de privacidad.",
+        "",
+        "Retirarlo no afecta a la licitud del tratamiento anterior. Si vuelves a darlo, empezarás con la cuenta vacía: si quieres conservar tus registros, exporta antes una copia.",
+        "",
+        "## 9. Constancia de tu consentimiento",
+        "",
+        "Guardamos, vinculadas a tu cuenta, la versión de este texto que aceptaste, la fecha y la hora y, si lo retiras, el momento en que lo hiciste. Puedes consultarlo en Privacidad → Tus datos. Si este texto cambia de forma que haga falta un consentimiento nuevo, te lo pediremos al abrir la aplicación.",
+        "",
+        "## 10. Tus derechos y contacto",
+        "",
+        "Además de retirar el consentimiento, puedes ejercer los derechos de acceso, rectificación, supresión, limitación, portabilidad y oposición, como se explica en la Política de privacidad, y presentar una reclamación ante la [Agencia Española de Protección de Datos](https://www.aepd.es/). Para cualquier duda o solicitud, escríbenos por el [contacto de privacidad](#contact)."
+      ]
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "protección de datos (16-12): Privacidad 1.0.2, 2: los datos de entrenamiento, nutrición y progreso, al detalle; el consentimiento, aparte de las condiciones; y las confirmaciones y los elegidos de la Librería (Nutrición V5)",
+      "busca": "**Entrenamiento, nutrición y progreso.** Según las funciones que utilices y la información que decidas introducir, podemos almacenar rutinas, ejercicios, sesiones, series, repeticiones, cargas, marcas, historial deportivo, comidas, calorías, macronutrientes, objetivos nutricionales, peso, medidas corporales y registros de evolución. Estos datos permiten ofrecer las funcionalidades solicitadas y hacer el seguimiento de tus objetivos. Determinados datos pueden revelar información relativa a la salud; por eso te pedimos tu consentimiento explícito antes de tratarlos, al crear la cuenta o, si tu cuenta es anterior a esta política, al abrir la aplicación. Su alcance se explica en el [consentimiento informado para el tratamiento de datos de salud](#consent).",
+      "pon": [
+        "**Entrenamiento, nutrición y progreso.** Según las funciones que utilices y la información que decidas introducir, podemos almacenar tus programas y rutinas, el nivel elegido, los días de entreno y de descanso, los ejercicios, las series, las repeticiones, las cargas, los tiempos, las rondas, las marcas y el historial deportivo; tus comidas y cantidades, las calorías, los hidratos, las proteínas, las grasas, la fibra, la sal y los demás nutrientes, el agua, tus alimentos propios, tus platos guardados, tu plantilla de comidas y tus objetivos nutricionales; y tu peso, tus medidas corporales y tus registros de evolución. Estos datos permiten ofrecer las funcionalidades solicitadas y hacer el seguimiento de tus objetivos. Pueden revelar información relativa a la salud; por eso te pedimos tu consentimiento explícito antes de tratarlos, aparte de la aceptación de las condiciones de uso, al crear la cuenta o, si tu cuenta es anterior, al abrir la aplicación. Su alcance se explica en el [consentimiento informado para el tratamiento de datos de salud](#consent).",
+        "",
+        "**Confirmaciones nutricionales y elegidos de la Librería.** Cuando confirmas la referencia de una etiqueta (por 100 g o por 100 ml), se guardan en tu cuenta el código del producto, la referencia confirmada, la versión de los datos y su huella, y la fecha. También se guardan los últimos productos que has elegido en la Librería («Elegidos hace poco»: código, nombre, unidad y cantidad) y, si copias una comida sin poder comprobarla, lo pendiente de comprobar. Lo que añades con código de barras desde la búsqueda en internet o desde «Mis alimentos» guarda ese código en tu diario y en tus habituales, para volver a comprobarlo en la Librería cuando lo copias o lo añades otra vez. Son datos privados: no se incorporan a la Librería."
+      ]
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "protección de datos (16-12): Privacidad 1.0.2, 4: a qué se aplica el consentimiento explícito; el interés legítimo, también los límites de la Librería",
+      "busca": [
+        "- **Consentimiento explícito (art. 9.2.a, junto con la base del art. 6 que corresponda):** cuando se traten datos que tengan la consideración de datos relativos a la salud y esta sea la condición aplicable.",
+        "- **Interés legítimo (art. 6.1.f):** protección de la infraestructura, prevención de abusos, mantenimiento y estadísticas técnicas básicas de compatibilidad, previa valoración de la necesidad y del equilibrio con tus derechos."
+      ],
+      "pon": [
+        "- **Consentimiento explícito (art. 9.2.a, junto con la base del art. 6 que corresponda):** los datos de entrenamiento, alimentación, cuerpo y progreso que pueden revelar información sobre tu salud, solo para prestarte las funciones de seguimiento que utilices. Es un consentimiento aparte de la aceptación de las condiciones: se da marcando su propia casilla, que aparece sin marcar, y vale solo para esa finalidad. Cualquier otro uso de estos datos necesitaría un consentimiento nuevo y específico.",
+        "- **Interés legítimo (art. 6.1.f):** protección de la infraestructura, prevención de abusos (también los límites de uso de la Librería de alimentos), mantenimiento y estadísticas técnicas básicas de compatibilidad, previa valoración de la necesidad y del equilibrio con tus derechos."
+      ]
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "protección de datos (16-12): Privacidad 1.0.2, 8: la Librería de alimentos en Supabase (qué se envía, los contadores, que no se guarda lo que se busca) y la búsqueda en internet",
+      "busca": [
+        "Utilizamos Open Food Facts, una base de datos externa de productos alimenticios cuya base de datos se distribuye bajo licencia ODbL, para consultar información nutricional. La atribución y las condiciones de reutilización de la información se explican en el Aviso legal; el uso de este servicio también implica el tratamiento técnico asociado a la consulta. Al realizar una búsqueda se transmite el texto introducido o el código de barras escaneado, junto con la información técnica inherente a la conexión.",
+        "",
+        "StrataFit no envía a Open Food Facts tus credenciales, medidas corporales, historial de entrenamiento ni registros personales de alimentación. Las imágenes de la cámara utilizadas para escanear códigos de barras se procesan localmente y no se transmiten a dicho proveedor.",
+        "",
+        "El uso de la cámara requiere autorización y puedes revocarla desde los ajustes del dispositivo o navegador. Evita introducir información personal en el buscador de productos."
+      ],
+      "pon": [
+        "La Librería de alimentos de StrataFit es una copia adaptada de Open Food Facts, una base de datos abierta de productos alimenticios distribuida bajo licencia ODbL, y está alojada en Supabase. La atribución y las condiciones de reutilización se explican en el Aviso legal.",
+        "",
+        "Al buscar un alimento, abrir una categoría o una ficha, o escanear un código de barras, se envía a Supabase el texto introducido o el código. Al copiar lo anotado (repetir una comida, aplicar la plantilla o añadir un plato guardado), al añadir un producto con código de barras buscado en internet o guardado en tus alimentos, y al poner al día tus «Elegidos hace poco» cuando cambia la Librería, se envían también los códigos de esos productos, para comprobarlos. Con cada consulta va el testigo de tu sesión de Firebase, que sirve para comprobar que viene de una cuenta de StrataFit e incluye el identificador de tu cuenta, tu nombre de usuario y, si la cuenta lo tiene, tu correo electrónico; y la información técnica inherente a la conexión, como la dirección IP y el navegador.",
+        "",
+        "Para evitar abusos, se cuentan las consultas de cada cuenta y de cada conexión, y se puede bloquear una cuenta que abuse. Los contadores no guardan el identificador de tu cuenta ni tu dirección IP, sino una huella de cada uno (la de la dirección IP, con una clave que cambia cada día), y se borran como máximo 25 horas después de tu última consulta. Solo se conservan, sin identificar a nadie, los totales de cada día. StrataFit no guarda lo que buscas ni los códigos que consulta.",
+        "",
+        "StrataFit no envía a Supabase tu contraseña, tus medidas corporales, tu historial de entrenamiento ni tus registros de alimentación: de lo anotado solo van los códigos de sus productos, cuando hay que comprobarlos, sin cantidades, comidas ni fechas, y todo lo anotado se guarda con el resto de tus datos, no en la Librería. Las imágenes de la cámara utilizadas para escanear se procesan en tu dispositivo y no se transmiten.",
+        "",
+        "Si un producto no está en la Librería, puedes buscarlo en internet. Esa búsqueda transmite el texto o el código directamente a Open Food Facts, junto con la información técnica de la conexión, y tampoco lleva tus credenciales ni tus registros.",
+        "",
+        "El uso de la cámara requiere autorización y puedes revocarla desde los ajustes del dispositivo o navegador. Evita introducir información personal en los buscadores de productos."
+      ]
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "protección de datos (16-12): Privacidad 1.0.2, 11: las animaciones de los ejercicios guardadas en el dispositivo",
+      "busca": "La aplicación utiliza tecnologías de almacenamiento local, identificadores de sesión y otros mecanismos necesarios para su funcionamiento, autenticación, seguridad y preferencias. Los servicios externos de seguridad, como reCAPTCHA, pueden utilizar cookies técnicas y tratar información del navegador y la conexión.",
+      "pon": [
+        "La aplicación utiliza tecnologías de almacenamiento local, identificadores de sesión y otros mecanismos necesarios para su funcionamiento, autenticación, seguridad y preferencias. Los servicios externos de seguridad, como reCAPTCHA, pueden utilizar cookies técnicas y tratar información del navegador y la conexión.",
+        "",
+        "La aplicación también guarda en tu dispositivo las animaciones de los ejercicios que ves, para no volver a descargarlas. No contienen datos personales."
+      ]
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "protección de datos (16-12): Privacidad 1.0.2, 12: Supabase, encargado del tratamiento de la Librería, y Open Food Facts",
+      "busca": "- **Open Food Facts:** consultas de alimentos y códigos de barras. [Sitio oficial de Open Food Facts](https://world.openfoodfacts.org/).",
+      "pon": [
+        "- **Supabase:** alojamiento y consulta de la Librería de alimentos, como encargado del tratamiento. Recibe las consultas, el testigo de la sesión (con el identificador de la cuenta, el nombre de usuario y, si lo hay, el correo) y la información técnica de la conexión. La base de datos está en la Unión Europea (Irlanda). [Política de privacidad de Supabase](https://supabase.com/privacy).",
+        "- **Open Food Facts:** origen de los datos de la Librería y, si usas la búsqueda en internet, destinatario de esas consultas. [Sitio oficial de Open Food Facts](https://world.openfoodfacts.org/)."
+      ]
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "protección de datos (16-12): Privacidad 1.0.2, 13: las transferencias de Supabase",
+      "busca": "Las transferencias internacionales que correspondan se realizarán de acuerdo con las garantías del RGPD. Google LLC, proveedor de Firebase y de reCAPTCHA Enterprise, declara estar adherida al Marco de Privacidad de Datos UE-EE. UU., reconocido por la decisión de adecuación de la Comisión Europea de 10 de julio de 2023, y sus condiciones de tratamiento de datos incorporan además las cláusulas contractuales tipo aprobadas por la Comisión Europea. GitHub declara en su declaración de privacidad que aplica cláusulas contractuales tipo a las transferencias internacionales de datos. Open Food Facts es una asociación con sede en Francia.",
+      "pon": [
+        "Las transferencias internacionales que correspondan se realizarán de acuerdo con las garantías del RGPD. Google LLC, proveedor de Firebase y de reCAPTCHA Enterprise, declara estar adherida al Marco de Privacidad de Datos UE-EE. UU., reconocido por la decisión de adecuación de la Comisión Europea de 10 de julio de 2023, y sus condiciones de tratamiento de datos incorporan además las cláusulas contractuales tipo aprobadas por la Comisión Europea. GitHub declara en su declaración de privacidad que aplica cláusulas contractuales tipo a las transferencias internacionales de datos. Open Food Facts es una asociación con sede en Francia.",
+        "",
+        "Supabase aloja la base de datos de la Librería en la Unión Europea (Irlanda). Según su documentación, puede tratar datos en Estados Unidos y en Singapur, y ampara esas transferencias en las cláusulas contractuales tipo aprobadas por la Comisión Europea, incorporadas a su contrato de encargo del tratamiento."
+      ]
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "protección de datos (16-12): Privacidad 1.0.2, 15: cuánto se guarda lo de la Librería de alimentos",
+      "busca": "- **Proveedores:** según su documentación, Firebase puede tardar hasta 180 días en eliminar de sus sistemas, incluidas sus copias, los datos de autenticación de una cuenta borrada, y conserva unas semanas las direcciones IP que registra.",
+      "pon": [
+        "- **Librería de alimentos:** StrataFit no guarda lo que buscas ni los códigos que consulta. Los contadores de consultas, con la huella de la cuenta o de la conexión, se borran como máximo 25 horas después de tu última consulta; si una cuenta se bloquea por abuso, su huella se guarda hasta que se desbloquea; y los totales de cada día, que no identifican a nadie, se guardan 400 días. Los registros técnicos de Supabase (dirección IP, navegador, identificador de la cuenta, función consultada y hora) se conservan el periodo que fija el proveedor, hoy 1 día.",
+        "- **Proveedores:** según su documentación, Firebase puede tardar hasta 180 días en eliminar de sus sistemas, incluidas sus copias, los datos de autenticación de una cuenta borrada, y conserva unas semanas las direcciones IP que registra."
+      ]
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "protección de datos (16-12): la tarjeta del resumen «Tus datos de salud, protegidos»",
+      "busca": "Información protegida|Tus registros están asociados a tu cuenta mediante mecanismos de autenticación y seguridad.",
+      "pon": "Tus datos de salud, protegidos|Solo con tu consentimiento explícito y solo para tu seguimiento. Nadie más ve tus registros, y puedes retirarlo cuando quieras."
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "protección de datos (16-12): la tarjeta del resumen «Búsquedas sin rastro»",
+      "busca": "Escáner privado|Las imágenes utilizadas para escanear alimentos se procesan en tu dispositivo.",
+      "pon": "Búsquedas sin rastro|Lo que buscas en la Librería no se guarda, y las imágenes del escáner no salen de tu dispositivo."
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "protección de datos (16-12): en inglés, el consentimiento informado para los datos de salud 1.0.1, entero: más detallado (qué datos, para qué y para qué no, que es aparte de las condiciones, cómo retirarlo y la AEPD)",
+      "busca": [
+        "# Informed consent for the processing of health data",
+        "",
+        "This is a translation provided for convenience. If there is any discrepancy, the Spanish version prevails.",
+        "",
+        "This is the consent you give by checking the box \"I accept the processing of my health data by StrataFit\" when you create your account or accept the terms. Here we explain what data it covers, what we use it for, who can see it, and how you can withdraw it. It complements the [Privacy policy](#privacy).",
+        "",
+        "## 1. What you consent to",
+        "",
+        "You expressly consent to StrataFit processing the data about your health that you choose to enter in the application, for the sole purpose of managing your physical, sports, and nutrition tracking.",
+        "",
+        "## 2. What data it covers",
+        "",
+        "It covers the records you enter and what the application calculates from them, because they may reveal information about your health:",
+        "",
+        "- **Training:** routines, exercises, sets, reps, loads, perceived exertion, notes, and personal records.",
+        "- **Nutrition:** meals, calories, macronutrients, water, and nutrition goals.",
+        "- **Body:** weight, body measurements, and the profile data used in calculations, such as sex, age, height, activity level, and goal.",
+        "- **Progress:** history, records, achievements, and statistics derived from the above.",
+        "",
+        "The application does not ask you for diagnoses, illnesses, or medication. We recommend not writing them in your notes.",
+        "",
+        "## 3. What we use it for",
+        "",
+        "Only to provide the features of StrataFit: storing and showing your records; calculating figures such as calories, macronutrients, suggested loads, and progression; showing your progress and your records; syncing them across your devices; and keeping your backup in the cloud.",
+        "",
+        "We do not sell it, we do not use it for advertising, and it is not used to make automated decisions that produce legal effects concerning you.",
+        "",
+        "## 4. Legal basis",
+        "",
+        "Your explicit consent (Article 9(2)(a) of the General Data Protection Regulation), together with the Article 6 basis that applies to each use, as explained in the [Privacy policy](#privacy).",
+        "",
+        "## 5. Who can see it and where it is stored",
+        "",
+        "Your records are linked to your account and protected by authentication and security rules: only you can see them. The administrator of StrataFit does not see your workouts, your meals, your measurements, or your backup; only the account data detailed in the Privacy policy, such as the sex stated in your profile.",
+        "",
+        "It is stored on your device and in the cloud linked to your account (Firebase, by Google, with the main database in Madrid). The providers involved and international transfers are explained in the Privacy policy.",
+        "",
+        "## 6. If you do not give it",
+        "",
+        "Giving it is voluntary. Because the purpose of StrataFit is precisely to record and analyze this data, without your consent you cannot use the application with your account: until you give it, the application does not show or sync your records. Even so, you can export a copy, delete your data, or delete your account at any time.",
+        "",
+        "## 7. How to withdraw it",
+        "",
+        "You can withdraw it whenever you want from Privacy, then Your data, then Withdraw consent. When you do, the application stops processing this data and deletes your records from your device and your account, and from your other devices as soon as they connect; your username is kept.",
+        "",
+        "Withdrawing it does not affect the lawfulness of the processing carried out before. If you give it again, you will start with an empty account: if you want to keep your records, export a copy first.",
+        "",
+        "## 8. Record of your consent",
+        "",
+        "We keep, linked to your account, the version of this text that you accepted, the date and time, and, if you withdraw it, the moment you did so. You can check it in Privacy, then Your data. If this text changes in a way that requires new consent, we will ask you for it when you open the application.",
+        "",
+        "## 9. Your rights and contact",
+        "",
+        "In addition to withdrawing your consent, you can exercise the rights of access, rectification, erasure, restriction, portability, and objection, as explained in the Privacy policy. For any question or request, write to us through the [privacy contact](#contact)."
+      ],
+      "pon": [
+        "# Informed consent for the processing of health data",
+        "",
+        "This is a translation provided for convenience. If there is any discrepancy, the Spanish version prevails.",
+        "",
+        "This is the consent you give by checking its box when you create your account or accept the terms. It is a separate consent: accepting the terms of use or reading the Privacy policy does not amount to giving it. Here we explain what data it covers, what we use it for and what we do not, who can see it, and how to withdraw it. It complements the [Privacy policy](#privacy).",
+        "",
+        "## 1. What you consent to",
+        "",
+        "You expressly consent to StrataFit processing the data about your health that you choose to enter in the application, and the data the application calculates from it, for a single purpose: providing you with the physical, sports, and nutrition tracking features you use.",
+        "",
+        "Your consent is valid only for that purpose. If StrataFit ever wanted to use this data for something else, for example sharing it with another person or another service, it would ask you for a separate consent for that specific use, and you could refuse without having to stop using the application.",
+        "",
+        "## 2. What data it covers",
+        "",
+        "It covers these records, because they may reveal information about your health:",
+        "",
+        "- **Training:** your programs and routines, the level you choose (beginner, intermediate, or advanced), your training and rest days, exercises, sets, reps, loads, times, perceived exertion, the rounds of EMOM and AMRAP blocks, notes, and personal records.",
+        "- **Nutrition:** what you eat and at which meal, the amounts, calories, carbohydrates, protein, fat, fiber, salt, and the other nutrients of each food, water, your own foods, your saved dishes, your meal template, your Library picks, the label references you confirm, and your nutrition goals.",
+        "- **Body:** weight, body measurements, and the profile data used in calculations: sex, age, height, activity level, and goal.",
+        "- **Progress:** history, records, achievements, statistics, and charts derived from the above.",
+        "",
+        "The application does not ask you for diagnoses, illnesses, injuries, medication, heart rate, or data from other health devices or applications. We recommend not writing them in your notes.",
+        "",
+        "## 3. What we use it for",
+        "",
+        "To store and show you your records; to calculate figures such as the calories and macronutrients of your goals, suggested loads, and your progression; to show your progress and your records; to sync them across your devices; and to keep your backup in the cloud.",
+        "",
+        "## 4. What we do not use it for",
+        "",
+        "- We do not sell it or pass it on to third parties.",
+        "- We do not use it for advertising or to build commercial profiles.",
+        "- We do not publish it or show it to other users: StrataFit has no public profiles or social features.",
+        "- We do not send it to trainers, artificial intelligence services, or other applications or devices.",
+        "- We do not use it for research or to build features for other people.",
+        "- We do not use it to make automated decisions that produce legal effects concerning you or similarly significantly affect you.",
+        "",
+        "Apart from the queries to the Food Library explained in section 6, it only leaves your account if you decide so: when you export a backup or your data as CSV, or when you share a program's code or file, which contains the program and not your records.",
+        "",
+        "## 5. Legal basis",
+        "",
+        "Your explicit consent (Article 9(2)(a) of the General Data Protection Regulation), together with the Article 6 basis that applies to each use, as explained in the [Privacy policy](#privacy).",
+        "",
+        "## 6. Who can see it and where it is stored",
+        "",
+        "Your records are linked to your account and protected by authentication and security rules: only you can see them. The administrator of StrataFit does not see your workouts, your meals, your measurements, or your backup; only the account data detailed in the Privacy policy, such as the sex stated in your profile.",
+        "",
+        "It is stored on your device and in the cloud linked to your account (Firebase, by Google, with the main database in Madrid). Only your queries go to the Food Library (Supabase): what you search for and the codes of the products you open or scan or that the app checks, for example when you copy a meal; never the amounts, the meals, or the rest of your records. The providers involved and international transfers are explained in the Privacy policy.",
+        "",
+        "## 7. If you do not give it",
+        "",
+        "Giving it is voluntary, and its box appears unchecked. Because the purpose of StrataFit is precisely to record and analyze this data, without your consent you cannot use the application with your account: until you give it, the application does not show or sync your records. Even so, you can export a copy, delete your data, or delete your account at any time.",
+        "",
+        "## 8. How to withdraw it",
+        "",
+        "You can withdraw it whenever you want, as easily as you gave it, from Privacy, then Your data, then Withdraw consent. When you do, the application stops processing this data and immediately deletes your records from your device and your account, and from your other devices as soon as they connect; your username is kept. Anything that might remain in the providers' systems is removed within the periods explained in the Privacy policy.",
+        "",
+        "Withdrawing it does not affect the lawfulness of the processing carried out before. If you give it again, you will start with an empty account: if you want to keep your records, export a copy first.",
+        "",
+        "## 9. Record of your consent",
+        "",
+        "We keep, linked to your account, the version of this text that you accepted, the date and time, and, if you withdraw it, the moment you did so. You can check it in Privacy, then Your data. If this text changes in a way that requires new consent, we will ask you for it when you open the application.",
+        "",
+        "## 10. Your rights and contact",
+        "",
+        "In addition to withdrawing your consent, you can exercise the rights of access, rectification, erasure, restriction, portability, and objection, as explained in the Privacy policy, and file a complaint with the [Spanish Data Protection Agency](https://www.aepd.es/). For any question or request, write to us through the [privacy contact](#contact)."
+      ]
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "protección de datos (16-12): en inglés, Privacidad 1.0.2, 2: los datos de entrenamiento, nutrición y progreso, al detalle; el consentimiento, aparte de las condiciones; y las confirmaciones y los elegidos de la Librería (Nutrición V5)",
+      "busca": "**Training, nutrition, and progress.** Depending on the features you use and the information you choose to enter, we may store routines, exercises, sessions, sets, reps, loads, records, training history, meals, calories, macronutrients, nutrition goals, weight, body measurements, and progress records. This data makes it possible to offer the requested features and to track your goals. Some of this data may reveal information about your health; that is why we ask for your explicit consent before processing it, when you create your account or, if your account predates this policy, when you open the application. Its scope is explained in the [informed consent for the processing of health data](#consent).",
+      "pon": [
+        "**Training, nutrition, and progress.** Depending on the features you use and the information you choose to enter, we may store your programs and routines, the level you choose, your training and rest days, exercises, sets, reps, loads, times, rounds, personal records, and training history; your meals and amounts, calories, carbohydrates, protein, fat, fiber, salt, and other nutrients, water, your own foods, your saved dishes, your meal template, and your nutrition goals; and your weight, your body measurements, and your progress records. This data makes it possible to offer the requested features and to track your goals. It may reveal information about your health; that is why we ask for your explicit consent before processing it, separately from accepting the terms of use, when you create your account or, if your account is older, when you open the application. Its scope is explained in the [informed consent for the processing of health data](#consent).",
+        "",
+        "**Nutrition confirmations and Library picks.** When you confirm a label’s reference (per 100 g or per 100 ml), your account stores the product code, the confirmed reference, the data version and its fingerprint, and the date. It also stores the last products you chose in the Library (“Recently chosen”: code, name, unit, and quantity) and, if you copy a meal without being able to check it, what is pending a check. What you add with a barcode from the internet search or from “My foods” keeps that code in your diary and in your Regulars, so that it can be checked again in the Library when you copy it or add it again. This is private data: it is not added to the Library."
+      ]
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "protección de datos (16-12): en inglés, Privacidad 1.0.2, 4: a qué se aplica el consentimiento explícito; el interés legítimo, también los límites de la Librería",
+      "busca": [
+        "- **Explicit consent (Art. 9.2.a, together with the applicable Art. 6 basis):** when data considered to be health data is processed and this is the applicable condition.",
+        "- **Legitimate interest (Art. 6.1.f):** protection of the infrastructure, abuse prevention, maintenance, and basic technical compatibility statistics, after assessing the need and the balance with your rights."
+      ],
+      "pon": [
+        "- **Explicit consent (Art. 9.2.a, together with the applicable Art. 6 basis):** the training, nutrition, body, and progress data that may reveal information about your health, only to provide you with the tracking features you use. It is a consent separate from accepting the terms: it is given by checking its own box, which appears unchecked, and it is valid only for that purpose. Any other use of this data would require a new, specific consent.",
+        "- **Legitimate interest (Art. 6.1.f):** protection of the infrastructure, abuse prevention (including the usage limits of the Food Library), maintenance, and basic technical compatibility statistics, after assessing the need and the balance with your rights."
+      ]
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "protección de datos (16-12): en inglés, Privacidad 1.0.2, 8: la Librería de alimentos en Supabase (qué se envía, los contadores, que no se guarda lo que se busca) y la búsqueda en internet",
+      "busca": [
+        "We use Open Food Facts, an external database of food products whose database is distributed under the ODbL license, to look up nutritional information. The attribution and the terms of reuse of the information are explained in the Legal notice; using this service also involves the technical processing associated with the query. When you search, the text you enter or the barcode you scan is transmitted, along with the technical information inherent in the connection.",
+        "",
+        "StrataFit does not send Open Food Facts your credentials, body measurements, training history, or personal food records. The camera images used to scan barcodes are processed locally and are not transmitted to that provider.",
+        "",
+        "Using the camera requires your permission, and you can revoke it from your device or browser settings. Avoid entering personal information in the product search."
+      ],
+      "pon": [
+        "StrataFit's Food Library is an adapted copy of Open Food Facts, an open database of food products distributed under the ODbL license, and it is hosted on Supabase. The attribution and the terms of reuse are explained in the Legal notice.",
+        "",
+        "When you search for a food, open a category or a product page, or scan a barcode, the text you enter or the code is sent to Supabase. When you copy what you have logged (repeating a meal, applying the template, or adding a saved dish), when you add a product with a barcode found on the internet or saved in your foods, and when your “Recently chosen” list is updated because the Library has changed, the codes of those products are also sent, so that they can be checked. Each query carries your Firebase session token, which is used to check that it comes from a StrataFit account and includes your account identifier, your username, and, if the account has one, your email address; along with the technical information inherent in the connection, such as the IP address and the browser.",
+        "",
+        "To prevent abuse, the queries of each account and each connection are counted, and an account that abuses the service can be blocked. The counters do not store your account identifier or your IP address, but a fingerprint of each (for the IP address, using a key that changes every day), and they are deleted at most 25 hours after your last query. Only the daily totals are kept, without identifying anyone. StrataFit does not store what you search for or the codes it looks up.",
+        "",
+        "StrataFit does not send Supabase your password, your body measurements, your training history, or your food records: of what you log, only the codes of its products are sent, when they need to be checked, without amounts, meals, or dates, and everything you log is stored with the rest of your data, not in the Library. The camera images used to scan are processed on your device and are not transmitted.",
+        "",
+        "If a product is not in the Library, you can search for it on the internet. That search sends the text or the code directly to Open Food Facts, along with the technical information of the connection, and it does not include your credentials or your records either.",
+        "",
+        "Using the camera requires your permission, and you can revoke it from your device or browser settings. Avoid entering personal information in the product searches."
+      ]
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "protección de datos (16-12): en inglés, Privacidad 1.0.2, 11: las animaciones de los ejercicios guardadas en el dispositivo",
+      "busca": "The application uses local storage technologies, session identifiers, and other mechanisms needed for its operation, authentication, security, and preferences. External security services, such as reCAPTCHA, may use technical cookies and process browser and connection information.",
+      "pon": [
+        "The application uses local storage technologies, session identifiers, and other mechanisms needed for its operation, authentication, security, and preferences. External security services, such as reCAPTCHA, may use technical cookies and process browser and connection information.",
+        "",
+        "The application also stores on your device the exercise animations you view, so that it does not download them again. They do not contain personal data."
+      ]
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "protección de datos (16-12): en inglés, Privacidad 1.0.2, 12: Supabase, encargado del tratamiento de la Librería, y Open Food Facts",
+      "busca": "- **Open Food Facts:** food and barcode lookups. [Open Food Facts official site](https://world.openfoodfacts.org/).",
+      "pon": [
+        "- **Supabase:** hosting and querying of the Food Library, as a processor. It receives the queries, the session token (with the account identifier, the username, and, if there is one, the email address), and the technical information of the connection. The database is in the European Union (Ireland). [Supabase privacy policy](https://supabase.com/privacy).",
+        "- **Open Food Facts:** source of the Library data and, if you use the internet search, recipient of those queries. [Open Food Facts official site](https://world.openfoodfacts.org/)."
+      ]
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "protección de datos (16-12): en inglés, Privacidad 1.0.2, 13: las transferencias de Supabase",
+      "busca": "Any international transfers will be carried out in accordance with the safeguards of the GDPR. Google LLC, the provider of Firebase and reCAPTCHA Enterprise, states that it adheres to the EU-U.S. Data Privacy Framework, recognized by the European Commission’s adequacy decision of July 10, 2023, and its data processing terms also incorporate the standard contractual clauses approved by the European Commission. GitHub states in its privacy statement that it applies standard contractual clauses to international data transfers. Open Food Facts is an association based in France.",
+      "pon": [
+        "Any international transfers will be carried out in accordance with the safeguards of the GDPR. Google LLC, the provider of Firebase and reCAPTCHA Enterprise, states that it adheres to the EU-U.S. Data Privacy Framework, recognized by the European Commission’s adequacy decision of July 10, 2023, and its data processing terms also incorporate the standard contractual clauses approved by the European Commission. GitHub states in its privacy statement that it applies standard contractual clauses to international data transfers. Open Food Facts is an association based in France.",
+        "",
+        "Supabase hosts the Library database in the European Union (Ireland). According to its documentation, it may process data in the United States and Singapore, and it covers those transfers with the standard contractual clauses approved by the European Commission, incorporated into its data processing agreement."
+      ]
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "protección de datos (16-12): en inglés, Privacidad 1.0.2, 15: cuánto se guarda lo de la Librería de alimentos",
+      "busca": "- **Providers:** according to its documentation, Firebase may take up to 180 days to remove a deleted account’s authentication data from its systems, including its backups, and it keeps the IP addresses it logs for a few weeks.",
+      "pon": [
+        "- **Food Library:** StrataFit does not store what you search for or the codes it looks up. The query counters, with the fingerprint of the account or the connection, are deleted at most 25 hours after your last query; if an account is blocked for abuse, its fingerprint is kept until it is unblocked; and the daily totals, which do not identify anyone, are kept for 400 days. Supabase technical logs (IP address, browser, account identifier, function queried, and time) are kept for the period set by the provider, currently 1 day.",
+        "- **Providers:** according to its documentation, Firebase may take up to 180 days to remove a deleted account’s authentication data from its systems, including its backups, and it keeps the IP addresses it logs for a few weeks."
+      ]
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "protección de datos (16-12): en inglés, la tarjeta del resumen «Your health data, protected»",
+      "busca": "Protected information|Your records are tied to your account through authentication and security mechanisms.",
+      "pon": "Your health data, protected|Only with your explicit consent and only for your tracking. No one else sees your records, and you can withdraw it at any time."
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "protección de datos (16-12): en inglés, la tarjeta del resumen «Searches without a trace»",
+      "busca": "Private scanner|The images used to scan food are processed on your device.",
+      "pon": "Searches without a trace|What you search for in the Library is not stored, and scanner images never leave your device."
+    },
+    {
+      "archivo": "cloud/consent.js",
+      "para": "protección de datos (16-12): la versión de la Política de privacidad, 1.0.2 (la Librería de alimentos en Supabase y el consentimiento al detalle)",
+      "busca": "  privacy: { v: '1.0.1', date: '2026-12-14' },",
+      "pon": "  privacy: { v: '1.0.2', date: '2026-12-16' },"
+    },
+    {
+      "archivo": "cloud/consent.js",
+      "para": "protección de datos (16-12): el consentimiento para los datos de salud 1.0.1, que se vuelve a pedir: solo vale el 1.0.1. La app publicada lo da por bueno (es posterior a su 1.0) y el borrador 1.1 de los textos (PR #104 y #112) lo pedirá otra vez (es anterior)",
+      "busca": "  health: { v: '1.0', date: '2026-11-27', valid: ['1.0'] }",
+      "pon": "  health: { v: '1.0.1', date: '2026-12-16', valid: ['1.0.1'] }"
+    },
+    {
+      "archivo": "account/login.js",
+      "para": "protección de datos (16-12): el texto de la casilla del consentimiento, qué abarca y que se puede retirar (account/privacidad, healthConsentLabel)",
+      "busca": "<span>Acepto el tratamiento de mis datos de salud por StrataFit según el <button type=\"button\" class=\"legal-link\" data-a=\"openLegal\" data-v=\"consent\">Consentimiento informado</button>.</span>",
+      "pon": "${ffP.healthConsentLabel ? ffP.healthConsentLabel() : html`<span>Acepto el tratamiento de mis datos de salud por StrataFit según el <button type=\"button\" class=\"legal-link\" data-a=\"openLegal\" data-v=\"consent\">Consentimiento informado</button>.</span>`}"
+    },
+    {
+      "archivo": "account/login.js",
+      "para": "protección de datos (16-12): en la pantalla de la aceptación, el aviso de que el consentimiento se ha ampliado, si se había dado uno que ya no vale (account/privacidad, consentNote)",
+      "busca": "${gone ? 'Has retirado tu consentimiento y tus registros se han borrado. Para volver a usar StrataFit con esta cuenta tienes que darlo de nuevo.' : 'Para seguir usando",
+      "pon": "${gone ? 'Has retirado tu consentimiento y tus registros se han borrado. Para volver a usar StrataFit con esta cuenta tienes que darlo de nuevo.' : ffP.consentNote && ffP.consentNote() || 'Para seguir usando"
     }
   ]
 }

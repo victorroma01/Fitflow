@@ -43,6 +43,18 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   escribiéndolos, y la cuenta atrás se elige con un toque.
 
 ### Interno
+- Versión de pruebas (16-12-2026), sin cambios en la app publicada: la protección de datos al día (lo pidió el propietario,
+  con el ejemplo de otras apps de entrenamiento). El consentimiento para los datos de salud pasa a la versión 1.0.1. Es más
+  detallado: aparte de las condiciones, para una sola finalidad, qué datos son, para qué no se usan, qué va a la Librería, cómo
+  retirarlo y la AEPD. Su casilla dice qué abarca y que se puede retirar, y se vuelve a pedir a quien dio el 1.0, con un aviso de
+  que se ha ampliado. La Política de privacidad pasa a la 1.0.2: la Librería de alimentos en Supabase (qué se envía, los
+  contadores con huellas y cuánto duran, que no se guarda lo buscado, Supabase como encargado y sus transferencias), lo que guarda
+  Nutrición V5, las animaciones en el dispositivo y dos tarjetas nuevas. También en inglés. Siguen siendo borradores. La versión
+  1.0.1, y no 1.1, para no confundirse con la del borrador de los textos de V5 (PR #104 y #112). La sesión de las pruebas lleva
+  el 1.0.1, que valen las dos apps (`src/js/account/privacidad`, 24 parches; lo comprueba `tests/privacidad.py`).
+- Pruebas de la versión de pruebas: las miniaturas de las animaciones (`tests/animaciones.py`) y los iconos de las categorías
+  de la Librería (`tests/nutricion_v5.py`) se comprueban cuando sus imágenes han cargado, en lugar de tras un tiempo fijo, que
+  en Firefox a veces no bastaba (la prueba informativa de la CI fallaba de vez en cuando).
 - Versión de pruebas (16-12-2026), sin cambios en la app publicada: en Programas, las tarjetas de los programas, más grandes
   (lo pidió el propietario). Pasan de 112 px de alto a casi 16:9 (203 px en un móvil de 390 px; entre 180 y 240), con más foto
   a la vista y el nombre de 24 px. Antes medía 17 px: su clase `.fs-17` lleva `!important` y la regla de 21 px de

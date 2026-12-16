@@ -1,8 +1,8 @@
 # Versión de pruebas (temporal)
 
-Una copia de la app con lo que hay en esta carpeta, para probar cosas sin tocar la app publicada. Hoy lleva ocho cosas,
+Una copia de la app con lo que hay en esta carpeta, para probar cosas sin tocar la app publicada. Hoy lleva nueve cosas,
 pedidas por el propietario (las dos primeras, el 29-11-2026; la tercera, el 09-12-2026; de la cuarta a la sexta, el 14-12-2026;
-las dos últimas, el 16-12-2026):
+las tres últimas, el 16-12-2026):
 
 - el **diagnóstico de la integración entre Firebase Authentication y Supabase** (la biblioteca de alimentos: `supabase.js`);
 - **Nutrición V5** (`nutricion.js`): el rediseño de Nutrición con el botón +, la hoja «Añadir alimento» de cuatro pestañas y la
@@ -32,7 +32,13 @@ las dos últimas, el 16-12-2026):
 - **las animaciones de los ejercicios** (`animaciones.js`): las masculinas de los lotes 01 a 10 (100 ejercicios), en lugar de
   la figura 3D: su portada como miniatura y su vídeo, en bucle y sin sonido, en «Cómo se hace». Sus archivos van aparte, en
   `media/ejercicios/`, y cada vídeo se descarga al verse y se guarda en el móvil. Su código está en
-  [src/js/extras/animaciones](../src/js/extras/animaciones/README.md), con lo que no se vinculó y cómo volver atrás.
+  [src/js/extras/animaciones](../src/js/extras/animaciones/README.md), con lo que no se vinculó y cómo volver atrás;
+- **la protección de datos al día** (`privacidad.js`): la Política de privacidad 1.0.2, que explica la Librería de alimentos en
+  Supabase (qué se envía, los contadores y cuánto duran, que no se guarda lo que se busca) y lo que guarda Nutrición V5, y un
+  consentimiento para los datos de salud más detallado, como en otras apps de entrenamiento: el 1.0.1, con qué datos son, para
+  qué y para qué no, que es aparte de las condiciones y cómo retirarlo. Su casilla dice qué abarca y que se puede retirar, y se
+  vuelve a pedir a quien dio el de antes. Siguen siendo borradores. Su código está en
+  [src/js/account/privacidad](../src/js/account/privacidad/README.md).
 
 Lo que se anota en Nutrición con la versión de pruebas va a la misma cuenta que la app: se ve también en la app publicada (lo
 de la Librería, con sus valores; lo que no tiene dato, como 0, que es como la app cuenta siempre lo que falta).
@@ -191,7 +197,7 @@ a la copia que compila (`pruebas_parches`), así que `src/js` no cambia y la app
 un parche no está en su módulo una sola vez, la compilación para y dice cuál: el módulo ha cambiado y hay que revisarlo.
 
 El código que ponen no importa nada: llama a lo que los módulos de aquí dejan en `globalThis.ffPruebas` (con esto,
-`tools/check.js` y `tools/types.js`, que no ven los parches, siguen comprobando todo lo demás). Hoy son noventa: doce
+`tools/check.js` y `tools/types.js`, que no ven los parches, siguen comprobando todo lo demás). Hoy son ciento catorce: doce
 de los programas fijos, en `workout/week`, `workout/overview`, `library/browse` y `core/ui` ([su README](../src/js/programs/fijos/README.md));
 treinta y cuatro del correo personal: catorce en `account/login`, `account/account` y `cloud/auth`, y veinte en los textos
 legales (`data/legal`, `i18n/en-legal` y su versión en `cloud/consent`: [su README](../src/js/account/correo/README.md#los-textos-legales-de-la-versión-de-pruebas));
@@ -201,7 +207,9 @@ compone `build.py`) y los encuadres de sus figuras (`data/figboxes`, que calcula
 [su README](../src/js/programs/ondulante/README.md#cómo-funciona-por-dentro); dos del rendimiento, en `core/util`
 ([más abajo](#el-rendimiento)); diez de mover arrastrando, en `programs/create`, `workout/overview` y `core/swipe`
 ([su README](../src/js/programs/arrastrar/README.md#dónde-está)); y cinco de las animaciones de los ejercicios, en
-`extras/pictures` ([su README](../src/js/extras/animaciones/README.md#cómo-funciona-por-dentro)).
+`extras/pictures` ([su README](../src/js/extras/animaciones/README.md#cómo-funciona-por-dentro)); y veinticuatro de la
+protección de datos: veinte en los textos legales (`data/legal` e `i18n/en-legal`), dos en sus versiones (`cloud/consent`) y
+dos en `account/login`, la casilla y el aviso ([su README](../src/js/account/privacidad/README.md#dónde-está)).
 Al llevar algo a la app publicada, se hace en su módulo, con import, y se quita su parche.
 
 `tests/enganches.test.mjs` comprueba, sin compilar, que cada enganche que usa un parche o un módulo lo pone un módulo de aquí,
@@ -293,9 +301,10 @@ En la misma pestaña (las tandas se guardan en ella), con cada una de las dos cu
 ## Cómo quitarla
 
 0. Nutrición V5, si no ha pasado a la app: lo que dice su [README](../src/js/nutrition/v5/README.md#cómo-quitarla). Los
-   programas fijos, el correo personal y el Híbrido ondulante, igual ([el de los programas](../src/js/programs/fijos/README.md#para-llevarlo-a-la-app-publicada),
-   [el del correo](../src/js/account/correo/README.md#para-llevarlo-a-la-app-publicada) y
-   [el del ondulante](../src/js/programs/ondulante/README.md#para-llevarlo-a-la-app-publicada)).
+   programas fijos, el correo personal, el Híbrido ondulante y la protección de datos, igual ([el de los programas](../src/js/programs/fijos/README.md#para-llevarlo-a-la-app-publicada),
+   [el del correo](../src/js/account/correo/README.md#para-llevarlo-a-la-app-publicada),
+   [el del ondulante](../src/js/programs/ondulante/README.md#para-llevarlo-a-la-app-publicada) y
+   [el de la protección de datos](../src/js/account/privacidad/README.md#para-llevarlo-a-la-app-publicada)).
 1. Borrar esta carpeta (`pruebas/`, con `parches.json`), `tests/supabase_pruebas.py` y `tests/enganches.test.mjs`; y `src/css/pruebas/retirado.css`, si lo
    retirado no ha pasado a la app.
 2. En `build.py`, la opción `--pruebas`: su línea de la cabecera, `PRUEBAS_DIR`, `PRUEBAS_CONNECT`, `PRUEBAS_ID` y

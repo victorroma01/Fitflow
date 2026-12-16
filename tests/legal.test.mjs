@@ -190,7 +190,18 @@ test('versión y fecha de cada texto, y lo que se da por aceptado', async () => 
   /* la versión vigente de las condiciones y la del consentimiento están entre las que valen: quien acepta hoy, entra */
   assert.ok(LEGAL.terms.valid.includes(LEGAL.terms.v));
   assert.ok(LEGAL.health.valid.includes(LEGAL.health.v));
-  /* la sesión de las pruebas (tests/init.js) lleva aceptadas las versiones vigentes */
+  /* la sesión de las pruebas (tests/init.js) lleva aceptadas versiones que valen (cloud/consent, accepted): las vigentes o
+     una posterior, que la app da por buena (el consentimiento 1.0.1 de la versión de pruebas: pruebas/parches.json) */
   const init = read('tests/init.js');
-  assert.ok(init.includes("cs:{t:{v:'" + LEGAL.terms.v + "',at:1},h:{v:'" + LEGAL.health.v + "',at:1,st:1}}"));
+  const cs = /cs:\{t:\{v:'([\d.]+)',at:1\},h:\{v:'([\d.]+)',at:1,st:1\}\}/.exec(init);
+  assert.ok(cs, 'tests/init.js lleva la constancia de la sesión de prueba');
+  const after = (v, ref) => {
+    const a = v.split('.').map(Number), b = ref.split('.').map(Number);
+    for (let i = 0; i < Math.max(a.length, b.length); i++)
+      if ((a[i] || 0) != (b[i] || 0))
+        return (a[i] || 0) > (b[i] || 0);
+    return false;
+  };
+  assert.ok(LEGAL.terms.valid.includes(cs[1]) || after(cs[1], LEGAL.terms.v), 'las condiciones de la sesión de prueba valen: ' + cs[1]);
+  assert.ok(LEGAL.health.valid.includes(cs[2]) || after(cs[2], LEGAL.health.v), 'el consentimiento de la sesión de prueba vale: ' + cs[2]);
 });
