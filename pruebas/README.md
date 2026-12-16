@@ -1,7 +1,8 @@
 # Versión de pruebas (temporal)
 
-Una copia de la app con lo que hay en esta carpeta, para probar cosas sin tocar la app publicada. Hoy lleva seis cosas,
-pedidas por el propietario (las dos primeras, el 29-11-2026; la tercera, el 09-12-2026; las tres últimas, el 14-12-2026):
+Una copia de la app con lo que hay en esta carpeta, para probar cosas sin tocar la app publicada. Hoy lleva siete cosas,
+pedidas por el propietario (las dos primeras, el 29-11-2026; la tercera, el 09-12-2026; de la cuarta a la sexta, el 14-12-2026;
+la última, el 16-12-2026):
 
 - el **diagnóstico de la integración entre Firebase Authentication y Supabase** (la biblioteca de alimentos: `supabase.js`);
 - **Nutrición V5** (`nutricion.js`): el rediseño de Nutrición con el botón +, la hoja «Añadir alimento» de cuatro pestañas y la
@@ -9,8 +10,9 @@ pedidas por el propietario (las dos primeras, el 29-11-2026; la tercera, el 09-1
   [src/js/nutrition/v5](../src/js/nutrition/v5/README.md), que dice qué hace, qué pide a Supabase y qué queda por decidir;
 - **dos cosas retiradas** ([más abajo](#lo-retirado-solo-aquí)): en un día de descanso, «+ Convertir en día de entreno»; en
   Nutrición, el tipo de día de la cabecera;
-- **los programas fijos** (`programas.js`): un programa predefinido solo cambia un ejercicio por otro y el orden de los días de
-  la semana en curso, y en uno propio se pregunta antes de que un día se quede sin ejercicios. Su código está en
+- **los programas fijos** (`programas.js`): un programa predefinido solo cambia un ejercicio por otro, el orden de los
+  ejercicios de un día y el de los días de la semana en curso, y en uno propio se pregunta antes de que un día se quede sin
+  ejercicios. Su código está en
   [src/js/programs/fijos](../src/js/programs/fijos/README.md). Lo que cambia en módulos de la app publicada va en
   `parches.json` ([más abajo](#los-parches));
 - **el correo personal en las cuentas** (`cuenta.js`): crear la cuenta con correo, usuario y contraseña; entrar con el correo;
@@ -20,8 +22,12 @@ pedidas por el propietario (las dos primeras, el 29-11-2026; la tercera, el 09-1
 - **el programa predefinido «Híbrido ondulante»** (`ondulante.js`), de la rutina del propietario: tres semanas de tres días,
   cada día con una cualidad (fuerza, potencia o hipertrofia) que rota de una semana a otra y un final de EMOM o AMRAP. Desde
   el 15-12-2026 por la tarde, los finales van en su tarjeta, sin tempo ni descanso y con un reloj pequeño, y lleva tres
-  ejercicios nuevos, con su figura (snatch high pull, glute-ham raise y sentadilla sin peso). Su código está en
-  [src/js/programs/ondulante](../src/js/programs/ondulante/README.md).
+  ejercicios nuevos, con su figura (snatch high pull, glute-ham raise y sentadilla sin peso). Desde el 16-12-2026, su portada
+  es la foto de box jumps. Su código está en [src/js/programs/ondulante](../src/js/programs/ondulante/README.md);
+- **mover días y ejercicios arrastrando** (`programas.js`): en «Ordenar esta semana», en los días de un programa propio y en
+  Overview al editar (también en los predefinidos), se mantiene pulsada la tarjeta y se arrastra, con tres rayas a su derecha,
+  en lugar de flechas; el EMOM y el AMRAP del Híbrido ondulante no se mueven y van siempre al final. Su código está en
+  [src/js/programs/arrastrar](../src/js/programs/arrastrar/README.md).
 
 Lo que se anota en Nutrición con la versión de pruebas va a la misma cuenta que la app: se ve también en la app publicada (lo
 de la Librería, con sus valores; lo que no tiene dato, como 0, que es como la app cuenta siempre lo que falta).
@@ -180,15 +186,16 @@ a la copia que compila (`pruebas_parches`), así que `src/js` no cambia y la app
 un parche no está en su módulo una sola vez, la compilación para y dice cuál: el módulo ha cambiado y hay que revisarlo.
 
 El código que ponen no importa nada: llama a lo que los módulos de aquí dejan en `globalThis.ffPruebas` (con esto,
-`tools/check.js` y `tools/types.js`, que no ven los parches, siguen comprobando todo lo demás). Hoy son setenta y cinco: doce
+`tools/check.js` y `tools/types.js`, que no ven los parches, siguen comprobando todo lo demás). Hoy son ochenta y cinco: doce
 de los programas fijos, en `workout/week`, `workout/overview`, `library/browse` y `core/ui` ([su README](../src/js/programs/fijos/README.md));
 treinta y cuatro del correo personal: catorce en `account/login`, `account/account` y `cloud/auth`, y veinte en los textos
 legales (`data/legal`, `i18n/en-legal` y su versión en `cloud/consent`: [su README](../src/js/account/correo/README.md#los-textos-legales-de-la-versión-de-pruebas));
 y veintisiete del Híbrido ondulante, en `programs/levels`, `programs/create`, `workout/overview`, `workout/session`,
 `workout/resume`, `workout/technique`, `workout/targets`, `library/howto`, el motor de las figuras 3D (`extras/motor3d`, el que
 compone `build.py`) y los encuadres de sus figuras (`data/figboxes`, que calcula `tools/pruebas_figuras.js`): la tabla, en
-[su README](../src/js/programs/ondulante/README.md#cómo-funciona-por-dentro); y dos del rendimiento, en `core/util`
-([más abajo](#el-rendimiento)).
+[su README](../src/js/programs/ondulante/README.md#cómo-funciona-por-dentro); dos del rendimiento, en `core/util`
+([más abajo](#el-rendimiento)); y diez de mover arrastrando, en `programs/create`, `workout/overview` y `core/swipe`
+([su README](../src/js/programs/arrastrar/README.md#dónde-está)).
 Al llevar algo a la app publicada, se hace en su módulo, con import, y se quita su parche.
 
 `tests/enganches.test.mjs` comprueba, sin compilar, que cada enganche que usa un parche o un módulo lo pone un módulo de aquí,

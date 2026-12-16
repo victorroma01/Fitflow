@@ -35,7 +35,8 @@ passes, fails = [], []
 NAME = 'Híbrido ondulante'
 SHEET = "(s=>s?s.innerText.replace(/\\s+/g,' ').trim():'')(document.querySelector('#sh .sheet'))"
 DIALOG = "(d=>d?d.innerText.replace(/\\s+/g,' ').trim():'')(document.querySelector('#dg'))"
-EDIT_BTNS = "[...document.querySelectorAll('#app .exercise-row button,#app .exercise-row select,#app .final-item button,#app .final-item select')].map(b=>b.dataset.a||b.dataset.c)"
+# los botones de cada ejercicio al editar en Overview (sin las tres rayas para moverlo: tests/arrastrar.py)
+EDIT_BTNS = "[...document.querySelectorAll('#app .exercise-row button:not(.drag-handle),#app .exercise-row select,#app .final-item button,#app .final-item select')].map(b=>b.dataset.a||b.dataset.c)"
 NEW = {'Snatch high pull': ['CrossFit', 'Full', 'Halterofilia', 'Barra', 'high pull'], 'Glute-ham raise': ['Culturismo', 'Isquios y glúteos', 'Curl femoral', 'Peso corporal', 'ghr'],
        'Sentadilla sin peso': ['Culturismo', 'Cuádriceps', 'Sentadilla', 'Peso corporal', 'air squat']}
 APP = "document.getElementById('app').innerText.replace(/\\s+/g,' ')"

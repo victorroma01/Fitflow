@@ -11,7 +11,8 @@
      3. Identificadores sin declarar (typos, módulos que faltan) — salvo los globales del navegador.
      4. Orden de carga: lo que se ejecuta al cargar no puede usar const/let que aún no se han ejecutado.
      5. Registros A / C / U / IC con la misma clave definida dos veces (una pisaría a la otra).
-     6. Acciones data-a / data-c / data-u escritas en el HTML generado que no existen en su registro.
+     6. Acciones data-a / data-c / data-u (y data-drag, la de una lista que se ordena arrastrando: programs/arrastrar) escritas en
+        el HTML generado que no existen en su registro.
      7. main.js importa core/util el primero y core/boot el último.
      8. Ninguna función se reasigna después de declararla (parches encadenados).
      9. Importaciones: cada nombre de otro módulo se importa de su módulo, que lo exporta; sin importaciones sin usar
@@ -242,13 +243,13 @@ const textOfLiterals = [];
 })(sf);
 const missing = new Map();
 for (const [t, pos] of textOfLiterals) {
-  const re = /data-([acu])=\\?["']([A-Za-z0-9_]+)\\?["']/g; let m;
+  const re = /data-([acu]|drag)=\\?["']([A-Za-z0-9_]+)\\?["']/g; let m;
   while ((m = re.exec(t))) {
-    const r = { a: 'A', c: 'C', u: 'U' }[m[1]];
-    if (!reg[r].has(m[2]) && !missing.has(r + '.' + m[2])) missing.set(r + '.' + m[2], pos);
+    const r = { a: 'A', c: 'C', u: 'U', drag: 'A' }[m[1]];
+    if (!reg[r].has(m[2]) && !missing.has(r + '.' + m[2])) missing.set(r + '.' + m[2], [pos, 'data-' + m[1]]);
   }
 }
-for (const [k, pos] of missing) err('data-' + k[0].toLowerCase() + '="' + k.slice(2) + '" no tiene manejador ' + k + ' @ ' + where(pos));
+for (const [k, [pos, attr]] of missing) err(attr + '="' + k.slice(2) + '" no tiene manejador ' + k + ' @ ' + where(pos));
 
 // 8. parches encadenados: reasignar una función ya declarada (p. ej.  const x=R;R=()=>{x();…})  oculta código y depende del orden de carga
 (function w(n) {
@@ -320,7 +321,7 @@ const flatHtml = n => {
 // 11. código muerto (T-03: se comprueba en cada versión): nada declarado, exportado, registrado o dibujado que no se use
 //   a) declaraciones de nivel superior sin ninguna referencia fuera de su propia declaración;
 //   b) exportaciones que ningún módulo importa (si se usan dentro de su módulo, sobra el «export»);
-//   c) acciones A / C / U que nada lanza: ni data-a / data-c / data-u / data-enter en el HTML, ni A.x(…) en el código, ni un
+//   c) acciones A / C / U que nada lanza: ni data-a / data-c / data-u / data-enter / data-drag en el HTML, ni A.x(…) en el código, ni un
 //      texto igual a su nombre (diálogos, carga diferida y data-v las nombran así);
 //   d) iconos (IC) cuyo nombre no aparece en ningún texto del código.
 const declNode = new Map();
@@ -346,8 +347,8 @@ for (const m of mods) for (const n of exportsOf[m]) {
 const literalTexts = new Set(), fired = { A: new Set(), C: new Set(), U: new Set() };
 for (const [t] of textOfLiterals) {
   literalTexts.add(t);
-  const re = /data-(a|c|u|enter)=\\?["']([A-Za-z0-9_]+)\\?["']/g; let m;
-  while ((m = re.exec(t))) fired[{ a: 'A', c: 'C', u: 'U', enter: 'A' }[m[1]]].add(m[2]);
+  const re = /data-(a|c|u|enter|drag)=\\?["']([A-Za-z0-9_]+)\\?["']/g; let m;
+  while ((m = re.exec(t))) fired[{ a: 'A', c: 'C', u: 'U', enter: 'A', drag: 'A' }[m[1]]].add(m[2]);
 }
 (function w(n) {
   if (ts.isPropertyAccessExpression(n) && ts.isIdentifier(n.expression) && fired[n.expression.text]) {

@@ -2,13 +2,13 @@
 programa propio (src/js/programs/fijos, README.md; lo que cambia en módulos de la app publicada, en pruebas/parches.json).
 - La app publicada, igual: en Overview se edita todo, el menú no tiene «Ordenar esta semana», la Librería tiene «+ Al día»,
   quitar el último ejercicio de un día no pregunta y, si la cuenta trae un orden de la semana (S.weekOrder), no lo usa.
-- Un predefinido: al editar en Overview, de cada ejercicio solo «Cambiar» (que funciona), sin «+ Añadir ejercicio», con el
-  nombre sin editar y una nota que dice qué se puede cambiar. Lo demás que cambiaría el plan no hace nada y lo dice. Durante
-  el entreno, el tempo y el descanso se siguen eligiendo. La Librería, sin «+ Al día».
-- El orden de la semana: en el menú, «Ordenar esta semana»; mover un día y guardar cambia el reparto solo de esta semana (la
-  siguiente vuelve al del programa), se puede deshacer, sigue al volver a abrir la app, los días hechos no se mueven, «Volver
-  al orden del programa», con un entreno en curso no se abre, y al cambiar de programa se olvida. En un ciclo (Push Pull Leg,
-  de 10 días), igual.
+- Un predefinido: al editar en Overview, de cada ejercicio solo «Cambiar» (que funciona) y sus tres rayas para moverlo, sin
+  «+ Añadir ejercicio», con el nombre sin editar y una nota que dice qué se puede cambiar. Lo demás que cambiaría el plan no
+  hace nada y lo dice. Durante el entreno, el tempo y el descanso se siguen eligiendo. La Librería, sin «+ Al día».
+- El orden de la semana: en el menú, «Ordenar esta semana»; mover un día (arrastrándolo: A.weekOrderMove; el gesto, en
+  tests/arrastrar.py) y guardar cambia el reparto solo de esta semana (la siguiente vuelve al del programa), se puede deshacer,
+  sigue al volver a abrir la app, los días hechos no se mueven, «Volver al orden del programa», con un entreno en curso no se
+  abre, y al cambiar de programa se olvida. En un ciclo (Push Pull Leg, de 10 días), igual.
 - Un programa propio: se edita todo, sin nota ni «Ordenar esta semana»; quitar el último ejercicio de un día pregunta antes
   (Cancelar no quita nada; Quitar lo deja de descanso y se puede deshacer).
 - En inglés, todo traducido; y sin errores de página.
@@ -35,14 +35,16 @@ def check(name, cond, info=''):
 
 TOAST = "(t=>t?t.innerText.replace(/\\s+/g,' ').trim():'')(document.querySelector('#tt .toast'))"
 DIALOG = "(d=>d?d.innerText.replace(/\\s+/g,' ').trim():'')(document.querySelector('#dg'))"
-LOCKED = 'En los programas predefinidos solo se cambian ejercicios por otros y el orden de esta semana'
-# los botones de cada ejercicio al editar en Overview
-EDIT_BTNS = "[...document.querySelectorAll('#app .exercise-row button,#app .exercise-row select')].map(b=>b.dataset.a||b.dataset.c)"
+LOCKED = 'En los programas predefinidos solo se cambian unos ejercicios por otros, su orden y el de los días de esta semana'
+# los botones de cada ejercicio al editar en Overview (sin sus tres rayas, que no son un botón de acción: HANDLES)
+EDIT_BTNS = "[...document.querySelectorAll('#app .exercise-row button:not(.drag-handle),#app .exercise-row select')].map(b=>b.dataset.a||b.dataset.c)"
+HANDLES = "document.querySelectorAll('#app .exercise-row .drag-handle').length"
 # el reparto de la semana: el día del plan que toca cada día, y lo que dice cada botón de día
 SLOTS = "[0,1,2,3,4,5,6].map(j=>planIndex(j))"
 DAYS = "[...document.querySelectorAll('#app .days .day')].map(b=>b.textContent.replace(/\\s+/g,'').replace('DÍA',''))"
 MENU = "[...document.querySelectorAll('#mn .menu-item')].map(b=>b.dataset.v)"
-ROWS = "[...document.querySelectorAll('#sh .create-day')].map(c=>({t:c.querySelector('b').textContent.trim(),up:(b=>b?!b.disabled:null)(c.querySelector('[data-a=weekOrderUp]')),down:(b=>b?!b.disabled:null)(c.querySelector('[data-a=weekOrderDown]')),done:/Hecho/.test(c.innerText)}))"
+# los días de «Ordenar esta semana»: su texto, si tiene sus tres rayas, si no se mueve (data-drag-fixed) y si está hecho
+ROWS = "[...document.querySelectorAll('#sh .create-day')].map(c=>({t:c.querySelector('b').textContent.trim(),h:!!c.querySelector('.drag-handle'),fixed:c.hasAttribute('data-drag-fixed'),done:/Hecho/.test(c.innerText)}))"
 
 
 def open_menu(pg):
@@ -132,10 +134,21 @@ def main(path, prod):
         overview_edit(pg)
         btns = ev(EDIT_BTNS)
         note = ev("(p=>p?p.textContent.replace(/\\s+/g,' ').trim():'')(document.querySelector('#app .card.hero+p'))")
-        check('Overview, editando: de cada ejercicio solo «Cambiar», sin «+ Añadir ejercicio» y con el nombre sin editar',
-              btns and set(btns) == {'openSwap'} and len(btns) == ev("S.plan[S.selectedDay].ex.length") and not ev("!!document.querySelector('#app [data-a=openPicker]')")
+        check('Overview, editando: de cada ejercicio solo «Cambiar» y sus tres rayas, sin «+ Añadir ejercicio» y con el nombre sin editar',
+              btns and set(btns) == {'openSwap'} and len(btns) == ev("S.plan[S.selectedDay].ex.length") and ev(HANDLES) == len(btns)
+              and not ev("!!document.querySelector('#app [data-a=openPicker]')")
               and not ev("!!document.querySelector('#app input[data-c=setDayName]')") and ev("document.querySelector('#app .card.hero h2').textContent") == 'Pecho', str(btns))
-        check('y una nota que dice qué se puede cambiar y dónde se ordena la semana', note.startswith('Es un programa predefinido: puedes cambiar un ejercicio por otro con «Cambiar».') and '«Ordenar esta semana»' in note, note)
+        check('y una nota que dice qué se puede cambiar, que se mueven arrastrándolos y dónde se ordena la semana',
+              note.startswith('Es un programa predefinido: puedes cambiar un ejercicio por otro con «Cambiar» y moverlo manteniéndolo pulsado y arrastrándolo.')
+              and '«Ordenar esta semana»' in note, note)
+        order0 = ev("S.plan[S.selectedDay].ex.map(e=>e.n)")
+        ev("A.overviewMove([1,0,2,3,4])")
+        pg.wait_for_timeout(200)
+        moved = ev("S.plan[S.selectedDay].ex.map(e=>e.n)")
+        check('el orden de sus ejercicios se cambia (A.overviewMove; el gesto, en tests/arrastrar.py)', moved == [order0[1], order0[0]] + order0[2:], str([order0, moved]))
+        overview_close(pg)
+        check('y «Descartar» deja el orden de antes', ev("S.plan[S.selectedDay].ex.map(e=>e.n)") == order0)
+        overview_edit(pg)
         before = ev("S.plan[S.selectedDay].ex[0].n")
         ev("document.querySelector('#app .exercise-row [data-a=openSwap]').click()")
         pg.wait_for_timeout(300)
@@ -176,15 +189,21 @@ def main(path, prod):
         pg.wait_for_timeout(500)
         r = ev(ROWS)
         lead = ev("document.querySelector('#sh .sheet p').textContent.replace(/\\s+/g,' ').trim()")
-        check('la hoja: los siete días de la semana en su orden, el primero sin ↑ y el último sin ↓',
+        hint = ev("document.querySelector('#sh .sheet').innerText")
+        check('la hoja: los siete días de la semana en su orden, cada uno con sus tres rayas, sin flechas, y cómo se mueven',
               [x['t'] for x in r] == ['Día 1 · Pecho', 'Día 2 · Espalda', 'Día 3 · Descanso', 'Día 4 · Hombros', 'Día 5 · Piernas', 'Día 6 · Brazos (bíceps y tríceps)', 'Día 7 · Descanso']
-              and r[0]['up'] is False and r[6]['down'] is False and all(x['up'] and x['down'] for x in r[1:6])
+              and all(x['h'] and not x['fixed'] for x in r) and not ev("!!document.querySelector('#sh .create-move')")
+              and 'Mantén pulsado un día o un descanso y arrástralo para moverlo.' in hint
               and lead == 'Semana 1. El cambio vale solo para esta semana: la siguiente vuelve al orden del programa.', str([r, lead]))
-        ev("document.querySelector('#sh [data-a=weekOrderDown][data-i=\"1\"]').click()")
+        ev("A.weekOrderMove([0,2,1,3,4,5,6])")
         pg.wait_for_timeout(300)
         r = ev(ROWS)
-        check('bajar el día 2 lo cambia por el 3, y sale «Volver al orden del programa»', [x['t'] for x in r][1:3] == ['Día 2 · Descanso', 'Día 3 · Espalda']
+        check('mover el día 2 detrás del 3 los cambia, y sale «Volver al orden del programa»', [x['t'] for x in r][1:3] == ['Día 2 · Descanso', 'Día 3 · Espalda']
               and ev("!!document.querySelector('#sh [data-a=weekOrderReset]')") and not ev("!!S.weekOrder"), str(r))
+        for bad in ('[0,1,2]', '[0,0,1,2,3,4,5]', '[7,1,2,3,4,5,6]', 'null'):
+            ev("A.weekOrderMove(%s)" % bad)
+        pg.wait_for_timeout(200)
+        check('un orden que no es de los siete días no cambia nada', [x['t'] for x in ev(ROWS)][1:3] == ['Día 2 · Descanso', 'Día 3 · Espalda'])
         ev("document.querySelector('#sh [data-a=weekOrderSave]').click()")
         pg.wait_for_timeout(400)
         check('guardar: el día 2 pasa a descanso y el 3 a Espalda, solo esta semana, y se puede deshacer',
@@ -198,7 +217,7 @@ def main(path, prod):
         pg.wait_for_timeout(300)
         check('deshacer vuelve al orden del programa', not ev("'weekOrder' in S") and ev(SLOTS) == [0, 1, 2, 3, 4, 5, 6]
               and ev("document.querySelector('#app .card.hero h2').textContent") == 'Día de descanso', str([ev("S.weekOrder"), ev("document.querySelector('#app .card.hero h2').textContent")]))
-        ev("A.weekOrderOpen();A.weekOrderDown(1);A.weekOrderSave()")
+        ev("A.weekOrderOpen();A.weekOrderMove([0,2,1,3,4,5,6]);A.weekOrderSave()")
         pg.wait_for_timeout(300)
         ev("A.changeWeek(1)")
         pg.wait_for_timeout(200)
@@ -216,11 +235,16 @@ def main(path, prod):
         pg.wait_for_timeout(400)
         r = ev(ROWS)
         note = ev("document.querySelector('#sh').innerText")
-        check('un día hecho no se mueve (sin flechas, «Hecho ✓») y se avisa', r[3]['done'] and r[3]['up'] is None and r[3]['down'] is None and 'Los días ya hechos no se mueven.' in note, str(r))
-        ev("A.weekOrderDown(2)")
+        check('un día hecho no se mueve (sin sus tres rayas, «Hecho ✓», fijo en la lista) y se avisa', r[3]['done'] and not r[3]['h'] and r[3]['fixed']
+              and all(x['h'] for j, x in enumerate(r) if j != 3) and 'Los días ya hechos no se mueven.' in note, str(r))
+        ev("A.weekOrderMove([0,1,3,2,4,5,6])")
         pg.wait_for_timeout(250)
         r = ev(ROWS)
-        check('y las flechas lo saltan: bajar el día 3 lo cambia por el 5', [x['t'] for x in r][2:5] == ['Día 3 · Piernas', 'Día 4 · Hombros', 'Día 5 · Espalda'], str([x['t'] for x in r]))
+        check('un orden que lo movería no cambia nada', [x['t'] for x in r][2:5] == ['Día 3 · Espalda', 'Día 4 · Hombros', 'Día 5 · Piernas'], str([x['t'] for x in r]))
+        ev("A.weekOrderMove([0,1,4,3,2,5,6])")
+        pg.wait_for_timeout(250)
+        r = ev(ROWS)
+        check('y los demás pasan por encima: el día 3 al sitio del 5', [x['t'] for x in r][2:5] == ['Día 3 · Piernas', 'Día 4 · Hombros', 'Día 5 · Espalda'], str([x['t'] for x in r]))
         ev("document.querySelector('#sh [data-a=weekOrderReset]').click()")
         pg.wait_for_timeout(250)
         r = ev(ROWS)
@@ -237,7 +261,7 @@ def main(path, prod):
         check('con un entreno en curso no se abre', toast() == 'Termina o descarta el entreno en curso' and not ev("!!document.querySelector('#sh [data-a=weekOrderSave]')"), toast())
         ev("A.discardWorkout()")
         pg.wait_for_timeout(300)
-        ev("A.weekOrderOpen();A.weekOrderDown(0);A.weekOrderSave()")
+        ev("A.weekOrderOpen();A.weekOrderMove([1,0,2,3,4,5,6]);A.weekOrderSave()")
         pg.wait_for_timeout(200)
         has = ev("!!S.weekOrder")
         ev("A.openProgramPreview(3);A.programSelect(3)")
@@ -248,7 +272,7 @@ def main(path, prod):
         ev("A.changeWeek(1)")
         pg.wait_for_timeout(200)
         base2, base3 = ev(SLOTS), ev("[0,1,2,3,4,5,6].map(j=>planIndex(j,3))")
-        ev("A.weekOrderOpen();A.weekOrderDown(0);A.weekOrderSave()")
+        ev("A.weekOrderOpen();A.weekOrderMove([1,0,2,3,4,5,6]);A.weekOrderSave()")
         pg.wait_for_timeout(300)
         check('en un ciclo (Push Pull Leg, de 10 días): cambia solo esta semana, la 2',
               ev("S.weekOrder.w") == 2 and ev(SLOTS) == [base2[1], base2[0]] + base2[2:] and ev("[0,1,2,3,4,5,6].map(j=>planIndex(j,3))") == base3
@@ -265,9 +289,11 @@ def main(path, prod):
         close_menu(pg)
         overview_edit(pg)
         btns = ev(EDIT_BTNS)
-        check('en Overview se edita todo, sin la nota', all(x in btns for x in ('planSetMinus', 'planSetPlus', 'setRest', 'setRepRange', 'openSwap', 'removePlanExercise'))
+        hint = ev("(p=>p?p.textContent.replace(/\\s+/g,' ').trim():'')(document.querySelector('#app .card.hero+p'))")
+        check('en Overview se edita todo, con las tres rayas de cada ejercicio y, en lugar de la nota, cómo se mueven',
+              all(x in btns for x in ('planSetMinus', 'planSetPlus', 'setRest', 'setRepRange', 'openSwap', 'removePlanExercise'))
               and ev("!!document.querySelector('#app [data-a=openPicker]')") and ev("!!document.querySelector('#app input[data-c=setDayName]')")
-              and not ev("!!document.querySelector('#app .card.hero+p')"), str(btns))
+              and ev(HANDLES) == ev("S.plan[S.selectedDay].ex.length") and hint == 'Mantén pulsado un ejercicio y arrástralo para cambiar el orden.', str([btns, hint]))
         n = ev("S.plan[0].ex.length")
         ev("document.querySelector('#app [data-a=removePlanExercise]').click()")
         pg.wait_for_timeout(250)
@@ -322,7 +348,7 @@ def main(path, prod):
         ev("A.weekOrderOpen()")
         pg.wait_for_timeout(400)
         sheet = ev("document.querySelector('#sh .sheet').innerText.replace(/\\s+/g,' ')+' | '+document.querySelector('#sh [data-a=weekOrderSave]').textContent.trim()")
-        ev("A.weekOrderDown(1);A.weekOrderSave()")
+        ev("A.weekOrderMove([0,2,1,3,4,5,6]);A.weekOrderSave()")
         pg.wait_for_timeout(300)
         saved = ev(TOAST)
         ev("S.ownPrograms=[{n:'Mine',plan:JSON.parse(JSON.stringify(S.plan)),t:1}];S.ownProgramIndex=0;S.plan=JSON.parse(JSON.stringify(S.plan));S.plan[0].ex.splice(1);R()")
@@ -330,10 +356,11 @@ def main(path, prod):
         ev("document.querySelector('#app [data-a=removePlanExercise]').click()")
         pg.wait_for_timeout(250)
         dialog = ev(DIALOG)
-        miss = ev("[...(window.__i18nMiss||[])].filter(x=>/predefinid|Ordenar esta|Hecho|orden del programa|día de descanso|último ejercicio|Orden de esta|Semana {0}/.test(x))")
+        miss = ev("[...(window.__i18nMiss||[])].filter(x=>/predefinid|Ordenar esta|Hecho|orden del programa|día de descanso|último ejercicio|Orden de esta|Semana {0}|Mantén pulsado|Mover /.test(x))")
         check('la nota, el aviso, el menú, la hoja y el aviso del programa propio, traducidos',
-              note.startswith('This is a preset program') and locked == 'In preset programs you can only swap exercises and reorder this week' and 'Reorder this week' in menu
-              and 'Reorder this week' in sheet and 'Week 1. The change applies to this week only' in sheet and 'Save order' in sheet and saved.startswith("This week's order saved")
+              note.startswith('This is a preset program: you can swap an exercise for another with “Change” and move it by pressing and holding it')
+              and locked == "In preset programs you can only swap exercises, change their order and reorder this week's days" and 'Reorder this week' in menu
+              and 'Reorder this week' in sheet and 'Press and hold a day or a rest day, then drag it to move it.' in sheet and 'Week 1. The change applies to this week only' in sheet and 'Save order' in sheet and saved.startswith("This week's order saved")
               and dialog.startswith('Make it a rest day?') and 'is the last exercise of this day' in dialog and not miss,
               str([note, locked, menu, sheet[-160:], saved, dialog, miss]))
         check('sin errores de página en inglés', not errs2, str(errs2[:5]))

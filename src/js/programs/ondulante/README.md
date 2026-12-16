@@ -3,7 +3,9 @@
 Un programa predefinido nuevo, solo en la versión de pruebas (<https://victorroma01.github.io/Fitflow/pruebas/>). El
 propietario lo pidió el 14-12-2026 a partir de su rutina «Entrenamiento híbrido (Ondulante)», en PDF. El 15-12-2026 pidió
 mejorarlo: crear los ejercicios que la librería no tenía, y que los EMOM y AMRAP se vean como lo que son, con un reloj y sin
-tempos. La app publicada no cambia.
+tempos. El 16-12-2026, que su portada fuera una foto de CrossFit o Hyrox (ahora, la de box jumps, `boxjumps`, en lugar de la
+ilustración `crossfit`) y que sus ejercicios se pudieran ordenar arrastrándolos, salvo el EMOM y el AMRAP, que van siempre al
+final ([programs/arrastrar](../arrastrar/README.md)). La app publicada no cambia.
 
 ## Cómo es
 
@@ -87,7 +89,9 @@ Desde el 15-12-2026, con sus estilos en `src/css/pruebas/ondulante.css`:
 
 - **En el Overview**, el final va en su tarjeta: el reloj quieto en su duración, «EMOM · 16 min» o «AMRAP · 15 min», lo que se
   hace y sus ejercicios en filas cortas, con sus repeticiones y, en el EMOM, su minuto (Min 1, Min 2…). No lleva tempo, RIR ni
-  descanso. Al editar (como predefinido, solo «Cambiar»), cada fila lleva sus botones.
+  descanso. Al editar (como predefinido, solo «Cambiar»), cada fila lleva sus botones. Los demás ejercicios del día se mueven
+  arrastrándolos ([programs/arrastrar](../arrastrar/README.md)); el final no (sin las tres rayas y fijo en la lista): va siempre
+  el último, y su tarjeta lo dice: «Va siempre al final del entreno: no se mueve.».
 - **En el entreno**, la tarjeta lleva su reloj y sus ejercicios en filas: la imagen (al tocarla, cómo se hace), «Cambiar», las
   repeticiones y, si lleva peso que apuntar (no los de peso corporal), el peso, para todas sus rondas, y una casilla por
   ronda. «− Ronda» y «+ Ronda» quitan o añaden una a todos sus ejercicios. Sus series no lanzan el descanso: lo lleva el reloj.
@@ -164,7 +168,7 @@ AMRAP, y los ejercicios nuevos salen al volver a elegir el programa.
 - la tarjeta del programa y su vista previa (la nota, los días, los finales con su código y sin descanso, y la nota de cada
   nivel), elegirlo y el reparto de las semanas;
 - el Overview, con el final en su tarjeta, sin tempo, RIR ni descanso; como predefinido, fijo, y «Ordenar esta semana»; los
-  minutos del día;
+  minutos del día (que el final no se mueve al arrastrar, y la portada, en `tests/arrastrar.py`);
 - en el entreno, el EMOM: su tarjeta, sin tempo ni descanso; las repeticiones para todas sus rondas; el reloj minuto a minuto,
   lo que deja hecho, su pausa, la del entreno, reanudarlo con la app cerrada, el final y reiniciarlo;
 - el AMRAP: +1 ronda, rondas de más o de menos, las rondas hechas y el final;

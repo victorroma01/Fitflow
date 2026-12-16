@@ -6,10 +6,10 @@
 */
 import { addEnglish } from '../core/i18n.js';
 addEnglish({
-  "En los programas predefinidos solo se cambian ejercicios por otros y el orden de esta semana": "In preset programs you can only swap exercises and reorder this week",
+  "En los programas predefinidos solo se cambian unos ejercicios por otros, su orden y el de los días de esta semana": "In preset programs you can only swap exercises, change their order and reorder this week's days",
   "¿Pasar a día de descanso?": "Make it a rest day?",
   "«{0}» es el último ejercicio de este día. Si lo quitas, el día pasará a ser de descanso.": "“{0}” is the last exercise of this day. If you remove it, the day will become a rest day.",
-  "Es un programa predefinido: puedes cambiar un ejercicio por otro con «Cambiar». Para mover los días de esta semana, abre el menú y toca «Ordenar esta semana».": "This is a preset program: you can swap an exercise for another with “Change”. To move this week's days, open the menu and tap “Reorder this week”.",
+  "Es un programa predefinido: puedes cambiar un ejercicio por otro con «Cambiar» y moverlo manteniéndolo pulsado y arrastrándolo. Para mover los días de esta semana, abre el menú y toca «Ordenar esta semana».": "This is a preset program: you can swap an exercise for another with “Change” and move it by pressing and holding it, then dragging it. To move this week's days, open the menu and tap “Reorder this week”.",
   "Ordenar esta semana": "Reorder this week",
   "Hecho ✓": "Done ✓",
   "Semana {0}. El cambio vale solo para esta semana: la siguiente vuelve al orden del programa.": "Week {0}. The change applies to this week only: next week goes back to the program's order.",

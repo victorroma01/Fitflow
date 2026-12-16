@@ -43,6 +43,13 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   escribiéndolos, y la cuenta atrás se elige con un toque.
 
 ### Interno
+- Versión de pruebas (16-12-2026), sin cambios en la app publicada: los días y los ejercicios se mueven manteniéndolos pulsados
+  y arrastrándolos, en lugar de con flechas. Vale en «Ordenar esta semana», en los días de un programa propio (al crearlo y en
+  «Ordenar semana») y en Overview al editar, también en los programas predefinidos, donde ahora se puede cambiar el orden de los
+  ejercicios. Cada tarjeta lleva tres rayas a la derecha, pero se puede mantener pulsada en cualquier parte; un bloque (una
+  superserie) se mueve entero, un día hecho no se mueve y, en el Híbrido ondulante, el EMOM y el AMRAP van siempre al final. Con
+  el teclado, las flechas en las tres rayas. La portada del Híbrido ondulante pasa a ser la foto de box jumps. `tools/check.js`
+  cuenta `data-drag` como una acción. El detalle, en [src/js/programs/arrastrar/README.md](src/js/programs/arrastrar/README.md).
 - La versión de pruebas, más ligera y algo más rápida (16-12-2026): sus fotos e iconos van aparte, en `img/`, como en el
   paquete, y la página pasa de 3,8 a 2 MB (comprimida, lo que se descarga, de 2 a 0,66 MB); con la CPU de un móvil lento, se
   ve en 0,5 s en vez de 0,75, y Dashboard se abre antes la primera vez. Dos parches de `core/util` abaratan las fechas (el formato de cada objeto de opciones,

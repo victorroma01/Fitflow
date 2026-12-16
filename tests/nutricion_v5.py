@@ -298,8 +298,9 @@ def opened(pg, ms=6000):
     return until(pg, "(e=>!!e&&!!e.innerText.trim()&&!/Abriendo la ficha|Opening the record/.test(e.innerText))(document.getElementById('n5body'))", ms)
 
 
-def page(b, path, lib, errs, width=390, lang='es', theme=''):
-    c = b.new_context(viewport={'width': width, 'height': 844}, locale='en-US' if lang == 'en' else 'es-ES', **context_opts(path))
+def page(b, path, lib, errs, width=390, lang='es', theme='', touch=False):
+    # touch: con pantalla táctil (los eventos touch*, como en el móvil; tests/arrastrar.py)
+    c = b.new_context(viewport={'width': width, 'height': 844}, locale='en-US' if lang == 'en' else 'es-ES', has_touch=touch, **context_opts(path))
     tok = token('n5')
     sess = {'uid': UID, 'u': 'Prueba', 'it': tok, 'rt': 'rt-n5', 'exp': 4102444800000, 'cs': {'t': {'v': '1.0', 'at': 1}, 'h': {'v': '1.0', 'at': 1, 'st': 1}}}
     c.add_init_script("try{if(!sessionStorage.getItem('t-seeded')){sessionStorage.setItem('t-seeded','1');localStorage.setItem('ffacct',%s);localStorage.setItem('ffown',%s);%s}}catch(e){}"
