@@ -1,0 +1,167 @@
+# Animaciones de los ejercicios (versión de pruebas)
+
+Solo en la versión de pruebas (<https://victorroma01.github.io/Fitflow/pruebas/>), desde el 16-12-2026. El propietario entregó
+las animaciones masculinas de los lotes 01 a 10 (`StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip`). Son 101 fichas, 100 vídeos
+MP4 propios, 202 posturas y 100 portadas WebP, con un manifiesto maestro y uno por lote. Pidió integrarlas para revisarlas
+aquí. La app publicada no cambia hasta que lo apruebe expresamente.
+
+## Qué se ve
+
+- **Las miniaturas** de un ejercicio con animación son su portada, recortada en cuadrado alrededor de la figura. Salen en el
+  día, Overview, el entreno, la librería, el buscador, «Añadir ejercicio», Swap y los workouts. Llenan su recuadro sobre fondo
+  negro, y no se dibuja la figura 3D.
+- **«Cómo se hace»** (al tocar la imagen de un ejercicio) muestra el vídeo y no la figura 3D:
+  - en 16:9 y sobre negro, sin deformarlo;
+  - sin sonido, en bucle, sin controles y en su sitio (en el iPhone, sin pantalla completa);
+  - a su velocidad y con su duración, tal cual llegó: 2,8 s; las flexiones arqueras (L09-05), 5,6 s; las flexiones con
+    palmada (L09-06), 2,85 s.
+  Hasta que empieza a moverse se ve su portada. Con «Reducir animaciones» (Ajustes o el sistema), solo la portada.
+- **Los demás ejercicios** siguen con su figura 3D. Lo mismo los propios, que no tienen figura.
+- **Con perfil de mujer** se ve la animación femenina cuando la haya; hasta entonces, la masculina. Es como las fotos de los
+  días (`workout/images`) y como la figura 3D, que es la misma para todos. Los recursos femeninos no se han tocado.
+
+## Las 101 fichas
+
+Cada ficha se vincula con el ejercicio de la librería que se llama **exactamente igual**: en StrataFit, el nombre es lo que
+identifica un ejercicio en el plan, el historial, los récords, las rutinas y la nube. No se ha creado ningún ejercicio ni se ha
+cambiado ningún nombre.
+
+- **91 vinculadas**, a 91 ejercicios distintos:
+  - **L05-01B**, la ficha adicional del lote 05 («Curl martillo alterno»), tiene sus propios archivos.
+  - **L10-02** («Jalón agarre neutro») reutiliza el vídeo y la portada de L09-10 («Jalón agarre estrecho»), por la
+    referencia del manifiesto maestro y su SHA-256: los archivos están una sola vez.
+- **10 sin vincular**: ningún ejercicio de la librería se llama así. Sus archivos no se han copiado. Si el propietario confirma
+  a qué ejercicio va cada una, se vinculan con `--vincular` (abajo). Para la tabla: el mismo movimiento con otro nombre
+  («Press banca» en la librería, «Press banca con barra» en la entrega), salvo L08-04.
+
+| Ficha | Nombre en la entrega | Ejercicio de la librería que parece |
+| --- | --- | --- |
+| L01-02 | Flexiones inclinadas | Flexiones con manos elevadas |
+| L01-03 | Flexiones declinadas | Flexiones con pies elevados |
+| L01-04 | Press banca con barra | Press banca |
+| L01-05 | Press inclinado con barra | Press inclinado barra |
+| L01-06 | Press banca con mancuernas | Press banca mancuernas (lo tiene entre sus otros nombres del buscador) |
+| L01-07 | Press inclinado con mancuernas | Press inclinado mancuernas |
+| L01-08 | Aperturas con mancuernas | Aperturas mancuernas |
+| L02-04 | Remo con mancuerna | Remo mancuerna (lo tiene entre sus otros nombres del buscador) |
+| L08-04 | Cruce de poleas alto | Cruce de poleas, que ya tiene la de L08-02 (la librería juntó los dos en uno) |
+| L09-01 | Fondos en paralelas inclinado adelante | Fondos (lo tiene entre sus otros nombres del buscador) |
+
+## Los archivos
+
+`tools/animaciones.py` importa la entrega y no toca sus archivos:
+
+```sh
+python3 tools/animaciones.py StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip [--vincular "L01-04=Press banca" …] [--informe informe.json]
+python3 tools/animaciones.py --comprobar        # que lo del repositorio cuadra, archivo a archivo
+```
+
+1. **Lo comprueba todo antes de copiar nada.** Para cada vídeo mira:
+   - su SHA-256, contra el del manifiesto;
+   - con ffprobe: H.264, 960 × 540, 60 FPS, sus fotogramas y su duración (los del manifiesto);
+   - que va sin audio y en yuv420p;
+   - que su índice (moov) va al principio, para que empiece a verse sin bajarlo entero.
+
+   Para cada referencia, que su origen y su SHA-256 cuadran. Si algo falla, para.
+2. **Copia el vídeo y la portada tal cual** a `src/media/ejercicios/m/`, con su huella en el nombre: `L01-01.3c3134e0.mp4` y
+   `L01-01-portada.edc34c67.webp`. Un archivo que cambie es otro nombre: lo guardado en el móvil nunca se queda viejo.
+3. **Hace la miniatura** de cada portada (`L01-01-mini.f3e02f0b.webp`, 216 × 216 px, para las filas de 48, 64 y 72 px hasta
+   3×). Es un cuadrado alrededor de la figura, y fondo negro donde la portada no llega. No cambia nada más.
+4. **Lo apunta** en `src/media/ejercicios/animaciones.json`: cada ficha, su ejercicio, sus huellas, su duración, de qué
+   entrega viene, cuáles no se vincularon y por qué.
+5. **Escribe `indice.js`**, lo que lee la app: por cada ejercicio, una cadena corta con la ficha, las huellas y los segundos.
+   Ocupa 7 KB con 91 fichas; con las 1102 de todo el catálogo, unos 80.
+
+**Las posturas no se copian.** El vídeo ya las lleva y la app no las usa. Siguen en la entrega, igual que las versiones del
+pantalón aclarado de L09-08 a L10-10: la entrega no trae las originales anteriores, que guarda el propietario.
+
+`build.py --pruebas` pone los archivos al lado de la página, en `media/ejercicios/m/`, y los cuenta en la huella de la versión.
+La app publicada no los lleva. Son 270 archivos (90 vídeos, 90 portadas y 90 miniaturas) y 15,3 MB.
+
+## Cómo funciona por dentro
+
+| Archivo | Qué |
+| --- | --- |
+| `index.js` | La animación de un ejercicio (`animOf`), su miniatura (`animThumb`) y su sitio en «Cómo se hace» (`animStage`), y `globalThis.ffPruebas`. |
+| `reproductor.js` | El vídeo: cuándo se crea, se para, sigue y se suelta. |
+| `videos.js` | El vídeo guardado en el móvil (IndexedDB, base `ffanim`). |
+| `indice.js` | Qué animación lleva cada ejercicio (lo escribe `tools/animaciones.py`). |
+| `src/css/pruebas/animaciones.css` | El sitio en 16:9 sobre negro, la portada debajo, el vídeo encima y la miniatura en todo su recuadro. |
+| `pruebas/animaciones.js` | Lo carga en la versión de pruebas. |
+
+Cinco parches de `pruebas/parches.json` ([pruebas/README.md](../../../../pruebas/README.md#los-parches)) cambian
+`extras/pictures` en la copia que compila la versión de pruebas:
+
+- `exPicture` y `exPictureLater` dan la miniatura de la portada si la hay (`animThumb`);
+- `exMotion` da el sitio del vídeo si lo hay (`animStage`) y, si no, la figura 3D de siempre;
+- tras abrir la app, no se dibujan de antemano las miniaturas 3D de los ejercicios del plan que tienen animación.
+
+### Carga, caché y memoria
+
+- **Nada se carga de antemano.** Una miniatura (unos 4 KB) se descarga al verse su fila; la portada (unos 36 KB), al abrir
+  «Cómo se hace». El vídeo (130 KB de media; el mayor, 423 KB) se descarga cuando su sitio se ve en la pantalla.
+- **El vídeo se descarga una sola vez.** Se guarda en el móvil, en IndexedDB (base `ffanim`), como las miniaturas de las
+  figuras 3D (`fffig`). La siguiente vez sale de ahí, sin gastar datos. Se guardan como mucho 150 vídeos, unos 20 MB; los que
+  llevan más tiempo sin verse se borran antes. Las miniaturas y las portadas las guarda el navegador, como las fotos. Son
+  archivos de la librería, iguales para cualquiera: no se borran al cerrar la sesión. Sin IndexedDB, el vídeo se pide a su
+  dirección.
+- **La memoria se libera.** Al cerrar la hoja o cambiar de ejercicio, el vídeo se para, se le quita la fuente y se borra, y
+  su dirección `blob:` se suelta. Lo mismo si deja de verse más de 8 s. Nunca hay más de dos a la vez (hoy, uno). Con la app
+  en segundo plano, se para.
+- **La figura 3D no hace falta** para un ejercicio con animación: ni su motor ni su dibujo.
+- **Si no puede moverse solo**, se queda la portada. Pasa con el iPhone en bajo consumo (al tocar la portada, empieza) y sin
+  conexión con el vídeo aún sin guardar.
+
+### Lo medido (16-12-2026)
+
+Medido en Chromium, sirviendo la página en local:
+
+| Qué | Sin limitar | CPU ×4 y 4G (150 ms) |
+| --- | --- | --- |
+| Hasta que el vídeo se mueve, la primera vez | 52 ms | 467 ms |
+| Hasta que el vídeo se mueve, desde lo guardado | 33 ms | 107 ms |
+| La figura 3D, la primera vez (con su motor) | 115 ms | 483 ms |
+
+- **Memoria**: tras abrir y cerrar 30 hojas seguidas, no queda ningún vídeo en la página y las 30 direcciones `blob:` están
+  soltadas. Lo guardado en IndexedDB ocupa 3,47 MB.
+- **La página** crece 11 KB, del índice y el código: de 1.983.699 a 1.994.685 bytes.
+
+## Pruebas
+
+- `tests/animaciones.test.mjs`, sin navegador:
+  - cada archivo es el del JSON (SHA-256), con su huella en el nombre, y no sobra ni se repite ninguno;
+  - las 101 fichas: 91 vinculadas por su nombre exacto a 91 ejercicios distintos, y 10 sin vincular y sin sus archivos;
+  - L05-01B y L10-02 → L09-10; las duraciones;
+  - `indice.js` es el que sale del JSON, y la app publicada no lleva nada.
+- `tests/animaciones.py`, en el navegador:
+  - la app publicada, igual;
+  - las miniaturas, y los 270 archivos en la web;
+  - el vídeo: 16:9, sin sonido, en bucle, sin controles, que se mueve y con las duraciones de la entrega;
+  - L10-02 y L05-01B; uno sin animación; que se guarda y la segunda vez no se pide; que se suelta al cerrar; uno a la vez;
+    en segundo plano; «Reducir animaciones»;
+  - sin conexión, con perfil de mujer y en inglés.
+
+  Con WebKit o Firefox sin códecs H.264 en Linux, lo del vídeo que se mueve se dice y no se prueba.
+
+## Cómo volver atrás
+
+- **En la versión de pruebas.** Revertir la fusión de esta solicitud (o volver a la rama `respaldo-antes-animaciones-01-10`,
+  que es `main` justo antes) y dejar que GitHub la publique. La app publicada no cambia en ningún caso.
+- **Quitar solo las animaciones.** Borrar esta carpeta, `src/media/ejercicios`, `src/css/pruebas/animaciones.css`,
+  `pruebas/animaciones.js` y los cinco parches de `extras/pictures`. Los ejercicios vuelven a su figura 3D.
+- **Lo guardado en el móvil** (la base `ffanim`) no estorba. Se puede borrar desde el navegador.
+- **Los datos de los usuarios no cambian en ningún caso**: ni el plan, ni el historial, ni la nube.
+
+## Para llevarlo a la app publicada
+
+Con autorización:
+
+1. Llevar `index.js`, `reproductor.js` y `videos.js` a `extras/pictures` (o junto a él), con import en vez de
+   `globalThis.ffPruebas`, y quitar sus parches.
+2. Que `build.py` copie `src/media/ejercicios` al paquete (`dist/app/media/`). No debe ir en la lista de precarga del service
+   worker: se descarga al verse.
+3. Que el service worker no guarde los MP4 en su caché, porque ya van en `ffanim`. Las peticiones de vídeo con `Range` deben
+   ir a la red.
+
+Para el catálogo entero (551 masculinas y 551 femeninas, unos 145 MB de vídeo), el índice puede ir aparte y descargarse al
+abrir la librería, en vez de dentro de la página.

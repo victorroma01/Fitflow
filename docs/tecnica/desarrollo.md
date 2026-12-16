@@ -141,6 +141,11 @@ un ejercicio están en `src/js/data/aliases.js`.
   están en `src/js/data/catalog.js` (con el tamaño de cada ilustración, que comprueban la herramienta y
   `tests/catalog.test.mjs`); `build.py` las mete en `data/media` (`MEDIA.cat`). Las tarjetas y las referencias del paquete,
   con texto impreso, no van a la app: son para comparar.
+- Animaciones de los ejercicios (solo la versión de pruebas, desde el 16-12-2026: `src/js/extras/animaciones`): los vídeos MP4,
+  las portadas y sus miniaturas, en `src/media/ejercicios/<sexo>/`. `python3 tools/animaciones.py entrega.zip` importa una
+  entrega del propietario: comprueba cada vídeo (SHA-256, H.264, 960 × 540, 60 FPS, fotogramas y duración) y lo copia tal
+  cual, con su huella en el nombre, vinculado al ejercicio que se llama exactamente igual. `--comprobar` revisa lo del
+  repositorio. La entrega no va en el repositorio; `build.py --pruebas` pone los archivos al lado de la página, en `media/`.
 
 ## Reglas de calidad
 

@@ -1,0 +1,36 @@
+/* ═══ css/pruebas/animaciones ═══ Versión de pruebas: las animaciones de los ejercicios (extras/animaciones). La imagen grande
+   de «Cómo se hace», en 16:9 y sobre negro, como sus vídeos (960 × 540): la portada debajo y, encima, el vídeo, que aparece al
+   moverse; sin deformarlos (contain). Y la miniatura de las filas, que llena su recuadro */
+.figure-stage.anim-stage {
+  position:relative;
+  aspect-ratio:16/9;
+  max-height:none;
+  background:#000;
+}
+.anim-stage img.anim-poster,.anim-stage video {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  display:block;
+}
+.anim-stage video {
+  opacity:0;
+  transition:opacity .2s;
+}
+.anim-stage.on video {
+  opacity:1;
+}
+@media(prefers-reduced-motion:reduce) {
+  .anim-stage video {
+    transition:none;
+  }
+}
+/* la miniatura: la portada cuadrada (tools/animaciones.py), en todo su recuadro (.thumb, .exercise-thumb, .anatomy-box) */
+img.anim-mini {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  background:#000;
+}

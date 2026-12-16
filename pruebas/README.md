@@ -1,8 +1,8 @@
 # Versión de pruebas (temporal)
 
-Una copia de la app con lo que hay en esta carpeta, para probar cosas sin tocar la app publicada. Hoy lleva siete cosas,
+Una copia de la app con lo que hay en esta carpeta, para probar cosas sin tocar la app publicada. Hoy lleva ocho cosas,
 pedidas por el propietario (las dos primeras, el 29-11-2026; la tercera, el 09-12-2026; de la cuarta a la sexta, el 14-12-2026;
-la última, el 16-12-2026):
+las dos últimas, el 16-12-2026):
 
 - el **diagnóstico de la integración entre Firebase Authentication y Supabase** (la biblioteca de alimentos: `supabase.js`);
 - **Nutrición V5** (`nutricion.js`): el rediseño de Nutrición con el botón +, la hoja «Añadir alimento» de cuatro pestañas y la
@@ -27,7 +27,11 @@ la última, el 16-12-2026):
 - **mover días y ejercicios arrastrando** (`programas.js`): en «Ordenar esta semana», en los días de un programa propio y en
   Overview al editar (también en los predefinidos), se mantiene pulsada la tarjeta y se arrastra, con tres rayas a su derecha,
   en lugar de flechas; el EMOM y el AMRAP del Híbrido ondulante no se mueven y van siempre al final. Su código está en
-  [src/js/programs/arrastrar](../src/js/programs/arrastrar/README.md).
+  [src/js/programs/arrastrar](../src/js/programs/arrastrar/README.md);
+- **las animaciones de los ejercicios** (`animaciones.js`): las masculinas de los lotes 01 a 10 (91 ejercicios), en lugar de
+  la figura 3D: su portada como miniatura y su vídeo, en bucle y sin sonido, en «Cómo se hace». Sus archivos van aparte, en
+  `media/ejercicios/`, y cada vídeo se descarga al verse y se guarda en el móvil. Su código está en
+  [src/js/extras/animaciones](../src/js/extras/animaciones/README.md), con lo que no se vinculó y cómo volver atrás.
 
 Lo que se anota en Nutrición con la versión de pruebas va a la misma cuenta que la app: se ve también en la app publicada (lo
 de la Librería, con sus valores; lo que no tiene dato, como 0, que es como la app cuenta siempre lo que falta).
@@ -186,7 +190,7 @@ a la copia que compila (`pruebas_parches`), así que `src/js` no cambia y la app
 un parche no está en su módulo una sola vez, la compilación para y dice cuál: el módulo ha cambiado y hay que revisarlo.
 
 El código que ponen no importa nada: llama a lo que los módulos de aquí dejan en `globalThis.ffPruebas` (con esto,
-`tools/check.js` y `tools/types.js`, que no ven los parches, siguen comprobando todo lo demás). Hoy son ochenta y cinco: doce
+`tools/check.js` y `tools/types.js`, que no ven los parches, siguen comprobando todo lo demás). Hoy son noventa: doce
 de los programas fijos, en `workout/week`, `workout/overview`, `library/browse` y `core/ui` ([su README](../src/js/programs/fijos/README.md));
 treinta y cuatro del correo personal: catorce en `account/login`, `account/account` y `cloud/auth`, y veinte en los textos
 legales (`data/legal`, `i18n/en-legal` y su versión en `cloud/consent`: [su README](../src/js/account/correo/README.md#los-textos-legales-de-la-versión-de-pruebas));
@@ -194,8 +198,9 @@ y veintisiete del Híbrido ondulante, en `programs/levels`, `programs/create`, `
 `workout/resume`, `workout/technique`, `workout/targets`, `library/howto`, el motor de las figuras 3D (`extras/motor3d`, el que
 compone `build.py`) y los encuadres de sus figuras (`data/figboxes`, que calcula `tools/pruebas_figuras.js`): la tabla, en
 [su README](../src/js/programs/ondulante/README.md#cómo-funciona-por-dentro); dos del rendimiento, en `core/util`
-([más abajo](#el-rendimiento)); y diez de mover arrastrando, en `programs/create`, `workout/overview` y `core/swipe`
-([su README](../src/js/programs/arrastrar/README.md#dónde-está)).
+([más abajo](#el-rendimiento)); diez de mover arrastrando, en `programs/create`, `workout/overview` y `core/swipe`
+([su README](../src/js/programs/arrastrar/README.md#dónde-está)); y cinco de las animaciones de los ejercicios, en
+`extras/pictures` ([su README](../src/js/extras/animaciones/README.md#cómo-funciona-por-dentro)).
 Al llevar algo a la app publicada, se hace en su módulo, con import, y se quita su parche.
 
 `tests/enganches.test.mjs` comprueba, sin compilar, que cada enganche que usa un parche o un módulo lo pone un módulo de aquí,
