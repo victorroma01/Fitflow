@@ -35,7 +35,10 @@
 body.n5-fab-on #app {
   padding-bottom:156px;
 }
-/* — el menú abierto (en #dg): el fondo oscurecido, las tres acciones y la X — */
+/* — el menú abierto (en #dg): el fondo oscurecido, las tres acciones y la X. Al abrirse (16-12-2026, más fluido), las acciones
+   salen del + con un pequeño rebote (la curva de la burbuja de la barra de pestañas, 420 ms), una tras otra con 35 ms de
+   diferencia, y su nombre aparece cuando llegan; al cerrarse, vuelven al + juntas, más deprisa y sin rebote (240 ms), y se
+   apagan al llegar. Todo con transform y opacity, que el navegador anima sin repintar — */
 .n5-fab-menu {
   position:fixed;
   inset:0;
@@ -44,28 +47,37 @@ body.n5-fab-on #app {
 .n5-fab-menu:focus {
   outline:none;
 }
+/* el fondo: negro, más oscuro abajo (donde sale el menú) y cada vez más claro hasta arriba del todo, con una curva suave */
 .n5-fab-shade {
   position:absolute;
   inset:0;
-  background:#0008;
+  background:linear-gradient(to top,#000000e0,#000000c6 25%,#0000008c 50%,#00000052 75%,#00000038);
   opacity:0;
-  transition:opacity .25s;
+  transition:opacity .24s cubic-bezier(.4,0,.2,1);
 }
 .n5-fab-menu.open .n5-fab-shade {
   opacity:1;
+  transition:opacity .3s cubic-bezier(.2,.8,.2,1);
 }
 .n5-fab-menu.closing {
   pointer-events:none;
 }
+/* la X: el + que gira −45° y se vuelve rojo; al abrirse, con el mismo rebote que las acciones */
 .n5-fab-x {
   z-index:20;
+  transition:background-color .24s cubic-bezier(.4,0,.2,1),color .24s cubic-bezier(.4,0,.2,1);
+}
+.n5-fab-x svg {
+  transition:transform .24s cubic-bezier(.4,0,.2,1);
 }
 .n5-fab-menu.open .n5-fab-x {
   background:#ed303c;
   color:#fff;
+  transition:background-color .3s cubic-bezier(.2,.8,.2,1),color .3s cubic-bezier(.2,.8,.2,1);
 }
 .n5-fab-menu.open .n5-fab-x svg {
   transform:rotate(-45deg);
+  transition:transform .34s cubic-bezier(.3,1.25,.5,1);
 }
 .n5-fab-act {
   position:fixed;
@@ -85,8 +97,10 @@ body.n5-fab-on #app {
   box-shadow:0 4px 16px #0009;
   opacity:0;
   visibility:hidden;
-  transform:scale(.3);
-  transition:transform .36s cubic-bezier(.2,.85,.25,1.13),opacity .18s,visibility .18s;
+  transform:scale(.4);
+  will-change:transform,opacity;
+  /* al cerrarse: de vuelta al +, y se apagan al llegar */
+  transition:transform .24s cubic-bezier(.4,0,.2,1),opacity .14s ease-in .1s,visibility 0s linear .26s;
 }
 /* el área que se toca, algo mayor que el círculo */
 .n5-fab-act::after {
@@ -98,7 +112,7 @@ body.n5-fab-on #app {
   position:absolute;
   top:-25px;
   left:50%;
-  transform:translateX(-50%);
+  transform:translate(-50%,4px);
   white-space:nowrap;
   background:#26262a;
   color:#fff;
@@ -107,6 +121,8 @@ body.n5-fab-on #app {
   font-size:10px;
   font-weight:600;
   line-height:1.2;
+  opacity:0;
+  transition:opacity .09s ease-in,transform .09s ease-in;
 }
 .n5-fab-act:focus-visible {
   outline:2px solid #8196ff;
@@ -115,18 +131,30 @@ body.n5-fab-on #app {
 .n5-fab-menu.open .n5-fab-act {
   opacity:1;
   visibility:visible;
+  transition:transform .42s cubic-bezier(.3,1.25,.5,1),opacity .16s ease-out,visibility 0s;
 }
 .n5-fab-menu.open .n5-a1 {
   transform:translate(-73px,-45px);
-  transition-delay:.02s;
 }
 .n5-fab-menu.open .n5-a2 {
   transform:translate(0,-80px);
-  transition-delay:.07s;
+  transition-delay:.035s;
 }
 .n5-fab-menu.open .n5-a3 {
   transform:translate(73px,-45px);
-  transition-delay:.12s;
+  transition-delay:.07s;
+}
+/* el nombre, cuando su botón ya casi ha llegado */
+.n5-fab-menu.open .n5-fab-act span {
+  opacity:1;
+  transform:translateX(-50%);
+  transition:opacity .2s ease-out .14s,transform .26s cubic-bezier(.2,.8,.2,1) .14s;
+}
+.n5-fab-menu.open .n5-a2 span {
+  transition-delay:.175s;
+}
+.n5-fab-menu.open .n5-a3 span {
+  transition-delay:.21s;
 }
 /* en las pantallas muy estrechas, el abanico algo más cerrado */
 @media(max-width:300px) {
@@ -138,7 +166,7 @@ body.n5-fab-on #app {
   }
 }
 @media(prefers-reduced-motion:reduce) {
-  .n5-fab,.n5-fab svg,.n5-fab-act,.n5-fab-shade {
+  .n5-fab,.n5-fab svg,.n5-fab-act,.n5-fab-act span,.n5-fab-shade {
     transition-duration:.01s!important;
     transition-delay:0s!important;
   }

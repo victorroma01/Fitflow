@@ -43,6 +43,12 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   escribiéndolos, y la cuenta atrás se elige con un toque.
 
 ### Interno
+- Versión de pruebas (16-12-2026), sin cambios en la app publicada: el menú del botón + de Nutrición, más fluido. Las tres
+  acciones salen casi a la vez con un pequeño rebote y su nombre aparece al llegar: en un tercio de segundo están en su sitio
+  (antes, medio segundo). Al cerrarse vuelven juntas al +, más deprisa, sin pasarse y sin apagarse por el camino, y si se toca el
+  + mientras se cierra, vuelve a abrirse desde donde iba. El fondo, un degradado negro: más oscuro abajo, donde sale el menú, y
+  más claro arriba del todo. `tests/nutricion_v5.py` lo comprueba fotograma a fotograma. El detalle, en
+  [src/js/nutrition/v5/README.md](src/js/nutrition/v5/README.md).
 - Versión de pruebas (16-12-2026), sin cambios en la app publicada: mover arrastrando, más fluido. Mientras se arrastra, nada
   cambia de sitio en la página: la tarjeta y las demás solo se desplazan, y las posiciones se miden una vez, al levantarla. Las
   demás le dejan el sitio cuando las cubre hasta la mitad y se apartan deslizándose; al soltarla, se posa en su sitio y nada
