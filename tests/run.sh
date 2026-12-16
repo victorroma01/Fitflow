@@ -55,6 +55,7 @@ run node --test --test-reporter=dot tests/catalog.test.mjs
 run node --test --test-reporter=dot tests/i18n.test.mjs
 run node --test --test-reporter=dot tests/nutricion_v5.test.mjs
 run node --test --test-reporter=dot tests/v5_codigos.test.mjs
+run node --test --test-reporter=dot tests/enganches.test.mjs
 run python3 tests/smoke.py dist/stratafit.html
 run python3 tests/smoke.py dist/app/index.html
 run python3 tests/figures.py dist/stratafit.html

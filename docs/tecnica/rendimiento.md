@@ -2,7 +2,7 @@
 
 Cómo se mide el rendimiento de StrataFit y lo medido en la V1.0.2 (T-26, dentro de I-17), frente a la V1.0.1, y en las
 siguientes, cada una frente a la anterior (la última, la V1.0.4.2, y la revisión técnica del 29-11-2026, publicada sin cambiar
-de versión).
+de versión); y la versión de pruebas, antes y después de su revisión del 16-12-2026.
 
 ## Cómo se mide
 
@@ -195,6 +195,31 @@ V1.0.4.2): Administración se descarga al abrirla.
 La revisión no buscaba ir más deprisa en estas medidas, que ya eran pequeñas, sino arreglar fallos, dar tipos estrictos a lo que
 guarda y entrena, y cargar menos al arrancar; y no las empeora. Y hay un reloj menos: el de la cuenta atrás de la cabecera, que
 despertaba la app cuatro veces por segundo aunque no hubiera entreno (la cuenta va ahora en el paso del otro reloj).
+
+## La versión de pruebas, el 16-12-2026
+
+Medido el 16 de diciembre de 2026 antes y después de su [revisión](../../pruebas/README.md#el-rendimiento): la versión de pruebas
+publicada (huella 7fa2c20c65) y la nueva, por turnos, con los datos de `tests/perf.py`. Es lo que abre quien prueba, la app en una
+sola página y sin service worker; quien usa la app abre el paquete, que no cambia. Con la CPU 4 veces más lenta (como un móvil),
+el arranque se mide hasta que la app se ve, y cada pantalla, desde el toque hasta que se ve pintada, en caliente (las miniaturas
+de las figuras ya dibujadas y guardadas), alternando las dos.
+
+| Medida | Antes | Después | Diferencia |
+| --- | ---: | ---: | --- |
+| La página | 3,78 MB | 1,98 MB | La mitad: las 181 fotos e iconos (1,3 MB) van aparte, en `img/` |
+| Lo que se descarga (la página, comprimida) | 2,00 MB | 0,66 MB | Un 67 % menos; cada foto, al verse |
+| Primer pintado | 199 ms | 150 ms | Un 25 % menos |
+| Primer pintado, CPU x4 (mediana de 5) | 756 ms | 511 ms | Un 32 % menos |
+| Primer pintado, CPU x4 y red 4G (9 Mbps y 85 ms, sin comprimir; mediana de 3) | 4.270 ms | 2.293 ms | Casi la mitad |
+| Abrir Dashboard la primera vez, CPU x4 (mediana de 6; la peor) | 93 ms (143) | 74 ms (85) | Los datos del idioma ya no se cargan ahí |
+
+Lo demás queda igual: guardar, ver qué hay que subir, pintar cada pestaña, buscar en la Librería, abrir Registros y comprobar los
+datos (`tests/perf.py`, mediana de 5), y, con la CPU x4, abrir el Overview, la Librería, Programas o Registros y empezar un
+entreno (las diferencias, menores que lo que cambia una medida de otra de la misma compilación).
+
+Lo que más tarda la primera vez que se hace en un móvil es dibujar las miniaturas de las figuras 3D: con la CPU x4, cada una,
+de 50 a 100 ms, y arrancar el motor, unos 250 ms. Se dibuja cada una una sola vez y queda guardada (`extras/pictures`), así que
+no se ha tocado.
 
 ## Qué se hizo
 

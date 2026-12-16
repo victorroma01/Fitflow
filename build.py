@@ -11,13 +11,15 @@ el código, y typescript, con el que tools/templates.js lee las plantillas html`
   python3 build.py --only single   → solo el archivo único
   python3 build.py --version       → escribe la versión (APPV) y termina
   python3 build.py --notes         → escribe la entrada de CHANGELOG.md de esa versión (notas de la publicación en GitHub)
-  python3 build.py --pruebas       → dist/pruebas/index.html: la versión de pruebas, el archivo único con lo de pruebas/ (el
-                                     diagnóstico de Supabase, Nutrición V5, src/js/nutrition/v5, y los programas fijos,
-                                     src/js/programs/fijos, con sus estilos de src/css/pruebas y sus iconos de src/img/nutrition)
-                                     y los parches de pruebas/parches.json en la copia que compila (pruebas_parches); GitHub
-                                     Pages la publica en /pruebas/ y la app publicada no lleva nada de eso (pruebas/README.md).
-                                     Con ella, dist/pruebas/version.json: su huella, que también lleva la página (<meta
-                                     name="ff-pruebas">), para avisar de que hay una nueva (pruebas/supabase.js)
+  python3 build.py --pruebas       → dist/pruebas/index.html: la versión de pruebas, el código en una sola página con lo de
+                                     pruebas/ (el diagnóstico de Supabase, Nutrición V5, src/js/nutrition/v5, y los programas
+                                     fijos, src/js/programs/fijos, con sus estilos de src/css/pruebas) y los parches de
+                                     pruebas/parches.json en la copia que compila (pruebas_parches); sus fotos e iconos (también
+                                     los de src/img/nutrition), aparte, en dist/pruebas/img/, como en el paquete: la página pesa
+                                     la mitad y cada foto se descarga al verse. GitHub Pages la publica en /pruebas/ y la app
+                                     publicada no lleva nada de eso (pruebas/README.md). Con ella, dist/pruebas/version.json: su
+                                     huella (la de la página y sus fotos), que también lleva la página (<meta name="ff-pruebas">),
+                                     para avisar de que hay una nueva (pruebas/supabase.js)
 
 La clave web de Firebase (cloud/config, FIREBASE.apiKey) no está en el repositorio: el código lleva su marca y cada compilación
 pone la de verdad, de la variable de entorno FIREBASE_API_KEY (en GitHub Actions, el secreto del mismo nombre) o del archivo
@@ -962,7 +964,10 @@ def main():
         print('  dist/emu/stratafit.html  (archivo único con el emulador de Firebase: %s y %s)' % (EMU_AUTH, EMU_FIRESTORE))
         return
     if a.pruebas:
-        st = stage({MEDIA_MODULE: media_js(nutri_media(m), inline=True), RELEASE_MODULE: rel_js, FIG3D_MODULE: m3}, deploy=False, pruebas=True)
+        # las fotos y los iconos, aparte (img/…, al lado de la página), como en el paquete: incrustados, la página pesaba el
+        # doble (3,8 MB; 2 MB comprimida) y se descargaba entera cada vez, también las fotos que no se ven
+        mp = nutri_media(m)
+        st = stage({MEDIA_MODULE: media_js(mp, inline=False), RELEASE_MODULE: rel_js, FIG3D_MODULE: m3}, deploy=False, pruebas=True)
         try:
             js = bundle_single(st)
         finally:
@@ -977,17 +982,30 @@ def main():
         # su huella (PRUEBAS_ID): las 10 primeras cifras del SHA-256 de la página, la misma si no cambia nada. Va en la página y
         # en version.json, que GitHub Pages publica a su lado: si no coinciden, la que se ve es una copia vieja (la que guarda el
         # service worker de la app publicada, o el navegador) y el panel lo avisa (pruebas/supabase.js, «La versión del panel»)
-        pid = hashlib.sha256(html.encode('utf-8')).hexdigest()[:10]
+        # (y de sus fotos: una que cambie también es una versión nueva)
+        hid = hashlib.sha256(html.encode('utf-8'))
+        for rel, p in sorted(mp['files']):
+            with open(p, 'rb') as f:
+                hid.update(b'\0' + rel.encode('utf-8') + b'\0' + f.read())
+        pid = hid.hexdigest()[:10]
         robots = '<meta name="robots" content="noindex, nofollow">'
         if html.count(robots) != 1 or ('<meta name="%s"' % PRUEBAS_ID) in html:
             die('la versión de pruebas no tiene dónde llevar su huella')
         html = html.replace(robots, robots + '\n<meta name="%s" content="%s">' % (PRUEBAS_ID, pid), 1)
         static_checks(js, html)
         node_check(js, 'versión de pruebas')
-        os.makedirs(os.path.join(DIST, 'pruebas'), exist_ok=True)
-        write(os.path.join(DIST, 'pruebas', 'index.html'), html)
-        write(os.path.join(DIST, 'pruebas', 'version.json'), json.dumps({'id': pid}) + '\n')
-        print('  dist/pruebas/index.html  (versión de pruebas: el archivo único con lo de pruebas/; GitHub Pages la publica en /pruebas/)')
+        out = os.path.join(DIST, 'pruebas')
+        shutil.rmtree(out, ignore_errors=True)
+        os.makedirs(out)
+        write(os.path.join(out, 'index.html'), html)
+        write(os.path.join(out, 'version.json'), json.dumps({'id': pid}) + '\n')
+        size = 0
+        for rel, p in mp['files']:
+            os.makedirs(os.path.dirname(os.path.join(out, rel)), exist_ok=True)
+            shutil.copy(p, os.path.join(out, rel))
+            size += os.path.getsize(p)
+        print('  dist/pruebas/index.html  %d bytes (versión de pruebas: el código, con lo de pruebas/) + %d fotos en img/ (%d KB); GitHub Pages la publica en /pruebas/' % (
+            len(html.encode('utf-8')), len(mp['files']), size // 1024))
         print('  dist/pruebas/version.json  (su huella: %s)' % pid)
         return
     if a.appcheck:
