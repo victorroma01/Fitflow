@@ -18,13 +18,20 @@ cambia hasta que lo autorice.
     propio y en uno predefinido, cuyo día por lo demás solo cambia unos ejercicios por otros (`programs/fijos`). Lo movido se
     guarda como lo demás de editar: «Listo» pregunta si guardar los cambios o descartarlos.
 - **El gesto.**
-  - Con el dedo: se mantiene pulsada la tarjeta en cualquier parte (350 ms) y se arrastra. Si antes de eso el dedo se mueve más
-    de 8 px, es desplazar la página y no se levanta nada. Sobre las tres rayas se levanta al momento.
-  - Levantada, la tarjeta sigue al dedo, algo más grande y con sombra. Las demás se deslizan a su sitio nuevo. La página no se
-    desplaza con el dedo: se desplaza sola cerca del borde de arriba o de abajo. Al levantarse, el móvil vibra un poco, si
-    puede y si la vibración está activada en Ajustes (en el iPhone, la web no puede).
-  - Al soltar, la tarjeta se queda en su sitio y el orden se guarda. El toque que suelta no pulsa nada: soltar sobre «Cambiar»
-    no lo abre. Un toque normal sí lo pulsa, como siempre.
+  - Con el dedo: se mantiene pulsada la tarjeta en cualquier parte (300 ms) y se arrastra. Mientras se mantiene, se hunde un
+    poco, para que se vea que va a pasar algo. Si antes de eso el dedo se mueve más de 8 px, es desplazar la página y no se
+    levanta nada. Sobre las tres rayas se levanta al momento.
+  - Al levantarse, crece poco a poco y se le ponen su color y su sombra; sigue al dedo sin retraso. Las demás le dejan el sitio
+    cuando las cubre hasta la mitad y se apartan deslizándose (220 ms, con la curva de iOS). La página no se desplaza con el
+    dedo: cuando el dedo lleva la tarjeta cerca del borde de arriba o de abajo, se desplaza sola, más deprisa cuanto más cerca
+    (si se levanta ya junto al borde, no se desplaza hasta que el dedo se mueve). Al levantarse, el móvil vibra un poco, y da
+    un toque muy corto cada vez que la tarjeta pasa a otro sitio, si puede y si la vibración está activada en Ajustes (en el
+    iPhone, la web no puede).
+  - Al soltar, la tarjeta se posa deslizándose en su sitio, y el orden se guarda. Nada salta ni parpadea: ni las tarjetas ni la
+    página se mueven al quedar en su orden nuevo. El toque que suelta no pulsa nada: soltar sobre «Cambiar» no lo abre. Un
+    toque normal sí lo pulsa, como siempre.
+  - Con «Reducir animaciones» (en Ajustes o en el sistema), todo pasa igual pero sin deslizarse: al soltar, la tarjeta queda en
+    su sitio al momento.
   - Deslizar para volver (`core/swipe`) no se queda con un dedo que ha levantado una tarjeta (con su parche): mover la tarjeta
     hacia un lado no cierra la página.
   - Con el ratón, igual. Con el teclado, en las tres rayas (un botón con nombre: «Mover Día 2 · Pecho», «Mover Sentadilla»),
@@ -54,15 +61,44 @@ nada.
 
 El motor (`arrastre.js`) escucha una sola vez en el documento (`touchstart`, que es pasivo; `touchmove`, que no lo es, para
 que la página no se desplace mientras hay una tarjeta levantada; el ratón; `click`, en la fase de captura, para el toque que
-suelta; y el teclado en las tres rayas). Sigue al dedo en cada fotograma (`requestAnimationFrame`): busca el sitio de la tarjeta
-por los centros de las demás, medidos donde están en la página (`offsetTop`) y no donde se ven mientras se deslizan, para que no
-vaya y venga, y las recoloca en el DOM con las fijas en su sitio. Las que cambian de sitio salen de donde se veían y se deslizan
-al nuevo (`.drag-slide`, 160 ms; sin animación con «Reducir animaciones»). Mientras, `<html>` lleva la clase `dragging`: sin el
-desplazamiento suave de la app, que haría saltar el desplazamiento automático, y con la mano que agarra del ratón.
+suelta; y el teclado en las tres rayas).
 
-La tarjeta levantada (`.drag-lifted`) es opaca y sin desenfoque de fondo con cualquier tema (en el iPhone, mover una capa con
-desenfoque la deja en negro a ratos, I-20). Su margen de color es una sombra, así que no mueve nada. Lo que se mantiene pulsado
-no selecciona texto ni abre el menú de la imagen.
+**Mientras se arrastra, nada cambia de sitio en la página** (rehecho el 16-12-2026, para que vaya más fluido). Las tarjetas de
+la lista han de estar en el mismo contenedor. Al levantar una, se mide una sola vez dónde está cada una dentro de su contenedor,
+su alto y el hueco entre ellas. Después, en cada fotograma (`requestAnimationFrame`) solo se mira dónde está el contenedor en la
+pantalla (`origin`: su borde, menos lo que lleve desplazado si es él el que se desplaza), y todo se mueve con `translate`, que el
+navegador mueve sin recolocar nada:
+
+- La levantada va donde está el dedo, menos por dónde se agarró.
+- Su sitio: le quita el sitio a la de al lado cuando su borde pasa el centro de esa (el de abajo al bajar, el de arriba al
+  subir), más 6 px para que no tiemble en la frontera, y puede pasar varias en un fotograma. Las fijas se quedan en su sitio y
+  se pasa por encima de ellas.
+- `layout` calcula dónde va cada una con el orden nuevo (cada una a continuación de la anterior, con el hueco que había en ese
+  sitio) y desplaza las demás hasta allí (`.drag-shift`: se deslizan en 220 ms con `cubic-bezier(.2,.8,.2,1)`; si cambian de
+  destino a medio camino, siguen desde donde van).
+- Cerca del borde (80 px) de lo que se desplaza (la primera zona con más contenido que alto o la página, nada en una capa fija
+  que cabe entera), se desplaza según el tiempo pasado (hasta 1,1 px por ms, más cuanto más cerca, igual a 60 que a 120
+  fotogramas por segundo), con el desplazamiento suave de la app quitado mientras.
+
+Al soltar, la tarjeta se desliza a su sitio (`.drag-settle`, 220 ms) y, cuando llega, en un solo paso: se quitan las clases y
+los desplazamientos, las tarjetas se colocan en su orden nuevo en el DOM (donde ya se veían, así que no se mueve nada), y se
+llama a la acción, que repinta. Al repintarse, las tarjetas de una ventana harían su entrada (aparecer y subir 10 px,
+`rsi` en `css/40-sheets-motion`): `noEntry` la da por acabada (las de esa lista y lo que llevan dentro, al momento y en el
+fotograma siguiente). Si al repintar la página ha vuelto arriba, se deja donde estaba. Mientras se posa, no se levanta otra.
+
+La tarjeta levantada crece con `scale` (1,03, en 200 ms) y se hunde con `scale` (0,985) mientras se mantiene. Su color (opaco,
+con cualquier tema), su margen de color y su sombra van en una capa por debajo de lo que lleva dentro (`::after`), que aparece y
+se va cambiando solo su opacidad: así nada se repinta en cada fotograma, como pasaría animando la sombra o el fondo. Sin
+desenfoque de fondo (en el iPhone, mover una capa con desenfoque la deja en negro a ratos, I-20). Mientras se arrastra, `<html>`
+lleva la clase `dragging` (deslizar para volver no se queda con el dedo, y la mano que agarra del ratón). Con «Reducir
+animaciones», las reglas de la app quitan las transiciones y el motor no espera a que se pose. Lo que se mantiene pulsado no
+selecciona texto ni abre el menú de la imagen. Sin `translate` y `scale` por separado (Safari anterior a la 14.1), va con
+`transform` y sin crecer.
+
+Medido con Chromium y la CPU 4 veces más lenta (arrastrar un día cinco sitios en «Ordenar esta semana», mediana de 5 pasadas,
+con las miniaturas 3D de la app ya pintadas), frente al motor anterior: un 30 % menos de trabajo en el hilo principal (815 ms
+frente a 1168), la mitad de script (120 ms frente a 247) y de recálculos de estilo (190 frente a 359), 3 recolocaciones de la
+página en lugar de 7, y 13 fotogramas largos (más de 25 ms) en lugar de 22.
 
 ## Dónde está
 
@@ -70,7 +106,7 @@ no selecciona texto ni abre el menú de la imagen.
 | --- | --- |
 | `arrastre.js` | El motor: el gesto, el teclado, `validOrder` y las tres rayas (`dragHandle`). |
 | `index.js` | Overview (`dragBlock`, `exerciseHandle`, `editHint`, `overviewMove`), los textos de `programs/create` (`daysHint`) y `globalThis.ffPruebas`. |
-| `src/css/pruebas/arrastrar.css` | Las tres rayas, la tarjeta levantada y las que se deslizan. |
+| `src/css/pruebas/arrastrar.css` | Las tres rayas, la tarjeta que se hunde, la levantada (con su capa de color y sombra), las que se apartan y la que se posa. |
 | `src/js/i18n/en-arrastrar.js` | El inglés. |
 | `pruebas/programas.js` | Lo carga en la versión de pruebas, con los programas fijos. |
 | `pruebas/parches.json` | Los cambios en módulos de la app publicada (abajo). |
@@ -93,7 +129,9 @@ acción que solo nombra una lista.
 
 `tests/arrastrar.py`, con el gesto de verdad (los eventos táctiles de Chrome, el ratón y el teclado): la app publicada, igual
 (con sus flechas); «Ordenar esta semana» (con el dedo, desde las tres rayas, un desplazamiento que no levanta nada, un día
-hecho, el teclado y el ratón); Overview (cualquier parte de la tarjeta, el toque que suelta, deslizar para volver, «Listo», una
+hecho, el teclado y el ratón); la fluidez, fotograma a fotograma (se hunde y crece poco a poco; mientras se arrastra, nada cambia
+de sitio en la página y la tarjeta va bajo el dedo; la de al lado se desliza; al soltar se posa y nada salta ni parpadea; cerca
+del borde la página se desplaza sola, y no al levantarla allí; y con «Reducir animaciones», al momento); Overview (cualquier parte de la tarjeta, el toque que suelta, deslizar para volver, «Listo», una
 superserie, dos bloques con la misma marca); los tres sitios de un programa propio; el Híbrido ondulante (la portada y el
 final, que no se mueve); y el inglés. `tests/programas_fijos.py` mueve los días y los ejercicios con sus acciones.
 

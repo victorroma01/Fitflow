@@ -5,6 +5,9 @@ ratón, y deslizar para volver, que solo atiende al dedo, no se prueba), el rat�
 - «Ordenar esta semana» (un predefinido): mantener pulsado un día y arrastrarlo lo mueve; desde sus tres rayas, sin esperar; un
   desplazamiento rápido no levanta nada; un día hecho no se mueve ni deja que otro ocupe su sitio; con el teclado, en sus tres
   rayas, las flechas lo suben y lo bajan; con el ratón, igual que con el dedo.
+- La fluidez, fotograma a fotograma: se hunde mientras se mantiene y crece poco a poco; mientras se arrastra, nada cambia de sitio
+  en la página (solo se desplazan) y la tarjeta va bajo el dedo; la de al lado se desliza; al soltar se posa y nada salta ni
+  parpadea; cerca del borde la página se desplaza sola, y no al levantarla ya allí; con «Reducir animaciones», sin deslizarse.
 - Overview, al editar: se arrastra cualquier parte de la tarjeta (también su botón «Cambiar», que al soltar no se pulsa; un toque
   sí lo pulsa); deslizar para volver no se queda con el dedo; «Listo» pregunta si guardar el orden nuevo. Una superserie se
   mueve entera, y dos bloques que quedan juntos no se unen.
@@ -43,6 +46,15 @@ SHEET = "(s=>s?s.innerText.replace(/\\s+/g,' '):'')(document.querySelector('#sh 
 WATCH = ("window.__seen={dragging:0,sliding:0};window.__mo&&window.__mo.disconnect();window.__mo=new MutationObserver(()=>{const c=document.documentElement.classList;"
          "if(c.contains('dragging'))__seen.dragging=1;if(c.contains('sliding'))__seen.sliding=1});window.__mo.observe(document.documentElement,{attributes:true,attributeFilter:['class']})")
 
+
+# lo que se ve en cada fotograma (requestAnimationFrame) de las tarjetas de `sel`: el orden en la página y, de cada una (por su
+# nombre, sin el número del día, que va con el sitio), su centro en la pantalla, sus clases, su escala, su desplazamiento y su
+# opacidad
+REC = ("(sel=>{window.__rec=[];window.__recOn=true;const key=c=>c.querySelector('b').textContent.split(' · ').slice(1).join(' · ');"
+       "(function loop(){if(!window.__recOn)return;const seen={},cs=[...document.querySelectorAll(sel)];"
+       "window.__rec.push({order:cs.map(c=>c.dataset.i).join(),cards:Object.fromEntries(cs.map(c=>{const k=key(c);seen[k]=(seen[k]||0)+1;"
+       "const r=c.getBoundingClientRect();return[k+'#'+seen[k],{y:r.top+r.height/2,cls:c.className,sc:getComputedStyle(c).scale,tr:c.style.translate,op:getComputedStyle(c).opacity}]}))});"
+       "requestAnimationFrame(loop)})()})(%s)")
 
 def center(pg, sel, dy=0.5):
     """El punto de `sel` en la pantalla: en medio a lo ancho y a `dy` de su alto. Antes lo lleva al centro de la pantalla: cerca
@@ -149,8 +161,9 @@ def main(path, prod):
         check('mantener pulsado el día 2 y arrastrarlo debajo del 3 los cambia (el número va con el sitio: es el día de la semana)',
               r[1:3] == ['Día 2 · Descanso', 'Día 3 · Espalda'] and r[0] == start[0] and r[3:] == start[3:] and ev("window.__seen.dragging") == 1
               and not ev("document.documentElement.classList.contains('dragging')") and ev("!!document.querySelector('#sh [data-a=weekOrderReset]')"), str([start, r]))
-        check('al soltarla, ninguna tarjeta se queda levantada ni movida', ev("document.querySelectorAll('#sh .drag-lifted,#sh .drag-slide').length") == 0
-              and ev("[...document.querySelectorAll('#sh .create-day')].every(c=>!c.style.transform)"))
+        check('al soltarla, ninguna tarjeta se queda levantada, hundida ni movida',
+              ev("document.querySelectorAll('#sh .drag-lifted,#sh .drag-shift,#sh .drag-settle,#sh .drag-pressing').length") == 0
+              and ev("[...document.querySelectorAll('#sh .create-day')].every(c=>!c.style.transform&&!c.style.translate)"))
         ev(WATCH)
         at = center(pg, '#sh .create-day[data-i="4"]')
         f.down(at['x'], at['y'])
@@ -214,6 +227,118 @@ def main(path, prod):
         pg.wait_for_timeout(500)
         r = ev(ROWS)
         check('mantener pulsado con el ratón y arrastrar, igual', r[0:2] == ['Día 1 · Espalda', 'Día 2 · Pecho'], str(r))
+        pg.context.close()
+
+        print('Fluidez: lo que se ve en cada fotograma, con el dedo' if TOUCH else 'Fluidez: lo que se ve en cada fotograma, con el ratón haciendo de dedo')
+        pg = nv.page(b, path, nv.Library(), errs, touch=True)
+        ev = pg.evaluate
+        f = Finger(pg)
+        ev("A.weekOrderOpen()")
+        pg.wait_for_timeout(500)
+        start = ev(ROWS)
+        one = ev("(a=>(b=>b.top+b.height/2-a.top-a.height/2)(document.querySelector('#sh .create-day[data-i=\"2\"]').getBoundingClientRect()))"
+                 "(document.querySelector('#sh .create-day[data-i=\"1\"]').getBoundingClientRect())")
+        at = center(pg, '#sh .create-day[data-i="1"]', .4)
+        c0 = ev("(r=>r.top+r.height/2)(document.querySelector('#sh .create-day[data-i=\"1\"]').getBoundingClientRect())")
+        ev(REC % json.dumps('#sh .create-day'))
+        f.down(at['x'], at['y'])
+        pg.wait_for_timeout(200)
+        sink = ev("document.querySelector('#sh .create-day[data-i=\"1\"]').classList.contains('drag-pressing')")
+        pg.wait_for_timeout(300)
+        # un sitio y una quinta parte hacia abajo, en 12 pasos; un momento quieto (la de al lado acaba de apartarse) y se suelta
+        for k in range(1, 13):
+            f.move(at['x'], at['y'] + one * 1.2 * k / 12)
+            pg.wait_for_timeout(30)
+        pg.wait_for_timeout(300)
+        held = ev("(c=>(r=>({y:r.top+r.height/2,order:[...document.querySelectorAll('#sh .create-day')].map(c=>c.dataset.i).join()}))(c.getBoundingClientRect()))"
+                  "(document.querySelector('#sh .create-day[data-i=\"1\"]'))")
+        f.up()
+        pg.wait_for_timeout(700)
+        frames = ev("window.__recOn=false,window.__rec")
+        r = ev(ROWS)
+        me, nb = 'Espalda#1', 'Descanso#1'
+        up_ = [x for x in frames if 'drag-lifted' in x['cards'][me]['cls']]
+        grow = sorted({round(float(x['cards'][me]['sc']), 4) for x in up_ if x['cards'][me]['sc'] not in ('none', '')})
+        check('mientras se mantiene pulsada, se hunde un poco; al levantarse, crece poco a poco (no de golpe)',
+              sink and len([v for v in grow if v < 1.0299]) >= 2 and max(grow, default=0) >= 1.0299, str([sink, grow[:12]]))
+        same = {x['order'] for x in up_}
+        check('mientras se arrastra, nada cambia de sitio en la página (solo se desplazan) y la tarjeta va bajo el dedo',
+              same == {'0,1,2,3,4,5,6'} and held['order'] == '0,1,2,3,4,5,6' and abs((held['y'] - (at['y'] + one * 1.2)) - (c0 - at['y'])) < 1.5,
+              str([same, held, c0, at, one]))
+        ys = [x['cards'][nb]['y'] for x in up_]
+        y0 = ys[0] if ys else 0
+        between = [y for y in ys if y0 - one + 1 < y < y0 - 1]
+        check('la de al lado se aparta deslizándose a su sitio nuevo (pasa por varios puntos intermedios), y se queda allí',
+              len(between) >= 3 and ys and abs(ys[-1] - (y0 - one)) < 1, str([y0, one, [round(y) for y in ys[:40]]]))
+        settle = [k for k, x in enumerate(frames) if 'drag-settle' in x['cards'][me]['cls']]
+        last = settle[-1] if settle else -1
+        after = frames[last + 1:last + 12] if settle else []
+        glide = [frames[k]['cards'][me]['y'] for k in settle]
+        # en los fotogramas que siguen (ya en su orden nuevo y repintadas), cada tarjeta, donde estaba y tal como se veía
+        jump = max((abs(x['cards'][k]['y'] - frames[last]['cards'][k]['y']) for x in after for k in x['cards']), default=99)
+        blink = [k for x in after for k in x['cards'] if x['cards'][k]['op'] != frames[last]['cards'][k]['op']]
+        check('al soltarla, se posa deslizándose en su sitio y, al quedar en su orden nuevo, nada salta ni parpadea',
+              len(settle) >= 3 and len({round(y) for y in glide}) >= 3 and len(after) >= 5 and 'drag-' not in ' '.join(c['cls'] for c in after[0]['cards'].values())
+              and jump < 1 and not blink and r[1:3] == ['Día 2 · Descanso', 'Día 3 · Espalda'], str([len(settle), [round(y) for y in glide], jump, blink[:5], r]))
+        ev("A.weekOrderReset()")
+        pg.wait_for_timeout(300)
+        # en una pantalla baja, la página se desplaza: cerca del borde, sola; la tarjeta, bajo el dedo
+        pg.set_viewport_size({'width': 390, 'height': 560})
+        pg.wait_for_timeout(200)
+        ev("document.querySelector('#sh .sheet').style.scrollBehavior='auto';document.querySelector('#sh .sheet').scrollTop=0")
+        pg.wait_for_timeout(150)
+        at = ev("(r=>({x:r.left+r.width/2,y:r.top+r.height/2}))(document.querySelector('#sh .create-day[data-i=\"1\"] .drag-handle').getBoundingClientRect())")
+        c0 = ev("(r=>r.top+r.height/2)(document.querySelector('#sh .create-day[data-i=\"1\"]').getBoundingClientRect())")
+        ev("document.querySelector('#sh .sheet').style.scrollBehavior=''")
+        f.down(at['x'], at['y'])
+        pg.wait_for_timeout(60)
+        for k in range(1, 9):
+            f.move(at['x'], at['y'] + (530 - at['y']) * k / 8)
+            pg.wait_for_timeout(30)
+        pg.wait_for_timeout(800)
+        st = ev("(c=>({top:document.querySelector('#sh .sheet').scrollTop,y:(r=>r.top+r.height/2)(c.getBoundingClientRect())}))(document.querySelector('#sh .create-day[data-i=\"1\"]'))")
+        f.up()
+        pg.wait_for_timeout(60)
+        top1 = ev("document.querySelector('#sh .sheet').scrollTop")
+        pg.wait_for_timeout(600)
+        top2 = ev("document.querySelector('#sh .sheet').scrollTop")
+        r = ev(ROWS)
+        check('cerca del borde, la página se desplaza sola y la tarjeta sigue bajo el dedo; al soltarla, queda donde se ve y la página no se mueve',
+              st['top'] > 120 and abs((st['y'] - 530) - (c0 - at['y'])) < 2 and next(k for k, x in enumerate(r) if x.endswith('Espalda')) >= 4
+              and abs(top2 - top1) <= 1, str([st, c0, at, top1, top2, r]))
+        ev("A.weekOrderReset()")
+        pg.wait_for_timeout(300)
+        ev("(s=>{s.style.scrollBehavior='auto';s.scrollTop=s.scrollHeight})(document.querySelector('#sh .sheet'))")
+        pg.wait_for_timeout(150)
+        top0 = ev("document.querySelector('#sh .sheet').scrollTop")
+        at = ev("(r=>({x:r.left+r.width/2,y:r.top+r.height/2}))(document.querySelector('#sh .create-day[data-i=\"2\"] .drag-handle').getBoundingClientRect())")
+        ev("document.querySelector('#sh .sheet').style.scrollBehavior=''")
+        ev(WATCH)
+        f.down(at['x'], at['y'])
+        pg.wait_for_timeout(700)
+        top1 = ev("document.querySelector('#sh .sheet').scrollTop")
+        f.up()
+        pg.wait_for_timeout(500)
+        check('al levantarla ya cerca del borde, la página no se desplaza hasta que el dedo se mueve',
+              ev("window.__seen.dragging") == 1 and at['y'] < 80 and top0 > 0 and top1 == top0 and ev(ROWS) == start, str([at, top0, top1]))
+        pg.set_viewport_size({'width': 390, 'height': 844})
+        ev("C.reduceMotion({checked:true})")
+        pg.wait_for_timeout(200)
+        at = center(pg, '#sh .create-day[data-i="0"] .drag-handle')
+        f.down(at['x'], at['y'])
+        pg.wait_for_timeout(60)
+        for k in range(1, 7):
+            f.move(at['x'], at['y'] + one * 1.2 * k / 6)
+            pg.wait_for_timeout(30)
+        pg.wait_for_timeout(60)
+        f.up()
+        now = ev("document.querySelectorAll('#sh .drag-settle,#sh .drag-lifted,#sh .drag-shift').length")
+        r = ev(ROWS)
+        check('con «Reducir animaciones», al soltarla queda en su sitio al momento, sin deslizarse',
+              ev("document.documentElement.classList.contains('reduce-motion')") and now == 0 and r[0:2] == ['Día 1 · Espalda', 'Día 2 · Pecho'], str([now, r]))
+        ev("C.reduceMotion({checked:false});A.weekOrderReset()")
+        pg.wait_for_timeout(250)
+        check('sin errores de página', not errs, str(errs[:5]))
         pg.context.close()
 
         print('Overview, al editar')

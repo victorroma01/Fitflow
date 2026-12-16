@@ -43,6 +43,14 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   escribiéndolos, y la cuenta atrás se elige con un toque.
 
 ### Interno
+- Versión de pruebas (16-12-2026), sin cambios en la app publicada: mover arrastrando, más fluido. Mientras se arrastra, nada
+  cambia de sitio en la página: la tarjeta y las demás solo se desplazan, y las posiciones se miden una vez, al levantarla. Las
+  demás le dejan el sitio cuando las cubre hasta la mitad y se apartan deslizándose; al soltarla, se posa en su sitio y nada
+  salta. Se hunde un poco mientras se mantiene y crece poco a poco al levantarse; su color y su sombra aparecen y se van sin
+  repintarse en cada fotograma. Cerca del borde, la página se desplaza sola, cada vez más deprisa y no a saltos. Al soltar, las
+  tarjetas ya no parpadean ni bajan 10 px (la entrada de las ventanas ya no se repite al repintarlas). Con la CPU 4 veces más
+  lenta, un 30 % menos de trabajo en el hilo principal y casi la mitad de fotogramas largos. `tests/arrastrar.py` lo comprueba
+  fotograma a fotograma. El detalle, en [src/js/programs/arrastrar/README.md](src/js/programs/arrastrar/README.md).
 - Versión de pruebas (16-12-2026), sin cambios en la app publicada: las animaciones masculinas de los lotes 01 a 10 (101 fichas
   de la entrega del propietario). Las 91 que se llaman exactamente como un ejercicio de la librería se ven en lugar de su figura
   3D: la portada como miniatura y el vídeo en «Cómo se hace», en bucle, sin sonido ni controles y tal cual llegó (H.264,
