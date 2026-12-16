@@ -264,16 +264,22 @@ def main(path, prod):
         ev("A.closeSheet();S.ownPrograms=[{n:'Mío',plan:JSON.parse(JSON.stringify(S.plan)),t:1}];S.ownProgramIndex=0;S.plan=JSON.parse(JSON.stringify(S.plan));"
            "S.plan[0].ex=[{n:'Press banca',s:3},{n:'Fondos',s:3,b:7},{n:'Cruce de poleas',s:3,b:7},{n:'Press inclinado mancuernas',s:3}];R()")
         pg.wait_for_timeout(200)
+        # (con la pantalla alta: los ejercicios de un programa propio, al editar, llevan todos sus botones y la superserie mide
+        # más de media pantalla; así el gesto cabe entero, sin salirse de ella, también con el ratón de Firefox y WebKit)
+        pg.set_viewport_size({'width': 390, 'height': 1400})
         overview_edit(pg)
         blocks = ev("document.querySelectorAll('#app .drag-item').length")
         hint = ev("(p=>p?p.textContent.trim():'')(document.querySelector('#app .card.hero+p'))")
-        h = ev("document.querySelector('#app .drag-item[data-i=\"1\"]').offsetHeight")
-        h2 = ev("document.querySelector('#app .drag-item[data-i=\"2\"]').offsetHeight")
-        f.drag(center(pg, '#app .drag-item[data-i="1"] .exercise-row b', .5), (h + h2) / 2 + 24)
+        at = center(pg, '#app .drag-item[data-i="1"] .exercise-row b', .5)
+        # lo que hay del centro de la superserie al del bloque de debajo, y un poco más
+        dy = ev("(a=>(b=>b.top+b.height/2-a.top-a.height/2)(document.querySelector('#app .drag-item[data-i=\"2\"]').getBoundingClientRect()))"
+                "(document.querySelector('#app .drag-item[data-i=\"1\"]').getBoundingClientRect())") + 40
+        f.drag(at, dy)
         ex = ev("S.plan[0].ex.map(e=>[e.n,e.b==null?null:e.b])")
         check('una superserie es una tarjeta y se mueve entera, con su marca',
               blocks == 3 and hint == 'Mantén pulsado un ejercicio y arrástralo para cambiar el orden.'
-              and ex == [['Press banca', None], ['Press inclinado mancuernas', None], ['Fondos', 7], ['Cruce de poleas', 7]], str([blocks, hint, ex]))
+              and ex == [['Press banca', None], ['Press inclinado mancuernas', None], ['Fondos', 7], ['Cruce de poleas', 7]], str([blocks, hint, ex, at, dy]))
+        pg.set_viewport_size({'width': 390, 'height': 844})
         ev("S.plan[0].ex=[{n:'Press banca',s:3,b:5},{n:'Fondos',s:3,b:5},{n:'Cruce de poleas',s:3},{n:'Remo con barra',s:3,b:5},{n:'Dominadas',s:3,b:5}];R()")
         pg.wait_for_timeout(200)
         ev("A.overviewMove([0,2,1])")
