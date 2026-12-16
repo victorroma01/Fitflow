@@ -43,6 +43,12 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   escribiéndolos, y la cuenta atrás se elige con un toque.
 
 ### Interno
+- Revisado lo nuevo de la versión de pruebas del 16-12-2026: mover arrastrando, las animaciones de los lotes 01 a 10 y el menú
+  del botón +. Se ha corregido el parpadeo al soltar una tarjeta y se han hecho más fluidos el arrastre y el menú. Además, el
+  reproductor de las animaciones busca sus vídeos solo en la hoja, no en toda la página, cada vez que esta cambia. Queda
+  apuntado, para llevarlo a la app publicada, que su service worker guarda sin tope los vídeos y las portadas que se ven y
+  vuelve a preguntar por ellas a la red
+  ([src/js/extras/animaciones/README.md](src/js/extras/animaciones/README.md#para-llevarlo-a-la-app-publicada)).
 - Versión de pruebas (16-12-2026), sin cambios en la app publicada: el menú del botón + de Nutrición, más fluido. Las tres
   acciones salen casi a la vez con un pequeño rebote y su nombre aparece al llegar: en un tercio de segundo están en su sitio
   (antes, medio segundo). Al cerrarse vuelven juntas al +, más deprisa, sin pasarse y sin apagarse por el camino, y si se toca el

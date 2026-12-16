@@ -126,9 +126,10 @@ const watch = st => {
   }
   w.observe(st);
 };
-/* lo que ha cambiado en la hoja: los sitios nuevos, a vigilar; los reproductores cuyo sitio ya no está, a soltar */
+/* lo que ha cambiado en la hoja: los sitios nuevos, a vigilar (solo en ella: «Cómo se hace», library/howto, es lo único que
+   los pinta, y así no se recorre toda la página cada vez que la hoja cambia); los reproductores cuyo sitio ya no está, a soltar */
 const scan = () => {
-  for (const st of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('[data-anim]:not([data-watch])'))) {
+  for (const st of /** @type {NodeListOf<HTMLElement>} */ ( /** @type {HTMLElement} */(animHost).querySelectorAll('[data-anim]:not([data-watch])'))) {
     st.dataset.watch = '1';
     watch(st);
   }
