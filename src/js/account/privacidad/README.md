@@ -3,7 +3,8 @@
 Solo en la versión de pruebas (<https://victorroma01.github.io/Fitflow/pruebas/>), pedido por el propietario el 16-12-2026:
 revisar la Política de privacidad con todo lo que hace la versión de pruebas y pedir el consentimiento para los datos de salud
 de forma expresa y bien detallada, como hacen otras apps de entrenamiento (por ejemplo, Hevy). Los cambios se le enseñaron antes
-de hacerlos. **Los textos siguen siendo borradores**: faltan los datos identificativos del titular, el contrato de encargado de
+de hacerlos. Ese mismo día pidió también la edad mínima de 18 años, que había decidido el 05-12-2026 (estaba en el borrador de los
+textos de V5, pero no en la versión de pruebas). **Los textos siguen siendo borradores**: faltan los datos identificativos del titular, el contrato de encargado de
 Supabase (DPA), la revisión RGPD y las comprobaciones finales. La app publicada no cambia hasta que lo autorice.
 
 ## Qué cambia
@@ -47,7 +48,13 @@ Supabase (DPA), la revisión RGPD y las comprobaciones finales. La app publicada
     desbloquea. Los totales diarios, 400 días. Los registros técnicos de Supabase, lo que fija el proveedor (hoy, 1 día);
   - dos tarjetas del resumen: «Tus datos de salud, protegidos» y «Búsquedas sin rastro», en lugar de «Información protegida» y
     «Escáner privado».
-- **En inglés**, lo mismo (los textos legales, con los mismos apartados y en el mismo orden; la casilla y el aviso).
+- **La edad mínima, 18 años** (antes, 16): la casilla de las condiciones («Tengo 18 años o más y acepto las Condiciones de
+  uso»), su aviso si falta, las **condiciones de uso 1.0.2** («para crear una cuenta es necesario tener 18 años o más») y la
+  **Política de privacidad 1.0.3** (apartado 18, los menores). Las condiciones se vuelven a aceptar: solo vale la 1.0.2, porque
+  quien las aceptó con 16 años tiene que confirmar los 18. La app publicada da por buena la 1.0.2 (es posterior a su 1.0) y el
+  borrador 1.1 de V5 la pedirá otra vez (es anterior). El aviso de la pantalla de la aceptación dice lo que ha cambiado: las
+  condiciones, el consentimiento o los dos.
+- **En inglés**, lo mismo (los textos legales, con los mismos apartados y en el mismo orden; las casillas y los avisos).
 
 Lo que dicen los textos de la Librería se comprobó el 16-12-2026 en el código de la app (`nutrition/v5`: qué consultas hace y
 con qué) y en Supabase, solo con metadatos y sin leer datos de nadie: la región, qué guardan los contadores, cuándo los borra
@@ -57,41 +64,43 @@ la tarea programada, los totales diarios y lo que conservan los registros del pl
 
 | Archivo | Qué |
 | --- | --- |
-| `index.js` | La casilla (`healthConsentLabel`) y el aviso de que el consentimiento se ha ampliado (`consentNote`, solo si se había dado uno que ya no vale), en `globalThis.ffPruebas`. |
+| `index.js` | Las casillas (`healthConsentLabel`, `termsLabel`), el aviso si falta la de las condiciones (`ageProblem`) y el de que han cambiado las condiciones o el consentimiento (`consentNote`, solo si se había aceptado una versión que ya no vale), en `globalThis.ffPruebas`. |
 | `pruebas/privacidad.js` | Lo carga en la versión de pruebas. |
 | `src/js/i18n/en-privacidad.js` | El inglés de la casilla y del aviso. |
 
-Los parches ([pruebas/README.md](../../../../pruebas/README.md#los-parches)), veinticuatro, cambian cuatro módulos en la copia
-que compila la versión de pruebas:
+Los parches ([pruebas/README.md](../../../../pruebas/README.md#los-parches)), treinta y dos, cambian cuatro módulos en la copia
+que compila la versión de pruebas (veinticuatro de la protección de datos y ocho de la edad):
 
-- `data/legal` (diez) y `i18n/en-legal` (diez): el consentimiento entero; en la política, los apartados 2, 4, 8, 11, 12, 13 y 15;
-  y las dos tarjetas. Buscan el texto de la app publicada, que no toca ningún parche anterior;
-- `cloud/consent` (dos): la versión de la política (1.0.2, sobre el parche del correo, que la dejó en 1.0.1) y la del
-  consentimiento (1.0.1, que es la única que vale);
-- `account/login` (dos): la casilla (`healthConsentLabel`) y, en la pantalla de la aceptación, el aviso (`consentNote`).
+- `data/legal` (doce) y `i18n/en-legal` (doce): el consentimiento entero; en la política, los apartados 2, 4, 8, 11, 12, 13, 15
+  y 18; en las condiciones, la edad; y las dos tarjetas. Buscan el texto de la app publicada, que no toca ningún parche anterior;
+- `cloud/consent` (cuatro): la versión de la política (1.0.2 y, con la edad, 1.0.3), la del consentimiento (1.0.1, que es la
+  única que vale) y la de las condiciones (1.0.2, también la única que vale);
+- `account/login` (cuatro): las dos casillas (`healthConsentLabel`, `termsLabel`), el aviso si falta la de las condiciones
+  (`ageProblem`) y, en la pantalla de la aceptación, el de lo que ha cambiado (`consentNote`).
 
 ## Pruebas
 
 `tests/privacidad.py`, con el Firebase de prueba (`tests/fakefb.py`), comprueba:
 
 - la app publicada, igual;
-- aquí, la casilla, el consentimiento 1.0.1 (sus diez apartados y lo nuevo de cada uno) y la Política de privacidad 1.0.2 (lo
-  nuevo de cada apartado, lo que ya no dice y las tarjetas);
-- que se vuelve a pedir, con una cuenta creada en la app publicada: el aviso y las casillas sin marcar, que sin la segunda no
-  se entra, el 1.0.1 en el dispositivo y en la nube, «Tus datos» y que la app publicada no lo vuelve a pedir;
+- aquí, las casillas (18 años), el consentimiento 1.0.1 (sus diez apartados y lo nuevo de cada uno), la Política de privacidad
+  1.0.3 (lo nuevo de cada apartado, lo que ya no dice, las tarjetas y los 18 años) y las condiciones 1.0.2 (los 18 años);
+- que se vuelven a pedir, con una cuenta creada en la app publicada: el aviso y las casillas sin marcar, que sin cualquiera de
+  las dos no se entra (el aviso de la primera dice los 18 años), las condiciones 1.0.2 y el consentimiento 1.0.1 en el
+  dispositivo y en la nube, «Tus datos» y que la app publicada no los vuelve a pedir; y el aviso cuando solo han cambiado las
+  condiciones o solo el consentimiento;
 - que sin nada aceptado, o con el consentimiento retirado, la pantalla dice lo de siempre;
 - el inglés, sin nada por traducir, y sin errores de página.
 
-La sesión de las pruebas (`tests/init.js`) lleva el consentimiento 1.0.1, que valen las dos apps; `tests/legal.test.mjs`
-comprueba que sus versiones son las vigentes o posteriores. `tests/cuenta_correo.py` espera la política 1.0.2 y el
-consentimiento 1.0.1. `tests/enganches.test.mjs` comprueba los dos enganches.
+La sesión de las pruebas (`tests/init.js`) lleva las condiciones 1.0.2 y el consentimiento 1.0.1, que valen las dos apps; `tests/legal.test.mjs`
+comprueba que sus versiones son las vigentes o posteriores. `tests/cuenta_correo.py` espera la política 1.0.3, las
+condiciones 1.0.2 y el consentimiento 1.0.1. `tests/enganches.test.mjs` comprueba los dos enganches.
 
 ## Para llevarlo a la app publicada
 
 Con autorización, y cuando los textos dejen de ser borradores: unir estos textos con los del borrador 1.1 (PR #104 y #112),
 que ya llevan la Librería y su propia casilla. Lo nuevo de aquí que no tiene el borrador es «Para qué no los usamos», el
-detalle de los datos, la AEPD, los códigos que se comprueban y las tarjetas. Hay que fijarse en la edad mínima: aquí sigue en
-16 años y en el borrador 1.1 son 18. Después, publicar el consentimiento con la versión del borrador (1.1), que lo pedirá a
-todos. Hacer en `account/login` lo que hacen los dos parches; borrar esta carpeta, `pruebas/privacidad.js`, su parte de
+detalle de los datos, la AEPD, los códigos que se comprueban y las tarjetas. La edad mínima ya es la misma en los dos: 18 años. Después, publicar el consentimiento con la versión del borrador (1.1), que lo pedirá a
+todos. Hacer en `account/login` lo que hacen los cuatro parches; borrar esta carpeta, `pruebas/privacidad.js`, su parte de
 `pruebas/parches.json` y `src/js/i18n/en-privacidad.js`; pasar `tests/privacidad.py` a la batería de la app; y dejar en
 `tests/init.js` las versiones publicadas.

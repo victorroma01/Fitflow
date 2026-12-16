@@ -1252,6 +1252,54 @@
       "para": "protección de datos (16-12): en la pantalla de la aceptación, el aviso de que el consentimiento se ha ampliado, si se había dado uno que ya no vale (account/privacidad, consentNote)",
       "busca": "${gone ? 'Has retirado tu consentimiento y tus registros se han borrado. Para volver a usar StrataFit con esta cuenta tienes que darlo de nuevo.' : 'Para seguir usando",
       "pon": "${gone ? 'Has retirado tu consentimiento y tus registros se han borrado. Para volver a usar StrataFit con esta cuenta tienes que darlo de nuevo.' : ffP.consentNote && ffP.consentNote() || 'Para seguir usando"
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "edad mínima, 18 años (16-12): en las condiciones de uso 1.0.2, para crear una cuenta hay que tener 18 años o más",
+      "busca": "Para crear una cuenta es necesario tener 16 años o más y aceptar expresamente estas condiciones. La aplicación conserva, vinculadas a la cuenta, la versión aceptada y la fecha de aceptación.",
+      "pon": "Para crear una cuenta es necesario tener 18 años o más y aceptar expresamente estas condiciones. La aplicación conserva, vinculadas a la cuenta, la versión aceptada y la fecha de aceptación."
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "edad mínima, 18 años (16-12): en la Política de privacidad 1.0.3, apartado 18 (menores): para personas de 18 años o más",
+      "busca": "StrataFit está dirigida a personas de 16 años o más: no está permitido crear una cuenta ni utilizar la aplicación por debajo de esa edad, y al registrarte declaras cumplirla. No recogemos la fecha de nacimiento ni comprobamos la edad con documentos. Si sabemos que una cuenta pertenece a una persona menor de 16 años, la eliminaremos junto con sus datos; si crees que es el caso, avísanos por el contacto de privacidad.",
+      "pon": "StrataFit está dirigida a personas de 18 años o más: no está permitido crear una cuenta ni utilizar la aplicación por debajo de esa edad, y al registrarte declaras cumplirla. No recogemos la fecha de nacimiento ni comprobamos la edad con documentos. Si sabemos que una cuenta pertenece a una persona menor de 18 años, la eliminaremos junto con sus datos; si crees que es el caso, avísanos por el contacto de privacidad."
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "edad mínima, 18 años (16-12): en inglés, en las condiciones de uso 1.0.2",
+      "busca": "To create an account, you must be 16 or older and expressly accept these terms. The application keeps, linked to the account, the version accepted and the date of acceptance.",
+      "pon": "To create an account, you must be 18 or older and expressly accept these terms. The application keeps, linked to the account, the version accepted and the date of acceptance."
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "edad mínima, 18 años (16-12): en inglés, en la Política de privacidad 1.0.3, apartado 18",
+      "busca": "StrataFit is intended for people aged 16 or older: creating an account or using the application below that age is not allowed, and when you sign up you declare that you meet it. We do not collect your date of birth or check your age against documents. If we learn that an account belongs to a person under 16, we will delete it along with its data; if you believe that is the case, let us know through the privacy contact.",
+      "pon": "StrataFit is intended for people aged 18 or older: creating an account or using the application below that age is not allowed, and when you sign up you declare that you meet it. We do not collect your date of birth or check your age against documents. If we learn that an account belongs to a person under 18, we will delete it along with its data; if you believe that is the case, let us know through the privacy contact."
+    },
+    {
+      "archivo": "cloud/consent.js",
+      "para": "edad mínima, 18 años (16-12): las condiciones de uso 1.0.2, que se vuelven a aceptar (solo vale la 1.0.2: la edad mínima sube). La app publicada las da por buenas (son posteriores a su 1.0) y el borrador 1.1 de los textos (PR #104 y #112) las pedirá otra vez (son anteriores)",
+      "busca": "  terms: { v: '1.0.1', date: '2026-12-14', valid: ['1.0', '1.0.1'] },",
+      "pon": "  terms: { v: '1.0.2', date: '2026-12-16', valid: ['1.0.2'] },"
+    },
+    {
+      "archivo": "cloud/consent.js",
+      "para": "edad mínima, 18 años (16-12): la versión de la Política de privacidad, 1.0.3",
+      "busca": "  privacy: { v: '1.0.2', date: '2026-12-16' },",
+      "pon": "  privacy: { v: '1.0.3', date: '2026-12-16' },"
+    },
+    {
+      "archivo": "account/login.js",
+      "para": "edad mínima, 18 años (16-12): la casilla de las condiciones de uso, con 18 años (account/privacidad, termsLabel)",
+      "busca": "<span>Tengo 16 años o más y acepto las <button type=\"button\" class=\"legal-link\" data-a=\"openLegal\" data-v=\"terms\">Condiciones de uso</button>.</span>",
+      "pon": "${ffP.termsLabel ? ffP.termsLabel() : html`<span>Tengo 16 años o más y acepto las <button type=\"button\" class=\"legal-link\" data-a=\"openLegal\" data-v=\"terms\">Condiciones de uso</button>.</span>`}"
+    },
+    {
+      "archivo": "account/login.js",
+      "para": "edad mínima, 18 años (16-12): el aviso si falta esa casilla (account/privacidad, ageProblem)",
+      "busca": "'Para seguir, marca que tienes 16 años o más y que aceptas las condiciones de uso.'",
+      "pon": "ffP.ageProblem ? ffP.ageProblem() : 'Para seguir, marca que tienes 16 años o más y que aceptas las condiciones de uso.'"
     }
   ]
 }

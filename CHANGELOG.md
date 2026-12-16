@@ -43,6 +43,13 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   escribiéndolos, y la cuenta atrás se elige con un toque.
 
 ### Interno
+- Versión de pruebas (16-12-2026), sin cambios en la app publicada: la edad mínima, 18 años, como decidió el propietario el
+  05-12 (la versión de pruebas seguía con 16). La casilla de las condiciones («Tengo 18 años o más…»), su aviso si falta, las
+  condiciones de uso 1.0.2 y la Política de privacidad 1.0.3 (los menores), también en inglés. Las condiciones se vuelven a
+  aceptar (solo vale la 1.0.2: quien las aceptó con 16 años confirma los 18), y el aviso de la pantalla de la aceptación dice
+  qué ha cambiado: las condiciones, el consentimiento o los dos. La app publicada da por buena la 1.0.2 y el borrador 1.1 de V5
+  la pedirá otra vez. La sesión de las pruebas lleva las condiciones 1.0.2 (`src/js/account/privacidad`, 8 parches más; lo
+  comprueba `tests/privacidad.py`).
 - Versión de pruebas (16-12-2026), sin cambios en la app publicada: la protección de datos al día (lo pidió el propietario,
   con el ejemplo de otras apps de entrenamiento). El consentimiento para los datos de salud pasa a la versión 1.0.1. Es más
   detallado: aparte de las condiciones, para una sola finalidad, qué datos son, para qué no se usan, qué va a la Librería, cómo
