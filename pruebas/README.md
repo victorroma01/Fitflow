@@ -41,6 +41,8 @@ las tres últimas, el 16-12-2026):
 - **solo el tema oscuro** (`tema.js`): la app siempre en oscuro y Ajustes sin elegir el tema; el icono de la app sigue al tema
   del móvil. El tema elegido en la app publicada se queda guardado. Su código está en
   [src/js/profile/tema](../src/js/profile/tema/README.md);
+- **abrir siempre en Workout** (`inicio.js`): al abrir la app cerrada, siempre Workout, y Ajustes sin «Al abrir la app». Lo
+  elegido en la app publicada se queda guardado. Su código está en [src/js/profile/inicio](../src/js/profile/inicio/README.md);
 - **la protección de datos al día** (`privacidad.js`): la Política de privacidad 1.0.2, que explica la Librería de alimentos en
   Supabase (qué se envía, los contadores y cuánto duran, que no se guarda lo que se busca) y lo que guarda Nutrición V5, y un
   consentimiento para los datos de salud más detallado, como en otras apps de entrenamiento: el 1.0.1, con qué datos son, para
@@ -206,7 +208,7 @@ a la copia que compila (`pruebas_parches`), así que `src/js` no cambia y la app
 un parche no está en su módulo una sola vez, la compilación para y dice cuál: el módulo ha cambiado y hay que revisarlo.
 
 El código que ponen no importa nada: llama a lo que los módulos de aquí dejan en `globalThis.ffPruebas` (con esto,
-`tools/check.js` y `tools/types.js`, que no ven los parches, siguen comprobando todo lo demás). Hoy son ciento cuarenta y cinco: doce
+`tools/check.js` y `tools/types.js`, que no ven los parches, siguen comprobando todo lo demás). Hoy son ciento cuarenta y ocho: doce
 de los programas fijos, en `workout/week`, `workout/overview`, `library/browse` y `core/ui` ([su README](../src/js/programs/fijos/README.md));
 treinta y cuatro del correo personal: catorce en `account/login`, `account/account` y `cloud/auth`, y veinte en los textos
 legales (`data/legal`, `i18n/en-legal` y su versión en `cloud/consent`: [su README](../src/js/account/correo/README.md#los-textos-legales-de-la-versión-de-pruebas));
@@ -221,8 +223,9 @@ de poleas nuevo): la tabla, en
 protección de datos y la edad: veinticuatro en los textos legales (`data/legal` e `i18n/en-legal`), cuatro en sus versiones
 (`cloud/consent`) y cuatro en `account/login`, las casillas y los avisos ([su README](../src/js/account/privacidad/README.md#dónde-está));
 trece de los nombres de los lotes, en `core/i18n`, `core/html`, `i18n/en-library` y `library/howto`
-([su README](../src/js/library/nombres/README.md#cómo-funciona-por-dentro)); y diez de solo el tema oscuro, en `core/state`,
-`profile/settings`, `profile/appearance` y `system/updates` ([su README](../src/js/profile/tema/README.md#cómo-funciona-por-dentro)).
+([su README](../src/js/library/nombres/README.md#cómo-funciona-por-dentro)); diez de solo el tema oscuro, en `core/state`,
+`profile/settings`, `profile/appearance` y `system/updates` ([su README](../src/js/profile/tema/README.md#cómo-funciona-por-dentro));
+y tres de abrir siempre en Workout, en `core/tabbar` y `profile/settings` ([su README](../src/js/profile/inicio/README.md#cómo-funciona-por-dentro)).
 Al llevar algo a la app publicada, se hace en su módulo, con import, y se quita su parche.
 
 `tests/enganches.test.mjs` comprueba, sin compilar, que cada enganche que usa un parche o un módulo lo pone un módulo de aquí,
@@ -314,13 +317,15 @@ En la misma pestaña (las tandas se guardan en ella), con cada una de las dos cu
 ## Cómo quitarla
 
 0. Nutrición V5, si no ha pasado a la app: lo que dice su [README](../src/js/nutrition/v5/README.md#cómo-quitarla). Los
-   programas fijos, el correo personal, el Híbrido ondulante, la protección de datos, los nombres de los lotes y el tema, igual
+   programas fijos, el correo personal, el Híbrido ondulante, la protección de datos, los nombres de los lotes, el tema y abrir
+   en Workout, igual
    ([el de los programas](../src/js/programs/fijos/README.md#para-llevarlo-a-la-app-publicada),
    [el del correo](../src/js/account/correo/README.md#para-llevarlo-a-la-app-publicada),
    [el del ondulante](../src/js/programs/ondulante/README.md#para-llevarlo-a-la-app-publicada),
    [el de la protección de datos](../src/js/account/privacidad/README.md#para-llevarlo-a-la-app-publicada),
-   [el de los nombres](../src/js/library/nombres/README.md#para-llevarlo-a-la-app-publicada) y
-   [el del tema](../src/js/profile/tema/README.md#para-llevarlo-a-la-app-publicada)).
+   [el de los nombres](../src/js/library/nombres/README.md#para-llevarlo-a-la-app-publicada),
+   [el del tema](../src/js/profile/tema/README.md#para-llevarlo-a-la-app-publicada) y
+   [el de abrir en Workout](../src/js/profile/inicio/README.md#para-llevarlo-a-la-app-publicada)).
 1. Borrar esta carpeta (`pruebas/`, con `parches.json`), `tests/supabase_pruebas.py` y `tests/enganches.test.mjs`; y `src/css/pruebas/retirado.css`, si lo
    retirado no ha pasado a la app.
 2. En `build.py`, la opción `--pruebas`: su línea de la cabecera, `PRUEBAS_DIR`, `PRUEBAS_CONNECT`, `PRUEBAS_ID` y

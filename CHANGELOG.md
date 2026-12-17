@@ -43,6 +43,10 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   escribiéndolos, y la cuenta atrás se elige con un toque.
 
 ### Interno
+- Versión de pruebas (17-12-2026), sin cambios en la app publicada: la app se abre siempre en Workout al abrirla cerrada, y
+  Ajustes ya no tiene «Al abrir la app». Al volver a ella sin cerrarla sigue donde estaba, y los accesos directos del icono,
+  igual. La pestaña elegida en la app publicada se queda guardada (`src/js/profile/inicio`, 3 parches; lo comprueba
+  `tests/inicio.py`).
 - Versión de pruebas (16-12-2026), sin cambios en la app publicada, lo que pidió el propietario con las correcciones de las
   animaciones:
   - Las correcciones de los lotes 01 (R4: L01-05, L01-06, L01-07 y L01-09), 09 (L09-08, L09-09 y L09-10) y 10 (V15: L10-01
