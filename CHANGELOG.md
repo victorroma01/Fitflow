@@ -50,6 +50,12 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   el metabolismo basal y lo que suma la actividad. Los datos y su manejo, los de siempre (`src/js/profile/biometricos`, tres
   parches de `profile/home`; lo comprueba `tests/biometricos.py`). Y en Ajustes, con solo el tema oscuro, «Tema y estilo»
   pasa a ser «Estilo», con «Cristal» o «Clásico» y sin el tema (tres parches del tema oscuro).
+- Versión de pruebas (17-12-2026), sin cambios en la app publicada: las animaciones corregidas que entregó el propietario.
+  L08-08 («Aperturas en suelo con mancuernas»), sobre negro puro, sin la caja gris; L07-01 a L07-03 (los press inclinados con
+  mancuernas), con la figura más grande, como en el resto; y L04-06 («Elevaciones laterales»), la V4, con sus dos posturas
+  nuevas. Mismos ejercicios e identificadores; sus portadas, del primer fotograma. `tools/animaciones.py --sustituir` para si
+  la entrega llama a una ficha de otra forma que la app, y quita los retoques de los archivos sustituidos; lo comprueba
+  `tests/animaciones.test.mjs` (21 sustituidas).
 - Versión de pruebas (17-12-2026), sin cambios en la app publicada: las animaciones, retocadas tras revisarlas (lo pidió el
   propietario, puntos 2, 4 y 5 de la revisión). Las 100 portadas son ahora el primer fotograma de su vídeo, a 960 × 540 y en
   WebP: la app ya no salta al pasar de la portada al vídeo (en «Rueda abdominal» se notaba) y todas tienen el mismo tamaño.

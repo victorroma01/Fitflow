@@ -59,6 +59,41 @@
     "L10-09",
     "L10-10"
    ]
+  },
+  {
+   "archivo": "StrataFit_L08-08_Fondo_Negro_Claude.zip",
+   "sha256": "ff588259cb1a6b64c89b31a4a26800492e023927b70a9ebb63ea82e432cf2840",
+   "sexo": "m",
+   "version": "L08-08 R5 · fondo negro puro",
+   "manifiesto": "manifest.json",
+   "sustituye": [
+    "L08-08"
+   ],
+   "portadas": "primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+  },
+  {
+   "archivo": "StrataFit_L07_01-03_Encuadre_Claude.zip",
+   "sha256": "47a536c3a651a3ee46a3c01b87de457088e9b390de5920d982872d8558897e30",
+   "sexo": "m",
+   "version": "L07-01 a L07-03 · encuadre corregido",
+   "manifiesto": "manifest.json",
+   "sustituye": [
+    "L07-01",
+    "L07-02",
+    "L07-03"
+   ],
+   "portadas": "primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+  },
+  {
+   "archivo": "StrataFit_L04-06_Apertura_V4_Claude.zip",
+   "sha256": "e61e70b8d16313aab763de62e198c29241c80023e4b9028a3a985d94193b9e8c",
+   "sexo": "m",
+   "version": "L04-06 · Apertura V4",
+   "manifiesto": "manifest.json",
+   "sustituye": [
+    "L04-06"
+   ],
+   "portadas": "primer fotograma del vídeo (960 × 540, WebP calidad 80)"
   }
  ],
  "m": [
@@ -916,19 +951,17 @@
    "fotogramas": 168,
    "fps": 60,
    "vestuario": "Original conservado",
-   "mp4_entrega": "Lote_04/videos/L04-06_elevaciones_laterales_fundido_60fps.mp4",
-   "sha256": "9d4a2d35fd04290d63e11b56c82f8d7f8fb345ca38d024866bef4c5bb1be6675",
-   "portada_entrega": "Lote_04/portadas/L04-06.webp",
-   "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
+   "mp4_entrega": "videos/L04-06_elevaciones_laterales_fundido_60fps.mp4",
+   "sha256": "5f76fde3230f3d873354075b12f29d193153058c18dbe31d45d36eb7d918e090",
+   "portada_entrega": "portadas/L04-06.webp",
+   "entrega": "StrataFit_L04-06_Apertura_V4_Claude.zip",
    "vinculo": "nombre exacto",
-   "mp4": "L04-06.9d4a2d35.mp4",
-   "portada": "L04-06-portada.590575c2.webp",
-   "mini": "L04-06-mini.b51f24d5.webp",
-   "sha256_portada": "590575c256dad068308a3901e703ae9ff2294611019a9948ab4e1e10820e6522",
-   "sha256_mini": "b51f24d504456cc88630ff92f8af448659c9b5342f058176b4ae5f4777fff8ef",
-   "retoques": [
-    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
-   ]
+   "mp4": "L04-06.5f76fde3.mp4",
+   "portada": "L04-06-portada.4a8d796d.webp",
+   "mini": "L04-06-mini.cabe3645.webp",
+   "sha256_portada": "4a8d796d44d1e3ed20e82db5e7225b44d8f9fc0771fddca8c5bac01747842ce4",
+   "sha256_mini": "cabe3645b39058599b5a55886b45ac918c5fc2b3989a8949e86284c19636acdb",
+   "version": "L04-06 · Apertura V4"
   },
   {
    "id": "L04-07",
@@ -1540,19 +1573,17 @@
    "fotogramas": 168,
    "fps": 60,
    "vestuario": "Original conservado",
-   "mp4_entrega": "Lote_07/videos/L07-01_press_inclinado_agarre_neutro_mancuernas_fundido_60fps.mp4",
-   "sha256": "5098e7cef1d942896a22219a10bb05265658b8fbfcfee3d4cf207bc768cb5f62",
-   "portada_entrega": "Lote_07/portadas/L07-01.webp",
-   "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
+   "mp4_entrega": "videos/L07-01_press_inclinado_agarre_neutro_mancuernas_fundido_60fps.mp4",
+   "sha256": "58b2d91c755919883fe1585595f96161a19b01b964b7ca8defc4ec891017ea71",
+   "portada_entrega": "portadas/L07-01.webp",
+   "entrega": "StrataFit_L07_01-03_Encuadre_Claude.zip",
    "vinculo": "nombre exacto",
-   "mp4": "L07-01.5098e7ce.mp4",
-   "portada": "L07-01-portada.a5fa3f31.webp",
-   "mini": "L07-01-mini.ff8d303d.webp",
-   "sha256_portada": "a5fa3f3107cc799331ce9f5c39d7b6f8061ef580cc813cd1ebec49d622f602b3",
-   "sha256_mini": "ff8d303dde4d8c9c988cbf8d5f6813a8acb216c1d0966aa3652d667b1af11c24",
-   "retoques": [
-    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
-   ]
+   "mp4": "L07-01.58b2d91c.mp4",
+   "portada": "L07-01-portada.17b88676.webp",
+   "mini": "L07-01-mini.a27cab22.webp",
+   "sha256_portada": "17b88676276b01e23a88503fe0660e0ba768a0467a972e18b29424ff150d5e2f",
+   "sha256_mini": "a27cab22054f4877ada96e7db183ead51675d42de9941a0ea876c808d8f19592",
+   "version": "L07-01 a L07-03 · encuadre corregido"
   },
   {
    "id": "L07-02",
@@ -1564,19 +1595,17 @@
    "fotogramas": 168,
    "fps": 60,
    "vestuario": "Original conservado",
-   "mp4_entrega": "Lote_07/videos/L07-02_press_inclinado_30_mancuernas_fundido_60fps.mp4",
-   "sha256": "3e3baae1ec982d220df01cb807a89c2c23025455fe831e7af0a1053ade356a60",
-   "portada_entrega": "Lote_07/portadas/L07-02.webp",
-   "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
+   "mp4_entrega": "videos/L07-02_press_inclinado_30_mancuernas_fundido_60fps.mp4",
+   "sha256": "fae0ac2d9dcb15ac7ee4c732f55e0ce7f964c2229da72ba77640a2a2a4d5513c",
+   "portada_entrega": "portadas/L07-02.webp",
+   "entrega": "StrataFit_L07_01-03_Encuadre_Claude.zip",
    "vinculo": "nombre exacto",
-   "mp4": "L07-02.3e3baae1.mp4",
-   "portada": "L07-02-portada.4ad7dc33.webp",
-   "mini": "L07-02-mini.32561819.webp",
-   "sha256_portada": "4ad7dc335ca82256d8bb85da323c7d7ebf7832430974b4bbd699352ed958acf7",
-   "sha256_mini": "3256181911a24e031b9c9bc6d8d72fedbf08f2d3173d334d8b004f0fa8439f27",
-   "retoques": [
-    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
-   ]
+   "mp4": "L07-02.fae0ac2d.mp4",
+   "portada": "L07-02-portada.27c8386b.webp",
+   "mini": "L07-02-mini.afe78786.webp",
+   "sha256_portada": "27c8386bba746800ab60e0aa2db856fed8c3032f9dccb07da7e4526d2457d07f",
+   "sha256_mini": "afe78786f54c89a1f2ed669d670085d557fa5314dfb8d5dd3494b68befe96ca9",
+   "version": "L07-01 a L07-03 · encuadre corregido"
   },
   {
    "id": "L07-03",
@@ -1588,19 +1617,17 @@
    "fotogramas": 168,
    "fps": 60,
    "vestuario": "Original conservado",
-   "mp4_entrega": "Lote_07/videos/L07-03_press_inclinado_unilateral_mancuerna_fundido_60fps.mp4",
-   "sha256": "b6d58dbc7c6d09db4f9e028f7072e4863c9881f465f0e544ebd0f503940801e1",
-   "portada_entrega": "Lote_07/portadas/L07-03.webp",
-   "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
+   "mp4_entrega": "videos/L07-03_press_inclinado_unilateral_mancuerna_fundido_60fps.mp4",
+   "sha256": "dc709f81a2c25f023151f6874e1c69d96b972e620b650a0c6a2db075ebb95c8e",
+   "portada_entrega": "portadas/L07-03.webp",
+   "entrega": "StrataFit_L07_01-03_Encuadre_Claude.zip",
    "vinculo": "nombre exacto",
-   "mp4": "L07-03.b6d58dbc.mp4",
-   "portada": "L07-03-portada.5d9dc91a.webp",
-   "mini": "L07-03-mini.006d572a.webp",
-   "sha256_portada": "5d9dc91a82c66914f82c85873bde384ec7acf1295ea482d7d7c750e07036030c",
-   "sha256_mini": "006d572abcf943c6661c5065859c2a00af638b9575043f753930d3fbecdbecf5",
-   "retoques": [
-    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
-   ]
+   "mp4": "L07-03.dc709f81.mp4",
+   "portada": "L07-03-portada.02348e75.webp",
+   "mini": "L07-03-mini.47107530.webp",
+   "sha256_portada": "02348e753d7be79c6dc813ddf0b24e6e498429c01f8000f18b8b2f5b7e10f9e9",
+   "sha256_mini": "4710753067b01335d15bbcb6f4105f3c3dd3b28c61c72a7ba96bef9a7b862bfe",
+   "version": "L07-01 a L07-03 · encuadre corregido"
   },
   {
    "id": "L07-04",
@@ -1955,20 +1982,17 @@
    "fotogramas": 168,
    "fps": 60,
    "vestuario": "Original conservado",
-   "mp4_entrega": "Lote_08/videos/L08-08_aperturas_en_suelo_con_mancuernas_fundido_60fps.mp4",
-   "sha256": "81fd1413a0f5753f2a5543e49092cc1a49d28737d56e2ebaecbbfad2e8b55a6e",
-   "portada_entrega": "Lote_08/portadas/L08-08.webp",
-   "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
+   "mp4_entrega": "videos/L08-08_aperturas_en_suelo_con_mancuernas_fundido_60fps.mp4",
+   "sha256": "38c9d073e2dd44c7d384f5497ecce6608103e2dd969637c8acf85508538f4e9a",
+   "portada_entrega": "portadas/L08-08.webp",
+   "entrega": "StrataFit_L08-08_Fondo_Negro_Claude.zip",
    "vinculo": "nombre exacto",
-   "mp4": "L08-08.81fd1413.mp4",
-   "portada": "L08-08-portada.31550a17.webp",
-   "mini": "L08-08-mini.b6a09c59.webp",
-   "sha256_portada": "31550a17b447ecaec13df7fede178664b2e72c746aa68169ac3089e9ff6b9969",
-   "sha256_mini": "b6a09c5995b31ea7b4dae72ea29186c13cd1db89a657af1ad913b185bd189a55",
-   "retoques": [
-    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)",
-    "2026-12-17: vídeo comprimido otra vez con CRF 17 (H.264 High, preset veryfast), y su portada del primer fotograma"
-   ]
+   "mp4": "L08-08.38c9d073.mp4",
+   "portada": "L08-08-portada.d9a6bc1f.webp",
+   "mini": "L08-08-mini.f6542dd0.webp",
+   "sha256_portada": "d9a6bc1f51a6bd7246a0af2721c3890b62d9cd223f5bc09fd43fe0789a6d2f68",
+   "sha256_mini": "f6542dd0c7f14016e61a33098c79d168ca4ab59d7dabba40d16c1f0c29a282ec",
+   "version": "L08-08 R5 · fondo negro puro"
   },
   {
    "id": "L08-09",
