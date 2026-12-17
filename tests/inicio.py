@@ -3,7 +3,7 @@ core/tabbar y profile/settings, en pruebas/parches.json), en el navegador.
 - La app publicada, igual: con «Al abrir la app» en Dashboard, se abre en Dashboard; y Ajustes tiene «Al abrir la app».
 - La versión de pruebas, al abrirla cerrada, siempre en Workout: con «Al abrir la app» en Dashboard (lo elegido en la app
   publicada) y con la última pestaña usada, Perfil. Lo elegido se queda guardado como estaba.
-- Ajustes, sin «Al abrir la app» (Tema y estilo, Color de acento e Idiomas siguen).
+- Ajustes, sin «Al abrir la app» (Estilo, Color de acento e Idiomas siguen).
 - Al volver a la app sin cerrarla, sigue donde estaba; abierta desde un acceso directo del icono (?a=comida), en lo suyo.
   Sin errores de página.
 
@@ -79,7 +79,7 @@ def main(path, prod):
         ev("S.tab=3;R();A.openSettings()")
         pg.wait_for_timeout(400)
         rows = ev(ROWS)
-        check('Ajustes, sin «Al abrir la app» (Tema y estilo, Color de acento e Idiomas siguen)',
+        check('Ajustes, sin «Al abrir la app» (Estilo, Color de acento e Idiomas siguen)',
               'inicio' not in rows and all(x in rows for x in ('tema', 'acento', 'idioma')) and 'Al abrir la app' not in ev("document.getElementById('app').textContent"), str(rows))
         ev("A.closeSheet&&A.closeSheet();S.tab=1;R()")
         pg.wait_for_timeout(200)

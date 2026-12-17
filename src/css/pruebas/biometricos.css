@@ -1,0 +1,217 @@
+/* ═══ css/pruebas/biometricos ═══ Versión de pruebas: Perfil → Datos biométricos (src/js/profile/biometricos) */
+.bio-body {
+  display:grid;
+  gap:16px;
+  margin-top:12px;
+}
+/* el nombre de cada dato, con el gris y el tamaño de las etiquetas de los campos */
+.bio-pick-name,.bio-num-name {
+  display:block;
+  font-size:13px;
+  color:var(--mu);
+  margin:0 0 6px;
+}
+.bio-sex .segmented {
+  margin-top:0;
+}
+/* edad, altura y peso, en una fila; la caja es la del campo, con el número y su unidad dentro */
+.bio-nums {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+}
+.bio-panel .bio-num {
+  margin:0;
+  font-size:inherit;
+  color:inherit;
+}
+.bio-num-box {
+  display:flex;
+  align-items:center;
+  gap:4px;
+  padding-right:11px;
+  background:var(--ib);
+  border:1px solid var(--ln);
+  border-radius:12px;
+}
+.bio-num-box:focus-within {
+  border-color:var(--ac);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--a2) 20%,transparent);
+}
+html.glass .bio-num-box {
+  background:color-mix(in srgb,var(--tx) 6%,transparent);
+  border-color:var(--gb);
+  border-radius:17px;
+}
+.bio-panel .bio-num-box input,html.glass .bio-panel .bio-num-box input {
+  flex:1;
+  min-width:0;
+  padding:11px 0 11px 12px;
+  background:none;
+  border:0;
+  box-shadow:none;
+  font-size:17px;
+  font-variant-numeric:tabular-nums;
+}
+.bio-num-box i {
+  flex:none;
+  font-style:normal;
+  font-size:13px;
+  color:var(--mu);
+}
+/* actividad y objetivo: la cara dice la elegida (y lo que significa); la lista del sistema va encima, transparente */
+.bio-pick-box {
+  position:relative;
+  display:block;
+}
+.bio-pick-face {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-height:48px;
+  padding:9px 12px;
+  background:var(--ib);
+  border:1px solid var(--ln);
+  border-radius:12px;
+}
+.bio-pick-face>span {
+  flex:1;
+  min-width:0;
+}
+.bio-pick-face b {
+  display:block;
+  font-weight:600;
+}
+.bio-pick-face small {
+  display:block;
+  margin-top:2px;
+  font-size:13px;
+  color:var(--mu);
+}
+.bio-pick-face svg {
+  flex:none;
+  color:var(--mu);
+}
+.bio-pick-box select {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  font-size:16px;
+  opacity:0;
+  cursor:pointer;
+}
+.bio-pick-box:focus-within .bio-pick-face {
+  border-color:var(--ac);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--a2) 20%,transparent);
+}
+html.glass .bio-pick-face {
+  background:color-mix(in srgb,var(--tx) 6%,transparent);
+  border-color:var(--gb);
+  border-radius:17px;
+}
+/* el gasto diario: el total y una barra con el metabolismo basal (el color de acento) y lo que suma la actividad (más claro) */
+.bio-energy {
+  padding:14px;
+  border-radius:14px;
+  background:color-mix(in srgb,var(--a2) 9%,transparent);
+  border:1px solid color-mix(in srgb,var(--a2) 26%,transparent);
+}
+html.glass .bio-energy {
+  border-radius:20px;
+}
+.bio-energy-total {
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  gap:10px;
+}
+.bio-energy-total b {
+  font-size:22px;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.bio-energy-bar {
+  height:10px;
+  margin:12px 0 10px;
+  border-radius:99px;
+  background:color-mix(in srgb,var(--a2) 45%,transparent);
+  overflow:hidden;
+}
+.bio-energy-bar i {
+  display:block;
+  height:100%;
+  border-radius:99px;
+  background:var(--ag);
+}
+.bio-energy-parts {
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px 16px;
+  font-size:13px;
+  color:var(--mu);
+}
+.bio-energy-parts b {
+  color:var(--tx);
+  font-weight:600;
+  font-variant-numeric:tabular-nums;
+}
+.bio-dot {
+  display:inline-block;
+  width:8px;
+  height:8px;
+  margin-right:6px;
+  border-radius:50%;
+  background:var(--a2);
+}
+.bio-dot-act {
+  background:color-mix(in srgb,var(--a2) 45%,transparent);
+}
+.bio-energy-how {
+  display:block;
+  margin-top:8px;
+  font-size:12px;
+  color:var(--mu);
+}
+.bio-energy-empty {
+  margin:0;
+  font-size:14px;
+  color:var(--mu);
+}
+/* Medidas, al final: una fila con raya encima, alineada con el icono de la tarjeta */
+.bio-panel .bio-measures,html.glass .bio-panel .bio-measures {
+  display:flex;
+  align-items:center;
+  gap:14px;
+  width:100%;
+  margin:0;
+  padding:14px 0 2px;
+  background:none;
+  border:0;
+  border-top:1px solid var(--ln);
+  border-radius:0;
+  box-shadow:none;
+  text-align:left;
+  font-weight:400;
+}
+html.glass .bio-panel .bio-measures {
+  border-top-color:var(--gb);
+}
+.bio-measures>span {
+  flex:1;
+  min-width:0;
+}
+.bio-measures b {
+  display:block;
+  font-size:16px;
+}
+.bio-measures small {
+  display:block;
+  color:var(--mu);
+}
+.bio-measures svg {
+  flex:none;
+}
+.bio-measures>svg:last-child {
+  color:var(--mu);
+}

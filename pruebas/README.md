@@ -38,11 +38,15 @@ las tres últimas, el 16-12-2026):
   («Press banca con barra», «Cruce de poleas alto»…), sin cambiar su nombre de siempre, que es lo que guarda la app; y un
   ejercicio nuevo, el cruce de poleas con las poleas a la altura de los hombros (L08-02). Su código está en
   [src/js/library/nombres](../src/js/library/nombres/README.md);
-- **solo el tema oscuro** (`tema.js`): la app siempre en oscuro y Ajustes sin elegir el tema; el icono de la app sigue al tema
-  del móvil. El tema elegido en la app publicada se queda guardado. Su código está en
-  [src/js/profile/tema](../src/js/profile/tema/README.md);
+- **solo el tema oscuro** (`tema.js`): la app siempre en oscuro y Ajustes sin elegir el tema: la fila es «Estilo», con
+  «Cristal» o «Clásico»; el icono de la app sigue al tema del móvil. El tema elegido en la app publicada se queda guardado. Su
+  código está en [src/js/profile/tema](../src/js/profile/tema/README.md);
 - **abrir siempre en Workout** (`inicio.js`): al abrir la app cerrada, siempre Workout, y Ajustes sin «Al abrir la app». Lo
   elegido en la app publicada se queda guardado. Su código está en [src/js/profile/inicio](../src/js/profile/inicio/README.md);
+- **Datos biométricos, con las medidas dentro** (`biometricos.js`): en Perfil, Medidas es un apartado de Datos biométricos, que
+  se ve más claro: cerrado, la edad, la altura y el peso; abierto, el sexo en dos botones, los datos con su unidad, la
+  actividad y el objetivo con lo que significan, el gasto diario en una barra y Medidas con la fecha de la última. Los datos
+  son los de siempre. Su código está en [src/js/profile/biometricos](../src/js/profile/biometricos/README.md);
 - **la protección de datos al día** (`privacidad.js`): la Política de privacidad 1.0.2, que explica la Librería de alimentos en
   Supabase (qué se envía, los contadores y cuánto duran, que no se guarda lo que se busca) y lo que guarda Nutrición V5, y un
   consentimiento para los datos de salud más detallado, como en otras apps de entrenamiento: el 1.0.1, con qué datos son, para
@@ -208,7 +212,7 @@ a la copia que compila (`pruebas_parches`), así que `src/js` no cambia y la app
 un parche no está en su módulo una sola vez, la compilación para y dice cuál: el módulo ha cambiado y hay que revisarlo.
 
 El código que ponen no importa nada: llama a lo que los módulos de aquí dejan en `globalThis.ffPruebas` (con esto,
-`tools/check.js` y `tools/types.js`, que no ven los parches, siguen comprobando todo lo demás). Hoy son ciento cuarenta y ocho: doce
+`tools/check.js` y `tools/types.js`, que no ven los parches, siguen comprobando todo lo demás). Hoy son ciento cincuenta y dos: doce
 de los programas fijos, en `workout/week`, `workout/overview`, `library/browse` y `core/ui` ([su README](../src/js/programs/fijos/README.md));
 treinta y cuatro del correo personal: catorce en `account/login`, `account/account` y `cloud/auth`, y veinte en los textos
 legales (`data/legal`, `i18n/en-legal` y su versión en `cloud/consent`: [su README](../src/js/account/correo/README.md#los-textos-legales-de-la-versión-de-pruebas));
@@ -223,9 +227,10 @@ de poleas nuevo): la tabla, en
 protección de datos y la edad: veinticuatro en los textos legales (`data/legal` e `i18n/en-legal`), cuatro en sus versiones
 (`cloud/consent`) y cuatro en `account/login`, las casillas y los avisos ([su README](../src/js/account/privacidad/README.md#dónde-está));
 trece de los nombres de los lotes, en `core/i18n`, `core/html`, `i18n/en-library` y `library/howto`
-([su README](../src/js/library/nombres/README.md#cómo-funciona-por-dentro)); diez de solo el tema oscuro, en `core/state`,
+([su README](../src/js/library/nombres/README.md#cómo-funciona-por-dentro)); once de solo el tema oscuro, en `core/state`,
 `profile/settings`, `profile/appearance` y `system/updates` ([su README](../src/js/profile/tema/README.md#cómo-funciona-por-dentro));
-y tres de abrir siempre en Workout, en `core/tabbar` y `profile/settings` ([su README](../src/js/profile/inicio/README.md#cómo-funciona-por-dentro)).
+tres de abrir siempre en Workout, en `core/tabbar` y `profile/settings` ([su README](../src/js/profile/inicio/README.md#cómo-funciona-por-dentro));
+y tres de Datos biométricos con las medidas dentro, en `profile/home` ([su README](../src/js/profile/biometricos/README.md#cómo-funciona-por-dentro)).
 Al llevar algo a la app publicada, se hace en su módulo, con import, y se quita su parche.
 
 `tests/enganches.test.mjs` comprueba, sin compilar, que cada enganche que usa un parche o un módulo lo pone un módulo de aquí,

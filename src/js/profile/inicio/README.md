@@ -10,7 +10,7 @@ quitar «Al abrir la app» de Ajustes: la app se abre siempre en Workout. La app
 - **Al volver a la app sin haberla cerrado** (desde otra app o con el móvil bloqueado), sigue donde estaba. El móvil puede
   cerrar una app que lleva tiempo en segundo plano: entonces, al volver, se abre de nuevo en Workout.
 - **Los accesos directos del icono** (Entreno, Comida y Peso, manteniendo pulsado el icono) siguen llevando a lo suyo.
-- **Ajustes** ya no tiene «Al abrir la app». Tema y estilo, Color de acento e Idiomas siguen.
+- **Ajustes** ya no tiene «Al abrir la app». Estilo (antes, Tema y estilo), Color de acento e Idiomas siguen.
 
 ## Lo guardado no cambia
 

@@ -1457,15 +1457,15 @@
     },
     {
       "archivo": "profile/settings.js",
-      "para": "solo el tema oscuro (16-12): Tema y estilo, sin elegir el tema",
+      "para": "solo el tema oscuro (16-12): Estilo, sin elegir el tema (17-12: antes, «Tema y estilo»)",
       "busca": "  tema: () => ['Tema y estilo', html`<label>Tema</label>${themeSegment()}${glassCard()}${motionCard()}`],",
-      "pon": "  tema: () => ['Tema y estilo', html`${ffP.onlyDark ? '' : html`<label>Tema</label>${themeSegment()}`}${glassCard()}${motionCard()}`],"
+      "pon": "  tema: () => [ffP.onlyDark ? 'Estilo' : 'Tema y estilo', html`${ffP.onlyDark ? '' : html`<label>Tema</label>${themeSegment()}`}${glassCard()}${motionCard()}`],"
     },
     {
       "archivo": "profile/settings.js",
-      "para": "solo el tema oscuro (16-12): en Ajustes, el tema es el oscuro",
-      "busca": "  const theme = S.theme == 'dark' ? 'Oscuro' : S.theme == 'light' ? 'Claro' : 'Automático';",
-      "pon": "  const theme = ffP.onlyDark ? 'Oscuro' : S.theme == 'dark' ? 'Oscuro' : S.theme == 'light' ? 'Claro' : 'Automático';"
+      "para": "solo el tema oscuro (16-12): en Ajustes, «Estilo», con «Cristal» o «Clásico» y sin el tema (17-12: antes, «Oscuro · …»)",
+      "busca": "settingsRow('pal', 'Tema y estilo', theme + ' · ' + (glassMode() > 0 ? 'Cristal' : 'Clásico'), 'openSettingsPage', { v: 'tema' }), ",
+      "pon": "settingsRow('pal', ffP.onlyDark ? 'Estilo' : 'Tema y estilo', (ffP.onlyDark ? '' : theme + ' · ') + (glassMode() > 0 ? 'Cristal' : 'Clásico'), 'openSettingsPage', { v: 'tema' }), "
     },
     {
       "archivo": "profile/appearance.js",
@@ -1481,6 +1481,12 @@
       "para": "solo el tema oscuro (16-12): el aviso del color de acento, sin el tema claro (profile/tema, accentNote)",
       "busca": "<small class=\"muted accent-note\">Con «Personalizado» eliges cualquier color: la app ajusta sus tonos para que todo se lea bien, con el tema oscuro y con el claro.</small>",
       "pon": "<small class=\"muted accent-note\">${ffP.accentNote ? ffP.accentNote() : 'Con «Personalizado» eliges cualquier color: la app ajusta sus tonos para que todo se lea bien, con el tema oscuro y con el claro.'}</small>"
+    },
+    {
+      "archivo": "profile/appearance.js",
+      "para": "solo el tema oscuro (16-12): la página Estilo, sin la etiqueta «Estilo», que ya es su título (17-12)",
+      "busca": "<label>Estilo</label>",
+      "pon": "${ffP.onlyDark ? '' : html`<label>Estilo</label>`}"
     },
     {
       "archivo": "system/updates.js",
@@ -1536,6 +1542,27 @@
       "para": "abrir siempre en Workout (17-12): Ajustes, sin «Al abrir la app»",
       "busca": "settingsRow('home', 'Al abrir la app', startTabName(), 'openSettingsPage', { v: 'inicio' }), ",
       "pon": "...(ffP.openTab ? [] : [settingsRow('home', 'Al abrir la app', startTabName(), 'openSettingsPage', { v: 'inicio' })]), "
+    },
+    {
+      "archivo": "profile/home.js",
+      "para": "datos biométricos y medidas (17-12): lo que dejan los módulos de pruebas (profile/biometricos: bioPanel)",
+      "busca": "import { html, raw } from '../core/html.js';",
+      "pon": [
+        "import { html, raw } from '../core/html.js';",
+        "const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});"
+      ]
+    },
+    {
+      "archivo": "profile/home.js",
+      "para": "datos biométricos y medidas (17-12): Perfil, sin la fila de Medidas: va dentro de Datos biométricos (profile/biometricos)",
+      "busca": "${linkRow('ruler', 'Medidas', 'Cintura, brazo, pecho… y cómo cambian', 'openMeasures')}",
+      "pon": "${ffP.bioPanel ? '' : linkRow('ruler', 'Medidas', 'Cintura, brazo, pecho… y cómo cambian', 'openMeasures')}"
+    },
+    {
+      "archivo": "profile/home.js",
+      "para": "datos biométricos y medidas (17-12): Datos biométricos, la de profile/biometricos (bioPanel)",
+      "busca": "${bioCard()}",
+      "pon": "${ffP.bioPanel ? ffP.bioPanel() : bioCard()}"
     }
   ]
 }

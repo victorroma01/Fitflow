@@ -4,8 +4,9 @@ profile/settings, profile/appearance y system/updates, en pruebas/parches.json),
   el icono de la app, el del tema claro.
 - La versión de pruebas, siempre en oscuro: con el móvil en claro, el fondo y el color de la barra del sistema, los del tema
   oscuro; también con el tema claro elegido en la app publicada, que se queda guardado como estaba.
-- En Ajustes → Tema y estilo, sin elegir el tema (el cristal y el movimiento siguen); la fila dice «Oscuro». El aviso del
-  color de acento ya no habla del tema claro, también en inglés.
+- En Ajustes → Estilo (hasta el 17-12-2026, «Tema y estilo»), sin elegir el tema (el cristal y el movimiento siguen); la
+  fila dice el estilo, sin el tema (tests/biometricos.py lo mira a fondo). El aviso del color de acento ya no habla del tema
+  claro, también en inglés.
 - El icono de la app (el que queda en la pantalla de inicio al añadirla) sigue al tema del móvil: el logo del tema claro con
   el móvil en claro y el del oscuro con el móvil en oscuro, y cambia si el móvil cambia de tema con la app abierta, sin dejar
   el de antes. Sin errores de página.
@@ -92,8 +93,8 @@ def main(path, prod):
               and st['saved'] == 'light' and stored and stored.get('theme') == 'light', str([st, stored and stored.get('theme')]))
         s = settings(pg)
         row = ev("(A.openSettings(),new Promise(r=>setTimeout(()=>r([...document.querySelectorAll('[data-a=openSettingsPage][data-v=tema]')].map(b=>b.textContent.replace(/\\s+/g,' ').trim())),400)))")
-        check('en Ajustes → Tema y estilo, sin elegir el tema (el cristal y el movimiento siguen); la fila dice «Oscuro»',
-              s['themes'] == 0 and 'Tema' not in s['labels'] and s['glass'] > 0 and row and 'Oscuro' in row[0], str([s, row]))
+        check('en Ajustes → Estilo, sin elegir el tema (el cristal y el movimiento siguen); la fila dice el estilo, sin el tema',
+              s['themes'] == 0 and 'Tema' not in s['labels'] and s['glass'] > 0 and row and row[0].replace(' ', '') in ('EstiloCristal', 'EstiloClásico'), str([s, row]))
         ev("A.openSettingsPage(0,{dataset:{v:'acento'}})")
         pg.wait_for_timeout(400)
         note = ev("(e=>e&&e.textContent.trim())(document.querySelector('.accent-note'))")
