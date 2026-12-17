@@ -10,7 +10,8 @@ versión (sus iconos, aparte, en `img/nutrition/`). La app publicada no lleva na
 ## Qué ve el usuario de la versión de pruebas
 
 - **El botón +** (`fab.js`): un círculo blanco de 44 px con un + negro, centrado encima de la barra de pestañas, solo en
-  Nutrición (no durante un entreno, en Overview ni mientras se escribe en un campo de la pestaña). Al tocarlo, sus tres acciones
+  Nutrición (no durante un entreno, en Overview ni mientras se escribe en un campo de la pestaña; durante el recorrido de la
+  versión de pruebas, debajo de su capa oscura, para que su paso lo ilumine). Al tocarlo, sus tres acciones
   salen en abanico desde el centro, en (−73, −45), (0, −80) y (73, −45) px: **Añadir**, **Guardar plato** y **Escanear**; el
   + gira −45° y se vuelve rojo (#ED303C). El fondo se oscurece con un degradado negro: más oscuro abajo, donde sale el menú, y
   cada vez más claro hasta arriba del todo (del 88 % al 22 %, con una curva suave). Desde el 16-12-2026, más fluido (lo pidió

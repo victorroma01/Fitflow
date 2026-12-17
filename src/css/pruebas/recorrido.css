@@ -1,0 +1,190 @@
+/* ═══ css/pruebas/recorrido ═══ Versión de pruebas: el recorrido (src/js/system/recorrido) */
+/* todo lo de detrás queda quieto y sin tocar; solo la barra de pestañas, en su paso (nav.tour-live, css/77-experience) */
+.rc-shield {
+  position:absolute;
+  inset:0;
+  touch-action:none;
+}
+/* el foco: un hueco con borde de color en una capa oscura; lo mueve system/recorrido fotograma a fotograma */
+.rc-spot {
+  position:fixed;
+  top:0;
+  left:0;
+  border-radius:20px;
+  box-shadow:0 0 0 2px var(--a1),0 0 22px 2px color-mix(in srgb,var(--a1) 45%,transparent),0 0 0 9999px rgba(0,0,0,.68);
+  pointer-events:none;
+  will-change:transform,width,height;
+}
+.rc-spot.rc-none {
+  box-shadow:0 0 0 9999px rgba(0,0,0,.68);
+}
+/* la tarjeta: abajo o arriba de la pantalla, según dónde quede lo iluminado */
+.rc-tip {
+  position:fixed;
+  left:12px;
+  right:12px;
+  max-width:520px;
+  margin:0 auto;
+  padding:12px 16px 14px;
+  border-radius:22px;
+  background:var(--cd);
+  border:1px solid color-mix(in srgb,var(--tx) 14%,transparent);
+  box-shadow:0 18px 44px rgba(0,0,0,.55);
+  color:var(--tx);
+  transition:transform .38s cubic-bezier(.2,.8,.2,1);
+  animation:rcIn .34s cubic-bezier(.2,.8,.2,1);
+  touch-action:pan-y;
+}
+.rc-tip[data-side=bottom] {
+  bottom:calc(12px + env(safe-area-inset-bottom,0px));
+}
+.rc-tip[data-side=top] {
+  top:calc(12px + env(safe-area-inset-top,0px));
+}
+@keyframes rcIn {
+  from {
+    opacity:0;
+    transform:translateY(16px) scale(.98);
+  }
+}
+.rc-head {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  min-height:40px;
+}
+.rc-where {
+  font-size:13px;
+  font-weight:700;
+  color:var(--at);
+}
+.rc-tip .rc-skip {
+  width:auto;
+  min-height:40px;
+  margin:0 -6px 0 0;
+  padding:8px 10px;
+  border:0;
+  background:none;
+  box-shadow:none;
+  color:var(--mu);
+  font-weight:600;
+}
+/* el texto cambia con un fundido, un poco hacia donde se va */
+.rc-body {
+  transition:opacity .15s,transform .15s;
+}
+.rc-body.rc-out {
+  opacity:0;
+}
+.rc-body.rc-left {
+  transform:translateX(-10px);
+}
+.rc-body.rc-right {
+  transform:translateX(10px);
+}
+.rc-title {
+  display:block;
+  margin:2px 0 6px;
+  font-size:18px;
+}
+.rc-text {
+  margin:0;
+  font-size:14.5px;
+  line-height:1.5;
+  color:color-mix(in srgb,var(--tx) 78%,transparent);
+}
+/* una marca por apartado: los vistos, llenos; el de ahora, lo que se lleva de él. Tocarla lleva a su primer paso */
+.rc-marks {
+  display:flex;
+  gap:6px;
+  margin:10px 0 8px;
+}
+.rc-tip .rc-mark {
+  flex:1;
+  width:auto;
+  min-width:0;
+  margin:0;
+  padding:9px 0;
+  border:0;
+  background:none;
+  box-shadow:none;
+}
+.rc-mark i {
+  position:relative;
+  display:block;
+  height:4px;
+  overflow:hidden;
+  border-radius:2px;
+  background:color-mix(in srgb,var(--tx) 18%,transparent);
+}
+.rc-mark i::after {
+  content:'';
+  position:absolute;
+  inset:0 auto 0 0;
+  width:var(--f,0%);
+  border-radius:2px;
+  background:var(--a1);
+  transition:width .35s cubic-bezier(.2,.8,.2,1);
+}
+.rc-foot {
+  display:flex;
+  gap:10px;
+}
+.rc-tip .rc-back {
+  width:auto;
+  margin:0;
+  padding:12px 18px;
+  border-radius:14px;
+}
+.rc-tip .rc-next {
+  flex:1;
+  width:auto;
+  margin:0;
+  padding:12px 18px;
+  border-radius:14px;
+}
+html.glass .rc-tip .rc-back,html.glass .rc-tip .rc-next {
+  border-radius:17px;
+}
+/* la bienvenida: los seis apartados */
+.rc-chips {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:6px;
+  margin:-4px 0 16px;
+}
+.rc-chips span {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:6px 11px;
+  border-radius:99px;
+  background:color-mix(in srgb,var(--tx) 8%,transparent);
+  font-size:13px;
+  font-weight:600;
+}
+.rc-chips svg {
+  color:var(--at);
+}
+/* al cerrarse, se apaga (ya sin el id «tour»: la app lo da por cerrado) */
+.rc-leave {
+  position:fixed;
+  inset:0;
+  z-index:18;
+  opacity:0;
+  transition:opacity .2s;
+  pointer-events:none;
+}
+/* sin animaciones (Ajustes → Reducir animaciones, o lo pide el sistema) */
+html.reduce-motion .rc-tip,html.reduce-motion .rc-body,html.reduce-motion .rc-mark i::after {
+  transition:none;
+  animation:none;
+}
+@media (prefers-reduced-motion:reduce) {
+  .rc-tip,.rc-body,.rc-mark i::after {
+    transition:none;
+    animation:none;
+  }
+}
