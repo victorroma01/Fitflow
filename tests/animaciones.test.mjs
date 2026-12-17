@@ -9,6 +9,8 @@
 //   se copian dos veces; las duraciones son las de la entrega (2,8 s; L09-05, 5,6 s; L09-06, 2,85 s);
 // - las 16 sustituidas el 16-12-2026 por ID con las entregas de corrección (tools/animaciones.py --sustituir: el lote 01 R4,
 //   L09-08 con el pantalón blanco, L09-09 y L09-10 V14 y el lote 10 V15) llevan sus vídeos, y L10-02 sigue a L09-10;
+// - los retoques del 17-12-2026 (--portadas-del-video y --recomprimir 17): las 100 portadas, del primer fotograma de su vídeo
+//   y todas a 960 × 540; los 10 vídeos del lote 08, comprimidos otra vez con CRF 17;
 // - indice.js (lo que lee la app) es el que sale del JSON, y la app publicada no lleva nada de esto.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -108,6 +110,40 @@ test('las 16 sustituidas el 16-12 llevan el vídeo de su entrega de corrección;
   assert.deepEqual(D.m.filter(r => !(r.id in REPLACED) && r.id != 'L10-02' && r.entrega != 'StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip').map(r => r.id), []);
   /* cada sustitución está apuntada, con lo que cambió */
   assert.deepEqual(D.entregas.flatMap(e => e.sustituye || []).sort(), Object.keys(REPLACED).sort());
+});
+
+/* el ancho y el alto de un WebP, de su cabecera (VP8 con pérdida, VP8L sin pérdida o VP8X extendido) */
+const webpSize = b => {
+  assert.equal(b.toString('latin1', 0, 4) + b.toString('latin1', 8, 12), 'RIFFWEBP');
+  const kind = b.toString('latin1', 12, 16);
+  if (kind == 'VP8 ') return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
+  if (kind == 'VP8L') { const v = b.readUInt32LE(21); return [(v & 0x3fff) + 1, ((v >>> 14) & 0x3fff) + 1]; }
+  if (kind == 'VP8X') return [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1];
+  return [0, 0];
+};
+/* el CRF con el que se comprimió un vídeo, de lo que x264 deja escrito en él */
+const crfOf = p => (readFileSync(p).toString('latin1').match(/ crf=([0-9.]+) /) || [])[1];
+
+test('los retoques del 17-12: las portadas, del primer fotograma y a 960 × 540; el lote 08, con CRF 17', () => {
+  for (const r of D.m) {
+    const b = readFileSync(new URL('m/' + r.portada, MEDIA));
+    assert.deepEqual(webpSize(b), [960, 540], r.id + ': su portada');
+    assert.ok(b.length < 25000, r.id + ': su portada pesa ' + b.length + ' B');
+  }
+  /* las 100 que tienen sus archivos, rehechas del primer fotograma de su vídeo (L10-02 usa la de L09-10) */
+  const own = D.m.filter(r => !r.reutiliza);
+  assert.equal(own.length, 100);
+  assert.deepEqual(own.filter(r => !(r.retoques || []).some(t => t.includes('portada del primer fotograma'))).map(r => r.id), []);
+  const lot8 = D.m.filter(r => r.lote == 8 || r.id.startsWith('L08-')).map(r => r.id).sort();
+  assert.deepEqual(lot8, ['L08-01', 'L08-02', 'L08-03', 'L08-04', 'L08-05', 'L08-06', 'L08-07', 'L08-08', 'L08-09', 'L08-10']);
+  for (const r of D.m) {
+    const crf = crfOf(new URL('m/' + r.mp4, MEDIA));
+    if (lot8.includes(r.id)) {
+      assert.equal(crf, '17.0', r.id);
+      assert.ok(r.retoques.some(t => t.startsWith('2026-12-17: vídeo comprimido otra vez con CRF 17')), r.id);
+    } else assert.ok(+crf >= 13, r.id + ': CRF ' + crf);
+  }
+  assert.deepEqual(D.retoques.map(t => [t.fecha, t.fichas.length]), [['2026-12-17', 100], ['2026-12-17', 10]]);
 });
 
 test('indice.js, lo que lee la app, es el que sale del JSON (y tools/animaciones.py --comprobar no ve nada raro)', () => {

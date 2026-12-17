@@ -43,6 +43,14 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   escribiéndolos, y la cuenta atrás se elige con un toque.
 
 ### Interno
+- Versión de pruebas (17-12-2026), sin cambios en la app publicada: las animaciones, retocadas tras revisarlas (lo pidió el
+  propietario, puntos 2, 4 y 5 de la revisión). Las 100 portadas son ahora el primer fotograma de su vídeo, a 960 × 540 y en
+  WebP: la app ya no salta al pasar de la portada al vídeo (en «Rueda abdominal» se notaba) y todas tienen el mismo tamaño.
+  Pesan entre 6 y 20 KB, 1,1 MB en total en vez de 2,8. Los 10 vídeos del lote 08, exportados con mucha más calidad de la
+  necesaria (CRF 9), van comprimidos otra vez con CRF 17, como el resto: los mismos 168 fotogramas, 60 FPS y duración, y
+  1,1 MB en vez de 2,7. Con todo, 13,4 MB en vez de 16,8. `tools/animaciones.py --portadas-del-video` y `--recomprimir`
+  (y, desde ahora, cada entrega importada lleva la portada de su primer fotograma); lo comprueba `tests/animaciones.test.mjs`.
+  La caja gris de L08-08 y la figura pequeña de L07-01 a L07-03 (puntos 1 y 3) esperan la entrega corregida.
 - Versión de pruebas (17-12-2026), sin cambios en la app publicada: la app se abre siempre en Workout al abrirla cerrada, y
   Ajustes ya no tiene «Al abrir la app». Al volver a ella sin cerrarla sigue donde estaba, y los accesos directos del icono,
   igual. La pestaña elegida en la app publicada se queda guardada (`src/js/profile/inicio`, 3 parches; lo comprueba

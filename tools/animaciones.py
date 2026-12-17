@@ -8,6 +8,8 @@ en el repositorio, sin tocar sus archivos:
   python3 tools/animaciones.py ENTREGA --sustituir MANIFIESTO --ids ID,ID… [--sexo m] [--informe archivo.json]
   python3 tools/animaciones.py ENTREGA --anadir ID=Ejercicio [--sexo m] [--informe archivo.json]
   python3 tools/animaciones.py --revincular ID=Ejercicio [--sexo m] [--informe archivo.json]
+  python3 tools/animaciones.py --portadas-del-video [--ids L05-07,…] [--sexo m] [--informe archivo.json]
+  python3 tools/animaciones.py --recomprimir CRF --ids L08-01,… [--sexo m] [--informe archivo.json]
   python3 tools/animaciones.py --comprobar        (sin entrega: que lo del repositorio cuadra, archivo a archivo)
 
 - Comprueba cada vídeo: su SHA-256 contra el del manifiesto y, con ffprobe, H.264, 960 × 540, 60 FPS, sus fotogramas y su
@@ -19,9 +21,11 @@ en el repositorio, sin tocar sus archivos:
   vincula a mano una que él haya confirmado.
 - Una ficha que reutiliza el vídeo de otra (en el manifiesto maestro, «referencias»: L10-02 usa el de L09-10) apunta a sus
   archivos: no se copian dos veces.
-- Copia, tal cual, el vídeo y la portada de cada ficha vinculada a src/media/ejercicios/<sexo>/, con su huella en el nombre
+- Copia, tal cual, el vídeo de cada ficha vinculada a src/media/ejercicios/<sexo>/, con su huella en el nombre
   (<ID>.<8 cifras del SHA-256>.mp4, <ID>-portada.<…>.webp): un archivo que cambie es otro nombre, así que lo guardado en el
-  móvil nunca se queda viejo. Las posturas no se copian: el vídeo ya las lleva y la app no las usa.
+  móvil nunca se queda viejo. Su portada no se copia de la entrega: es el primer fotograma del vídeo, a 960 × 540 y en WebP
+  con calidad 80 (desde el 17-12-2026, a petición del propietario: así la app pasa de la portada al vídeo sin salto y todas
+  son iguales). Las posturas no se copian: el vídeo ya las lleva y la app no las usa.
 - Hace la miniatura de cada portada (<ID>-mini.<…>.webp, 216 × 216, para las filas de 48, 64 y 72 px hasta 3×): un cuadrado
   alrededor de la figura (lo que no es fondo negro), con fondo negro donde la portada no llega, sin ningún otro cambio.
 - Escribe src/media/ejercicios/animaciones.json (todo: fichas, huellas, duraciones, las que no se vincularon y de qué entrega
@@ -31,6 +35,11 @@ Con --sustituir, una entrega de corrección (un lote o parte de él, con su mani
 maestro): cambia los archivos de las fichas de --ids, que ya tienen animación, por los de la entrega, comprobados igual, sin
 crear ninguna ficha ni cambiar su ejercicio. Lo que reutiliza los archivos de una de ellas (L10-02, los de L09-10) pasa a
 los nuevos, y los archivos viejos que ya no usa nadie se borran.
+Con --portadas-del-video, sin entrega: rehace la portada (y su miniatura) de las fichas de --ids, o de todas, con el primer
+fotograma de su vídeo, como al importar. Con --recomprimir CRF --ids, sin entrega: vuelve a comprimir el vídeo de esas fichas
+(H.264, perfil High, con ese CRF, preset veryfast, sin audio y con el índice al principio), sin tocar sus fotogramas, su
+duración ni sus 60 FPS; se usa con un lote exportado con mucha más calidad de la necesaria (el 08, con CRF 9: 17-12-2026).
+Lo que se rehace aquí, sin entrega, queda apuntado en el JSON («retoques», y en cada ficha).
 Con --anadir, de una entrega maestra: vincula una ficha que se quedó sin vincular al ejercicio que confirma el propietario
 (también uno que solo tiene la versión de pruebas: library/nombres, programs/ondulante) y copia sus archivos.
 Con --revincular, sin entrega: una ficha ya vinculada pasa a otro ejercicio que confirma el propietario (L08-02, del cruce de
@@ -55,6 +64,8 @@ MEDIA = os.path.join(ROOT, 'src', 'media', 'ejercicios')
 DATA = os.path.join(MEDIA, 'animaciones.json')
 INDEX = os.path.join(ROOT, 'src', 'js', 'extras', 'animaciones', 'indice.js')
 MINI = 216
+# la portada: el primer fotograma del vídeo, a su tamaño (960 × 540), en WebP con esta calidad
+COVER_QUALITY = 80
 SEXES = ('m', 'f')
 
 
@@ -291,16 +302,105 @@ def check_repo(d):
         bad.append('src/js/extras/animaciones/indice.js no es el que sale del JSON (python3 tools/animaciones.py --indice)')
     return bad
 
+def first_frame_cover(video):
+    """La portada de un vídeo: su primer fotograma, a 960 × 540 (el tamaño que exige check_video), en WebP con calidad
+    COVER_QUALITY (bytes)."""
+    from PIL import Image
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', video, '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'],
+                         capture_output=True, check=True).stdout
+    im = Image.frombytes('RGB', (960, 540), raw)
+    buf = io.BytesIO()
+    im.save(buf, 'WEBP', quality=COVER_QUALITY, method=6)
+    return buf.getvalue()
+
+
 def copy_files(owner, video, cover, folder):
-    """Copia el vídeo y la portada de la ficha `owner` con su huella en el nombre y hace su miniatura. Devuelve los nombres
-    de los tres archivos y las huellas de la portada y la miniatura."""
-    small = mini(cover)
-    hv, hc, hm = sha256(video), sha256(cover), hashlib.sha256(small).hexdigest()
+    """Copia el vídeo de la ficha `owner` con su huella en el nombre y hace su portada (el primer fotograma: la de la entrega,
+    `cover`, ya no se usa) y su miniatura. Devuelve los nombres de los tres archivos y las huellas de la portada y la
+    miniatura."""
+    poster = first_frame_cover(video)
+    with tempfile.NamedTemporaryFile(suffix='.webp') as tmp:
+        tmp.write(poster)
+        tmp.flush()
+        small = mini(tmp.name)
+    hv, hc, hm = sha256(video), hashlib.sha256(poster).hexdigest(), hashlib.sha256(small).hexdigest()
     names3 = ('%s.%s.mp4' % (owner, hv[:8]), '%s-portada.%s.webp' % (owner, hc[:8]), '%s-mini.%s.webp' % (owner, hm[:8]))
-    shutil.copyfile(video, os.path.join(folder, names3[0]))
-    shutil.copyfile(cover, os.path.join(folder, names3[1]))
+    if os.path.abspath(video) != os.path.abspath(os.path.join(folder, names3[0])):
+        shutil.copyfile(video, os.path.join(folder, names3[0]))
+    open(os.path.join(folder, names3[1]), 'wb').write(poster)
     open(os.path.join(folder, names3[2]), 'wb').write(small)
     return names3 + (hc, hm)
+
+
+def retouch(a, d, what, ids, work):
+    """Rehace los archivos de las fichas `ids` sin entrega: `work(r, folder)` devuelve los campos nuevos de la ficha r (sus
+    archivos ya escritos). Lo que reutiliza sus archivos pasa a los nuevos, los viejos que ya no usa nadie se borran y queda
+    apuntado («retoques» en el JSON y en cada ficha)."""
+    import datetime
+    rows = {r['id']: r for r in d[a.sexo]}
+    bad = [i for i in ids if i not in rows]
+    bad += ['%s usa los archivos de %s' % (i, rows[i]['reutiliza']) for i in ids if i in rows and rows[i].get('reutiliza')]
+    if bad:
+        die('no se puede: %s' % '; '.join(bad))
+    folder = os.path.join(MEDIA, a.sexo)
+    day = datetime.date.today().isoformat()
+    old, changed = set(), []
+    for i in ids:
+        r = rows[i]
+        before = {k: r[k] for k in ('mp4', 'portada', 'mini')}
+        files = work(r, folder)
+        old |= set(before.values())
+        r.update(files)
+        r['retoques'] = r.get('retoques', []) + ['%s: %s' % (day, what)]
+        now = {k: r[k] for k in ('mp4', 'portada', 'mini')}
+        changed.append({'id': i, 'ejercicio': r['ejercicio'], 'antes': before, 'ahora': now})
+        for o in d[a.sexo]:
+            if o.get('reutiliza') == i:
+                o.update(files)
+                changed.append({'id': o['id'], 'ejercicio': o['ejercicio'], 'reutiliza': i})
+    used = {r[k] for r in d[a.sexo] for k in ('mp4', 'portada', 'mini')}
+    for f in sorted(old - used):
+        os.remove(os.path.join(folder, f))
+    d.setdefault('retoques', []).append({'fecha': day, 'sexo': a.sexo, 'que': what, 'fichas': ids})
+    finish(d, a.sexo, {'retocadas': changed, 'archivos_borrados': sorted(old - used)}, a.informe,
+           '%d fichas: %s; %d archivos viejos borrados' % (len(ids), what, len(old - used)))
+
+
+def covers_from_video(a, d):
+    """--portadas-del-video: la portada (y la miniatura) de las fichas de --ids, o de todas las que tienen sus archivos, con el
+    primer fotograma de su vídeo."""
+    if a.ids:
+        ids = [x.strip() for x in a.ids.split(',') if x.strip()]
+    else:
+        ids = sorted(r['id'] for r in d[a.sexo] if not r.get('reutiliza'))
+
+    def work(r, folder):
+        mp4, cover, small, hc, hm = copy_files(r['id'], os.path.join(folder, r['mp4']), None, folder)
+        return {'portada': cover, 'mini': small, 'sha256_portada': hc, 'sha256_mini': hm}
+    retouch(a, d, 'portada del primer fotograma del vídeo (960 × 540, WebP calidad %d)' % COVER_QUALITY, ids, work)
+
+
+def recompress(a, d):
+    """--recomprimir CRF --ids: el vídeo de esas fichas, comprimido otra vez con ese CRF (H.264 High, preset veryfast), con
+    los mismos fotogramas, duración y FPS, comprobado como el de una entrega; su portada, del primer fotograma del nuevo."""
+    ids = [x.strip() for x in (a.ids or '').split(',') if x.strip()]
+    if not ids or len(set(ids)) != len(ids):
+        die('--recomprimir va con --ids, sin repetir: L08-01,L08-02…')
+
+    def work(r, folder):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = os.path.join(tmp, 'v.mp4')
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', os.path.join(folder, r['mp4']), '-an', '-c:v', 'libx264',
+                            '-preset', 'veryfast', '-crf', str(a.recomprimir), '-profile:v', 'high', '-pix_fmt', 'yuv420p',
+                            '-fps_mode', 'passthrough', '-movflags', '+faststart', out], check=True)
+            bad = check_video(out, r)
+            if bad:
+                die('%s: el vídeo nuevo no está bien: %s' % (r['id'], '; '.join(bad)))
+            mp4, cover, small, hc, hm = copy_files(r['id'], out, None, folder)
+            return {'mp4': mp4, 'sha256': sha256(os.path.join(folder, mp4)), 'portada': cover, 'mini': small,
+                    'sha256_portada': hc, 'sha256_mini': hm}
+    what = 'vídeo comprimido otra vez con CRF %s (H.264 High, preset veryfast), y su portada del primer fotograma' % a.recomprimir
+    retouch(a, d, what, ids, work)
 
 
 def finish(d, sx, rep, informe, msg):
@@ -450,9 +550,11 @@ def main():
     ap.add_argument('--comprobar', action='store_true', help='solo comprueba lo que hay en el repositorio')
     ap.add_argument('--indice', action='store_true', help='solo rehace indice.js a partir del JSON')
     ap.add_argument('--sustituir', metavar='MANIFIESTO', help='el manifest.json de una entrega de corrección, dentro de ella')
-    ap.add_argument('--ids', help='con --sustituir: las fichas cuyos archivos se sustituyen (L01-05,L01-06…)')
+    ap.add_argument('--ids', help='con --sustituir, --recomprimir o --portadas-del-video: las fichas (L01-05,L01-06…)')
     ap.add_argument('--anadir', metavar='ID=Ejercicio', help='de una entrega maestra, vincula una ficha que estaba sin vincular')
     ap.add_argument('--revincular', metavar='ID=Ejercicio', help='una ficha ya vinculada pasa a otro ejercicio, con sus mismos archivos')
+    ap.add_argument('--portadas-del-video', action='store_true', help='rehace la portada de --ids (o de todas) con el primer fotograma de su vídeo')
+    ap.add_argument('--recomprimir', metavar='CRF', type=int, help='vuelve a comprimir el vídeo de --ids con ese CRF')
     a = ap.parse_args()
     d = load_data()
     if (a.sustituir or a.anadir) and not a.entrega:
@@ -465,6 +567,10 @@ def main():
         return add_one(a, d)
     if a.revincular:
         return relink(a, d)
+    if a.recomprimir is not None:
+        return recompress(a, d)
+    if a.portadas_del_video:
+        return covers_from_video(a, d)
     if a.indice:
         os.makedirs(os.path.dirname(INDEX), exist_ok=True)
         open(INDEX, 'w', encoding='utf-8').write(index_js(d))
