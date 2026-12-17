@@ -43,6 +43,20 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   escribiéndolos, y la cuenta atrás se elige con un toque.
 
 ### Interno
+- Versión de pruebas (16-12-2026), sin cambios en la app publicada, lo que pidió el propietario con las correcciones de las
+  animaciones:
+  - Las correcciones de los lotes 01 (R4: L01-05, L01-06, L01-07 y L01-09), 09 (L09-08, L09-09 y L09-10) y 10 (V15: L10-01
+    y L10-03 a L10-10) sustituyen los archivos de esas 16 fichas, por su ID (`tools/animaciones.py --sustituir`); L10-02 sigue
+    con los de L09-10.
+  - L08-04 va con el cruce de poleas de siempre, el de las poleas altas (`--anadir`). L08-02 va con un cruce de poleas nuevo,
+    el de las poleas a la altura de los hombros (`--revincular`), con su consejo y cómo se hace, su figura y su inglés. Quedan
+    101 animaciones vinculadas, ninguna sin vincular.
+  - Los once ejercicios vinculados a mano se ven, en toda la app, con el nombre de su lote («Press banca con barra», «Cruce
+    de poleas alto»…), también en inglés. Su nombre de siempre, que es lo que guarda la app, no cambia
+    (`src/js/library/nombres`, 13 parches).
+  - Solo el tema oscuro: la app siempre en oscuro y Ajustes sin elegir el tema; el icono de la app sigue al tema del móvil. El
+    tema elegido en la app publicada se queda guardado (`src/js/profile/tema`, 10 parches).
+  - Lo comprueban `tests/nombres.test.mjs`, `tests/nombres.py`, `tests/tema.py` y los de las animaciones.
 - Versión de pruebas (16-12-2026), sin cambios en la app publicada: la edad mínima, 18 años, como decidió el propietario el
   05-12 (la versión de pruebas seguía con 16). La casilla de las condiciones («Tengo 18 años o más…»), su aviso si falta, las
   condiciones de uso 1.0.2 y la Política de privacidad 1.0.3 (los menores), también en inglés. Las condiciones se vuelven a

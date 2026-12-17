@@ -778,13 +778,14 @@
     },
     {
       "archivo": "data/figboxes.js",
-      "para": "Híbrido ondulante: los encuadres de las figuras de los ejercicios nuevos (programs/ondulante/ejercicios.js), que calcula tools/pruebas_figuras.js (no se edita a mano)",
+      "para": "Híbrido ondulante y nombres de los lotes: los encuadres de las figuras de los ejercicios nuevos (programs/ondulante/ejercicios.js y library/nombres/datos.js), que calcula tools/pruebas_figuras.js (no se edita a mano)",
       "busca": "export const FIG_BOXES = {",
       "pon": [
         "export const FIG_BOXES = {",
         "  \"Snatch high pull\": [-168, -398, 365, 417, 0.5, -158, -395, 355, 409, -168, -395, 365, 414, 0, 0.5],",
         "  \"Glute-ham raise\": [-155, -452, 425, 467, 1, -155, -209, 425, 224, -155, -452, 425, 467, 0, 1],",
-        "  \"Sentadilla sin peso\": [-75, -386, 234, 401, 1, -75, -251, 230, 266, -75, -386, 230, 401, 0, 1],"
+        "  \"Sentadilla sin peso\": [-75, -386, 234, 401, 1, -75, -251, 230, 266, -75, -386, 230, 401, 0, 1],",
+        "  \"Cruce de poleas medio\": [-295, -502, 556, 528, 1, -295, -502, 556, 528, -295, -502, 556, 528, 0, 1],"
       ]
     },
     {
@@ -1300,6 +1301,213 @@
       "para": "edad mínima, 18 años (16-12): el aviso si falta esa casilla (account/privacidad, ageProblem)",
       "busca": "'Para seguir, marca que tienes 16 años o más y que aceptas las condiciones de uso.'",
       "pon": "ffP.ageProblem ? ffP.ageProblem() : 'Para seguir, marca que tienes 16 años o más y que aceptas las condiciones de uso.'"
+    },
+    {
+      "archivo": "library/howto.js",
+      "para": "nombres de los lotes (16-12): el consejo y cómo se hace del cruce de poleas nuevo (library/nombres, lotExInfo), detrás de los del Híbrido ondulante",
+      "busca": "  (ffP.moreExInfo ? ffP.moreExInfo() : []).forEach((/** @type {string[]} */ [n, t, h]) => info.set(n, { t, h }));",
+      "pon": [
+        "  (ffP.moreExInfo ? ffP.moreExInfo() : []).forEach((/** @type {string[]} */ [n, t, h]) => info.set(n, { t, h }));",
+        "  (ffP.lotExInfo ? ffP.lotExInfo() : []).forEach((/** @type {string[]} */ [n, t, h]) => info.set(n, { t, h }));"
+      ]
+    },
+    {
+      "archivo": "core/i18n.js",
+      "para": "nombres de los lotes (16-12): lo que dejan los módulos de pruebas (library/nombres: exShown)",
+      "busca": "const words = new Map();",
+      "pon": [
+        "const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});",
+        "const words = new Map();"
+      ]
+    },
+    {
+      "archivo": "core/i18n.js",
+      "para": "nombres de los lotes (16-12): en español, tr enseña un ejercicio con el nombre de su lote (library/nombres, exShown); lo demás, tal cual",
+      "busca": [
+        "  if (!EN || typeof s != 'string' || !s)",
+        "    return s;",
+        "  const hit = EN.get(s);"
+      ],
+      "pon": [
+        "  if (!EN)",
+        "    return ffP.exShown && typeof s == 'string' ? ffP.exShown(s) : s;",
+        "  if (typeof s != 'string' || !s)",
+        "    return s;",
+        "  const hit = EN.get(s);"
+      ]
+    },
+    {
+      "archivo": "core/i18n.js",
+      "para": "nombres de los lotes (16-12): qué valores de cada plantilla van donde se lee texto, para core/html en español (shownHoles)",
+      "busca": "/* un número dentro de una frase: 12, 1.5, 1,5, 1:30 */",
+      "pon": [
+        "/* (versión de pruebas: library/nombres) los valores de cada plantilla que van donde se lee texto, para enseñar en español un",
+        "   ejercicio con el nombre de su lote (core/html): se leen una vez por plantilla */",
+        "const shownPlans = new WeakMap();",
+        "/** @param {ArrayLike<string>} parts",
+        "    @returns {boolean[]} */",
+        "export const shownHoles = parts => {",
+        "  let s = shownPlans.get(parts);",
+        "  if (!s)",
+        "    shownPlans.set(parts, s = scanTemplate(parts).shown);",
+        "  return s;",
+        "};",
+        "/* un número dentro de una frase: 12, 1.5, 1,5, 1:30 */"
+      ]
+    },
+    {
+      "archivo": "core/i18n.js",
+      "para": "nombres de los lotes (16-12): en español, say`…` enseña un ejercicio con el nombre de su lote",
+      "busca": [
+        "  if (!EN) {",
+        "    let out = parts[0];",
+        "    for (let i = 0; i < values.length; i++)",
+        "      out += values[i] + parts[i + 1];"
+      ],
+      "pon": [
+        "  if (!EN) {",
+        "    let out = parts[0];",
+        "    for (let i = 0; i < values.length; i++)",
+        "      out += (ffP.exShown ? tr(values[i]) : values[i]) + parts[i + 1];"
+      ]
+    },
+    {
+      "archivo": "core/html.js",
+      "para": "nombres de los lotes (16-12): lo que dejan los módulos de pruebas y shownHoles",
+      "busca": "import { EN, htmlPlan, tr } from './i18n.js';",
+      "pon": [
+        "import { EN, htmlPlan, shownHoles, tr } from './i18n.js';",
+        "const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});"
+      ]
+    },
+    {
+      "archivo": "core/html.js",
+      "para": "nombres de los lotes (16-12): en español, raw() enseña un ejercicio con el nombre de su lote",
+      "busca": "export const raw = v => /** @type {any} */ (v instanceof Html ? v : new Html(EN ? tr(v) : v));",
+      "pon": "export const raw = v => /** @type {any} */ (v instanceof Html ? v : new Html(EN || ffP.exShown ? tr(v) : v));"
+    },
+    {
+      "archivo": "core/html.js",
+      "para": "nombres de los lotes (16-12): en español, los valores de una plantilla que van donde se lee texto pasan por tr, como en inglés: un ejercicio se enseña con el nombre de su lote",
+      "busca": [
+        "  let out = parts[0];",
+        "  for (let i = 0; i < values.length; i++)",
+        "    out += part(values[i]) + parts[i + 1];"
+      ],
+      "pon": [
+        "  const shown = ffP.exShown ? shownHoles(parts) : null;",
+        "  let out = parts[0];",
+        "  for (let i = 0; i < values.length; i++)",
+        "    out += (shown && shown[i] ? partEn : part)(values[i]) + parts[i + 1];"
+      ]
+    },
+    {
+      "archivo": "i18n/en-library.js",
+      "para": "nombres de los lotes (16-12): en inglés, «Press banca» con el nombre de su lote",
+      "busca": "  \"Press banca\": \"Bench press\",",
+      "pon": "  \"Press banca\": \"Barbell bench press\","
+    },
+    {
+      "archivo": "i18n/en-library.js",
+      "para": "nombres de los lotes (16-12): en inglés, «Fondos» con el nombre de su lote",
+      "busca": "  \"Fondos\": \"Dips\",",
+      "pon": "  \"Fondos\": \"Forward-leaning parallel bar dips\","
+    },
+    {
+      "archivo": "i18n/en-library.js",
+      "para": "nombres de los lotes (16-12): en inglés, «Flexiones con manos elevadas» con el nombre de su lote",
+      "busca": "  \"Flexiones con manos elevadas\": \"Hands-elevated push-ups\",",
+      "pon": "  \"Flexiones con manos elevadas\": \"Incline push-ups\","
+    },
+    {
+      "archivo": "i18n/en-library.js",
+      "para": "nombres de los lotes (16-12): en inglés, «Flexiones con pies elevados» con el nombre de su lote",
+      "busca": "  \"Flexiones con pies elevados\": \"Feet-elevated push-ups\",",
+      "pon": "  \"Flexiones con pies elevados\": \"Decline push-ups\","
+    },
+    {
+      "archivo": "i18n/en-library.js",
+      "para": "nombres de los lotes (16-12): en inglés, «Cruce de poleas» con el nombre de su lote",
+      "busca": "  \"Cruce de poleas\": \"Cable crossover\",",
+      "pon": "  \"Cruce de poleas\": \"High cable crossover\","
+    },
+    {
+      "archivo": "core/state.js",
+      "para": "solo el tema oscuro (16-12): lo que dejan los módulos de pruebas (profile/tema: onlyDark)",
+      "busca": "import { parseProgram } from '../data/library.js';",
+      "pon": [
+        "import { parseProgram } from '../data/library.js';",
+        "const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});"
+      ]
+    },
+    {
+      "archivo": "core/state.js",
+      "para": "solo el tema oscuro (16-12): la app, siempre en oscuro; lo elegido en la app publicada (S.theme) no se toca",
+      "busca": "  const theme = only || S.theme;",
+      "pon": "  const theme = only || (ffP.onlyDark ? 'dark' : S.theme);"
+    },
+    {
+      "archivo": "profile/settings.js",
+      "para": "solo el tema oscuro (16-12): lo que dejan los módulos de pruebas (profile/tema: onlyDark)",
+      "busca": "import { html, raw } from '../core/html.js';",
+      "pon": [
+        "import { html, raw } from '../core/html.js';",
+        "const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});"
+      ]
+    },
+    {
+      "archivo": "profile/settings.js",
+      "para": "solo el tema oscuro (16-12): Tema y estilo, sin elegir el tema",
+      "busca": "  tema: () => ['Tema y estilo', html`<label>Tema</label>${themeSegment()}${glassCard()}${motionCard()}`],",
+      "pon": "  tema: () => ['Tema y estilo', html`${ffP.onlyDark ? '' : html`<label>Tema</label>${themeSegment()}`}${glassCard()}${motionCard()}`],"
+    },
+    {
+      "archivo": "profile/settings.js",
+      "para": "solo el tema oscuro (16-12): en Ajustes, el tema es el oscuro",
+      "busca": "  const theme = S.theme == 'dark' ? 'Oscuro' : S.theme == 'light' ? 'Claro' : 'Automático';",
+      "pon": "  const theme = ffP.onlyDark ? 'Oscuro' : S.theme == 'dark' ? 'Oscuro' : S.theme == 'light' ? 'Claro' : 'Automático';"
+    },
+    {
+      "archivo": "profile/appearance.js",
+      "para": "solo el tema oscuro (16-12): lo que dejan los módulos de pruebas (profile/tema: accentNote)",
+      "busca": "import { html, raw } from '../core/html.js';",
+      "pon": [
+        "import { html, raw } from '../core/html.js';",
+        "const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});"
+      ]
+    },
+    {
+      "archivo": "profile/appearance.js",
+      "para": "solo el tema oscuro (16-12): el aviso del color de acento, sin el tema claro (profile/tema, accentNote)",
+      "busca": "<small class=\"muted accent-note\">Con «Personalizado» eliges cualquier color: la app ajusta sus tonos para que todo se lea bien, con el tema oscuro y con el claro.</small>",
+      "pon": "<small class=\"muted accent-note\">${ffP.accentNote ? ffP.accentNote() : 'Con «Personalizado» eliges cualquier color: la app ajusta sus tonos para que todo se lea bien, con el tema oscuro y con el claro.'}</small>"
+    },
+    {
+      "archivo": "system/updates.js",
+      "para": "solo el tema oscuro (16-12): lo que dejan los módulos de pruebas (profile/tema: appIcon)",
+      "busca": "import { html, raw } from '../core/html.js';",
+      "pon": [
+        "import { html, raw } from '../core/html.js';",
+        "const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});"
+      ]
+    },
+    {
+      "archivo": "system/updates.js",
+      "para": "solo el tema oscuro (16-12): el icono de la app, que se vuelve a hacer si el móvil cambia de tema: sin el de antes",
+      "busca": "          mk('link', { rel: 'apple-touch-icon', href: ic });",
+      "pon": [
+        "          hd.querySelectorAll('link[rel=\"apple-touch-icon\"],link[rel=\"manifest\"]').forEach(l => l.remove());",
+        "          mk('link', { rel: 'apple-touch-icon', href: ic });"
+      ]
+    },
+    {
+      "archivo": "system/updates.js",
+      "para": "solo el tema oscuro (16-12): el icono de la app sigue al tema del móvil: el logo del tema oscuro o el del claro (profile/tema, appIcon)",
+      "busca": "      im.src = BRAND_LOGOS.claro;",
+      "pon": [
+        "      /* (cuando ya se ha cargado todo, también profile/tema, que puede ir después de este módulo) */",
+        "      Promise.resolve().then(() => im.src = ffP.appIcon ? ffP.appIcon(src => im.src = src) : BRAND_LOGOS.claro);"
+      ]
     }
   ]
 }

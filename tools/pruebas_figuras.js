@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* StrataFit · versión de pruebas: las figuras 3D de los ejercicios que solo lleva la versión de pruebas
-   (src/js/programs/ondulante/ejercicios.js). La app publicada calcula los encuadres de las suyas con tools/figboxes.js
+   (src/js/programs/ondulante/ejercicios.js y src/js/library/nombres/datos.js). La app publicada calcula los encuadres de las suyas con tools/figboxes.js
    (src/js/data/figboxes.js); los de estos van en un parche de pruebas/parches.json, el de data/figboxes.js, que los añade a
    FIG_BOXES en la copia que compila la versión de pruebas. Se calculan igual que los de la app (boxesOf, de tools/figboxes.js),
    con el motor tal como va en la versión de pruebas: el de build.py (motor3d_js) con los parches de pruebas/parches.json que lo
@@ -13,10 +13,10 @@ const { ROOT, JS } = require('./modules');
 const { boxesOf, MOMENTS } = require('./figboxes.js');
 const read = f => fs.readFileSync(f, 'utf8');
 const PARCHES = path.join(ROOT, 'pruebas', 'parches.json');
-const NEW = 'programs/ondulante/ejercicios.js';
+const NEW = [['programs/ondulante/ejercicios.js', 'NEW_EXERCISES'], ['library/nombres/datos.js', 'LOT_EXERCISES']];
 const BOXES = 'data/figboxes.js';
 const ANCHOR = 'export const FIG_BOXES = {';
-const PARA = 'Híbrido ondulante: los encuadres de las figuras de los ejercicios nuevos (programs/ondulante/ejercicios.js), que calcula tools/pruebas_figuras.js (no se edita a mano)';
+const PARA = 'Híbrido ondulante y nombres de los lotes: los encuadres de las figuras de los ejercicios nuevos (programs/ondulante/ejercicios.js y library/nombres/datos.js), que calcula tools/pruebas_figuras.js (no se edita a mano)';
 // un módulo de datos de la app (sin dependencias): sus exportaciones
 const data = (f, names) => Function(read(path.join(JS, f)).replace(/^export /gm, '') + '\nreturn { ' + names.join(', ') + ' };')();
 const text = v => Array.isArray(v) ? v.join('\n') : v;
@@ -42,7 +42,7 @@ const engine = parches => {
 };
 
 const parches = () => JSON.parse(read(PARCHES));
-const exercises = () => data(NEW, ['NEW_EXERCISES']).NEW_EXERCISES;
+const exercises = () => NEW.flatMap(([f, k]) => data(f, [k])[k]);
 const make = (F3, e) => F3.make(e.n, e.fig, e.p.split(','), e.s.split(','));
 /** El parche de data/figboxes.js con los encuadres de ahora. */
 const patchNow = () => {

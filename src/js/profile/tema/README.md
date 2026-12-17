@@ -1,0 +1,72 @@
+# Solo el tema oscuro (versión de pruebas)
+
+Solo en la versión de pruebas (<https://victorroma01.github.io/Fitflow/pruebas/>), desde el 16-12-2026. El propietario pidió
+quitar el tema claro: queda solo el oscuro, salvo el icono de la app, que puede ser el claro o el oscuro según el tema del
+móvil. La app publicada no cambia.
+
+## Qué se ve
+
+- **La app, siempre en oscuro**, tenga el móvil el tema claro o el oscuro: el fondo, los colores, el logo y el color de la
+  barra del sistema (`theme-color`). La página va en oscuro desde que carga.
+- **Ajustes → Tema y estilo** ya no ofrece elegir el tema (Auto, Oscuro, Claro). Siguen el estilo (Cristal o Clásico) y el
+  movimiento. La fila de Ajustes dice «Oscuro · …».
+- **El aviso del color de acento** ya no habla del tema claro: «…para que todo se lea bien sobre el fondo oscuro».
+- **El icono de la app**, el que queda en la pantalla de inicio al añadirla desde el navegador, sigue al tema del móvil: con el
+  móvil en oscuro, el logo del tema oscuro; en claro, el del claro. Si el móvil cambia de tema con la app abierta, cambia con
+  él.
+
+**Lo que no se puede hacer en una web.** El iPhone y Android fijan el icono al añadir la app a la pantalla de inicio y no lo
+cambian después: el icono que queda es el del tema que tenía el móvil en ese momento. Para que cambie solo, cada vez que el
+móvil cambia de tema, hace falta la app de las tiendas (App Store y Google Play), que puede llevar sus dos iconos: el iPhone
+usa el oscuro con el modo oscuro (iOS 18) y Android, el icono temático (Android 13).
+
+## Lo guardado no cambia
+
+El tema que se eligió en la app publicada (`S.theme`: automático, oscuro o claro) se queda guardado como estaba, en el móvil y
+en la nube. La versión de pruebas no lo usa ni lo cambia, y la app publicada lo sigue usando.
+
+## Cómo funciona por dentro
+
+| Archivo | Qué |
+| --- | --- |
+| `index.js` | `onlyDark` (la app, en oscuro), `appIcon` (el logo del icono según el tema del móvil, y el aviso si cambia) y `accentNote` (el aviso del color de acento), en `globalThis.ffPruebas`. Al cargar, pone la página en oscuro. |
+| `src/js/i18n/en-tema.js` | El inglés del aviso del color de acento. |
+| `pruebas/tema.js` | La entrada de la versión de pruebas. |
+
+Los parches de `pruebas/parches.json` (diez):
+
+- `core/state` (dos): `applyTheme` pone siempre el oscuro con `onlyDark`, sin tocar `S.theme`. El inicio de sesión ya iba
+  siempre en oscuro.
+- `profile/settings` (tres): Tema y estilo, sin elegir el tema, y la fila, «Oscuro».
+- `profile/appearance` (dos): el aviso del color de acento, de `accentNote`.
+- `system/updates` (tres): en el archivo único, el icono de la app y su manifiesto se hacen al vuelo. Ahora, con el logo que
+  da `appIcon`, y se rehacen si el móvil cambia de tema, sin dejar los de antes. Lo pide cuando ya se ha cargado todo, porque
+  `system/updates` puede cargarse antes que este módulo.
+
+El CSS no cambia: con `data-theme="dark"` ya se ven los colores, el logo y el resto del tema oscuro.
+
+## Pruebas
+
+`tests/tema.py`, en el navegador:
+
+- la app publicada, igual: con el móvil en claro, en claro; los tres temas en Ajustes; el icono, el del tema claro;
+- la versión de pruebas, en oscuro con el móvil en claro (el fondo y la barra del sistema), también con el tema claro guardado,
+  que no cambia;
+- Tema y estilo sin elegir el tema, la fila «Oscuro» y el aviso del color de acento, también en inglés;
+- el icono: el claro con el móvil en claro, el oscuro si pasa a oscuro con la app abierta (uno solo, con su manifiesto) y al
+  abrirla con el móvil en oscuro.
+
+## Cómo volver atrás
+
+Borrar esta carpeta, `src/js/i18n/en-tema.js`, `pruebas/tema.js` y los diez parches de `pruebas/parches.json` (los de «solo el
+tema oscuro»). Lo guardado no ha cambiado: cada uno vuelve a ver el tema que eligió.
+
+## Para llevarlo a la app publicada
+
+Con autorización:
+
+1. En `core/state`, `applyTheme` con el oscuro siempre, y quitar de `profile/appearance` y `profile/settings` el selector de
+   tema; el CSS del tema claro (`[data-theme="light"]` y `prefers-color-scheme: light`) puede quedarse o quitarse.
+2. El icono: en la app instalable (`build.py`, `HEAD_TAGS`) el icono de la pestaña ya cambia con el tema del móvil; el de la
+   pantalla de inicio (`icon-180.png` y el manifiesto) es uno solo. Con la app de las tiendas, sus dos iconos.
+3. Decidir qué pasa con `S.theme`: dejarlo guardado (por si vuelve el tema claro) o quitarlo con una reparación (`core/repair`).

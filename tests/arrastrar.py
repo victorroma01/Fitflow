@@ -352,8 +352,10 @@ def main(path, prod):
         after = ev(NAMES)
         check('se arrastra cualquier parte de la tarjeta, también su «Cambiar», que al soltar no se pulsa',
               after == [before[1], before[0]] + before[2:] and not ev("!!document.querySelector('#sh [data-a=swapDo]')"), str([before, after]))
-        letters = ev("[...document.querySelectorAll('#app .drag-item')].map(x=>x.querySelector('b.muted').textContent.trim()+' '+x.querySelector('.exercise-row b').textContent)")
-        check('y las series se vuelven a nombrar por su orden', letters[0:2] == ['SERIE A ' + before[1], 'SERIE B ' + before[0]], str(letters))
+        letters = ev("[...document.querySelectorAll('#app .drag-item')].map(x=>x.querySelector('b.muted').textContent.trim()+' '+x.querySelector('.exercise-row b').textContent.replace(/\\u00a0/g,' '))")
+        # (cada ejercicio, con el nombre con el que se ve: el de su lote, si lo tiene; library/nombres)
+        shown = [ev("n=>tr(n).replace(/\\u00a0/g,' ')", n) for n in before[:2]]
+        check('y las series se vuelven a nombrar por su orden', letters[0:2] == ['SERIE A ' + shown[1], 'SERIE B ' + shown[0]], str(letters))
         f.tap(center(pg, '#app .drag-item[data-i="2"] [data-a=openSwap]'))
         check('un toque en «Cambiar» sí lo pulsa', ev("!!document.querySelector('#sh [data-a=swapDo]')"))
         ev("A.closeSheet()")
