@@ -35,7 +35,9 @@ const typingInApp = () => {
 };
 /** ¿Tiene que verse el botón? En Nutrición, sin entreno, sin Overview, con la barra de pestañas a la vista, sin el inicio de
     sesión, la bienvenida, el recorrido ni el aviso de versión delante, y sin escribir en un campo. */
-const fabWanted = () => S.tab == 1 && !W && !overviewMode && !!$('nav') && $('nav').style.display != 'none' && !$('#lgw') && !$('#wlc') && !$('#tour') && !$('#upd') && !typingInApp();
+/* con el recorrido de la versión de pruebas (system/recorrido, que marca el suyo con data-fab), sí: queda debajo de su capa
+   oscura, no se puede tocar y uno de sus pasos lo ilumina */
+const fabWanted = () => S.tab == 1 && !W && !overviewMode && !!$('nav') && $('nav').style.display != 'none' && !$('#lgw') && !$('#wlc') && !$('#tour:not([data-fab])') && !$('#upd') && !typingInApp();
 /** @type {any} */
 let syncTimer = 0;
 /** Pone o quita el botón según fabWanted (lo crea la primera vez, ya con el idioma de la app). */
