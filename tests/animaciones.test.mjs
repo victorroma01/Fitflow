@@ -2,11 +2,13 @@
 //   node --test tests/animaciones.test.mjs
 // Lo que se importó de la entrega de los lotes 01 a 10 (tools/animaciones.py, src/media/ejercicios/animaciones.json):
 // - cada archivo está y es el que dice el JSON (SHA-256), con su huella en el nombre; no sobra ninguno ni hay dos iguales;
-// - las 101 fichas están contadas: 100 vinculadas a 100 ejercicios distintos de la librería (91 por su nombre exacto y las 9
-//   que el propietario confirmó a mano el 16-12-2026) y 1 sin vincular (L08-04, hasta que decida), sin sus archivos en el
-//   repositorio;
+// - las 101 fichas, vinculadas a 101 ejercicios distintos: 90 de la librería por su nombre exacto y 11 que confirmó a mano el
+//   propietario el 16-12-2026 (9 de la librería; L08-04, el cruce de poleas de siempre, el de las poleas altas, y L08-02, que
+//   pasó de él al cruce de poleas nuevo de la versión de pruebas: library/nombres); ninguna sin vincular;
 // - L05-01B (la ficha adicional del lote 05) es la suya, «Curl martillo alterno»; L10-02 reutiliza los archivos de L09-10 y no
 //   se copian dos veces; las duraciones son las de la entrega (2,8 s; L09-05, 5,6 s; L09-06, 2,85 s);
+// - las 16 sustituidas el 16-12-2026 por ID con las entregas de corrección (tools/animaciones.py --sustituir: el lote 01 R4,
+//   L09-08 con el pantalón blanco, L09-09 y L09-10 V14 y el lote 10 V15) llevan sus vídeos, y L10-02 sigue a L09-10;
 // - indice.js (lo que lee la app) es el que sale del JSON, y la app publicada no lleva nada de esto.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -16,12 +18,15 @@ import { execFileSync } from 'node:child_process';
 
 globalThis.window = {}; // core/util anota en window que ha cargado
 const { EXERCISES } = await import('../src/js/data/library.js');
+const { LOT_EXERCISES } = await import('../src/js/library/nombres/datos.js');
 const { ANIM } = await import('../src/js/extras/animaciones/indice.js');
 const ROOT = new URL('..', import.meta.url);
 const MEDIA = new URL('src/media/ejercicios/', ROOT);
 const D = JSON.parse(readFileSync(new URL('animaciones.json', MEDIA), 'utf8'));
 const sha = p => createHash('sha256').update(readFileSync(p)).digest('hex');
 const LIB = new Set(EXERCISES.map(e => e.n));
+/* y los que añade la versión de pruebas a la librería (library/nombres) */
+const TEST_EX = new Set(LOT_EXERCISES.map(e => e.n));
 
 test('cada archivo es el del JSON, con su huella en el nombre; ni sobran ni se repiten', () => {
   const used = new Set();
@@ -37,32 +42,31 @@ test('cada archivo es el del JSON, con su huella en el nombre; ni sobran ni se r
   assert.deepEqual(files.filter(f => !used.has(f)), [], 'archivos de más');
   const hashes = files.map(f => sha(new URL('m/' + f, MEDIA)));
   assert.equal(new Set(hashes).size, hashes.length, 'dos archivos iguales');
-  assert.equal(files.filter(f => f.endsWith('.mp4')).length, 99);
-  assert.equal(files.length, 297);
+  assert.equal(files.filter(f => f.endsWith('.mp4')).length, 100);
+  assert.equal(files.length, 300);
 });
 
-/* las 9 que el propietario confirmó a mano el 16-12-2026 (L08-04, «Cruce de poleas alto», la deja sin vincular hasta decidir) */
+/* las 11 que el propietario confirmó a mano el 16-12-2026: 9 a la vez y, después, L08-04 (el cruce de poleas de siempre, que se
+   enseña como «Cruce de poleas alto») y L08-02 (el cruce de poleas nuevo de la versión de pruebas) */
 const HAND = {
   'L01-02': 'Flexiones con manos elevadas', 'L01-03': 'Flexiones con pies elevados', 'L01-04': 'Press banca',
   'L01-05': 'Press inclinado barra', 'L01-06': 'Press banca mancuernas', 'L01-07': 'Press inclinado mancuernas',
-  'L01-08': 'Aperturas mancuernas', 'L02-04': 'Remo mancuerna', 'L09-01': 'Fondos'
+  'L01-08': 'Aperturas mancuernas', 'L02-04': 'Remo mancuerna', 'L08-02': 'Cruce de poleas medio', 'L08-04': 'Cruce de poleas',
+  'L09-01': 'Fondos'
 };
 
-test('las 101 fichas: 100 vinculadas a 100 ejercicios distintos de la librería (91 por su nombre exacto y 9 confirmadas a mano) y 1 sin vincular', () => {
-  assert.equal(D.m.length, 100);
-  assert.equal(D.sin_vincular.length, 1);
-  assert.equal(new Set([...D.m.map(r => r.id), ...D.sin_vincular.map(r => r.id)]).size, 101);
+test('las 101 fichas, vinculadas a 101 ejercicios distintos (90 de la librería por su nombre exacto y 11 confirmadas a mano); ninguna sin vincular', () => {
+  assert.equal(D.m.length, 101);
+  assert.deepEqual(D.sin_vincular, []);
+  assert.equal(new Set(D.m.map(r => r.id)).size, 101);
   const names = D.m.map(r => r.ejercicio);
-  assert.equal(new Set(names).size, 100, 'un ejercicio con dos animaciones');
+  assert.equal(new Set(names).size, 101, 'un ejercicio con dos animaciones');
   assert.deepEqual(Object.fromEntries(D.m.filter(r => r.vinculo != 'nombre exacto').map(r => [r.id, r.ejercicio])), HAND);
   assert.deepEqual(D.m.filter(r => r.vinculo != 'nombre exacto').map(r => r.vinculo), Object.keys(HAND).map(() => 'confirmado por el propietario'));
-  assert.deepEqual(names.filter(n => !LIB.has(n)), [], 'no son de la librería');
+  assert.deepEqual(names.filter(n => !LIB.has(n) && !TEST_EX.has(n)), [], 'no son de la librería');
+  assert.deepEqual(names.filter(n => TEST_EX.has(n)), ['Cruce de poleas medio']);
   assert.deepEqual(D.m.filter(r => r.vinculo == 'nombre exacto' && r.ejercicio != r.nombre_entrega).map(r => r.id), []);
-  assert.deepEqual(D.sin_vincular.filter(r => LIB.has(r.nombre)).map(r => r.id), [], 'se podía vincular');
-  /* sin vincular: sus archivos no están en el repositorio */
-  const files = new Set(readdirSync(new URL('m/', MEDIA)));
-  assert.deepEqual(D.sin_vincular.filter(r => [...files].some(f => f.startsWith(r.id + '.') || f.startsWith(r.id + '-'))).map(r => r.id), []);
-  assert.deepEqual(D.sin_vincular.map(r => r.id), ['L08-04']);
+  assert.equal(D.m.filter(r => r.vinculo == 'nombre exacto').length, 90);
 });
 
 test('L05-01B es la suya, L10-02 reutiliza los archivos de L09-10 y las duraciones son las de la entrega', () => {
@@ -80,10 +84,36 @@ test('L05-01B es la suya, L10-02 reutiliza los archivos de L09-10 y las duracion
   assert.deepEqual(D.m.filter(r => r.fps != 60 || Math.round(r.duracion_s * 60) != r.fotogramas).map(r => r.id), []);
 });
 
+/* las sustituidas el 16-12-2026: ficha → [la entrega de corrección, las 8 primeras cifras del SHA-256 de su vídeo] */
+const REPLACED = {
+  'L01-05': ['StrataFit_Lote_01_Integracion_Claude.zip', '241f0c02'], 'L01-06': ['StrataFit_Lote_01_Integracion_Claude.zip', '10ca0055'],
+  'L01-07': ['StrataFit_Lote_01_Integracion_Claude.zip', '1708cf6c'], 'L01-09': ['StrataFit_Lote_01_Integracion_Claude.zip', '7bc4190c'],
+  'L09-08': ['StrataFit_L09-08_Pantalon_Blanco_Claude.zip', '4c78c70d'], 'L09-09': ['StrataFit_Lote_10_V15_Claude.zip', '2700832c'],
+  'L09-10': ['StrataFit_Lote_10_V15_Claude.zip', '413533f8'], 'L10-01': ['StrataFit_Lote_10_V15_Claude.zip', 'edf79f30'],
+  'L10-03': ['StrataFit_Lote_10_V15_Claude.zip', '0e3eec4e'], 'L10-04': ['StrataFit_Lote_10_V15_Claude.zip', '708ce9e2'],
+  'L10-05': ['StrataFit_Lote_10_V15_Claude.zip', '63dd135f'], 'L10-06': ['StrataFit_Lote_10_V15_Claude.zip', '73503da7'],
+  'L10-07': ['StrataFit_Lote_10_V15_Claude.zip', '96ec62a5'], 'L10-08': ['StrataFit_Lote_10_V15_Claude.zip', '8211ce88'],
+  'L10-09': ['StrataFit_Lote_10_V15_Claude.zip', '8a030d87'], 'L10-10': ['StrataFit_Lote_10_V15_Claude.zip', 'd557d207']
+};
+
+test('las 16 sustituidas el 16-12 llevan el vídeo de su entrega de corrección; L10-02 sigue a L09-10; las demás, el de los lotes', () => {
+  const by = Object.fromEntries(D.m.map(r => [r.id, r]));
+  for (const [id, [delivery, h]] of Object.entries(REPLACED)) {
+    assert.equal(by[id].entrega, delivery, id);
+    assert.equal(by[id].sha256.slice(0, 8), h, id);
+    assert.ok(by[id].mp4.startsWith(id + '.'), id + ': sus archivos, con su ID');
+  }
+  assert.equal(by['L10-02'].sha256.slice(0, 8), '413533f8');
+  assert.equal(by['L10-02'].entrega, 'StrataFit_Lote_10_V15_Claude.zip');
+  assert.deepEqual(D.m.filter(r => !(r.id in REPLACED) && r.id != 'L10-02' && r.entrega != 'StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip').map(r => r.id), []);
+  /* cada sustitución está apuntada, con lo que cambió */
+  assert.deepEqual(D.entregas.flatMap(e => e.sustituye || []).sort(), Object.keys(REPLACED).sort());
+});
+
 test('indice.js, lo que lee la app, es el que sale del JSON (y tools/animaciones.py --comprobar no ve nada raro)', () => {
   const out = execFileSync('python3', [new URL('tools/animaciones.py', ROOT).pathname, '--comprobar'], { encoding: 'utf8' });
-  assert.match(out, /100 animaciones vinculadas, 297 archivos, 1 sin vincular: todo cuadra/);
-  assert.equal(Object.keys(ANIM.m).length, 100);
+  assert.match(out, /101 animaciones vinculadas, 300 archivos, 0 sin vincular: todo cuadra/);
+  assert.equal(Object.keys(ANIM.m).length, 101);
   assert.deepEqual(ANIM.f, {});
   for (const r of D.m) {
     const [key, hv, hp, hm, s] = ANIM.m[r.ejercicio].split(':');

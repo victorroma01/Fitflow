@@ -2,8 +2,8 @@
 extras/pictures, en pruebas/parches.json), en el navegador.
 - La app publicada, igual: sus figuras 3D, sin vídeos ni nada de media/.
 - Las miniaturas: la de un ejercicio con animación es la de su portada (cuadrada, 216 × 216, en todo su recuadro); la de uno
-  sin animación, su figura 3D. Las 99 miniaturas, las 99 portadas y los 99 vídeos están en la web (media/ejercicios/m/), con
-  el tamaño de su archivo.
+  sin animación, su figura 3D. Las 100 miniaturas, las 100 portadas y los 100 vídeos están en la web (media/ejercicios/m/),
+  con el tamaño de su archivo. (Los ejercicios se ven con el nombre de su lote, si lo tienen: library/nombres.)
 - «Cómo se hace» de un ejercicio con animación: su vídeo en 16:9 sobre negro, sin sonido, en bucle, sin controles y en su
   sitio, que se mueve; con la duración, el tamaño (960 × 540) y la velocidad de la entrega (2,8 s; las flexiones arqueras,
   5,6; con palmada, 2,85). L10-02 usa el vídeo de L09-10. Una de las 9 que vinculó a mano el propietario (L01-04, press
@@ -20,6 +20,7 @@ en el iPhone (Safari) y en Android (Chrome) sí lo reproducen.
 """
 import json
 import os
+import subprocess
 import sys
 
 from playwright.sync_api import sync_playwright
@@ -31,6 +32,11 @@ from browser import ENGINE, launch  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = json.load(open(os.path.join(ROOT, 'src', 'media', 'ejercicios', 'animaciones.json'), encoding='utf-8'))
 BY = {r['ejercicio']: r for r in DATA['m']}
+# y por el nombre con el que se ven en la versión de pruebas, el de su lote (library/nombres)
+LOT = json.loads(subprocess.run(['node', '--input-type=module', '-e', "import(%s).then(m=>process.stdout.write(JSON.stringify(m.LOT_NAMES)))"
+                                 % json.dumps('file://' + os.path.join(ROOT, 'src', 'js', 'library', 'nombres', 'datos.js'))],
+                                capture_output=True, text=True, check=True).stdout)
+SHOWN = {**{n: r for n, r in BY.items() if n not in LOT}, **{s: BY[n] for n, s in LOT.items()}}
 passes, fails = [], []
 
 
@@ -85,20 +91,20 @@ def main(path, prod):
         # las miniaturas van con loading="lazy" y decoding="async": se espera a que estén cargadas (en Firefox tardan más que
         # un tiempo fijo; si alguna no carga, la comprobación lo dice)
         nv.until(pg, "(i=>i.length>0&&i.every(x=>x.complete&&x.naturalWidth>0))([...document.querySelectorAll('#app .exercise-row .thumb img.anim-mini')])", 10000)
-        rows = ev("[...document.querySelectorAll('#app .exercise-row')].map(r=>({n:r.querySelector('b').textContent,"
+        rows = ev("[...document.querySelectorAll('#app .exercise-row')].map(r=>({n:r.querySelector('b').textContent.replace(/\\u00a0/g,' '),"
                   "img:(i=>i?{cls:i.className,src:i.getAttribute('src'),nw:i.naturalWidth,w:Math.round(i.getBoundingClientRect().width),"
                   "box:Math.round(i.parentElement.getBoundingClientRect().width)}:null)(r.querySelector('.thumb img'))}))")
-        anim = [r for r in rows if r['n'] in BY]
-        other = [r for r in rows if r['n'] not in BY]
+        anim = [r for r in rows if r['n'] in SHOWN]
+        other = [r for r in rows if r['n'] not in SHOWN]
         check('la de un ejercicio con animación es su portada cuadrada (216 px), en todo su recuadro; la de uno sin animación, su figura 3D',
-              anim and other and all(r['img'] and r['img']['cls'] == 'anim-mini' and r['img']['src'].endswith(BY[r['n']]['mini']) and r['img']['nw'] == 216
+              anim and other and all(r['img'] and r['img']['cls'] == 'anim-mini' and r['img']['src'].endswith(SHOWN[r['n']]['mini']) and r['img']['nw'] == 216
                                      and r['img']['w'] == r['img']['box'] for r in anim)
               and all(not r['img'] or r['img']['cls'] != 'anim-mini' for r in other), json.dumps(rows, ensure_ascii=False))
         sizes = ev("Promise.all(%s.map(u=>fetch(u,{method:'HEAD'}).then(r=>[u,r.status,+r.headers.get('content-length')||0])))"
                    % json.dumps(sorted({'media/ejercicios/m/' + r[k] for r in DATA['m'] for k in ('mp4', 'portada', 'mini')})))
         size_of = {('media/ejercicios/m/' + r[k]): os.path.getsize(os.path.join(ROOT, 'src', 'media', 'ejercicios', 'm', r[k])) for r in DATA['m'] for k in ('mp4', 'portada', 'mini')}
         bad = [s for s in sizes if s[1] != 200 or (s[2] and s[2] != size_of[s[0]])]
-        check('las 99 miniaturas, las 99 portadas y los 99 vídeos están en la web, con el tamaño de su archivo', len(sizes) == 297 and not bad, str(bad[:5]))
+        check('las 100 miniaturas, las 100 portadas y los 100 vídeos están en la web, con el tamaño de su archivo', len(sizes) == 300 and not bad, str(bad[:5]))
         ev("A.overviewBack()")
         pg.wait_for_timeout(300)
 

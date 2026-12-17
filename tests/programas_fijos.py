@@ -297,10 +297,12 @@ def main(path, prod):
         n = ev("S.plan[0].ex.length")
         ev("document.querySelector('#app [data-a=removePlanExercise]').click()")
         pg.wait_for_timeout(250)
-        check('quitar un ejercicio que no es el último no pregunta', ev(DIALOG) == '' and ev("S.plan[0].ex.length") == n - 1 and toast().startswith('«Press banca» quitado del día'), toast())
+        # (el ejercicio, con el nombre con el que se ve: el de su lote, si lo tiene; library/nombres)
+        check('quitar un ejercicio que no es el último no pregunta', ev(DIALOG) == '' and ev("S.plan[0].ex.length") == n - 1
+              and toast().startswith('«%s» quitado del día' % ev("tr('Press banca')")), toast())
         ev("S.plan[0].ex.splice(1);R()")
         pg.wait_for_timeout(200)
-        last = ev("S.plan[0].ex[0].n")
+        last = ev("tr(S.plan[0].ex[0].n).replace(/\\u00a0/g,' ')")
         ev("document.querySelector('#app [data-a=removePlanExercise]').click()")
         pg.wait_for_timeout(250)
         check('quitar el último pregunta antes, con Cancelar y Quitar',

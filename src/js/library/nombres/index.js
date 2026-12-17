@@ -1,0 +1,44 @@
+/* ═══ library/nombres ═══
+   Versión de pruebas (pedido el 16-12-2026, con las animaciones de los lotes 01 a 10): los ejercicios de la librería con el
+   nombre de su lote y el cruce de poleas nuevo (library/nombres/datos: LOT_NAMES y LOT_EXERCISES). Lo cuenta su README.md.
+   - En español, la app enseña cada ejercicio de LOT_NAMES con el nombre de su lote allí donde enseña su nombre. Lo que lo pinta
+     es lo mismo que en inglés lo traduce: core/i18n (tr) le pregunta aquí cómo se enseña (exShown), y core/html se lo pide
+     para cada valor de una plantilla que va donde se lee texto, igual que raw() y say`…` (los parches de pruebas/parches.json).
+     Lo que va en un value o un data-… no cambia, y lo guardado tampoco: el ejercicio se sigue llamando como siempre.
+   - Un nombre que se enseña y que es, a la vez, el de siempre de otro ejercicio («Cruce de poleas»: el que se enseña del
+     nuevo y el de siempre del de las poleas altas) lleva un espacio duro antes de su última palabra: se ve igual y, si alguien
+     lo vuelve a pasar por tr, ya no se cambia por el otro.
+   - Se encuentran al buscarlos también por el nombre de su lote (EX_ALIASES, data/aliases).
+   - El ejercicio nuevo, en la librería al cargar, como los del Híbrido ondulante (programs/ondulante/libreria): en EXERCISES,
+     EX_ALIASES y FIG_POSES, y su consejo y cómo se hace con lotExInfo (library/howto, un parche detrás del de moreExInfo).
+     Los encuadres de su figura van en el parche de data/figboxes (tools/pruebas_figuras.js).
+   Define: namesHooks, lotNames
+*/
+import { EXERCISES } from '../../data/library.js';
+import { EX_ALIASES } from '../../data/aliases.js';
+import { FIG_POSES } from '../../data/figposes.js';
+import { tr } from '../../core/i18n.js';
+import '../../i18n/en-nombres.js';
+import { LOT_EXERCISES, LOT_NAMES } from './datos.js';
+const namesHooks = globalThis.ffPruebas || (globalThis.ffPruebas = {});
+LOT_EXERCISES.forEach(x => {
+  if (EXERCISES.some(e => e.n == x.n))
+    return;
+  EXERCISES.push({ n: x.n, c: x.c, g: x.g, t: x.t, p: x.p.split(','), s: x.s.split(','), q: x.q, k: x.k });
+  EX_ALIASES[x.n] = x.alias;
+  FIG_POSES[x.n] = x.fig;
+});
+/* nombre de siempre → como se enseña (con el espacio duro si ese nombre es también el de siempre de otro) */
+const lotNames = new Map(Object.entries(LOT_NAMES).map(([n, s]) => [n, Object.prototype.hasOwnProperty.call(LOT_NAMES, s) ? s.replace(/ (?=\S+$)/, '\u00a0') : s]));
+/* y al buscarlos, también por ese nombre */
+Object.entries(LOT_NAMES).forEach(([n, s]) => {
+  const a = EX_ALIASES[n] || '';
+  if (!a.includes(s))
+    EX_ALIASES[n] = a ? a + ' ' + s : s;
+});
+/** Cómo se enseña en español el texto `s`: con el nombre de su lote si es un ejercicio de LOT_NAMES; si no, tal cual.
+    @param {string} s */
+namesHooks.exShown = s => lotNames.has(s) ? lotNames.get(s) : s;
+/* el consejo y cómo se hace del nuevo, en el idioma de la app: [nombre, consejo, cómo se hace] (en inglés, los del diccionario:
+   i18n/en-nombres) */
+namesHooks.lotExInfo = () => LOT_EXERCISES.map(x => [x.n, tr(x.es[0]), tr(x.es[1])]);
