@@ -144,8 +144,9 @@ un ejercicio están en `src/js/data/aliases.js`.
 - Animaciones de los ejercicios (solo la versión de pruebas, desde el 16-12-2026: `src/js/extras/animaciones`): los vídeos MP4,
   las portadas y sus miniaturas, en `src/media/ejercicios/<sexo>/`. `python3 tools/animaciones.py entrega.zip` importa una
   entrega del propietario: comprueba cada vídeo (SHA-256, H.264, 960 × 540, 60 FPS, fotogramas y duración) y lo copia tal
-  cual, con su huella en el nombre, vinculado al ejercicio que se llama exactamente igual. `--comprobar` revisa lo del
-  repositorio. La entrega no va en el repositorio; `build.py --pruebas` pone los archivos al lado de la página, en `media/`.
+  cual, con su huella en el nombre, vinculado al ejercicio que se llama exactamente igual; su portada es su primer fotograma
+  (desde el 17-12-2026). `--comprobar` revisa lo del repositorio; `--portadas-del-video` y `--recomprimir CRF --ids …`
+  rehacen portadas o vídeos sin entrega. La entrega no va en el repositorio; `build.py --pruebas` pone los archivos al lado de la página, en `media/`.
 
 ## Reglas de calidad
 

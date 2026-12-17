@@ -78,10 +78,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L01-01.3c3134e0.mp4",
-   "portada": "L01-01-portada.edc34c67.webp",
-   "mini": "L01-01-mini.f3e02f0b.webp",
-   "sha256_portada": "edc34c6794cdf282418a9f528f3885893bae556867c07ef6a9cd6b7bb7599d7a",
-   "sha256_mini": "f3e02f0b67d32d132e7c503aa9eb5acbcc8b14b3f5e1c9914f86ef6faa87e701"
+   "portada": "L01-01-portada.4a6b8d71.webp",
+   "mini": "L01-01-mini.a7e1a018.webp",
+   "sha256_portada": "4a6b8d71c6e76798ac3300146af15d12c389c7d481f0e70936a3c65c3505f22e",
+   "sha256_mini": "a7e1a018c14b7dbf011d4e4f17e09ed5a3d2fb12d938415e2398311f9d958233",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L01-02",
@@ -99,10 +102,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "confirmado por el propietario",
    "mp4": "L01-02.ff20646a.mp4",
-   "portada": "L01-02-portada.0487c19c.webp",
-   "mini": "L01-02-mini.7717bc08.webp",
-   "sha256_portada": "0487c19c110dc07f4ca4a46bcc72ffee35acfb29a79758fe4e74a63502c2d704",
-   "sha256_mini": "7717bc086d6ba80e2a0cb30388b7221abcddf12bebc60f3a5ce45c00814b4ab0"
+   "portada": "L01-02-portada.d37636a1.webp",
+   "mini": "L01-02-mini.796bb2a2.webp",
+   "sha256_portada": "d37636a1ee4ed7166a6629dc1965db4f47dcf381fba9cc129e3b22bce6ac2aac",
+   "sha256_mini": "796bb2a25ce52b3dccc3004282a408fdf6407dbe045ff57e638cf9f508cc15d2",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L01-03",
@@ -120,10 +126,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "confirmado por el propietario",
    "mp4": "L01-03.18d8095e.mp4",
-   "portada": "L01-03-portada.b298cfb9.webp",
-   "mini": "L01-03-mini.393ad4f6.webp",
-   "sha256_portada": "b298cfb901c64ba14592256aa3274e3c9f55e337ad102f34d21840fb5492f1d9",
-   "sha256_mini": "393ad4f680016e0c12923f95deac9fbcc66da9eed9e6c9516a234146ec4b6598"
+   "portada": "L01-03-portada.77fa666c.webp",
+   "mini": "L01-03-mini.3e401ef8.webp",
+   "sha256_portada": "77fa666cad433a7cf09496f398712c979af00d33f588f3e6c907f9253722352f",
+   "sha256_mini": "3e401ef8b5ffae39a316caedf2f414ee72e0b13ba4826d68a1e994b5545a1600",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L01-04",
@@ -141,10 +150,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "confirmado por el propietario",
    "mp4": "L01-04.c4494715.mp4",
-   "portada": "L01-04-portada.7ec421fd.webp",
-   "mini": "L01-04-mini.d41407f4.webp",
-   "sha256_portada": "7ec421fdb1b54adf27b546524a412b6b7f32959f184b7482163e3dd44775ed28",
-   "sha256_mini": "d41407f4df9588ceea2fb9daa4d14f303a5e0b09b417c18658cd1ec5250a4f50"
+   "portada": "L01-04-portada.a7f1964c.webp",
+   "mini": "L01-04-mini.362e0c1b.webp",
+   "sha256_portada": "a7f1964c50d6dabfff14db91451b0d16c652b92a02b7c8062f3b45972ab8fd27",
+   "sha256_mini": "362e0c1b15822480a3f92e8d3bfe5ffea8c75b23d21217cfc2fd2e2c38bf7d4d",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L01-05",
@@ -162,11 +174,14 @@
    "entrega": "StrataFit_Lote_01_Integracion_Claude.zip",
    "vinculo": "confirmado por el propietario",
    "mp4": "L01-05.241f0c02.mp4",
-   "portada": "L01-05-portada.4e312ed0.webp",
-   "mini": "L01-05-mini.e09df9b5.webp",
-   "sha256_portada": "4e312ed0b9655968bf5aa6276d188f08a63beb390da803cc29d42eee6b1fd294",
-   "sha256_mini": "e09df9b579628be67cc582112687a27deb49cd975e2f7dc62e654e2dda207aaa",
-   "version": "L01-R4-Integracion"
+   "portada": "L01-05-portada.a7d2a159.webp",
+   "mini": "L01-05-mini.e606cbb1.webp",
+   "sha256_portada": "a7d2a159c0152443e4e951ef404d3dfbef7952e753d573a338cb97f96d93d31e",
+   "sha256_mini": "e606cbb1b80d4c97baab28ddc1c0db8139ba777b74f841532892ee4a2c2a644a",
+   "version": "L01-R4-Integracion",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L01-06",
@@ -184,11 +199,14 @@
    "entrega": "StrataFit_Lote_01_Integracion_Claude.zip",
    "vinculo": "confirmado por el propietario",
    "mp4": "L01-06.10ca0055.mp4",
-   "portada": "L01-06-portada.aa693f9d.webp",
-   "mini": "L01-06-mini.ddaff84b.webp",
-   "sha256_portada": "aa693f9db7941612969815218660bdd0066f042ec1d1b04529b2239e8f0457ff",
-   "sha256_mini": "ddaff84bbfa0c1023f8e18b1ccb651694c2cbec78cc3686cd31e3a3c4b3a331e",
-   "version": "L01-R4-Integracion"
+   "portada": "L01-06-portada.f321f14f.webp",
+   "mini": "L01-06-mini.b95503b5.webp",
+   "sha256_portada": "f321f14ff338587582ac7b72aabeca9d4bb4536335a2d81a3f2a72f4e0413313",
+   "sha256_mini": "b95503b5ddd98b4ad3401b27097a0a371b25ab6e695fe20b846d6aac8a765ed2",
+   "version": "L01-R4-Integracion",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L01-07",
@@ -206,11 +224,14 @@
    "entrega": "StrataFit_Lote_01_Integracion_Claude.zip",
    "vinculo": "confirmado por el propietario",
    "mp4": "L01-07.1708cf6c.mp4",
-   "portada": "L01-07-portada.93df9772.webp",
-   "mini": "L01-07-mini.8e37175d.webp",
-   "sha256_portada": "93df977245ee99519cf26c8376cded06ea8377f2b8c20328997c4b16cadc424d",
-   "sha256_mini": "8e37175d2cdd6888e8b7a5b94047981e855a587388b3b9f6dcc9f35853c4fce7",
-   "version": "L01-R4-Integracion"
+   "portada": "L01-07-portada.a4933128.webp",
+   "mini": "L01-07-mini.c53f16fd.webp",
+   "sha256_portada": "a4933128774117445e89cf99a73c7a7f279cac1a49ff57f65ca8c64264e29dd4",
+   "sha256_mini": "c53f16fd331cc1613e22f97df95e669fd7defc902673544fd2faf52ec9353bfa",
+   "version": "L01-R4-Integracion",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L01-08",
@@ -228,10 +249,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "confirmado por el propietario",
    "mp4": "L01-08.5bfa9acd.mp4",
-   "portada": "L01-08-portada.30a037da.webp",
-   "mini": "L01-08-mini.e3c90ba1.webp",
-   "sha256_portada": "30a037da800b38d0353857e4fe603f49e6ac71d1680db4bf5c22921623aaa44c",
-   "sha256_mini": "e3c90ba1d06d6941f3c75524c0f74c544298557f76383584930cfea87b43b2ad"
+   "portada": "L01-08-portada.2b52099d.webp",
+   "mini": "L01-08-mini.46cb2d23.webp",
+   "sha256_portada": "2b52099d6cccaf7e63ff418ff3bdb9f88019a628516b910ca1f1477ae1211814",
+   "sha256_mini": "46cb2d238743a0173a890dc60f3edd6bdefd7a9870d55965ae2c2f5e7778d281",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L01-09",
@@ -249,11 +273,14 @@
    "entrega": "StrataFit_Lote_01_Integracion_Claude.zip",
    "vinculo": "nombre exacto",
    "mp4": "L01-09.7bc4190c.mp4",
-   "portada": "L01-09-portada.3efd9e37.webp",
-   "mini": "L01-09-mini.e7da224e.webp",
-   "sha256_portada": "3efd9e378a5390903648f48183386f6ecd27872d956f87d2b1f50a721decba5a",
-   "sha256_mini": "e7da224ed66d189059d9583cd8a2004f41a4e073db33f3ed3ca6c3ff0d90d0e9",
-   "version": "L01-R4-Integracion"
+   "portada": "L01-09-portada.5e6173ef.webp",
+   "mini": "L01-09-mini.7ec6c46c.webp",
+   "sha256_portada": "5e6173ef91839ab042098404905502e408ef443aac3859f3b728dfc1da360b36",
+   "sha256_mini": "7ec6c46c2b888f9f5cadc92433fcc20f2f30337853734264d83a62246425431c",
+   "version": "L01-R4-Integracion",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L01-10",
@@ -271,10 +298,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L01-10.d750037c.mp4",
-   "portada": "L01-10-portada.f3c47a09.webp",
-   "mini": "L01-10-mini.352bb58a.webp",
-   "sha256_portada": "f3c47a09242603d587dc9b53000a5ce890f344dc276ad0b206049e59527777fd",
-   "sha256_mini": "352bb58a906d7b6f1b95ccbcc649fb18755386d749bf35928fdba2a182bd55c6"
+   "portada": "L01-10-portada.fc8e0227.webp",
+   "mini": "L01-10-mini.0503ac9e.webp",
+   "sha256_portada": "fc8e022740c9c2b3b4908f3d9a7a6e239feef44067d978cb739a71675093754a",
+   "sha256_mini": "0503ac9e85f5acbb57504b60d74cb47e2ad271a20a29dbec5aeedcd8429f10ea",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L02-01",
@@ -292,10 +322,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L02-01.9fd86278.mp4",
-   "portada": "L02-01-portada.49e03031.webp",
-   "mini": "L02-01-mini.1fd68f9d.webp",
-   "sha256_portada": "49e03031e216d1499b010ad0ee93ee67e90b60d9033bd08d72f2552b2a0f5f06",
-   "sha256_mini": "1fd68f9d701d42231f2712ec0a230e1be46f366c4d4c7fb874e079ad14d9446a"
+   "portada": "L02-01-portada.bb871cd9.webp",
+   "mini": "L02-01-mini.5511d0c7.webp",
+   "sha256_portada": "bb871cd9a96f74516bddf412dcd16e4a8f22f2eb0517366ed4d398386822a039",
+   "sha256_mini": "5511d0c78d1488c22b4aec40f7c93755595e1f5654815845bb79c53111cbe4fe",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L02-02",
@@ -313,10 +346,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L02-02.de72ce2b.mp4",
-   "portada": "L02-02-portada.18cbe566.webp",
-   "mini": "L02-02-mini.14996157.webp",
-   "sha256_portada": "18cbe566db0796ae9c4bfe73a049c7bdbfa172720a7bfb8f04d29b6dacb39319",
-   "sha256_mini": "149961579ddd6a4deb8b39c98a4cc061e884521a2d915ad98d3be20f07cc1743"
+   "portada": "L02-02-portada.5b1c3ab1.webp",
+   "mini": "L02-02-mini.8d39c1c8.webp",
+   "sha256_portada": "5b1c3ab1cd7dd6bc59e1b179dbe71b27301848c36984b0af08cf895713fd8edb",
+   "sha256_mini": "8d39c1c8d6bbcb7a0a0e7acae1434b78705e17daaf293967d856b120977dc2dd",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L02-03",
@@ -334,10 +370,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L02-03.811b32ee.mp4",
-   "portada": "L02-03-portada.4869569c.webp",
-   "mini": "L02-03-mini.b85c0cea.webp",
-   "sha256_portada": "4869569c0e8eddf1d7ca8c71a3db08b9f1cc226638a53002b15f8b847eb8331f",
-   "sha256_mini": "b85c0ceaeba023cb8ea1d46c8ce12e4610e61aadd82b91f02859a0a9560f0cd7"
+   "portada": "L02-03-portada.56425d3a.webp",
+   "mini": "L02-03-mini.d6c9e118.webp",
+   "sha256_portada": "56425d3a482978c5bd34cf9e8b6a6dc95d7c8244294f04252225b6fb78647912",
+   "sha256_mini": "d6c9e118bbca3f8f6d99cbf6d674b6b8672d1966d08adeb353c204a5ffe9b998",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L02-04",
@@ -355,10 +394,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "confirmado por el propietario",
    "mp4": "L02-04.cf4a8494.mp4",
-   "portada": "L02-04-portada.e3e4a726.webp",
-   "mini": "L02-04-mini.5ace0749.webp",
-   "sha256_portada": "e3e4a726fab964577fe933325bc4887f06c84b78277fe9dc7aa5556d1bed0a6f",
-   "sha256_mini": "5ace0749b8e4b64fca108e3aed1b2119b7108b672c3fa790d9a174b913de4d52"
+   "portada": "L02-04-portada.60ecf49d.webp",
+   "mini": "L02-04-mini.bb667743.webp",
+   "sha256_portada": "60ecf49d074269782a0c6276ef1827d86817ca609f4ab482304c659bf816217e",
+   "sha256_mini": "bb667743d6d848bd8175cebc8ebe3d7d9555f4c7c5f667058dbe2b1b2cd87e6e",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L02-05",
@@ -376,10 +418,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L02-05.c772b9a3.mp4",
-   "portada": "L02-05-portada.5bb477f9.webp",
-   "mini": "L02-05-mini.1e20a164.webp",
-   "sha256_portada": "5bb477f913376f510f332258ab57b372b7a43021cb263b9ba0fe0cbdfb7787c1",
-   "sha256_mini": "1e20a164a2ad48cade06092a4fcdc0688f794f288de27e36cd144cd1b59ce037"
+   "portada": "L02-05-portada.2fc6a53e.webp",
+   "mini": "L02-05-mini.199b5e88.webp",
+   "sha256_portada": "2fc6a53eb4ba35ed58cfaa7fb9ddf39758c20f3a8aac96a889c082b3d2df10de",
+   "sha256_mini": "199b5e8848741f1353540998da2df482b528bcf848c846da077b29703ec15ccb",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L02-06",
@@ -397,10 +442,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L02-06.8a9650b8.mp4",
-   "portada": "L02-06-portada.7bc337c8.webp",
-   "mini": "L02-06-mini.bcd12261.webp",
-   "sha256_portada": "7bc337c8dcd9e90680e6c45ac5cac9b56fd3849ab5c3af6cb4834b8a7ae8dbbd",
-   "sha256_mini": "bcd122616cd3bd1ffa745df96d3f7b6154af28b41deaba4c9b52c06a02924fe9"
+   "portada": "L02-06-portada.3630de3b.webp",
+   "mini": "L02-06-mini.9557e7c4.webp",
+   "sha256_portada": "3630de3b10f9098ad4520b9f1bc25f080937ad340f19f05344d5563b26057878",
+   "sha256_mini": "9557e7c40899eaa3f82cfbd22d1eb2d936412e86ab28b97ad9c6c5f763bad51d",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L02-07",
@@ -418,10 +466,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L02-07.d59c947b.mp4",
-   "portada": "L02-07-portada.33f821da.webp",
-   "mini": "L02-07-mini.8cac3e9b.webp",
-   "sha256_portada": "33f821da85e624321e0bc9586e0f88cca07a5fba5d9bdae18ffc9ca2e9a7b2cd",
-   "sha256_mini": "8cac3e9bfd6c64dc8047aec272237d8ad369083ed34a8efbb4d111922b06eab1"
+   "portada": "L02-07-portada.20926e74.webp",
+   "mini": "L02-07-mini.8660668c.webp",
+   "sha256_portada": "20926e74dbbb73b0e4f94246a171a83c3817e6dc5ddf6c322334813800f375a5",
+   "sha256_mini": "8660668ca00b7c03f14962b44eaf44914e14f9d502e004c306ca13b4f78afa28",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L02-08",
@@ -439,10 +490,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L02-08.840c0ec2.mp4",
-   "portada": "L02-08-portada.7afb09d6.webp",
-   "mini": "L02-08-mini.9f635060.webp",
-   "sha256_portada": "7afb09d651adecf5b15b45cfe212508caa7a6b1afef3ba2e837b43ed56b9d702",
-   "sha256_mini": "9f635060a9fc4bae361ab56c824ea272c3ac7741ce7056e42514c579b2d9ff65"
+   "portada": "L02-08-portada.d153cb92.webp",
+   "mini": "L02-08-mini.3fa8ffed.webp",
+   "sha256_portada": "d153cb92a37b773be27d535b2568144a1e9ae84836332c01b8f301b8885b56c5",
+   "sha256_mini": "3fa8ffedbeb36918d431d381afd55cecd1a686c21134ee524e2deb0f92743920",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L02-09",
@@ -460,10 +514,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L02-09.9eee430d.mp4",
-   "portada": "L02-09-portada.91aeb658.webp",
-   "mini": "L02-09-mini.143fb434.webp",
-   "sha256_portada": "91aeb658aa8395e2edbeb66dd14512906c4c9487ceaa760b834fb84598b75ae9",
-   "sha256_mini": "143fb4347af54f8ef104eb76eb6f8293451d5f2c0f268c4eb4319dc8d198fea2"
+   "portada": "L02-09-portada.714a49a7.webp",
+   "mini": "L02-09-mini.e6c2fadc.webp",
+   "sha256_portada": "714a49a71ae07e5c320a83614084965a7d880a06b03a22f631e71237c518ba66",
+   "sha256_mini": "e6c2fadcfffcf337232c09a09d5d815ac68fc76001afc07b6a79c7ea2f828355",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L02-10",
@@ -481,10 +538,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L02-10.3dfdfbe1.mp4",
-   "portada": "L02-10-portada.8387fa56.webp",
-   "mini": "L02-10-mini.2c503b59.webp",
-   "sha256_portada": "8387fa56961a7d6440bb31eb0ab69da071d6cfcb9e944dc3f052105dcb664e2a",
-   "sha256_mini": "2c503b59cd09d3cc97e39905961fe438ee4c8ae1eb42686959aafb78b7c87134"
+   "portada": "L02-10-portada.2c30adf5.webp",
+   "mini": "L02-10-mini.1983e33d.webp",
+   "sha256_portada": "2c30adf57b67671244d52a69b28d2817b638cee3f4e1026fe61f3fcf6f04e836",
+   "sha256_mini": "1983e33d109f151dee559d06549fee302558d56f2d6517f67dc313e4ca73900f",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L03-01",
@@ -502,10 +562,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L03-01.de8db8ff.mp4",
-   "portada": "L03-01-portada.26716c83.webp",
-   "mini": "L03-01-mini.ecc604f8.webp",
-   "sha256_portada": "26716c831c85ccf87d10e632621d50640c1f93f99d3b51d0bdb54885cc9f4d81",
-   "sha256_mini": "ecc604f8512db3928176f9a9dbd33c3d6b81e37b78d6fe2e957d17edf5e95b55"
+   "portada": "L03-01-portada.6f234f2f.webp",
+   "mini": "L03-01-mini.00b6bff9.webp",
+   "sha256_portada": "6f234f2fb19c2428e85f7c65d675b0eb54cc8979b40833cdde54a4aa1252d4d4",
+   "sha256_mini": "00b6bff9cb5ca037037205b7067de3599bf17807e5e82da683c39e99474ca396",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L03-02",
@@ -523,10 +586,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L03-02.eb562418.mp4",
-   "portada": "L03-02-portada.a100efce.webp",
-   "mini": "L03-02-mini.6b7c8de5.webp",
-   "sha256_portada": "a100efcefd1cae9c0bb73bf6e9bac3058e4594a41903c6ff9b9033943529388b",
-   "sha256_mini": "6b7c8de5205d9e9d46f2edbe39078dcb10c9c4fa544f4e80eaa3474ffe4c6ba9"
+   "portada": "L03-02-portada.d7fec3ab.webp",
+   "mini": "L03-02-mini.9084b320.webp",
+   "sha256_portada": "d7fec3abcfb000b1401325bca673af4b399a1bc70f8df9bf05a001694cff0887",
+   "sha256_mini": "9084b3207f54f54bbb12d9f253d8ac61696ad4dba8cf777afa05ab44629809e1",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L03-03",
@@ -544,10 +610,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L03-03.c3e94d48.mp4",
-   "portada": "L03-03-portada.64d45724.webp",
-   "mini": "L03-03-mini.0f0f3a83.webp",
-   "sha256_portada": "64d45724ee043c6e4731a1d27263bfb94e9880b5bd32fd5a331bbbe73ae1ba55",
-   "sha256_mini": "0f0f3a8324db2baa2f9065de44eca66157301fff53abd2fa922b3b6f5334c018"
+   "portada": "L03-03-portada.055d02b5.webp",
+   "mini": "L03-03-mini.06e215e3.webp",
+   "sha256_portada": "055d02b52123e28bef06c6923ecd758f54baa4e26cc4f4ffac526e4a0ea682de",
+   "sha256_mini": "06e215e3c58f9087fcad800e3c0e34c821daa748d6f8e4bed74b1d0c66d510a2",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L03-04",
@@ -565,10 +634,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L03-04.e939a82f.mp4",
-   "portada": "L03-04-portada.3171c890.webp",
-   "mini": "L03-04-mini.e8db9c4a.webp",
-   "sha256_portada": "3171c890684cc45e32599058fc6d13befdb507b84eb6f66a7f8514fab27ddce7",
-   "sha256_mini": "e8db9c4a59f29fe88d2f9097ebed26a17b94ea6028f197848c69c8414902829a"
+   "portada": "L03-04-portada.752e7d11.webp",
+   "mini": "L03-04-mini.dddd35d5.webp",
+   "sha256_portada": "752e7d11f1eb91158f681fd47aa67165ae32361ad4308d734f08ee18a6c7de09",
+   "sha256_mini": "dddd35d528cbf6ac47a0c72d634ffa7ca057c5dff1e31f3285c3412e21568850",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L03-05",
@@ -586,10 +658,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L03-05.1ccfb223.mp4",
-   "portada": "L03-05-portada.6078b1c7.webp",
-   "mini": "L03-05-mini.da198416.webp",
-   "sha256_portada": "6078b1c789e6a361d7dadcddd817e25efdfeb6d641e14a82f4e894589891496a",
-   "sha256_mini": "da19841611034c6c581b2c28b1c9385cba15572fd5198b0d14146782139c4e10"
+   "portada": "L03-05-portada.6477f2ef.webp",
+   "mini": "L03-05-mini.2fff7979.webp",
+   "sha256_portada": "6477f2efdfb69787785614321aa14974e207490a1d855f2e018ff6a1fdb74321",
+   "sha256_mini": "2fff7979bfb8f033f123330cd9e7313bac087329e9f6151ed132d178aa79d6ba",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L03-06",
@@ -607,10 +682,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L03-06.554e2cc0.mp4",
-   "portada": "L03-06-portada.51e6f074.webp",
-   "mini": "L03-06-mini.fd12e4cf.webp",
-   "sha256_portada": "51e6f074f3a58d8f946dfbc4307ed309c0508b13d72db8a2978b3f079a68bf64",
-   "sha256_mini": "fd12e4cfa9a55e92e08ef74a0866bf36fdcbb86eefdbdfd3561fe9515a3c4722"
+   "portada": "L03-06-portada.40baa2c7.webp",
+   "mini": "L03-06-mini.b0f4e527.webp",
+   "sha256_portada": "40baa2c748c0875ce4c093a010b8cc247088612aaddbb403a74ce221ed3ba79b",
+   "sha256_mini": "b0f4e5273968fcebb3d600993192385289149c0d2fd96dce7d0f08a209e76578",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L03-07",
@@ -628,10 +706,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L03-07.c2e5fb87.mp4",
-   "portada": "L03-07-portada.f59a127a.webp",
-   "mini": "L03-07-mini.f6f8d6ee.webp",
-   "sha256_portada": "f59a127aa530349708f1f0fdcc0db328c344b580b630871cc2d8b1470eda7656",
-   "sha256_mini": "f6f8d6ee835f1d38d721e1d50de76381786a7357bd082aa6ba88cfd46cd51efd"
+   "portada": "L03-07-portada.46166a8b.webp",
+   "mini": "L03-07-mini.ea7d5e69.webp",
+   "sha256_portada": "46166a8b57ce1ef054160d871e8bec912b2ac1422f544c42b19d49a668f5375e",
+   "sha256_mini": "ea7d5e694e29e18d404c7c08b4097490a22395eef9c3bc0b4ddb8b22eda3fd0a",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L03-08",
@@ -649,10 +730,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L03-08.3a776784.mp4",
-   "portada": "L03-08-portada.98bf3588.webp",
-   "mini": "L03-08-mini.29669b59.webp",
-   "sha256_portada": "98bf35886b5a702d8e439a878afdb02f8748bac34443a38f485c1c6774b566a9",
-   "sha256_mini": "29669b596544cc66aa19265de251dbb989b74eaa6de3691f51b714f89ed331db"
+   "portada": "L03-08-portada.944db5a7.webp",
+   "mini": "L03-08-mini.3789b018.webp",
+   "sha256_portada": "944db5a7b615346ee30317adb9cabd2bf665de895ee183ef36fbca1e59fcb938",
+   "sha256_mini": "3789b01878c3e30ff3288ef68e9234b8dfd9f901ced9afc772697b8d7e838bf4",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L03-09",
@@ -670,10 +754,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L03-09.61b37fac.mp4",
-   "portada": "L03-09-portada.e19fc228.webp",
-   "mini": "L03-09-mini.7ac32093.webp",
-   "sha256_portada": "e19fc22878859fa5676e2da384083de9dbdfcc5cd35173d27db550e92406205d",
-   "sha256_mini": "7ac32093870407123fccd91044950e1ae8d9569e0dc189d2d3644f78eadbc694"
+   "portada": "L03-09-portada.6add424b.webp",
+   "mini": "L03-09-mini.711dfe46.webp",
+   "sha256_portada": "6add424b3e3ba8bf5230534c51614e4278a5dd0f5667c247d16ca435ee655345",
+   "sha256_mini": "711dfe46d476e41ef65a02d97f4940cf9cf2ce9020ab9c9090fce810b306e237",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L03-10",
@@ -691,10 +778,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L03-10.b23259b9.mp4",
-   "portada": "L03-10-portada.d2e67021.webp",
-   "mini": "L03-10-mini.dfc1d3c5.webp",
-   "sha256_portada": "d2e67021558f7ca72a54f04f0ce022738d1950258cd7505b4f87021e8652b94d",
-   "sha256_mini": "dfc1d3c5c9fd8dac4745d3556d04f14a2735690b21b274648118d8fdfc4446b3"
+   "portada": "L03-10-portada.20952dd4.webp",
+   "mini": "L03-10-mini.90215cc5.webp",
+   "sha256_portada": "20952dd42f7812e098b3a596c4b09ea023d79561b5c88bd9f89feb243965ae40",
+   "sha256_mini": "90215cc53e85eb8f49233920a41fb946269c4918c896a60c1c26c874de125935",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L04-01",
@@ -712,10 +802,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L04-01.ea9f2a48.mp4",
-   "portada": "L04-01-portada.16c577ca.webp",
-   "mini": "L04-01-mini.9a4065b7.webp",
-   "sha256_portada": "16c577caacd761cafc3fad2e3330ea7ce9ecf2f9d6c8dd66bc6912793bf9785e",
-   "sha256_mini": "9a4065b72c2fffcce6f5f6cf2f7385c4b15a3f4969dbceb262943ae64ce7f5f2"
+   "portada": "L04-01-portada.90e52e22.webp",
+   "mini": "L04-01-mini.d51d62fa.webp",
+   "sha256_portada": "90e52e22e1a9a0c5a907cedcde9cc840bc5766caa05faca488a515905a2e6c8c",
+   "sha256_mini": "d51d62fa5124f80a34e861b0c07aaa77e89d0725b810630e833efc4e0e71978c",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L04-02",
@@ -733,10 +826,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L04-02.f5c6968c.mp4",
-   "portada": "L04-02-portada.25095726.webp",
-   "mini": "L04-02-mini.07336bf0.webp",
-   "sha256_portada": "250957262dbf3280981a4c53d142c8e443199e56ad19bfa1c07239a2b49cbe2e",
-   "sha256_mini": "07336bf0901364d31afb4a976669dad983ad473d81a61e523a6297039e99ffa3"
+   "portada": "L04-02-portada.943c8b5a.webp",
+   "mini": "L04-02-mini.4390d943.webp",
+   "sha256_portada": "943c8b5aa2112911592e84e2339e8cf2386d4217ec9ff10ae7cff0f30f9f5a2d",
+   "sha256_mini": "4390d943f866febadd1f861d63bbbb6fa9f7461571a93f40876bcabeb749def2",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L04-03",
@@ -754,10 +850,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L04-03.c68921ff.mp4",
-   "portada": "L04-03-portada.eda1162a.webp",
-   "mini": "L04-03-mini.723f1840.webp",
-   "sha256_portada": "eda1162a738259bb6ad18826e3ababeb3f9da7dacd8b4793995b27b4a38551e2",
-   "sha256_mini": "723f1840cd123c4cbaea99d68f639f76daae274cee806fcf0fedf6171f4a1ad5"
+   "portada": "L04-03-portada.6390232c.webp",
+   "mini": "L04-03-mini.8e5fc66c.webp",
+   "sha256_portada": "6390232cac0a0ed8150cb10e498dc5089098e689b84c30458d3d1e96eebe9ce9",
+   "sha256_mini": "8e5fc66ce900eece285b992e0bffcca4549c4b7466dc4d050801cd245959c633",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L04-04",
@@ -775,10 +874,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L04-04.8e873d5c.mp4",
-   "portada": "L04-04-portada.22c0293f.webp",
-   "mini": "L04-04-mini.8b83dc96.webp",
-   "sha256_portada": "22c0293f6d787ff5340116175dafd86f5651b471228d620cf746e183492cec5d",
-   "sha256_mini": "8b83dc9648a03fa3bb8ea7c58f15ca4b8ecbd2fb3ed756f09651bd2f23eec0cf"
+   "portada": "L04-04-portada.9c0021d5.webp",
+   "mini": "L04-04-mini.404d2897.webp",
+   "sha256_portada": "9c0021d5411536f7cf7b2eede1f3dd454625940311bb3faaa5515db6b489e98d",
+   "sha256_mini": "404d2897ea8c9acead0ce5f053b61a999912b6f4b818c4eaf41e6cf30d0ad880",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L04-05",
@@ -796,10 +898,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L04-05.df211f0b.mp4",
-   "portada": "L04-05-portada.5d6f894c.webp",
-   "mini": "L04-05-mini.a553f9e0.webp",
-   "sha256_portada": "5d6f894ce2bc1c08410a3eb64cf7bf1c691b731561a55024af9c174657b7e2b4",
-   "sha256_mini": "a553f9e04964e4a648eb7d5a9dc78cb0f39fe70e035ee442efa6068fd8bfa21f"
+   "portada": "L04-05-portada.756b6400.webp",
+   "mini": "L04-05-mini.800889af.webp",
+   "sha256_portada": "756b64009533dc4c8b32223a8d072e04499744ef4ceebbbc82e63ac6732fdc1e",
+   "sha256_mini": "800889af92d2a34ad241a7b1d350707acd0c050a90ddaf8974842300996a3f4a",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L04-06",
@@ -817,10 +922,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L04-06.9d4a2d35.mp4",
-   "portada": "L04-06-portada.495b159f.webp",
-   "mini": "L04-06-mini.d0aff823.webp",
-   "sha256_portada": "495b159fb81a1d5ca17bfa7d30d47549a4bf30c93e183fa84beab6ca6d915d38",
-   "sha256_mini": "d0aff82307f35841dde1bf6dc9ee847a13e41ff02f49e4d5599e52cb03a08147"
+   "portada": "L04-06-portada.590575c2.webp",
+   "mini": "L04-06-mini.b51f24d5.webp",
+   "sha256_portada": "590575c256dad068308a3901e703ae9ff2294611019a9948ab4e1e10820e6522",
+   "sha256_mini": "b51f24d504456cc88630ff92f8af448659c9b5342f058176b4ae5f4777fff8ef",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L04-07",
@@ -838,10 +946,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L04-07.7e5f094f.mp4",
-   "portada": "L04-07-portada.1a802c12.webp",
-   "mini": "L04-07-mini.c1bdb674.webp",
-   "sha256_portada": "1a802c125628612310fda4ea86b984bd7125e78f120a542e804c95d89a9a9332",
-   "sha256_mini": "c1bdb674cd8b404e3eba008c4a9e06cd771ededce14855ce46cd54bc916d8f50"
+   "portada": "L04-07-portada.bf4f4c43.webp",
+   "mini": "L04-07-mini.ec96ff60.webp",
+   "sha256_portada": "bf4f4c432be25b271471d6d1a9926150bbe45ef028ea46ec3ee6ed29b3d0e491",
+   "sha256_mini": "ec96ff6076c833c59f869a51b876752e50a61738ff6ba47dc68885b27846b38d",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L04-08",
@@ -859,10 +970,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L04-08.406d3fef.mp4",
-   "portada": "L04-08-portada.1740290e.webp",
-   "mini": "L04-08-mini.dccdebcf.webp",
-   "sha256_portada": "1740290e88fe08c20d6fb8f7515cd5617caf7dfc38e1ac561378da60e78093a1",
-   "sha256_mini": "dccdebcfb9c8d185f346931b60a1cdc825738249b6254ccf63c728fb3bc19b49"
+   "portada": "L04-08-portada.b72eb0a4.webp",
+   "mini": "L04-08-mini.55ce748d.webp",
+   "sha256_portada": "b72eb0a4ef98490c701b74f7794ea9837f8f12f54a0b9341ae287843e3dc2856",
+   "sha256_mini": "55ce748da7ac4b7026346a0a23d6c8a030fd86722fdf7853291b42eac8beed6b",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L04-09",
@@ -880,10 +994,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L04-09.604d3738.mp4",
-   "portada": "L04-09-portada.b930afa7.webp",
-   "mini": "L04-09-mini.38419552.webp",
-   "sha256_portada": "b930afa7599e82958833e418f21c2fa31e34c0c7a8968fd419f0c6305e7a565e",
-   "sha256_mini": "3841955254b38d3f5fa183e352dc360e7020dd33a12575b65ac94cdccec958f9"
+   "portada": "L04-09-portada.a5013937.webp",
+   "mini": "L04-09-mini.b73fbe45.webp",
+   "sha256_portada": "a5013937645e22d65a93457eb90a051def63966b232ffcb098da1c6dea9f81d8",
+   "sha256_mini": "b73fbe45d0b74b0ad30a99feadb43c7630b143bf0872dbf09d4c302b20e1d9c6",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L04-10",
@@ -901,10 +1018,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L04-10.b6aaf5f5.mp4",
-   "portada": "L04-10-portada.d170ff69.webp",
-   "mini": "L04-10-mini.d2eeb9d7.webp",
-   "sha256_portada": "d170ff697d3dac4c3ffda4787cdd824c0642cceba9f25c9421d2d507329bafb3",
-   "sha256_mini": "d2eeb9d7f0016d67d4614d27c386c421b637acdd742d4212ac22fb65d74f80e1"
+   "portada": "L04-10-portada.e94c8c8a.webp",
+   "mini": "L04-10-mini.999561de.webp",
+   "sha256_portada": "e94c8c8aa094ec17a964bc3854bb121c8b4c46dcfe09f0599b95bae6f0410620",
+   "sha256_mini": "999561de225ade36af2851795b0e911c9a97d397f6faa793696fb61d33d173de",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L05-01",
@@ -922,10 +1042,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L05-01.ebfb139a.mp4",
-   "portada": "L05-01-portada.f2787454.webp",
-   "mini": "L05-01-mini.267e7ddb.webp",
-   "sha256_portada": "f27874547e018f5fcb918e47ac042a91449b04fc73e3ae85cb070ecf19ddd332",
-   "sha256_mini": "267e7ddb735aaffc5ca89ebd0f2f3fa5636bcd07fc20394d9d56a35e9a7990e5"
+   "portada": "L05-01-portada.c8dc3de2.webp",
+   "mini": "L05-01-mini.d7a23f7c.webp",
+   "sha256_portada": "c8dc3de2b645c02f98e217ff0f70baaca88c43ee1817396d16c5814f8a239b71",
+   "sha256_mini": "d7a23f7c019839f8ba068aae6418cdb906d170cbe999cecc6b44858edfe777a4",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L05-01B",
@@ -943,10 +1066,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L05-01B.3e54f282.mp4",
-   "portada": "L05-01B-portada.7e956901.webp",
-   "mini": "L05-01B-mini.5530d5e7.webp",
-   "sha256_portada": "7e95690118ee80e8f6b72d295b493296e127aac14c9162164f09790fcd29abac",
-   "sha256_mini": "5530d5e7c0c4cd77d8ce74a911e4be75d4699c1891e86e47950d58334ae722ea"
+   "portada": "L05-01B-portada.8b0fbb75.webp",
+   "mini": "L05-01B-mini.6073190b.webp",
+   "sha256_portada": "8b0fbb7533bf00ab9657023d019a9d87ae9059b08fa9062a28acd62b626a64f3",
+   "sha256_mini": "6073190b1d451f5eaf9f1350161051a0ab90540d7b59976e98b8e122b2b35870",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L05-02",
@@ -964,10 +1090,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L05-02.05459f59.mp4",
-   "portada": "L05-02-portada.cc9aa58b.webp",
-   "mini": "L05-02-mini.8eac875c.webp",
-   "sha256_portada": "cc9aa58bc8c2bcc6a70853ed38d153819e2281ae2d4915617cc5076689fdd76a",
-   "sha256_mini": "8eac875c111e492cc07a834140859a60739a337bcb2ede4f3132cadaeb8e11b9"
+   "portada": "L05-02-portada.8eab68bc.webp",
+   "mini": "L05-02-mini.903ab62a.webp",
+   "sha256_portada": "8eab68bc0ea8a941a39dd6a43d2a9097fb56055b39ab38a621951ff5ab2cd8f6",
+   "sha256_mini": "903ab62a4013e2dd98eaf8596404f428f5374f8c1602e8d45e1fa5ed43fe7e99",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L05-03",
@@ -985,10 +1114,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L05-03.8d04cad1.mp4",
-   "portada": "L05-03-portada.f90bf4ad.webp",
-   "mini": "L05-03-mini.b95ca08c.webp",
-   "sha256_portada": "f90bf4ad1115dd58538280c4f7928e50636220711ccdd26420fab0f8acb1507a",
-   "sha256_mini": "b95ca08ced6227755cde57ed7fcd4de9f5ceb1bb29b005ccb51ac4871bdb83cd"
+   "portada": "L05-03-portada.9766054f.webp",
+   "mini": "L05-03-mini.2778ebf2.webp",
+   "sha256_portada": "9766054fc187edd243e2460889d8193cc503c8f5eb9f6f42ed9b1401270ff6d8",
+   "sha256_mini": "2778ebf27933f4a26ee38a35b6a516d9061e07411bc39e2815c52303201a8a29",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L05-04",
@@ -1006,10 +1138,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L05-04.98af957a.mp4",
-   "portada": "L05-04-portada.46cc5dc6.webp",
-   "mini": "L05-04-mini.b1451160.webp",
-   "sha256_portada": "46cc5dc6c27071537d90c7ff09608280628707cf4f43f95fdac0ab09d0ddb314",
-   "sha256_mini": "b1451160b24d02b13ad864bfe892101927838d551527e09a439fcd6565ed0547"
+   "portada": "L05-04-portada.de5266a2.webp",
+   "mini": "L05-04-mini.bb86e101.webp",
+   "sha256_portada": "de5266a26ab747fa93bc656466d92dc63ad8e095cdb8661c911ddcd0cdf54d86",
+   "sha256_mini": "bb86e10197b661fa81be61272a9163f91181a009ba03102248760a589ea8d851",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L05-05",
@@ -1027,10 +1162,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L05-05.5c088fbf.mp4",
-   "portada": "L05-05-portada.6e65877b.webp",
-   "mini": "L05-05-mini.24d634be.webp",
-   "sha256_portada": "6e65877b1a7dab7268ac16de3932db7c7bfe20fefe24c0951b74236e8a0aec1b",
-   "sha256_mini": "24d634bef9ad88ea9f04878ac9a5b8d10356626cad703efe45788ad3b33818c7"
+   "portada": "L05-05-portada.7692eaa4.webp",
+   "mini": "L05-05-mini.d4aa501a.webp",
+   "sha256_portada": "7692eaa4636febeb14735b02bb64692d5c810873c63e121eab72cd40ebde5be4",
+   "sha256_mini": "d4aa501a9a00b37d61de60573473b15bd1924354cd5358bdb50913257d41c43b",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L05-06",
@@ -1048,10 +1186,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L05-06.c072015b.mp4",
-   "portada": "L05-06-portada.aeecb38f.webp",
-   "mini": "L05-06-mini.0d1eade8.webp",
-   "sha256_portada": "aeecb38fba5ddb56228354863e95fd3657b7fedcb77a6f29df6e6dcf44154ef4",
-   "sha256_mini": "0d1eade84a75dd1d9bf8530b59a111e3cd51237ccd44f11e29850316c2af1635"
+   "portada": "L05-06-portada.2918073b.webp",
+   "mini": "L05-06-mini.ee9de883.webp",
+   "sha256_portada": "2918073b2f345fb2dde86b3fc47b994cc8df2a927b2a01b8ae5853bf2075e8d1",
+   "sha256_mini": "ee9de883dc894ffb7d4bb5a7fd2f0e326a75049b9ce6c411c990f6c38f704c52",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L05-07",
@@ -1069,10 +1210,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L05-07.2d4d0fe0.mp4",
-   "portada": "L05-07-portada.b4d8d24f.webp",
-   "mini": "L05-07-mini.f8384b19.webp",
-   "sha256_portada": "b4d8d24fbf5e81b7d779a3c9d8a971505ff84c9784da9f8a2f75fee249c67e55",
-   "sha256_mini": "f8384b19e787eb23c7a99ed37d55c35e44c6b77d4a2626cdf9165ee8140ce179"
+   "portada": "L05-07-portada.318071d1.webp",
+   "mini": "L05-07-mini.82feee9c.webp",
+   "sha256_portada": "318071d1e8ee6afe6a09e2904b1462d0596517102395dfb714d5d4be2d8ae074",
+   "sha256_mini": "82feee9c851ac73015493139e621a5f6ae3fca73b15d6d270b1d219f6fe7a5bd",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L05-08",
@@ -1090,10 +1234,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L05-08.4532e205.mp4",
-   "portada": "L05-08-portada.dfe433d1.webp",
-   "mini": "L05-08-mini.4b49de77.webp",
-   "sha256_portada": "dfe433d1ac15f50c102d3c6e552030499680c80321896b39c81b480e35d8b8f2",
-   "sha256_mini": "4b49de77f0c472aaafff05f9c73d4bfc29bcbd2dd7b59c74a6ed93919d2697e2"
+   "portada": "L05-08-portada.2a8d2cad.webp",
+   "mini": "L05-08-mini.e387b67f.webp",
+   "sha256_portada": "2a8d2cad5995405296b326113f13d451fc42db3468e044023b5399e6cea32d11",
+   "sha256_mini": "e387b67f148344a38565ea370d0f6966aa70deada7c0c8539c5ba0434f6a52b3",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L05-09",
@@ -1111,10 +1258,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L05-09.c72116e4.mp4",
-   "portada": "L05-09-portada.eca84481.webp",
-   "mini": "L05-09-mini.b4abc4a0.webp",
-   "sha256_portada": "eca84481d7d71dddcd7cdfcde98e6874f012c9dd4b3065074a2de637ff49bf0d",
-   "sha256_mini": "b4abc4a0615aedbd212bfe9ac12cded05a629a4b4960628518f79949fc6f0f1e"
+   "portada": "L05-09-portada.054539cd.webp",
+   "mini": "L05-09-mini.b9fe9039.webp",
+   "sha256_portada": "054539cdf0d52b0e30891701dcc0b0800b8e8cba3db63f0aa564ad182697ccc0",
+   "sha256_mini": "b9fe903905fe9969a53b4002aa5c7791df81f131f69a3968556203622a19c209",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L05-10",
@@ -1132,10 +1282,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L05-10.e56bf738.mp4",
-   "portada": "L05-10-portada.49d0ad35.webp",
-   "mini": "L05-10-mini.41f1f9eb.webp",
-   "sha256_portada": "49d0ad3544a3d4572903009d4aa7cb1bcf7b01ca073117fc85447085124e91f0",
-   "sha256_mini": "41f1f9ebe1b019d7ce01826de71b24d49b14416608939805c562a70eed2f9f09"
+   "portada": "L05-10-portada.179cc064.webp",
+   "mini": "L05-10-mini.8af42b5b.webp",
+   "sha256_portada": "179cc0643556011aee27e651084ca2a519570260150829100c095b7d052a7731",
+   "sha256_mini": "8af42b5b84816e2af3de95b871b69274f5c933eccc73fd966de832d6f6a834f1",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L06-01",
@@ -1153,10 +1306,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L06-01.818f8b76.mp4",
-   "portada": "L06-01-portada.77f93dd9.webp",
-   "mini": "L06-01-mini.064bff60.webp",
-   "sha256_portada": "77f93dd9c0a310409a9e15f40dae84ce2c2527061feb8aa7b15944d65f536cb0",
-   "sha256_mini": "064bff60aa764c2576ebdebbe8f0a67c14389a646d191ec2fa9df0807534b6a6"
+   "portada": "L06-01-portada.d48f2962.webp",
+   "mini": "L06-01-mini.3a7bcbf5.webp",
+   "sha256_portada": "d48f2962efc0344d703a5b29800d089523b357f02f898711a5a5492324716a41",
+   "sha256_mini": "3a7bcbf57ad8ce64f3ff694a48056ce4ac94e2cf432be4b29f1ca4930900c2fe",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L06-02",
@@ -1174,10 +1330,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L06-02.e3899637.mp4",
-   "portada": "L06-02-portada.6b481dd9.webp",
-   "mini": "L06-02-mini.b3ce5c43.webp",
-   "sha256_portada": "6b481dd9915e0f0ab44baf0b3eac206677cc48f7e135946d2e5693a2848488ab",
-   "sha256_mini": "b3ce5c432a2228a9d855b37bf9cfccddc5c843909aa5e86c37e3f941a2e0100d"
+   "portada": "L06-02-portada.ba6124af.webp",
+   "mini": "L06-02-mini.dba26b39.webp",
+   "sha256_portada": "ba6124affa6468143be8ce9da0c29e8045e33018c541ba74f43eb993b8db5c4b",
+   "sha256_mini": "dba26b39312bd41e27f34444195d4b6e6f33910abbea6f9fed258f3f79de4529",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L06-03",
@@ -1195,10 +1354,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L06-03.55157ddb.mp4",
-   "portada": "L06-03-portada.2117c66f.webp",
-   "mini": "L06-03-mini.979e658c.webp",
-   "sha256_portada": "2117c66ff8b9bf6ec6ea8526e8527196ead20404e60bc22a7aa4a081d97202ce",
-   "sha256_mini": "979e658cd7e7a2bda669c14b6c777c255bcb293fed875b8e223052fa697cf831"
+   "portada": "L06-03-portada.76017884.webp",
+   "mini": "L06-03-mini.cb86b120.webp",
+   "sha256_portada": "760178841df43cc1e3a0be4acceb6c49aef5b34dd755910c7a7e507ce927780d",
+   "sha256_mini": "cb86b120b05367a0632432305cdd74af68b732bdb244b50f21fd86681b41f52d",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L06-04",
@@ -1216,10 +1378,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L06-04.0ce5dc7e.mp4",
-   "portada": "L06-04-portada.bc59b58a.webp",
-   "mini": "L06-04-mini.6beb031f.webp",
-   "sha256_portada": "bc59b58a8219ba650021b5117eb6818292c6c36897d5824a0c0bd41fbaf3a656",
-   "sha256_mini": "6beb031fb50d33f222b1584eba2ee216f624a1ee6bd70c808642e29e3f751dc6"
+   "portada": "L06-04-portada.6a0748ae.webp",
+   "mini": "L06-04-mini.1d603c7c.webp",
+   "sha256_portada": "6a0748aed0c51b58eb3cb04fa1831c427d2968d6c6abf69d40be2492c1377a3a",
+   "sha256_mini": "1d603c7c8812ccfe15fdf8f6a727ca3550272451ca1b33e855c9c434272e6e27",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L06-05",
@@ -1237,10 +1402,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L06-05.044c4fa0.mp4",
-   "portada": "L06-05-portada.9c486fce.webp",
-   "mini": "L06-05-mini.b06c1682.webp",
-   "sha256_portada": "9c486fce8101f7b1fb4d0ee31094582580a142521d3b238a0bbbbbdd4f0b5eff",
-   "sha256_mini": "b06c1682981813599efe3b5f0e325c31604ab01acd995dfb951dd20994d4c7e7"
+   "portada": "L06-05-portada.7ddc6903.webp",
+   "mini": "L06-05-mini.cf3f93e9.webp",
+   "sha256_portada": "7ddc69031d19d000523d1279311edfb085f34c3547da1ef2396babf6adc8df46",
+   "sha256_mini": "cf3f93e9a14d3aad89e0e336d0ce94b300687042e2d9ca4d023f9090d1b418ae",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L06-06",
@@ -1258,10 +1426,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L06-06.8d18827e.mp4",
-   "portada": "L06-06-portada.cb92d70c.webp",
-   "mini": "L06-06-mini.0ce0284a.webp",
-   "sha256_portada": "cb92d70c1793548a9c6b648144925a66c018a73077e038aabee50abeaf1d295a",
-   "sha256_mini": "0ce0284a664adcf7932993331078b677c5bcfd3c4b7f26825937c7ebe26cfc42"
+   "portada": "L06-06-portada.07022ddd.webp",
+   "mini": "L06-06-mini.d89f2d7d.webp",
+   "sha256_portada": "07022ddd0d3e96832c3777d444517df4c7416c106b8daa7930854d923528dfb8",
+   "sha256_mini": "d89f2d7dfa1beff415b59b40fa3327123949c3156a2a5bb23bb7996cd4f8fc72",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L06-07",
@@ -1279,10 +1450,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L06-07.cb69de0f.mp4",
-   "portada": "L06-07-portada.f5c88d71.webp",
-   "mini": "L06-07-mini.ecc6771c.webp",
-   "sha256_portada": "f5c88d71b5187e6d5b23e8f94c869a84454a8eac08c5a4de48c66358c7c11d2a",
-   "sha256_mini": "ecc6771c0b3dd6899d85a50f92bb8188a567f0b34559a8163cb7bd5509413a72"
+   "portada": "L06-07-portada.cfe050ab.webp",
+   "mini": "L06-07-mini.38d0de20.webp",
+   "sha256_portada": "cfe050ab499450f85c4d8fc2ee85666701c335e420f50abf233ee84fd749296e",
+   "sha256_mini": "38d0de208e342512cf3e708cea42a9a1b9140db204df2e218fb8f2eb5be2c01e",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L06-08",
@@ -1300,10 +1474,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L06-08.5a5c0ce0.mp4",
-   "portada": "L06-08-portada.968c49ab.webp",
-   "mini": "L06-08-mini.c088ddf0.webp",
-   "sha256_portada": "968c49ab45c898f6e8de0e9a76eba8f703b00dfb32a5ee39cbbf1de22177ab89",
-   "sha256_mini": "c088ddf00f53024eb809a77755c4b73f1560dac8a030260a8e223e5522b4b6cc"
+   "portada": "L06-08-portada.10f15447.webp",
+   "mini": "L06-08-mini.414886ce.webp",
+   "sha256_portada": "10f15447054f78fb04f06a5c09bcf5b3308320c401f6a9b5adcd149520198fe1",
+   "sha256_mini": "414886cecc97e0269b95e5e736c76b64dba933349cee6b778c335dcc565be6bd",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L06-09",
@@ -1321,10 +1498,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L06-09.6f147bf9.mp4",
-   "portada": "L06-09-portada.9a731dec.webp",
-   "mini": "L06-09-mini.ee51f3e0.webp",
-   "sha256_portada": "9a731dec424690eb01036956513d92870ac600a3561cc278345f4eb2d5a771a9",
-   "sha256_mini": "ee51f3e061bc974db6f128af4b5fced48d98069a183dd8eba1dabf1a245aa233"
+   "portada": "L06-09-portada.e4175e2c.webp",
+   "mini": "L06-09-mini.213b72c2.webp",
+   "sha256_portada": "e4175e2c0ca25a1cd66eab17a22a209d50e16dd244605853292446bd1bcc8e2a",
+   "sha256_mini": "213b72c2d1159b1ee6820620d277aa07d8381df591d27ac913c48a2f7909f5d2",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L06-10",
@@ -1342,10 +1522,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L06-10.92c98d48.mp4",
-   "portada": "L06-10-portada.600e5c5e.webp",
-   "mini": "L06-10-mini.3aa12a31.webp",
-   "sha256_portada": "600e5c5e9846f65ab1dea7c8436fa0d50d28de86e4ef22e08d67a1f384c13091",
-   "sha256_mini": "3aa12a314df2c52b9bcadebe6db41a628d70d560d9ea66d9a0eeb04f86f1c9b1"
+   "portada": "L06-10-portada.682f6131.webp",
+   "mini": "L06-10-mini.fda9bad9.webp",
+   "sha256_portada": "682f61318d79d3a487d124347c921bf38d627ae8bb6e031a6cc216cc343995f0",
+   "sha256_mini": "fda9bad9c803629f2b8a08e5aafb359285327c3daf347ac4fc1c9bc09c625e40",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L07-01",
@@ -1363,10 +1546,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L07-01.5098e7ce.mp4",
-   "portada": "L07-01-portada.bb7e1be5.webp",
-   "mini": "L07-01-mini.3487c188.webp",
-   "sha256_portada": "bb7e1be56435ac71783d636521dcec63db7fd6a1e3dab12928c7e92115ff092f",
-   "sha256_mini": "3487c188ae19a9e8468cf63f4c619ead55f399842ee5967f94762fd763a6b736"
+   "portada": "L07-01-portada.a5fa3f31.webp",
+   "mini": "L07-01-mini.ff8d303d.webp",
+   "sha256_portada": "a5fa3f3107cc799331ce9f5c39d7b6f8061ef580cc813cd1ebec49d622f602b3",
+   "sha256_mini": "ff8d303dde4d8c9c988cbf8d5f6813a8acb216c1d0966aa3652d667b1af11c24",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L07-02",
@@ -1384,10 +1570,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L07-02.3e3baae1.mp4",
-   "portada": "L07-02-portada.b258fe8c.webp",
-   "mini": "L07-02-mini.ff8f90a6.webp",
-   "sha256_portada": "b258fe8ce9f9caa319716edfdd606cb6a213f4ba581ba97a4e5cc80d12cf4d36",
-   "sha256_mini": "ff8f90a679d019bcd317d78aae7389334dfb678cd2f3fdf182c601e07e77de26"
+   "portada": "L07-02-portada.4ad7dc33.webp",
+   "mini": "L07-02-mini.32561819.webp",
+   "sha256_portada": "4ad7dc335ca82256d8bb85da323c7d7ebf7832430974b4bbd699352ed958acf7",
+   "sha256_mini": "3256181911a24e031b9c9bc6d8d72fedbf08f2d3173d334d8b004f0fa8439f27",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L07-03",
@@ -1405,10 +1594,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L07-03.b6d58dbc.mp4",
-   "portada": "L07-03-portada.77fbc5bc.webp",
-   "mini": "L07-03-mini.063954c7.webp",
-   "sha256_portada": "77fbc5bcee16f569da307ae8c98b974b8a843e586bf720113e72ce42aaf46b77",
-   "sha256_mini": "063954c783e2a81cd8ad4d45a918911404a9db8db658ed390a2478b65995c628"
+   "portada": "L07-03-portada.5d9dc91a.webp",
+   "mini": "L07-03-mini.006d572a.webp",
+   "sha256_portada": "5d9dc91a82c66914f82c85873bde384ec7acf1295ea482d7d7c750e07036030c",
+   "sha256_mini": "006d572abcf943c6661c5065859c2a00af638b9575043f753930d3fbecdbecf5",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L07-04",
@@ -1426,10 +1618,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L07-04.f67ab271.mp4",
-   "portada": "L07-04-portada.bf7116d3.webp",
-   "mini": "L07-04-mini.ef45ab13.webp",
-   "sha256_portada": "bf7116d3e451e231f3ff14df11ae6442e66ba08ca4a003180d620465f7e354a0",
-   "sha256_mini": "ef45ab139de58d3113ed4bfc7f4c61aafa1ac550bb2f1b3597e759cda949379a"
+   "portada": "L07-04-portada.7c09e4d2.webp",
+   "mini": "L07-04-mini.ddebfe8c.webp",
+   "sha256_portada": "7c09e4d2673a7a31a5e6a5c64a4766c50ba939cd42d78568c8ef472cc72baa36",
+   "sha256_mini": "ddebfe8cbe369d5913501918c69faca085d4873d876b679072d454c53dc44e9a",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L07-05",
@@ -1447,10 +1642,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L07-05.35ae0444.mp4",
-   "portada": "L07-05-portada.2283dfb3.webp",
-   "mini": "L07-05-mini.16d84777.webp",
-   "sha256_portada": "2283dfb321c4115a6c7eef0711025309437cd1e1d09e4e5e7c78a3bb3de5d2b2",
-   "sha256_mini": "16d847775185df9332f77d4764b3720dd253ae896e1fcfc4ed7f990bdfdaddb3"
+   "portada": "L07-05-portada.f8f445be.webp",
+   "mini": "L07-05-mini.0b7c3249.webp",
+   "sha256_portada": "f8f445be67996539f609525ef9339b9d25ca1981270ded19a2509a062b7d85bc",
+   "sha256_mini": "0b7c3249075eeed450d72b80cd6e9644c3abbb184738c1df0665b8d9b678cb3b",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L07-06",
@@ -1468,10 +1666,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L07-06.3232c8a0.mp4",
-   "portada": "L07-06-portada.bf2ee2a2.webp",
-   "mini": "L07-06-mini.1acdb4d2.webp",
-   "sha256_portada": "bf2ee2a2cfb1ec10c36974d8abb8b8120ee535ff9fbcc8e443c46ef343136072",
-   "sha256_mini": "1acdb4d23c4bcdc1b45dbd446c30b269c25920a592951cd839a6a6d342942a44"
+   "portada": "L07-06-portada.c65efd66.webp",
+   "mini": "L07-06-mini.33921877.webp",
+   "sha256_portada": "c65efd666ab56a5edc81983887d44c7922f36b8c0ecbdfb4d9f05576ccf2570a",
+   "sha256_mini": "33921877599d7673e86ecdd662f1f20a4163bf8bc54047770135d710298917bb",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L07-07",
@@ -1489,10 +1690,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L07-07.3b42e3b6.mp4",
-   "portada": "L07-07-portada.dbda3b1c.webp",
-   "mini": "L07-07-mini.3ee54cb3.webp",
-   "sha256_portada": "dbda3b1c66356c8855a56bc95ccefc0ef030ce8ffb3d53c16bf741408a081efd",
-   "sha256_mini": "3ee54cb306a8fb7fa6dffd45de56c7d077282b5f0967e7fd211773a7c160ffc0"
+   "portada": "L07-07-portada.2e0d797c.webp",
+   "mini": "L07-07-mini.155f291c.webp",
+   "sha256_portada": "2e0d797c4064e774ac0aea48251770339db1c6ed83d03ff281b0146ddea630c1",
+   "sha256_mini": "155f291cb460a64d72592c79c48e5ad8afdb2bbcfa85dfdc370b2476eae49b83",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L07-08",
@@ -1510,10 +1714,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L07-08.dff5afab.mp4",
-   "portada": "L07-08-portada.9cc26a57.webp",
-   "mini": "L07-08-mini.3d969489.webp",
-   "sha256_portada": "9cc26a57ba6f84964ae03fc021b1bd5ed98cf7d03678308e57d3b350db7b8d81",
-   "sha256_mini": "3d96948927d2456c3c1c5d2419bced62f812fa0987c65c9eb4db71fcf9b04ad2"
+   "portada": "L07-08-portada.d5558606.webp",
+   "mini": "L07-08-mini.848977ed.webp",
+   "sha256_portada": "d5558606c30728b2f14f4853f08e49ebb7979d1cad32b02a86f86f3a61d006c5",
+   "sha256_mini": "848977ede207b8c7e6911d6f1f7e48aa00fbcbfbca46768f68fbe0e59343eccb",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L07-09",
@@ -1531,10 +1738,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L07-09.258b925a.mp4",
-   "portada": "L07-09-portada.2b083a3d.webp",
-   "mini": "L07-09-mini.2d9be230.webp",
-   "sha256_portada": "2b083a3df4b9f7a7fc187badd7e086d1489a49bdc962f2d94caa8587c4a2d2ec",
-   "sha256_mini": "2d9be230429d3a6a98a60971576a632aa805bd0a1076c5a876960922d396e1d9"
+   "portada": "L07-09-portada.b0c9127c.webp",
+   "mini": "L07-09-mini.4652535a.webp",
+   "sha256_portada": "b0c9127c95ee8c6c6ec74996e4883836bba52e1008e671af5bafe0e51f8450f7",
+   "sha256_mini": "4652535a9633f3eafd18428b612edfa5528328a1b6db4f44b77a46554f6efdcd",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L07-10",
@@ -1552,10 +1762,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L07-10.94fe6577.mp4",
-   "portada": "L07-10-portada.b78153f1.webp",
-   "mini": "L07-10-mini.c983597a.webp",
-   "sha256_portada": "b78153f1daffcb2ec87042cf493563b94b20da331e5bb9ca442fa75b782cd51d",
-   "sha256_mini": "c983597ae51b5e9c7a185f94ba209d5a587da2900937897a32c1cce74a817f9d"
+   "portada": "L07-10-portada.d577d622.webp",
+   "mini": "L07-10-mini.e7d52cc0.webp",
+   "sha256_portada": "d577d6226e51889f1582c43753176746d06893ca42da65a87caf711d3d6abd81",
+   "sha256_mini": "e7d52cc0bf0f84affd4f546a929e09ccf04a47629118d3164f05c8f471ecfd43",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L08-01",
@@ -1568,15 +1781,19 @@
    "fps": 60,
    "vestuario": "Original conservado",
    "mp4_entrega": "Lote_08/videos/L08-01_aperturas_declinadas_mancuernas_fundido_60fps.mp4",
-   "sha256": "802cd8c323730ddaacb429b1fe3f66f6dab219004a0d786ddddddb7a0d13539a",
+   "sha256": "6ae4282dbf6cfb8ffa2fee9efc7703382e494c67ac95e8f8c0ad82f3d8afddb4",
    "portada_entrega": "Lote_08/portadas/L08-01.webp",
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
-   "mp4": "L08-01.802cd8c3.mp4",
-   "portada": "L08-01-portada.de580da6.webp",
-   "mini": "L08-01-mini.a14999c7.webp",
-   "sha256_portada": "de580da6894cb87e23eeee4c53e7fe145818f1778ce510af5d81a322f4f05584",
-   "sha256_mini": "a14999c784a5904d68072a53b8c8194b4dcb840f67a1423ea5f0643a0b6c98c3"
+   "mp4": "L08-01.6ae4282d.mp4",
+   "portada": "L08-01-portada.ad574223.webp",
+   "mini": "L08-01-mini.54863aa4.webp",
+   "sha256_portada": "ad5742233dcbfa68a300b43d1514bef7be0cf00f13ffe0558d3ddfac84022502",
+   "sha256_mini": "54863aa4a2084052c0b47065ef229343234d106193a2293f3d4cbcb51ca6cff4",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)",
+    "2026-12-17: vídeo comprimido otra vez con CRF 17 (H.264 High, preset veryfast), y su portada del primer fotograma"
+   ]
   },
   {
    "id": "L08-02",
@@ -1589,15 +1806,19 @@
    "fps": 60,
    "vestuario": "Original conservado",
    "mp4_entrega": "Lote_08/videos/L08-02_cruce_de_poleas_fundido_60fps.mp4",
-   "sha256": "327ce5d892e1c63b469450a1b8b0aa5efcd1c82d00b87a14b5053b55713cc731",
+   "sha256": "001079030698518e5630cf1374a2cacc30f9e171b521b29453f0a9efa96d39db",
    "portada_entrega": "Lote_08/portadas/L08-02.webp",
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "confirmado por el propietario",
-   "mp4": "L08-02.327ce5d8.mp4",
-   "portada": "L08-02-portada.b848dd80.webp",
-   "mini": "L08-02-mini.65a23a39.webp",
-   "sha256_portada": "b848dd807fd393f3041c7b2bbda602a8401cfb70a73f20c0a917dc6defeacbbe",
-   "sha256_mini": "65a23a39e42d84c899e4a840910156c81b96a06dd690e4fda7f1857f170d435b"
+   "mp4": "L08-02.00107903.mp4",
+   "portada": "L08-02-portada.15459df1.webp",
+   "mini": "L08-02-mini.671f57b4.webp",
+   "sha256_portada": "15459df19eaf47831b9eded1b0da2f6b21b1b138da8ee8287ddeca58209724c1",
+   "sha256_mini": "671f57b43ff494dfba573cee5c501e6d283059783b380b11be9934281a35d897",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)",
+    "2026-12-17: vídeo comprimido otra vez con CRF 17 (H.264 High, preset veryfast), y su portada del primer fotograma"
+   ]
   },
   {
    "id": "L08-03",
@@ -1610,15 +1831,19 @@
    "fps": 60,
    "vestuario": "Original conservado",
    "mp4_entrega": "Lote_08/videos/L08-03_cruce_de_poleas_bajo_fundido_60fps.mp4",
-   "sha256": "9dac7f077783c95380e1d9fcc7003637cc1a7e7aa3a3e2b83610e46f45a8b5da",
+   "sha256": "a245e46f487ab910fccfee0dfab8c68317943596f292ab9feb2fc4b0f18f34a0",
    "portada_entrega": "Lote_08/portadas/L08-03.webp",
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
-   "mp4": "L08-03.9dac7f07.mp4",
-   "portada": "L08-03-portada.6d6364ad.webp",
-   "mini": "L08-03-mini.2030145e.webp",
-   "sha256_portada": "6d6364adc7fcae7e3eb526d74e10c4e91b1296d2acf5c17e436137cba303ae26",
-   "sha256_mini": "2030145ecfdde735f9779fafd7ed00f8d1b6b8f7d0c29cf925c7061e8f59c840"
+   "mp4": "L08-03.a245e46f.mp4",
+   "portada": "L08-03-portada.11d74442.webp",
+   "mini": "L08-03-mini.80e1fb29.webp",
+   "sha256_portada": "11d744424a6ba17c88f3eac3dcd4ff783d6cc36241902cea4845589e676d824e",
+   "sha256_mini": "80e1fb291f1a8818f7f5f82f0cb9a6d2f0090f7f7f0dd973a82f51a17dad8fbe",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)",
+    "2026-12-17: vídeo comprimido otra vez con CRF 17 (H.264 High, preset veryfast), y su portada del primer fotograma"
+   ]
   },
   {
    "id": "L08-04",
@@ -1631,15 +1856,19 @@
    "fps": 60,
    "vestuario": "Original conservado",
    "mp4_entrega": "Lote_08/videos/L08-04_cruce_de_poleas_alto_fundido_60fps.mp4",
-   "sha256": "f0da1dc57c75c1c4d8392bfdcd9c54bc5247eb14bbbe0a3745e8f9ed6fcbb491",
+   "sha256": "55ae321be260d5d1dcacfc493fe90b1d6e4be924eacc199a4975bd649b59e7b8",
    "portada_entrega": "Lote_08/portadas/L08-04.webp",
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "confirmado por el propietario",
-   "mp4": "L08-04.f0da1dc5.mp4",
-   "portada": "L08-04-portada.932a9bb5.webp",
-   "mini": "L08-04-mini.8dc77aee.webp",
-   "sha256_portada": "932a9bb5fa5f71157537ba7836e64151b1c90372149e3ca542bfa9a80f5a495e",
-   "sha256_mini": "8dc77aeee9e011d6e516f7713db1b002a7d085fc305f2276c772aafa8ab8a84c"
+   "mp4": "L08-04.55ae321b.mp4",
+   "portada": "L08-04-portada.286db69c.webp",
+   "mini": "L08-04-mini.a0fc224c.webp",
+   "sha256_portada": "286db69c6ff1f4dde0d673ac98f85dd9112870a480b170441fd6aeceadf2e8b4",
+   "sha256_mini": "a0fc224c0f46040ccdeb87f3d68c4e6aca8d98fda64f8114613ac1426edc3862",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)",
+    "2026-12-17: vídeo comprimido otra vez con CRF 17 (H.264 High, preset veryfast), y su portada del primer fotograma"
+   ]
   },
   {
    "id": "L08-05",
@@ -1652,15 +1881,19 @@
    "fps": 60,
    "vestuario": "Original conservado",
    "mp4_entrega": "Lote_08/videos/L08-05_cruce_de_poleas_a_una_mano_fundido_60fps.mp4",
-   "sha256": "99d9ba0c1ccacdf6f03132e89633f2c7130f1e1e05a4a649bde7a3ca7cc6ec61",
+   "sha256": "6fe942b047f2a464325739af7a3447eb2cbfd81dd9910a64593e7f011c659114",
    "portada_entrega": "Lote_08/portadas/L08-05.webp",
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
-   "mp4": "L08-05.99d9ba0c.mp4",
-   "portada": "L08-05-portada.acf508b0.webp",
-   "mini": "L08-05-mini.75e8f3bd.webp",
-   "sha256_portada": "acf508b024c1fdf7859e02e826d8e9592364a27264db1daec14c99d1bb51438a",
-   "sha256_mini": "75e8f3bda3d9d3024ceac37bc2af4c5324c3005b23e149edf79ac4c6356879d5"
+   "mp4": "L08-05.6fe942b0.mp4",
+   "portada": "L08-05-portada.fff8ad71.webp",
+   "mini": "L08-05-mini.e5ffd177.webp",
+   "sha256_portada": "fff8ad7110ae9ae1cdc82f818552f40cb17978ac8d9230eef3742f66b31b2c8e",
+   "sha256_mini": "e5ffd1773ce468c8ce6eb7013235c6408bf7aa9d001f977ca358614124f08671",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)",
+    "2026-12-17: vídeo comprimido otra vez con CRF 17 (H.264 High, preset veryfast), y su portada del primer fotograma"
+   ]
   },
   {
    "id": "L08-06",
@@ -1673,15 +1906,19 @@
    "fps": 60,
    "vestuario": "Original conservado",
    "mp4_entrega": "Lote_08/videos/L08-06_pec_deck_fundido_60fps.mp4",
-   "sha256": "ecb64748597b99a08b022c38549e9806d2e00fc6eb19f4a521b0def9fb157e91",
+   "sha256": "ec4b5be96b5762164d7180202fd97ef86e7fc64f1c8ffd00a05f9a973adabc85",
    "portada_entrega": "Lote_08/portadas/L08-06.webp",
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
-   "mp4": "L08-06.ecb64748.mp4",
-   "portada": "L08-06-portada.25a4b596.webp",
-   "mini": "L08-06-mini.2d797e2e.webp",
-   "sha256_portada": "25a4b596eb56a7dbd5e5e1f1478ab80c8ed184f79e835fdfcac4834c35bd15f3",
-   "sha256_mini": "2d797e2e92e712b7dfd89eb66eae9dbd7a995a7744b53a80ce31fb5ca22f7c03"
+   "mp4": "L08-06.ec4b5be9.mp4",
+   "portada": "L08-06-portada.70856f57.webp",
+   "mini": "L08-06-mini.99a1a882.webp",
+   "sha256_portada": "70856f57e4ff220084f5107cc9b874c734a4e5d4f7898e71f26ef2a5a3722bd4",
+   "sha256_mini": "99a1a882f48d93a30cb7f58894321b7d2f242487386cfe1a8d3feb799a6b9082",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)",
+    "2026-12-17: vídeo comprimido otra vez con CRF 17 (H.264 High, preset veryfast), y su portada del primer fotograma"
+   ]
   },
   {
    "id": "L08-07",
@@ -1694,15 +1931,19 @@
    "fps": 60,
    "vestuario": "Original conservado",
    "mp4_entrega": "Lote_08/videos/L08-07_aperturas_en_banco_inclinado_con_polea_fundido_60fps.mp4",
-   "sha256": "241f227107a5a74b3981c96bda4c2b0f4cd240231767dcef1b705301d1381635",
+   "sha256": "dbe799ec717a50ab9aaf6d3f3ce5776a10c5b78461dd8547cb45713c00cd6933",
    "portada_entrega": "Lote_08/portadas/L08-07.webp",
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
-   "mp4": "L08-07.241f2271.mp4",
-   "portada": "L08-07-portada.120d76a9.webp",
-   "mini": "L08-07-mini.67ea4bc0.webp",
-   "sha256_portada": "120d76a99e763d83c465e78e0e8a4a80708624b7b7ff99bb3b5f15a44fb73080",
-   "sha256_mini": "67ea4bc04d41ca8ba622deeaf99be2d70bbf2ae523d650b0e62cfed1e30da2d3"
+   "mp4": "L08-07.dbe799ec.mp4",
+   "portada": "L08-07-portada.532d8a46.webp",
+   "mini": "L08-07-mini.5d32b54b.webp",
+   "sha256_portada": "532d8a46ad227d2a636c5af6ea16dae3ebf342f03e022c5ec6187788b8bdf278",
+   "sha256_mini": "5d32b54bf3478089f89b53daf85180cf286f02b6603ed60e426e16b88e1a78dd",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)",
+    "2026-12-17: vídeo comprimido otra vez con CRF 17 (H.264 High, preset veryfast), y su portada del primer fotograma"
+   ]
   },
   {
    "id": "L08-08",
@@ -1715,15 +1956,19 @@
    "fps": 60,
    "vestuario": "Original conservado",
    "mp4_entrega": "Lote_08/videos/L08-08_aperturas_en_suelo_con_mancuernas_fundido_60fps.mp4",
-   "sha256": "a28957fe8a8cc002432d9ab0d737e62e2fbf6e3403b686729bdb0eb84f3c6969",
+   "sha256": "81fd1413a0f5753f2a5543e49092cc1a49d28737d56e2ebaecbbfad2e8b55a6e",
    "portada_entrega": "Lote_08/portadas/L08-08.webp",
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
-   "mp4": "L08-08.a28957fe.mp4",
-   "portada": "L08-08-portada.692703bc.webp",
-   "mini": "L08-08-mini.a117d336.webp",
-   "sha256_portada": "692703bcafdcb8068372ba0943898fbbc6e665db98244f480949f3e56de22f97",
-   "sha256_mini": "a117d336e9462bc704eb2106d0408b81f5e2c8e95785b6e5087bae53569553c2"
+   "mp4": "L08-08.81fd1413.mp4",
+   "portada": "L08-08-portada.31550a17.webp",
+   "mini": "L08-08-mini.b6a09c59.webp",
+   "sha256_portada": "31550a17b447ecaec13df7fede178664b2e72c746aa68169ac3089e9ff6b9969",
+   "sha256_mini": "b6a09c5995b31ea7b4dae72ea29186c13cd1db89a657af1ad913b185bd189a55",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)",
+    "2026-12-17: vídeo comprimido otra vez con CRF 17 (H.264 High, preset veryfast), y su portada del primer fotograma"
+   ]
   },
   {
    "id": "L08-09",
@@ -1736,15 +1981,19 @@
    "fps": 60,
    "vestuario": "Original conservado",
    "mp4_entrega": "Lote_08/videos/L08-09_aperturas_con_bandas_fundido_60fps.mp4",
-   "sha256": "1b75bec89dd6ab189f8ab0388c09bcf1ec83f15ff227b20d5df025c88795a57e",
+   "sha256": "7c0d14fb79e176b81d2931d532d56bde6fea4ff8863116b15d4edd02e372dd9a",
    "portada_entrega": "Lote_08/portadas/L08-09.webp",
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
-   "mp4": "L08-09.1b75bec8.mp4",
-   "portada": "L08-09-portada.5fd9b14f.webp",
-   "mini": "L08-09-mini.be128606.webp",
-   "sha256_portada": "5fd9b14f42c1ada02a1b2d9906c8f67d83975cf32024800f0ff7058b5b6cac4b",
-   "sha256_mini": "be128606d483881c2e625e22b2bfe9f28d5cd6dd9b648b43d038a7d83b5ef40d"
+   "mp4": "L08-09.7c0d14fb.mp4",
+   "portada": "L08-09-portada.3e01cb0e.webp",
+   "mini": "L08-09-mini.1e04dd29.webp",
+   "sha256_portada": "3e01cb0e50db88eb138a46a679494140696ef4de5a53bac27ad571886f69bad8",
+   "sha256_mini": "1e04dd29a4364f71e006526676d7b9150fe8840c208596647dc983aa65956a40",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)",
+    "2026-12-17: vídeo comprimido otra vez con CRF 17 (H.264 High, preset veryfast), y su portada del primer fotograma"
+   ]
   },
   {
    "id": "L08-10",
@@ -1757,15 +2006,19 @@
    "fps": 60,
    "vestuario": "Original conservado",
    "mp4_entrega": "Lote_08/videos/L08-10_press_svend_fundido_60fps.mp4",
-   "sha256": "dc3989b32746bec4f6d54e185490c637b99a000781f69537a9d0b2fa017a08c3",
+   "sha256": "4129bb4e7c3f17820c8593d53da7af05cbd6514fb87cfb442f40b430b6d5086c",
    "portada_entrega": "Lote_08/portadas/L08-10.webp",
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
-   "mp4": "L08-10.dc3989b3.mp4",
-   "portada": "L08-10-portada.aa084d77.webp",
-   "mini": "L08-10-mini.0afaf325.webp",
-   "sha256_portada": "aa084d77c9426ebc3ba1bd570c6c02202ca0d3449ea8885c333e4d07c954aa40",
-   "sha256_mini": "0afaf325662a11cb7fc8c7fd3f9e30aff72a4b5f37d1434cf38dc814ae774648"
+   "mp4": "L08-10.4129bb4e.mp4",
+   "portada": "L08-10-portada.b263dd05.webp",
+   "mini": "L08-10-mini.7b4fe939.webp",
+   "sha256_portada": "b263dd05d3cfc6cada092ff04877bed2dd5248e1d46f41f23d06c0cef99d79d5",
+   "sha256_mini": "7b4fe93937b4605d064aa1fe31eeacfa7bf461a4db0e52d205a50ac4c29c5a50",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)",
+    "2026-12-17: vídeo comprimido otra vez con CRF 17 (H.264 High, preset veryfast), y su portada del primer fotograma"
+   ]
   },
   {
    "id": "L09-01",
@@ -1783,10 +2036,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "confirmado por el propietario",
    "mp4": "L09-01.dc414266.mp4",
-   "portada": "L09-01-portada.55622fe8.webp",
-   "mini": "L09-01-mini.d72767a4.webp",
-   "sha256_portada": "55622fe847ca317800c877bf1ffe2fece1ec948f6a8d4979e3edc3301f4ff317",
-   "sha256_mini": "d72767a4067f0e5213f24fd387e0b174c5e28564c8d91e39616939bf089ac40d"
+   "portada": "L09-01-portada.a97340b7.webp",
+   "mini": "L09-01-mini.6c2c61a5.webp",
+   "sha256_portada": "a97340b70002c30759a85649e7ac28b46aead365090f97dd70ab391d6fb44dc7",
+   "sha256_mini": "6c2c61a530f5390b9788aa9530dc61966ff83dbb4a889da4172e3af5caa704c5",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L09-02",
@@ -1804,10 +2060,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L09-02.87e973fb.mp4",
-   "portada": "L09-02-portada.b53a04d5.webp",
-   "mini": "L09-02-mini.1a5636d9.webp",
-   "sha256_portada": "b53a04d586bc4346b367caf58602c3b926d6271a297a463afaaa4a0f60bb622e",
-   "sha256_mini": "1a5636d95c56c302f1ec2fe0f8750fddb1f437087ea43d53641fe8ff6cd82626"
+   "portada": "L09-02-portada.d9ec0477.webp",
+   "mini": "L09-02-mini.71b07a8a.webp",
+   "sha256_portada": "d9ec04772b00ab24d4b33c8de8e9537a395f47b54103a5c709899ec90d87117a",
+   "sha256_mini": "71b07a8a3c8213d9699bf366a8866db34b6a20fd6600ffd281d0fd8a75cdece1",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L09-03",
@@ -1825,10 +2084,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L09-03.7ea694d5.mp4",
-   "portada": "L09-03-portada.c0ce86f2.webp",
-   "mini": "L09-03-mini.acf81d17.webp",
-   "sha256_portada": "c0ce86f282206461508f42e0f7f71cdb62b5240ac840ce35332f0081a01fd367",
-   "sha256_mini": "acf81d17c345bf9538dcdc8adb9d751c7d88b8c8a9b3ec1c465456b2c8325ed9"
+   "portada": "L09-03-portada.60da7829.webp",
+   "mini": "L09-03-mini.94dff6f0.webp",
+   "sha256_portada": "60da7829ced35443ee8ba77673f6dc140033147b83a2e5cfb9affa8018ae1995",
+   "sha256_mini": "94dff6f0b0c9fd4eb581cf1574b2e3107ff71eb0a9e9fe9f71847502ed6408de",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L09-04",
@@ -1846,10 +2108,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L09-04.865772b4.mp4",
-   "portada": "L09-04-portada.37bbff69.webp",
-   "mini": "L09-04-mini.2f5db98e.webp",
-   "sha256_portada": "37bbff6966fca54e97e2ea13f3bb3d3e83c734be4340bfedc6b9278e64cc1596",
-   "sha256_mini": "2f5db98eddc15d6504e954fb45ab7790d38cdac08bd0e7ff683174c3321c47ef"
+   "portada": "L09-04-portada.7e435bb3.webp",
+   "mini": "L09-04-mini.9f2656cd.webp",
+   "sha256_portada": "7e435bb3ca6e1fcc3eab66718b0e4413e70787f25be8c1c10a956fde9c749857",
+   "sha256_mini": "9f2656cd6453c9a718c1f7a113af43d5fae9a506327f12195dfa4fc6b1436b14",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L09-05",
@@ -1867,10 +2132,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L09-05.3746c9a1.mp4",
-   "portada": "L09-05-portada.29669ab1.webp",
-   "mini": "L09-05-mini.956765ae.webp",
-   "sha256_portada": "29669ab199928315a21f14f49d1cb614470d5645f815d2a2cabacd0f3ec35040",
-   "sha256_mini": "956765ae46c12bbd0fd2f8cff45e67ad139d85d03a0324040dcb35d2678e1e5d"
+   "portada": "L09-05-portada.85872d74.webp",
+   "mini": "L09-05-mini.e917befb.webp",
+   "sha256_portada": "85872d74277649d9fcc220d73ce0993a12f703418b393e4fb67c881cfe58040c",
+   "sha256_mini": "e917befb7a960c265ffd9cc1a9e3609a67f9c145adac5b7109dc1c75a5aad570",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L09-06",
@@ -1888,10 +2156,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L09-06.0e3e6fad.mp4",
-   "portada": "L09-06-portada.f1ed6191.webp",
-   "mini": "L09-06-mini.095cca7e.webp",
-   "sha256_portada": "f1ed6191eb9c890405a607b672ec6ec80ee14706478089e5455f9009632dd141",
-   "sha256_mini": "095cca7e5511027c945a8c56e09cde0b1b9e5dd9dabdf8c3547dc652de38625a"
+   "portada": "L09-06-portada.f8d74cb0.webp",
+   "mini": "L09-06-mini.7cbb8f6d.webp",
+   "sha256_portada": "f8d74cb05b2c96fae1a494ab0f48c641dc9d226de53d17142f20969e409d7ed8",
+   "sha256_mini": "7cbb8f6d07d494bee8c351efe165639aa866168e347c33b0f4757ebd1b4b1570",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L09-07",
@@ -1909,10 +2180,13 @@
    "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
    "vinculo": "nombre exacto",
    "mp4": "L09-07.f7383de6.mp4",
-   "portada": "L09-07-portada.18c1d854.webp",
-   "mini": "L09-07-mini.83a587fc.webp",
-   "sha256_portada": "18c1d8541822b5a755e11d78592ca086d8441759c7572a87e200386d004738ff",
-   "sha256_mini": "83a587fc9ad96d64645997f3571df66f23123ca74d92ee0f0a3c80fd1fa65bf2"
+   "portada": "L09-07-portada.df651a83.webp",
+   "mini": "L09-07-mini.1d33a3d4.webp",
+   "sha256_portada": "df651a830e7e769e9da2768df664459f749693d60feb6672428a4ad86a42b0f0",
+   "sha256_mini": "1d33a3d424d85b49f352e583542552db309f7e5598c7b44e26852db63ebedd05",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L09-08",
@@ -1930,11 +2204,14 @@
    "entrega": "StrataFit_L09-08_Pantalon_Blanco_Claude.zip",
    "vinculo": "nombre exacto",
    "mp4": "L09-08.4c78c70d.mp4",
-   "portada": "L09-08-portada.a476e8c3.webp",
-   "mini": "L09-08-mini.9f97ebca.webp",
-   "sha256_portada": "a476e8c3736a76040365eb97c5164a518e7fd90b7241949031a86bea51bc2600",
-   "sha256_mini": "9f97ebcad30455e5991e1f802613f4b97a1a02c51d6e765028ae5d55b1929a83",
-   "version": "L09-08 V3 · pantalón blanco"
+   "portada": "L09-08-portada.0d0c3b24.webp",
+   "mini": "L09-08-mini.be60ab41.webp",
+   "sha256_portada": "0d0c3b248061ece24e297f718b3349b165d6088f7fe17e70a8ce1f9610a1d292",
+   "sha256_mini": "be60ab419e1371d22501b25cac18611b60412b92620bdecca40d2331b1c26de9",
+   "version": "L09-08 V3 · pantalón blanco",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L09-09",
@@ -1952,11 +2229,14 @@
    "entrega": "StrataFit_Lote_10_V15_Claude.zip",
    "vinculo": "nombre exacto",
    "mp4": "L09-09.2700832c.mp4",
-   "portada": "L09-09-portada.ab729742.webp",
-   "mini": "L09-09-mini.f8911246.webp",
-   "sha256_portada": "ab72974293dd5adb3b280fb038e7f5d619b64bd9bfcb9d0fcb2d80424ed6d5cb",
-   "sha256_mini": "f8911246ab8a4fa163654ba8c02c0c197c76179e5119938337006f4ce671c98f",
-   "version": "V14"
+   "portada": "L09-09-portada.461e5b86.webp",
+   "mini": "L09-09-mini.affd878e.webp",
+   "sha256_portada": "461e5b864c7b95e7865f7ba5e60e22609a98b3158eaa1ab1c451424754f0aaec",
+   "sha256_mini": "affd878ece31dcb97d56b1a2f5344f6e406c067ab9748c76f821abb1266f3fbe",
+   "version": "V14",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L09-10",
@@ -1974,11 +2254,14 @@
    "entrega": "StrataFit_Lote_10_V15_Claude.zip",
    "vinculo": "nombre exacto",
    "mp4": "L09-10.413533f8.mp4",
-   "portada": "L09-10-portada.42d497a6.webp",
-   "mini": "L09-10-mini.6ecd8a7f.webp",
-   "sha256_portada": "42d497a65d95abcc525b3e9fd232d03ce423ddcc9057b98035923c46a5d81771",
-   "sha256_mini": "6ecd8a7f623f946bb307fc3acdb50020370191e64c67027cbc3606780ba98d3b",
-   "version": "V14"
+   "portada": "L09-10-portada.416d9e60.webp",
+   "mini": "L09-10-mini.11fc6048.webp",
+   "sha256_portada": "416d9e6030fd879c057c929306fb88f8541632ee9ba43cdb439979971787cdae",
+   "sha256_mini": "11fc6048906f4ecc17b12b3da278b8e1475694ae457d97223179c71a85211144",
+   "version": "V14",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L10-01",
@@ -1996,11 +2279,14 @@
    "entrega": "StrataFit_Lote_10_V15_Claude.zip",
    "vinculo": "nombre exacto",
    "mp4": "L10-01.edf79f30.mp4",
-   "portada": "L10-01-portada.9dd36c27.webp",
-   "mini": "L10-01-mini.38858225.webp",
-   "sha256_portada": "9dd36c27496bf123e765fe684b18581d1744381225aa6e261ac3f9d7d20d12f2",
-   "sha256_mini": "38858225ed9412faf65c8ac996c6678c43d24befb57afb3ae13ccb399bdd14e8",
-   "version": "V15"
+   "portada": "L10-01-portada.d360f683.webp",
+   "mini": "L10-01-mini.1a176248.webp",
+   "sha256_portada": "d360f683cd80f8e172be3b4797541cc912ba00db704ec04ca92271ea3bcc6c29",
+   "sha256_mini": "1a176248bd74719f22f11c9316144afde73e1c0ebb6ddf74676cce575fb5d17a",
+   "version": "V15",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L10-02",
@@ -2018,10 +2304,10 @@
    "entrega": "StrataFit_Lote_10_V15_Claude.zip",
    "vinculo": "nombre exacto",
    "mp4": "L09-10.413533f8.mp4",
-   "portada": "L09-10-portada.42d497a6.webp",
-   "mini": "L09-10-mini.6ecd8a7f.webp",
-   "sha256_portada": "42d497a65d95abcc525b3e9fd232d03ce423ddcc9057b98035923c46a5d81771",
-   "sha256_mini": "6ecd8a7f623f946bb307fc3acdb50020370191e64c67027cbc3606780ba98d3b"
+   "portada": "L09-10-portada.416d9e60.webp",
+   "mini": "L09-10-mini.11fc6048.webp",
+   "sha256_portada": "416d9e6030fd879c057c929306fb88f8541632ee9ba43cdb439979971787cdae",
+   "sha256_mini": "11fc6048906f4ecc17b12b3da278b8e1475694ae457d97223179c71a85211144"
   },
   {
    "id": "L10-03",
@@ -2039,11 +2325,14 @@
    "entrega": "StrataFit_Lote_10_V15_Claude.zip",
    "vinculo": "nombre exacto",
    "mp4": "L10-03.0e3eec4e.mp4",
-   "portada": "L10-03-portada.107af383.webp",
-   "mini": "L10-03-mini.d4eeb302.webp",
-   "sha256_portada": "107af383c5a6eb94da90447197521d07c85b775c4f721cdbe4d1015ccd9d901c",
-   "sha256_mini": "d4eeb302e28ae5acae259b60ee21a0185c30d284f32ffa5e90bc857f7c49d55a",
-   "version": "V15"
+   "portada": "L10-03-portada.ad7efce1.webp",
+   "mini": "L10-03-mini.0cc230a7.webp",
+   "sha256_portada": "ad7efce102cf91e82362b458cd917d2fa87ff015ab0665a684edb82b31e95ca2",
+   "sha256_mini": "0cc230a73efbde94c88952bcd17df3a3c7e07d37303e85acb0769e891c6cd54b",
+   "version": "V15",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L10-04",
@@ -2061,11 +2350,14 @@
    "entrega": "StrataFit_Lote_10_V15_Claude.zip",
    "vinculo": "nombre exacto",
    "mp4": "L10-04.708ce9e2.mp4",
-   "portada": "L10-04-portada.103af8c8.webp",
-   "mini": "L10-04-mini.5a57d02f.webp",
-   "sha256_portada": "103af8c89b7eb0e1aae99a35460fb6cf2c74c4cba405bfed098c11baa4298b4f",
-   "sha256_mini": "5a57d02ff8b25b25a13b9913f0bd0b9141932181f19029260340f3ef0887217d",
-   "version": "V15"
+   "portada": "L10-04-portada.236c9953.webp",
+   "mini": "L10-04-mini.06a5ddd5.webp",
+   "sha256_portada": "236c995350ef6468bfaf553771b288a68cfaf08a960fe10af2a71302c42053b0",
+   "sha256_mini": "06a5ddd5b99d473594ca8d3f8da763b0663f3575f77972747392b6e7b670cd87",
+   "version": "V15",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L10-05",
@@ -2083,11 +2375,14 @@
    "entrega": "StrataFit_Lote_10_V15_Claude.zip",
    "vinculo": "nombre exacto",
    "mp4": "L10-05.63dd135f.mp4",
-   "portada": "L10-05-portada.5de09b04.webp",
-   "mini": "L10-05-mini.ddd93f50.webp",
-   "sha256_portada": "5de09b04e1f493bec90050cbb576f447eedec644ef8ed2dc0d35cce0e720f72d",
-   "sha256_mini": "ddd93f5069088824de709239de88a9ae9cc5518203bf6491035bc5db7619a84b",
-   "version": "V15"
+   "portada": "L10-05-portada.1ea5f164.webp",
+   "mini": "L10-05-mini.f3e4c8fc.webp",
+   "sha256_portada": "1ea5f164644bb5903239c0f0e3a47a0b421de97be6c2084a42703a18c2a0d1ae",
+   "sha256_mini": "f3e4c8fcc42bd88347e0a25c0c7b6fd533363a2ee6eca4075385b0400cf42ea0",
+   "version": "V15",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L10-06",
@@ -2105,11 +2400,14 @@
    "entrega": "StrataFit_Lote_10_V15_Claude.zip",
    "vinculo": "nombre exacto",
    "mp4": "L10-06.73503da7.mp4",
-   "portada": "L10-06-portada.bb94848b.webp",
-   "mini": "L10-06-mini.8fd32c2c.webp",
-   "sha256_portada": "bb94848b83640fe51b341f586d00658c1b0af539629688aae0992f8e6a388896",
-   "sha256_mini": "8fd32c2c7aeb1e59b25bb780d6c9d5bee31849d3bd5dde86be60af6bdc5e4928",
-   "version": "V15"
+   "portada": "L10-06-portada.c4a11ea7.webp",
+   "mini": "L10-06-mini.b95edea9.webp",
+   "sha256_portada": "c4a11ea75e0469f2b46e9b71608cfc922e8ef89222c62d2f3d8dffec2aeef05d",
+   "sha256_mini": "b95edea922302bfc8647e35c8c4c5acdc6d650857cc59713e691f374162e03d9",
+   "version": "V15",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L10-07",
@@ -2127,11 +2425,14 @@
    "entrega": "StrataFit_Lote_10_V15_Claude.zip",
    "vinculo": "nombre exacto",
    "mp4": "L10-07.96ec62a5.mp4",
-   "portada": "L10-07-portada.2535f9be.webp",
-   "mini": "L10-07-mini.e6649793.webp",
-   "sha256_portada": "2535f9beb001332c26ca897c8ec3749334141bf0a3c3fbe1b694d8f44b15c9ca",
-   "sha256_mini": "e66497935f127a0c6092fcf6ed574a4cf4de7ac4813d9d68924a99a9c81a6340",
-   "version": "V15"
+   "portada": "L10-07-portada.6dc086c1.webp",
+   "mini": "L10-07-mini.6a2ecff5.webp",
+   "sha256_portada": "6dc086c149f9be2095c9e5bc5749b0a5c162b6e78483a518072dc3ec50eb8950",
+   "sha256_mini": "6a2ecff5e7b04ba87f8ce2498df3710b90c71373d2996b7a4eea4aca87594240",
+   "version": "V15",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L10-08",
@@ -2149,11 +2450,14 @@
    "entrega": "StrataFit_Lote_10_V15_Claude.zip",
    "vinculo": "nombre exacto",
    "mp4": "L10-08.8211ce88.mp4",
-   "portada": "L10-08-portada.02541c1d.webp",
-   "mini": "L10-08-mini.3422dae0.webp",
-   "sha256_portada": "02541c1dbc0bf0e12968ec716a437180b6f7b6adba551247e9307ebe458beaae",
-   "sha256_mini": "3422dae050f7a5c8f36b4519ece4ca8cc56aa3b26538f5e2cd56705207c25fd4",
-   "version": "V15"
+   "portada": "L10-08-portada.caefd172.webp",
+   "mini": "L10-08-mini.7231e912.webp",
+   "sha256_portada": "caefd172948de4e98b19b623b723bad013d3cf33ba91dface9bf62ed2181bba8",
+   "sha256_mini": "7231e912b3331c9042d83e08a564bc2dbdf46e61997dd6e3ec23f0b9b52d08a5",
+   "version": "V15",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L10-09",
@@ -2171,11 +2475,14 @@
    "entrega": "StrataFit_Lote_10_V15_Claude.zip",
    "vinculo": "nombre exacto",
    "mp4": "L10-09.8a030d87.mp4",
-   "portada": "L10-09-portada.3e2627a5.webp",
-   "mini": "L10-09-mini.999c3cbd.webp",
-   "sha256_portada": "3e2627a58a23fe7ce1f61f465e4eb6fef3f76424c70737e8f4a3e5b8c223c324",
-   "sha256_mini": "999c3cbd8973ead11f7f05ec5512b16c5feaa11869994b895742e363908d1a49",
-   "version": "V15"
+   "portada": "L10-09-portada.d9b36b6e.webp",
+   "mini": "L10-09-mini.77716a25.webp",
+   "sha256_portada": "d9b36b6ea09ff2e7717cbfa5d40970f7d55aed63f34691890d414aaaac4dd205",
+   "sha256_mini": "77716a259438e8e36566da1e64dfb5b7b2f9610a005656cb7c87e41ef29fba23",
+   "version": "V15",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   },
   {
    "id": "L10-10",
@@ -2193,13 +2500,142 @@
    "entrega": "StrataFit_Lote_10_V15_Claude.zip",
    "vinculo": "nombre exacto",
    "mp4": "L10-10.d557d207.mp4",
-   "portada": "L10-10-portada.07040742.webp",
-   "mini": "L10-10-mini.e913fb7c.webp",
-   "sha256_portada": "0704074228f458f937dbed70dd4d24cbddacc84ffba280501ff283c77940e341",
-   "sha256_mini": "e913fb7cc28c110ee3a4adc1077a27e0d90069ba115b4e6458c8a5f669463b4b",
-   "version": "V15"
+   "portada": "L10-10-portada.51e8d27c.webp",
+   "mini": "L10-10-mini.64a0bdd5.webp",
+   "sha256_portada": "51e8d27c8dbea1ae71b92b84bb8ce524d75aced646864da04bf1316cfa3bc7a4",
+   "sha256_mini": "64a0bdd563f5a757ad1cde70f0b723ea3107b6ba7cecf5ab3d156e4ca02f605f",
+   "version": "V15",
+   "retoques": [
+    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+   ]
   }
  ],
  "f": [],
- "sin_vincular": []
+ "sin_vincular": [],
+ "retoques": [
+  {
+   "fecha": "2026-12-17",
+   "sexo": "m",
+   "que": "portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)",
+   "fichas": [
+    "L01-01",
+    "L01-02",
+    "L01-03",
+    "L01-04",
+    "L01-05",
+    "L01-06",
+    "L01-07",
+    "L01-08",
+    "L01-09",
+    "L01-10",
+    "L02-01",
+    "L02-02",
+    "L02-03",
+    "L02-04",
+    "L02-05",
+    "L02-06",
+    "L02-07",
+    "L02-08",
+    "L02-09",
+    "L02-10",
+    "L03-01",
+    "L03-02",
+    "L03-03",
+    "L03-04",
+    "L03-05",
+    "L03-06",
+    "L03-07",
+    "L03-08",
+    "L03-09",
+    "L03-10",
+    "L04-01",
+    "L04-02",
+    "L04-03",
+    "L04-04",
+    "L04-05",
+    "L04-06",
+    "L04-07",
+    "L04-08",
+    "L04-09",
+    "L04-10",
+    "L05-01",
+    "L05-01B",
+    "L05-02",
+    "L05-03",
+    "L05-04",
+    "L05-05",
+    "L05-06",
+    "L05-07",
+    "L05-08",
+    "L05-09",
+    "L05-10",
+    "L06-01",
+    "L06-02",
+    "L06-03",
+    "L06-04",
+    "L06-05",
+    "L06-06",
+    "L06-07",
+    "L06-08",
+    "L06-09",
+    "L06-10",
+    "L07-01",
+    "L07-02",
+    "L07-03",
+    "L07-04",
+    "L07-05",
+    "L07-06",
+    "L07-07",
+    "L07-08",
+    "L07-09",
+    "L07-10",
+    "L08-01",
+    "L08-02",
+    "L08-03",
+    "L08-04",
+    "L08-05",
+    "L08-06",
+    "L08-07",
+    "L08-08",
+    "L08-09",
+    "L08-10",
+    "L09-01",
+    "L09-02",
+    "L09-03",
+    "L09-04",
+    "L09-05",
+    "L09-06",
+    "L09-07",
+    "L09-08",
+    "L09-09",
+    "L09-10",
+    "L10-01",
+    "L10-03",
+    "L10-04",
+    "L10-05",
+    "L10-06",
+    "L10-07",
+    "L10-08",
+    "L10-09",
+    "L10-10"
+   ]
+  },
+  {
+   "fecha": "2026-12-17",
+   "sexo": "m",
+   "que": "vídeo comprimido otra vez con CRF 17 (H.264 High, preset veryfast), y su portada del primer fotograma",
+   "fichas": [
+    "L08-01",
+    "L08-02",
+    "L08-03",
+    "L08-04",
+    "L08-05",
+    "L08-06",
+    "L08-07",
+    "L08-08",
+    "L08-09",
+    "L08-10"
+   ]
+  }
+ ]
 }

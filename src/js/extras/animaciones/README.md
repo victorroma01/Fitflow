@@ -68,6 +68,8 @@ python3 tools/animaciones.py StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip [--vinc
 python3 tools/animaciones.py ENTREGA --sustituir MANIFIESTO --ids L01-05,L01-06   # los archivos de unas fichas, por los de una corrección
 python3 tools/animaciones.py ENTREGA_MAESTRA --anadir "L08-04=Cruce de poleas"    # una ficha sin vincular, a un ejercicio
 python3 tools/animaciones.py --revincular "L08-02=Cruce de poleas medio"          # una ficha vinculada, a otro ejercicio
+python3 tools/animaciones.py --portadas-del-video [--ids L05-07]                 # la portada, del primer fotograma del vídeo
+python3 tools/animaciones.py --recomprimir 17 --ids L08-01,L08-02                # el vídeo, comprimido otra vez con ese CRF
 python3 tools/animaciones.py --comprobar        # que lo del repositorio cuadra, archivo a archivo
 ```
 
@@ -81,8 +83,10 @@ Con `--anadir` y `--revincular`, el ejercicio puede ser también uno de los que 
    - que su índice (moov) va al principio, para que empiece a verse sin bajarlo entero.
 
    Para cada referencia, que su origen y su SHA-256 cuadran. Si algo falla, para.
-2. **Copia el vídeo y la portada tal cual** a `src/media/ejercicios/m/`, con su huella en el nombre: `L01-01.3c3134e0.mp4` y
-   `L01-01-portada.edc34c67.webp`. Un archivo que cambie es otro nombre: lo guardado en el móvil nunca se queda viejo.
+2. **Copia el vídeo tal cual** a `src/media/ejercicios/m/`, con su huella en el nombre (`L01-01.3c3134e0.mp4`), y **hace su
+   portada con su primer fotograma**, a 960 × 540 y en WebP con calidad 80 (`L01-01-portada.<huella>.webp`). La portada de la
+   entrega no se usa (desde el 17-12-2026): así la app pasa de la portada al vídeo sin salto, y todas son iguales. Un archivo
+   que cambie es otro nombre: lo guardado en el móvil nunca se queda viejo.
 3. **Hace la miniatura** de cada portada (`L01-01-mini.f3e02f0b.webp`, 216 × 216 px, para las filas de 48, 64 y 72 px hasta
    3×). Es un cuadrado alrededor de la figura, y fondo negro donde la portada no llega. No cambia nada más.
 4. **Lo apunta** en `src/media/ejercicios/animaciones.json`: cada ficha, su ejercicio, sus huellas, su duración, de qué
@@ -94,7 +98,8 @@ Con `--anadir` y `--revincular`, el ejercicio puede ser también uno de los que 
 pantalón aclarado de L09-08 a L10-10: la entrega no trae las originales anteriores, que guarda el propietario.
 
 `build.py --pruebas` pone los archivos al lado de la página, en `media/ejercicios/m/`, y los cuenta en la huella de la versión.
-La app publicada no los lleva. Son 300 archivos (100 vídeos, 100 portadas y 100 miniaturas) y 16,8 MB.
+La app publicada no los lleva. Son 300 archivos (100 vídeos, 100 portadas y 100 miniaturas) y 13,4 MB (16,8 hasta los
+retoques del 17-12).
 
 ## Las correcciones del 16-12
 
@@ -112,6 +117,22 @@ El cuarto ZIP, `StrataFit_L09_09_y_10_Pantalon_Blanco_PENDIENTE.zip`, no hizo fa
 L09-10 (`f1ee59f3`) es una versión anterior a la V14 (`413533f8`). Cada sustitución queda apuntada en el JSON (`entregas`, con
 `sustituye`). Los 16 vídeos nuevos cargan y se repiten en bucle sin salto: el primer fotograma y el último difieren menos
 que el resto entre sí.
+
+## Los retoques del 17-12
+
+El propietario pidió, tras revisarlas, rehacer aquí tres cosas sin esperar a otra entrega. Ninguna cambia los fotogramas de
+los vídeos, su duración ni a qué ejercicio va cada ficha:
+
+| Qué | Cómo | Antes → ahora |
+| --- | --- | --- |
+| La portada no era el primer fotograma: al empezar el vídeo, la imagen saltaba (en L05-07, «Rueda abdominal», se veía). | `--portadas-del-video`, en las 100: el primer fotograma de su vídeo. | Diferencia media con el primer fotograma (sobre 255): en L05-07, de 10,2 a 0,3; en todas, menos de 1. |
+| Portadas de dos tamaños: 22 a 960 × 540 y 78 a 640 × 360. | Las 100, a 960 × 540, en WebP con calidad 80, y su miniatura otra vez. | De 8 – 177 KB a 6 – 20 KB; 2,8 MB → 1,1 MB. |
+| El lote 08, exportado con CRF 9: el doble de peso que el resto sin verse mejor. | `--recomprimir 17 --ids L08-01,…,L08-10`: H.264 High, CRF 17, sin audio y con el índice al principio. | De 178 – 361 KB a 89 – 154 KB por vídeo; 2,7 MB → 1,1 MB. |
+
+Lo comprueban `--comprobar` y `tests/animaciones.test.mjs`. Cada retoque queda apuntado en el JSON (`retoques`, y en cada
+ficha). Los 10 vídeos del lote 08 se parecen al original un 99,6 – 99,8 % (SSIM), tienen sus 168 fotogramas y siguen en
+bucle sin salto. Esperan la entrega corregida la caja gris detrás de la figura de L08-08 y la figura pequeña de L07-01 a
+L07-03.
 
 ## Cómo funciona por dentro
 
@@ -133,10 +154,10 @@ Cinco parches de `pruebas/parches.json` ([pruebas/README.md](../../../../pruebas
 
 ### Carga, caché y memoria
 
-- **Nada se carga de antemano.** Una miniatura (unos 4 KB) se descarga al verse su fila; la portada (unos 36 KB), al abrir
-  «Cómo se hace». El vídeo (130 KB de media; el mayor, 423 KB) se descarga cuando su sitio se ve en la pantalla.
+- **Nada se carga de antemano.** Una miniatura (unos 4 KB) se descarga al verse su fila; la portada (unos 12 KB), al abrir
+  «Cómo se hace». El vídeo (119 KB de media; el mayor, 423 KB) se descarga cuando su sitio se ve en la pantalla.
 - **El vídeo se descarga una sola vez.** Se guarda en el móvil, en IndexedDB (base `ffanim`), como las miniaturas de las
-  figuras 3D (`fffig`). La siguiente vez sale de ahí, sin gastar datos. Se guardan como mucho 150 vídeos, unos 20 MB; los que
+  figuras 3D (`fffig`). La siguiente vez sale de ahí, sin gastar datos. Se guardan como mucho 150 vídeos, unos 18 MB; los que
   llevan más tiempo sin verse se borran antes. Las miniaturas y las portadas las guarda el navegador, como las fotos. Son
   archivos de la librería, iguales para cualquiera: no se borran al cerrar la sesión. Sin IndexedDB, el vídeo se pide a su
   dirección.
