@@ -419,7 +419,9 @@ def finish(d, sx, rep, informe, msg):
 
 def replace(a, d):
     """--sustituir: los archivos de las fichas `a.ids`, que ya tienen animación, por los de la entrega (su manifest.json en
-    `a.sustituir`). No crea fichas ni cambia su ejercicio; lo que reutiliza sus archivos pasa a los nuevos."""
+    `a.sustituir`). No crea fichas ni cambia su ejercicio; lo que reutiliza sus archivos pasa a los nuevos. Si la entrega
+    llama a una ficha de otra forma que la app, para: no se inventa la equivalencia. La portada sale del primer fotograma
+    del vídeo nuevo (copy_files), y los retoques de los archivos de antes dejan de valer."""
     ids = [x.strip() for x in a.ids.split(',') if x.strip()]
     if not ids or len(set(ids)) != len(ids):
         die('--ids va con las fichas que se sustituyen, sin repetir: L01-05,L01-06…')
@@ -446,6 +448,9 @@ def replace(a, d):
             if r.get('reutiliza'):
                 bad.append('%s: usa los archivos de %s, que son los que se sustituyen' % (i, r['reutiliza']))
                 continue
+            if e.get('nombre') and e['nombre'] not in (r.get('nombre_entrega'), r['ejercicio']):
+                bad.append('%s: la entrega la llama «%s», y la app, «%s»' % (i, e['nombre'], r.get('nombre_entrega') or r['ejercicio']))
+                continue
             video, cover = os.path.join(base, e['mp4']), os.path.join(base, e['portada'])
             if not os.path.exists(video):
                 bad.append('%s: falta %s' % (i, e['mp4']))
@@ -468,6 +473,7 @@ def replace(a, d):
             files = {'mp4': mp4, 'portada': cover, 'mini': small, 'sha256': e['sha256'], 'sha256_portada': hc, 'sha256_mini': hm,
                      'duracion_s': e['duracion_s'], 'fotogramas': e['fotogramas'], 'fps': e.get('fps', r['fps'])}
             r.update(files)
+            r.pop('retoques', None)  # eran de los archivos de antes
             r.update({'mp4_entrega': os.path.join(rel, e['mp4']), 'portada_entrega': os.path.join(rel, e['portada']), 'entrega': delivery,
                       'version': m.get('version_entrega') or m.get('version') or m.get('revision')})
             for o in d[a.sexo]:
@@ -479,7 +485,8 @@ def replace(a, d):
         for f in sorted(old - used):
             os.remove(os.path.join(folder, f))
         d['entregas'].append({'archivo': delivery, 'sha256': sha256(a.entrega) if os.path.isfile(a.entrega) else None, 'sexo': a.sexo,
-                              'version': m.get('version_entrega') or m.get('version') or m.get('revision'), 'manifiesto': a.sustituir, 'sustituye': ids})
+                              'version': m.get('version_entrega') or m.get('version') or m.get('revision'), 'manifiesto': a.sustituir, 'sustituye': ids,
+                              'portadas': 'primer fotograma del vídeo (960 × 540, WebP calidad %d)' % COVER_QUALITY})
         finish(d, a.sexo, {'sustituidas': changed, 'archivos_borrados': sorted(old - used)}, a.informe,
                '%d fichas sustituidas (%s); %d archivos viejos borrados' % (len(ids), ', '.join(ids), len(old - used)))
 

@@ -98,13 +98,14 @@ Con `--anadir` y `--revincular`, el ejercicio puede ser también uno de los que 
 pantalón aclarado de L09-08 a L10-10: la entrega no trae las originales anteriores, que guarda el propietario.
 
 `build.py --pruebas` pone los archivos al lado de la página, en `media/ejercicios/m/`, y los cuenta en la huella de la versión.
-La app publicada no los lleva. Son 300 archivos (100 vídeos, 100 portadas y 100 miniaturas) y 13,4 MB (16,8 hasta los
+La app publicada no los lleva. Son 300 archivos (100 vídeos, 100 portadas y 100 miniaturas) y 13,9 MB (16,8 hasta los
 retoques del 17-12).
 
 ## Las correcciones del 16-12
 
 El propietario entregó cuatro ZIP de corrección. `--sustituir` cambia los archivos de las fichas indicadas, por su ID, sin
 crear ninguna ni cambiar su ejercicio. Los comprueba igual que los de la entrega maestra y borra los viejos que ya no usa nadie.
+Si la entrega llama a una ficha de otra forma que la app, para sin copiar nada: no se inventa la equivalencia (desde el 17-12).
 
 | Fichas | Entrega | Qué |
 | --- | --- | --- |
@@ -131,8 +132,23 @@ los vídeos, su duración ni a qué ejercicio va cada ficha:
 
 Lo comprueban `--comprobar` y `tests/animaciones.test.mjs`. Cada retoque queda apuntado en el JSON (`retoques`, y en cada
 ficha). Los 10 vídeos del lote 08 se parecen al original un 99,6 – 99,8 % (SSIM), tienen sus 168 fotogramas y siguen en
-bucle sin salto. Esperan la entrega corregida la caja gris detrás de la figura de L08-08 y la figura pequeña de L07-01 a
-L07-03.
+bucle sin salto. La caja gris detrás de la figura de L08-08 y la figura pequeña de L07-01 a L07-03 llegaron corregidas ese
+mismo día (abajo).
+
+## Las correcciones del 17-12
+
+El propietario entregó tres ZIP más, que `--sustituir` integró por ID como los del 16-12. Sus portadas salen del primer
+fotograma del vídeo, y los vídeos se copian tal cual: vienen con CRF 17, como pedía la revisión.
+
+| Fichas | Entrega | Qué |
+| --- | --- | --- |
+| L08-08 | `StrataFit_L08-08_Fondo_Negro_Claude.zip` (R5, fondo negro puro) | Sin la caja gris: los píxeles de gris oscuro bajan de unos 218.000 a unos 18.000 por fotograma, como en el resto. Mismas posturas y encuadre. |
+| L07-01, L07-02, L07-03 | `StrataFit_L07_01-03_Encuadre_Claude.zip` | El encuadre corregido: la figura, con el banco y las mancuernas, ocupa el 80 % del alto al inicio y el 89 % al final (antes, del 50 al 74 %). |
+| L04-06 | `StrataFit_L04-06_Apertura_V4_Claude.zip` (V4) | Las elevaciones laterales con las dos posturas de la imagen de referencia del propietario; la figura, al 85 % del alto. |
+
+Antes de integrarlas se comprobó que cada ficha se llama igual en la entrega y en la app. Los cinco vídeos tienen sus 168
+fotogramas, las pausas quietas y el bucle sin salto; pesan de 139 a 238 KB (124 KB de media, contando todas). Una ficha sustituida
+pierde los retoques de sus archivos de antes, y la entrega queda apuntada con cómo se hizo su portada (`portadas`).
 
 ## Cómo funciona por dentro
 
@@ -155,9 +171,9 @@ Cinco parches de `pruebas/parches.json` ([pruebas/README.md](../../../../pruebas
 ### Carga, caché y memoria
 
 - **Nada se carga de antemano.** Una miniatura (unos 4 KB) se descarga al verse su fila; la portada (unos 12 KB), al abrir
-  «Cómo se hace». El vídeo (119 KB de media; el mayor, 423 KB) se descarga cuando su sitio se ve en la pantalla.
+  «Cómo se hace». El vídeo (124 KB de media; el mayor, 423 KB) se descarga cuando su sitio se ve en la pantalla.
 - **El vídeo se descarga una sola vez.** Se guarda en el móvil, en IndexedDB (base `ffanim`), como las miniaturas de las
-  figuras 3D (`fffig`). La siguiente vez sale de ahí, sin gastar datos. Se guardan como mucho 150 vídeos, unos 18 MB; los que
+  figuras 3D (`fffig`). La siguiente vez sale de ahí, sin gastar datos. Se guardan como mucho 150 vídeos, unos 19 MB; los que
   llevan más tiempo sin verse se borran antes. Las miniaturas y las portadas las guarda el navegador, como las fotos. Son
   archivos de la librería, iguales para cualquiera: no se borran al cerrar la sesión. Sin IndexedDB, el vídeo se pide a su
   dirección.

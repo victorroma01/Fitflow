@@ -7,10 +7,11 @@
 //   pasó de él al cruce de poleas nuevo de la versión de pruebas: library/nombres); ninguna sin vincular;
 // - L05-01B (la ficha adicional del lote 05) es la suya, «Curl martillo alterno»; L10-02 reutiliza los archivos de L09-10 y no
 //   se copian dos veces; las duraciones son las de la entrega (2,8 s; L09-05, 5,6 s; L09-06, 2,85 s);
-// - las 16 sustituidas el 16-12-2026 por ID con las entregas de corrección (tools/animaciones.py --sustituir: el lote 01 R4,
-//   L09-08 con el pantalón blanco, L09-09 y L09-10 V14 y el lote 10 V15) llevan sus vídeos, y L10-02 sigue a L09-10;
+// - las 21 sustituidas por ID con las entregas de corrección (tools/animaciones.py --sustituir): el 16-12-2026, el lote 01 R4,
+//   L09-08 con el pantalón blanco, L09-09 y L09-10 V14 y el lote 10 V15; el 17-12, L08-08 sobre negro puro, L07-01 a L07-03
+//   con el encuadre corregido y L04-06 V4. Llevan sus vídeos, y L10-02 sigue a L09-10;
 // - los retoques del 17-12-2026 (--portadas-del-video y --recomprimir 17): las 100 portadas, del primer fotograma de su vídeo
-//   y todas a 960 × 540; los 10 vídeos del lote 08, comprimidos otra vez con CRF 17;
+//   y todas a 960 × 540; los 10 vídeos del lote 08, comprimidos otra vez con CRF 17 (L08-08 trae ya el suyo con CRF 17);
 // - indice.js (lo que lee la app) es el que sale del JSON, y la app publicada no lleva nada de esto.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -86,7 +87,7 @@ test('L05-01B es la suya, L10-02 reutiliza los archivos de L09-10 y las duracion
   assert.deepEqual(D.m.filter(r => r.fps != 60 || Math.round(r.duracion_s * 60) != r.fotogramas).map(r => r.id), []);
 });
 
-/* las sustituidas el 16-12-2026: ficha → [la entrega de corrección, las 8 primeras cifras del SHA-256 de su vídeo] */
+/* las sustituidas el 16-12-2026 y el 17-12: ficha → [la entrega de corrección, las 8 primeras cifras del SHA-256 de su vídeo] */
 const REPLACED = {
   'L01-05': ['StrataFit_Lote_01_Integracion_Claude.zip', '241f0c02'], 'L01-06': ['StrataFit_Lote_01_Integracion_Claude.zip', '10ca0055'],
   'L01-07': ['StrataFit_Lote_01_Integracion_Claude.zip', '1708cf6c'], 'L01-09': ['StrataFit_Lote_01_Integracion_Claude.zip', '7bc4190c'],
@@ -95,10 +96,13 @@ const REPLACED = {
   'L10-03': ['StrataFit_Lote_10_V15_Claude.zip', '0e3eec4e'], 'L10-04': ['StrataFit_Lote_10_V15_Claude.zip', '708ce9e2'],
   'L10-05': ['StrataFit_Lote_10_V15_Claude.zip', '63dd135f'], 'L10-06': ['StrataFit_Lote_10_V15_Claude.zip', '73503da7'],
   'L10-07': ['StrataFit_Lote_10_V15_Claude.zip', '96ec62a5'], 'L10-08': ['StrataFit_Lote_10_V15_Claude.zip', '8211ce88'],
-  'L10-09': ['StrataFit_Lote_10_V15_Claude.zip', '8a030d87'], 'L10-10': ['StrataFit_Lote_10_V15_Claude.zip', 'd557d207']
+  'L10-09': ['StrataFit_Lote_10_V15_Claude.zip', '8a030d87'], 'L10-10': ['StrataFit_Lote_10_V15_Claude.zip', 'd557d207'],
+  'L08-08': ['StrataFit_L08-08_Fondo_Negro_Claude.zip', '38c9d073'], 'L07-01': ['StrataFit_L07_01-03_Encuadre_Claude.zip', '58b2d91c'],
+  'L07-02': ['StrataFit_L07_01-03_Encuadre_Claude.zip', 'fae0ac2d'], 'L07-03': ['StrataFit_L07_01-03_Encuadre_Claude.zip', 'dc709f81'],
+  'L04-06': ['StrataFit_L04-06_Apertura_V4_Claude.zip', '5f76fde3']
 };
 
-test('las 16 sustituidas el 16-12 llevan el vídeo de su entrega de corrección; L10-02 sigue a L09-10; las demás, el de los lotes', () => {
+test('las 21 sustituidas llevan el vídeo de su entrega de corrección; L10-02 sigue a L09-10; las demás, el de los lotes', () => {
   const by = Object.fromEntries(D.m.map(r => [r.id, r]));
   for (const [id, [delivery, h]] of Object.entries(REPLACED)) {
     assert.equal(by[id].entrega, delivery, id);
@@ -133,14 +137,19 @@ test('los retoques del 17-12: las portadas, del primer fotograma y a 960 × 540;
   /* las 100 que tienen sus archivos, rehechas del primer fotograma de su vídeo (L10-02 usa la de L09-10) */
   const own = D.m.filter(r => !r.reutiliza);
   assert.equal(own.length, 100);
-  assert.deepEqual(own.filter(r => !(r.retoques || []).some(t => t.includes('portada del primer fotograma'))).map(r => r.id), []);
+  /* la portada de cada una sale del primer fotograma: la rehízo el retoque o, si después llegó otra entrega, su importación */
+  const last = id => D.entregas.filter(e => (e.sustituye || []).includes(id)).at(-1);
+  const fromImport = r => Boolean(last(r.id)?.portadas);
+  assert.deepEqual(own.filter(r => !fromImport(r) && !(r.retoques || []).some(t => t.includes('portada del primer fotograma'))).map(r => r.id), []);
+  /* una ficha sustituida pierde los retoques de sus archivos de antes */
+  assert.deepEqual(own.filter(r => fromImport(r) && r.retoques).map(r => r.id), []);
   const lot8 = D.m.filter(r => r.lote == 8 || r.id.startsWith('L08-')).map(r => r.id).sort();
   assert.deepEqual(lot8, ['L08-01', 'L08-02', 'L08-03', 'L08-04', 'L08-05', 'L08-06', 'L08-07', 'L08-08', 'L08-09', 'L08-10']);
   for (const r of D.m) {
     const crf = crfOf(new URL('m/' + r.mp4, MEDIA));
     if (lot8.includes(r.id)) {
       assert.equal(crf, '17.0', r.id);
-      assert.ok(r.retoques.some(t => t.startsWith('2026-12-17: vídeo comprimido otra vez con CRF 17')), r.id);
+      if (!fromImport(r)) assert.ok(r.retoques.some(t => t.startsWith('2026-12-17: vídeo comprimido otra vez con CRF 17')), r.id);
     } else assert.ok(+crf >= 13, r.id + ': CRF ' + crf);
   }
   assert.deepEqual(D.retoques.map(t => [t.fecha, t.fichas.length]), [['2026-12-17', 100], ['2026-12-17', 10]]);
