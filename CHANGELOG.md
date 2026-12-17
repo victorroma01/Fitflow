@@ -43,6 +43,13 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   escribiéndolos, y la cuenta atrás se elige con un toque.
 
 ### Interno
+- Versión de pruebas (17-12-2026), sin cambios en la app publicada: Perfil → Datos biométricos, más claro y con las medidas
+  dentro, como pidió el propietario. Medidas deja de ser una fila de Perfil y es el último apartado de la tarjeta, con la
+  fecha de la última. Cerrada, la tarjeta dice la edad, la altura y el peso; abierta, el sexo en dos botones, los tres datos
+  con su unidad, la actividad y el objetivo con lo que significan (sin cortarse) y el gasto diario estimado en una barra:
+  el metabolismo basal y lo que suma la actividad. Los datos y su manejo, los de siempre (`src/js/profile/biometricos`, tres
+  parches de `profile/home`; lo comprueba `tests/biometricos.py`). Y en Ajustes, con solo el tema oscuro, «Tema y estilo»
+  pasa a ser «Estilo», con «Cristal» o «Clásico» y sin el tema (tres parches del tema oscuro).
 - Versión de pruebas (17-12-2026), sin cambios en la app publicada: las animaciones, retocadas tras revisarlas (lo pidió el
   propietario, puntos 2, 4 y 5 de la revisión). Las 100 portadas son ahora el primer fotograma de su vídeo, a 960 × 540 y en
   WebP: la app ya no salta al pasar de la portada al vídeo (en «Rueda abdominal» se notaba) y todas tienen el mismo tamaño.
