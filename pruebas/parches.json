@@ -1508,6 +1508,34 @@
         "      /* (cuando ya se ha cargado todo, también profile/tema, que puede ir después de este módulo) */",
         "      Promise.resolve().then(() => im.src = ffP.appIcon ? ffP.appIcon(src => im.src = src) : BRAND_LOGOS.claro);"
       ]
+    },
+    {
+      "archivo": "core/tabbar.js",
+      "para": "abrir siempre en Workout (17-12): lo que dejan los módulos de pruebas (profile/inicio: openTab)",
+      "busca": "import { html, raw } from './html.js';",
+      "pon": [
+        "import { html, raw } from './html.js';",
+        "const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});"
+      ]
+    },
+    {
+      "archivo": "core/tabbar.js",
+      "para": "abrir siempre en Workout (17-12): al abrir la app, siempre en Workout (profile/inicio, openTab), y no en la pestaña de Ajustes → Al abrir la app",
+      "busca": [
+        "  if (startOf() >= 0)",
+        "    S.tab = startOf();"
+      ],
+      "pon": [
+        "  const t = ffP.openTab ? ffP.openTab() : startOf();",
+        "  if (t >= 0)",
+        "    S.tab = t;"
+      ]
+    },
+    {
+      "archivo": "profile/settings.js",
+      "para": "abrir siempre en Workout (17-12): Ajustes, sin «Al abrir la app»",
+      "busca": "settingsRow('home', 'Al abrir la app', startTabName(), 'openSettingsPage', { v: 'inicio' }), ",
+      "pon": "...(ffP.openTab ? [] : [settingsRow('home', 'Al abrir la app', startTabName(), 'openSettingsPage', { v: 'inicio' })]), "
     }
   ]
 }
