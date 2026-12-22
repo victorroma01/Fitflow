@@ -2,7 +2,8 @@
 
 Cómo se mide el rendimiento de StrataFit y lo medido en la V1.0.2 (T-26, dentro de I-17), frente a la V1.0.1, y en las
 siguientes, cada una frente a la anterior (la última, la V1.0.4.2, y la revisión técnica del 29-11-2026, publicada sin cambiar
-de versión); y la versión de pruebas, antes y después de su revisión del 16-12-2026.
+de versión); y la versión de pruebas, antes y después de su revisión del 16-12-2026 y de optimizar la fluidez entre pantallas y
+la del recorrido, el 22-12-2026.
 
 ## Cómo se mide
 
@@ -220,6 +221,34 @@ entreno (las diferencias, menores que lo que cambia una medida de otra de la mis
 Lo que más tarda la primera vez que se hace en un móvil es dibujar las miniaturas de las figuras 3D: con la CPU x4, cada una,
 de 50 a 100 ms, y arrancar el motor, unos 250 ms. Se dibuja cada una una sola vez y queda guardada (`extras/pictures`), así que
 no se ha tocado.
+
+## La fluidez de la versión de pruebas, el 22-12-2026
+
+Medido el 22 de diciembre de 2026 antes y después de optimizar el [paso entre pantallas](../../src/js/core/pantallas/README.md) y el
+[recorrido](../../src/js/system/recorrido/README.md): la versión de pruebas publicada ese día (huella 3c8a4307e1) y la nueva, con
+`python3 tests/perf_pantallas.py ANTES DESPUÉS` (3 vueltas, los datos de `tests/perf.py` y la CPU 4 veces más lenta, como un móvil).
+«Pintados» y «pintar» se miden sin frenarla.
+
+| Medida | Antes | Después | Diferencia |
+| --- | ---: | ---: | --- |
+| Un paso del recorrido, hasta que todo se queda quieto | 721 ms | 359 ms | La mitad |
+| Un paso del recorrido, hasta que se ve el texto nuevo | 166 ms | 21 ms | El texto está puesto en el acto |
+| Fotogramas perdidos en todo el recorrido (28 cambios de paso) | 37 | 28 | Una cuarta parte menos |
+| Abrir Registros: veces que se pinta | 757 | 12 | Se mueve la página, y no cada tarjeta |
+| Abrir Registros: lo que se tarda en pintar | 52,8 ms | 8,6 ms | Seis veces menos |
+| Abrir Registros: fotogramas perdidos | 3 | 0 | |
+| Abrir Programas y Ajustes: veces que se pinta | 22 y 12 | 4 y 4 | Lo mismo que en Registros, con menos tarjetas |
+| El primer fotograma tras tocar, en los 14 cambios medidos | 20-40 ms | 18-43 ms | Igual |
+
+En ninguna de las dos hay tareas largas (más de 50 ms sin poder contestar a un toque).
+
+**Lo que cuesta.** Lo que antes cambiaba de golpe (las pestañas, Overview, volver y cerrar una página) ahora se anima, con dos pantallas a
+la vez durante un cuarto de segundo o algo más. Son de 2 a 4 ms más de pintado en cada cambio y, con la CPU frenada, uno o dos fotogramas
+perdidos más en algunos, al empezar. La pantalla nueva se puede tocar igual de pronto que antes.
+
+**Dónde se iba el tiempo.** En el recorrido, el foco perseguía a lo iluminado un 20 % en cada fotograma, después de cambiar el texto y de
+desplazarse la página, y su capa oscura era una sombra enorme que se repintaba entera cada vez. En las páginas, cada tarjeta tenía su
+animación de entrada. No se ha probado en un iPhone de verdad: los números sirven para comparar las dos versiones en el mismo ordenador.
 
 ## Qué se hizo
 

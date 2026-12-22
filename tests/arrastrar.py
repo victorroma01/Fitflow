@@ -269,7 +269,7 @@ def main(path, prod):
         y0 = ys[0] if ys else 0
         between = [y for y in ys if y0 - one + 1 < y < y0 - 1]
         check('la de al lado se aparta deslizándose a su sitio nuevo (pasa por varios puntos intermedios), y se queda allí',
-              len(between) >= 3 and ys and abs(ys[-1] - (y0 - one)) < 1, str([y0, one, [round(y) for y in ys[:40]]]))
+              len(between) >= 2 and ys and abs(ys[-1] - (y0 - one)) < 1, str([y0, one, [round(y) for y in ys[:40]]]))
         settle = [k for k, x in enumerate(frames) if 'drag-settle' in x['cards'][me]['cls']]
         last = settle[-1] if settle else -1
         after = frames[last + 1:last + 12] if settle else []

@@ -9,8 +9,9 @@ pruebas/parches/12-recorrido.json), en el navegador, con la cuenta sintética de
   debajo, iluminado en el suyo. Al final, «¡Listo!» y «Empezar a entrenar», en Workout y sin nada abierto.
 - Se mueve con «Atrás», las marcas de los apartados, las flechas del teclado y deslizando la tarjeta; Escape, «Omitir» y
   «atrás» lo cierran en cualquier paso, también con una página abierta, que se cierra, y vuelve a la pestaña de antes.
-- Fluido: el foco se desliza de un sitio a otro (a medio camino, entre los dos), y el texto cambia con un fundido; sin
-  animaciones (Reducir animaciones o lo que pide el sistema), de golpe.
+- Fluido: al tocar «Siguiente», la pantalla, el texto, la página y el foco cambian a la vez y en menos de medio segundo, también a 30
+  fotogramas por segundo; la capa oscura rodea el foco sin huecos en todo momento, la tarjeta cambia de lado sin cruzar la pantalla y
+  las páginas aparecen en su sitio, sin deslizarse. Sin animaciones (Reducir animaciones o lo que pide el sistema), de golpe.
 - Sin programa: sin los pasos de la semana ni de Overview, con el texto de elegir programa, y al final, «Seleccionar programa».
 - Desde Ajustes → Ver el recorrido: directo al primer paso, y al final, que se puede volver a ver. En inglés, traducido.
 
@@ -41,6 +42,15 @@ STEP = """(()=>{const t=document.querySelector('#tour .rc-tip');if(!t)return nul
     ov:!!document.querySelector('#app [data-a=overviewBack]'),live:document.querySelector('nav').classList.contains('tour-live'),
     fab:!!document.getElementById('n5fab')}})()"""
 SHEET = "(()=>{const r=document.getElementById('tour');return r&&r.querySelector('.sheet')?{h:r.querySelector('h3').textContent,p:r.querySelector('p').textContent,b:[...r.querySelectorAll('button')].map(b=>b.textContent.trim()),chips:[...r.querySelectorAll('.rc-chips span')].map(s=>s.textContent.trim())}:null})()"
+# pasa al paso siguiente y lo mira fotograma a fotograma: el foco, la página (y), los huecos entre el foco y las cuatro partes de la capa
+# oscura, la tarjeta y la página abierta; ms, lo que tarda en quedarse quieto
+FILM = """()=>new Promise(done=>{const q=s=>document.querySelector(s),out=[];let t0,last='',still=0,end=0;A.rcNext();
+  const words=document.querySelectorAll('#tour .rc-words').length,past=document.querySelectorAll('#tour .rc-tip.rc-past').length,title=q('#tour .rc-title').textContent;
+  const see=()=>{const s=q('#tour .rc-spot').getBoundingClientRect(),[a,b,l,r]=[...document.querySelectorAll('#tour .rc-dim i')].map(e=>e.getBoundingClientRect());
+    return {h:s.height,y:scrollY,tip:Math.round(q('#tour .rc-tip').getBoundingClientRect().top),page:q('#sh .sheet')?Math.round(q('#sh .sheet').getBoundingClientRect().left):0,
+      gap:Math.max(...[a.bottom-s.top,b.top-s.bottom,l.right-s.left,r.left-s.right,l.top-s.top,l.bottom-s.bottom,r.top-s.top,r.bottom-s.bottom].map(Math.abs))}};
+  const tick=now=>{t0=t0||now;const f=see(),k=[f.h,f.y,q('#tour .rc-spot').style.transform].join();out.push(f);if(k!=last){last=k;end=now-t0;still=0}else still++;
+    if(still>8)done({frames:out.slice(0,out.length-still),ms:Math.round(end),words,past,title});else requestAnimationFrame(tick)};requestAnimationFrame(tick)})"""
 CLEAN = "!document.getElementById('tour')&&!document.querySelector('#sh .sheet')&&!document.querySelector('#app [data-a=overviewBack]')&&!document.querySelector('nav').classList.contains('tour-live')"
 
 
@@ -204,21 +214,47 @@ def main(path, prod):
         ev = pg.evaluate
         ev("A.selectTab(0);A.tourReplay()")
         pg.wait_for_timeout(1200)
-        a = ev("document.querySelector('#tour .rc-spot').getBoundingClientRect().top")
         ev("A.rcNext()")
-        pg.wait_for_timeout(120)
-        fading = ev("document.querySelector('#tour .rc-body').classList.contains('rc-out')")
-        pg.wait_for_timeout(1500)
-        c = ev("document.querySelector('#tour .rc-spot').getBoundingClientRect().top")
-        ev("A.rcNext()")
-        mids = []
-        for _ in range(8):
-            pg.wait_for_timeout(60)
-            mids.append(ev("Math.round(document.querySelector('#tour .rc-spot').getBoundingClientRect().height)"))
-        pg.wait_for_timeout(1500)
-        end = ev("Math.round(document.querySelector('#tour .rc-spot').getBoundingClientRect().height)")
-        check('el texto cambia con un fundido', fading, '')
-        check('el foco se desliza: a medio camino, entre el sitio de antes y el nuevo', len(set(mids)) >= 3 and any(min(mids[0], end) < m < max(mids[0], end) or m != end for m in mids[1:]), str([a, c, mids, end]))
+        pg.wait_for_timeout(700)
+        k = ev(FILM)
+        n = k['frames']
+        check('el texto de antes se apaga encima del nuevo, que ya está puesto', k['words'] == 2 and k['title'] == 'El entreno del día' and ev("document.querySelectorAll('#tour .rc-words').length") == 1, str([k['words'], k['title']]))
+        mid = [f for f in n if n[0]['h'] + 8 < f['h'] < n[-1]['h'] - 8]
+        check('el foco se desliza de un sitio a otro y la página se desplaza a la vez, y llegan juntos', len(mid) >= 2 and n[-1]['y'] > n[0]['y'] + 20
+              and all(n[0]['y'] < f['y'] < n[-1]['y'] for f in mid) and all(a['h'] <= c['h'] + 1 and a['y'] <= c['y'] + 1 for a, c in zip(n, n[1:])), str([(f['h'], f['y']) for f in n]))
+        check('en menos de medio segundo', 200 < k['ms'] < 520, str(k['ms']))
+        check('y la capa oscura rodea el foco sin huecos ni solaparse, en cada fotograma', max(f['gap'] for f in n) < .5, str([f['gap'] for f in n]))
+        for _ in range(4):
+            ev("A.rcNext()")
+            pg.wait_for_timeout(600)
+        top = ev(STEP)
+        k = ev(FILM)
+        check('la tarjeta cambia de lado sin cruzar la pantalla: se apaga arriba y sale abajo', top['title'] == 'Cambia de pestaña' and top['tip'][0] < 40 and k['past'] == 1 and all(f['tip'] > 400 for f in k['frames']),
+              str([top['title'], top['tip'], k['past'], [f['tip'] for f in k['frames']]]))
+        check('una página aparece en su sitio, sin deslizarse', k['title'] == 'Programas predefinidos' and all(f['page'] == 0 for f in k['frames']) and k['ms'] < 560, str([k['title'], [f['page'] for f in k['frames']], k['ms']]))
+        # como un móvil en modo de bajo consumo, a 30 fotogramas por segundo: tarda lo mismo
+        ev("(()=>{const raf=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>raf(()=>raf(f))})()")
+        k = ev(FILM)
+        check('a 30 fotogramas por segundo tarda lo mismo', k['title'] == 'Híbrido ondulante' and k['ms'] < 560, str([k['title'], k['ms']]))
+        ev("A.rcNext();A.rcNext();A.rcNext()")
+        pg.wait_for_timeout(900)
+        s = ev(STEP)
+        check('varios toques seguidos: acaba en el último, con todo en su sitio', s['where'] == 'Nutrición · 2 de 6' and s['inside'] and not s['cover'] and ev("document.querySelectorAll('#tour .rc-past').length") == 0, str(s))
+        # hacia atrás hasta el resumen de Nutrición, que con la página bajada se queda pegado arriba: se ve entero, y quieto no trabaja
+        ev("A.rcNext();A.rcNext()")
+        pg.wait_for_timeout(700)
+        ev("A.rcBack()")
+        pg.wait_for_timeout(600)
+        ev("A.rcBack()")
+        pg.wait_for_timeout(700)
+        s = ev(STEP)
+        ev("(()=>{const f=Element.prototype.getBoundingClientRect;window.__n=0;Element.prototype.getBoundingClientRect=function(){__n++;return f.call(this)}})()")
+        pg.wait_for_timeout(500)
+        check('lo que se queda pegado arriba se despega y se ve entero; y el recorrido, quieto, no gasta nada', s['title'] == 'Lo que llevas' and s['spot'][1] > 20 and s['inside'] and ev("__n") == 0, str([s['title'], s['spot'], ev("__n")]))
+        pg.set_viewport_size({'width': 844, 'height': 390})
+        pg.wait_for_timeout(700)
+        k = ev("(()=>{const s=document.querySelector('#tour .rc-spot').getBoundingClientRect(),[a,b,l,r]=[...document.querySelectorAll('#tour .rc-dim i')].map(e=>e.getBoundingClientRect());return [Math.abs(a.bottom-s.top),Math.abs(b.top-s.bottom),Math.abs(l.right-s.left),Math.abs(r.left-s.right),a.right-innerWidth,b.bottom<innerHeight].map(Number)})()")
+        check('al girar el móvil, el foco y la capa oscura se colocan otra vez', max(k[:4]) < .5 and k[4] == 0 and not k[5], str(k))
         check('sin errores de página', not errs2, str(errs2[:5]))
         pg.context.close()
 
@@ -230,7 +266,7 @@ def main(path, prod):
         ev("A.rcNext()")
         pg.wait_for_timeout(80)
         s = ev(STEP)
-        check('el texto y el foco cambian enseguida', s['where'] == 'Workout · 2 de 7' and not ev("document.querySelector('#tour .rc-body').classList.contains('rc-out')"), str(s))
+        check('el texto y el foco cambian enseguida', s['where'] == 'Workout · 2 de 7' and s['inside'] and not s['cover'] and ev("document.querySelectorAll('#tour .rc-words').length") == 1, str(s))
         pg.context.close()
 
         print('Sin programa')

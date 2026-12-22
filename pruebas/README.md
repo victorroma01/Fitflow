@@ -37,6 +37,7 @@ cómo volver atrás y qué hay que hacer para llevarla a la app publicada.
 | **El recorrido nuevo**, de 29 pasos | 17-12-2026 | `recorrido.js` | [system/recorrido](../src/js/system/recorrido/README.md) | `12-recorrido` | `recorrido.py` |
 | **Entrenos a la carta**, con las tarjetas como las de Programas, y la foto encuadrada, también en Entreno rápido | 17-12-2026 | `carta.js` | [routines/carta](../src/js/routines/carta/README.md) | `13-carta` | `carta.py` |
 | **El token de App Check, guardado**: al volver a abrir la app no se carga reCAPTCHA otra vez | 22-12-2026 | `appcheck.js` | [cloud/appcheck-guardado](../src/js/cloud/appcheck-guardado/README.md) | `14-appcheck` | `appcheck_guardado.py` |
+| **La fluidez entre pantallas**: las pestañas se funden, y las páginas entran y se van deslizándose | 22-12-2026 | `pantallas.js` | [core/pantallas](../src/js/core/pantallas/README.md) | `15-pantallas` | `pantallas.py` |
 
 Quien abre la dirección ve la app de siempre con lo nuevo y una cinta, «Versión de pruebas», sobre la barra de pestañas. Entra con la
 **misma cuenta** que en la app publicada, y lo que haga aquí se ve también allí: los datos son los mismos. Lo de la Librería sale con sus
@@ -140,6 +141,8 @@ Desde el 16-12-2026, medido con `tests/perf.py` y, con la CPU cuatro veces más 
   abrir Dashboard la primera vez baja de 93 a 74 ms.
 - **Al abrir la app** (22-12-2026): sin reCAPTCHA si el token de App Check guardado aún vale
   ([cloud/appcheck-guardado](../src/js/cloud/appcheck-guardado/README.md)).
+- **Al cambiar de pantalla y en el recorrido** (22-12-2026): se mueven capas ya pintadas en lugar de cada tarjeta, y un paso del recorrido
+  tarda la mitad ([core/pantallas](../src/js/core/pantallas/README.md); se mide con `tests/perf_pantallas.py`).
 
 ## Cómo quitarla
 
