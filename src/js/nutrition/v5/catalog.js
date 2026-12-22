@@ -205,7 +205,7 @@ export const parseGet = (j, code) => {
   return { status: j.status, food: foodOf(f, j.status, code, f.basis_hint, categoryId(f.category_id), 'get') };
 };
 /** La versión del catálogo que trae una respuesta de la Librería (catalog_rev: get_food_v1, lookup_food_v1 y lookup_foods_v1),
-    o 0 si no la trae. Cuando sube, la app vacía sus cachés (api.js) y pone al día los elegidos hace poco (library.js).
+    o 0 si no la trae. Cuando sube, la app vacía sus cachés (cache.js) y pone al día los elegidos hace poco (recent.js).
     @param {any} j */
 export const catalogRev = j => j && typeof j == 'object' && !Array.isArray(j) && Number.isInteger(j.catalog_rev) && j.catalog_rev > 0 ? j.catalog_rev : 0;
 /** La respuesta de lookup_foods_v1 (varios códigos: `codes`, en el orden en que se pidieron), comprobada: { rev, items }, con

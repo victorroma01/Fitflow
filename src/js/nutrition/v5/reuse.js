@@ -41,7 +41,8 @@ import { account } from '../../cloud/session.js';
 import '../templates.js';
 import '../add.js';
 import { foodLabel, listCode, offCode, screenText, usableName } from './catalog.js';
-import { lookupFood, lookupFoods, sessionOk } from './api.js';
+import { lookupFood, lookupFoods } from './api.js';
+import { sessionOk } from './request.js';
 import { isOpen, libData, mealLabel, noteAdd } from './state.js';
 /** Cuántos productos distintos de la Librería se comprueban como mucho en una copia (el límite propio de la API es de 45
     consultas por minuto: api.js). Con más, no se copia y se dice. */

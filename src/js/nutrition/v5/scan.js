@@ -1,7 +1,7 @@
 /* ═══ nutrition/v5/scan ═══
    Nutrición V5 (solo en la versión de pruebas). «Escanear» (el botón de la derecha del menú +): la cámara y el lector de siempre
    (extras/foods-online: scanCamera, que en la versión de pruebas va desde el arranque), y el código, leído o escrito, se busca en la
-   Librería (lookup_food_v1, que resuelve los códigos alternativos) y abre su ficha (library.js: también si no está, si está
+   Librería (lookup_food_v1, que resuelve los códigos alternativos) y abre su ficha (detail.js: también si no está, si está
    bloqueado o si falla la consulta). El permiso de cámara denegado y un navegador sin cámara los dice el lector de siempre. La
    imagen no sale del móvil: solo se envía el número.
    Define: scanOn, scanView, scanStart, scanStop  · acciones/registros: 2
@@ -10,7 +10,7 @@ import { A } from '../../core/registry.js';
 import { onSheetClose } from '../../core/ui.js';
 import { html } from '../../core/html.js';
 import { scanCamera, stopScan } from '../../extras/foods-online.js';
-import { libScanFound } from './library.js';
+import { libScanFound } from './detail.js';
 import { st, ui } from './state.js';
 /* la cámara está encendida (o encendiéndose) para esta hoja */
 let scanOn = false;

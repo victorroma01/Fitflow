@@ -26,9 +26,10 @@ import { sheet } from '../../core/ui.js';
 import { html, raw } from '../../core/html.js';
 import { isOffline } from '../../core/platform.js';
 import { addSheet, nutriScore, nutriScoreBadge } from '../add.js';
-import { BATCH_MAX, lookupFoods, sessionOk } from './api.js';
+import { BATCH_MAX, lookupFoods } from './api.js';
+import { sessionOk } from './request.js';
 import { foodLabel, offCode, screenText, usableName } from './catalog.js';
-import { openLibFood } from './library.js';
+import { openLibFood } from './detail.js';
 import { libHooks } from './reuse.js';
 import { openSheet } from './sheet.js';
 /** Lo que se pide de cada producto, cuántos por búsqueda y cuánto se recuerda lo buscado (ms): como en extras/foods-online. */
