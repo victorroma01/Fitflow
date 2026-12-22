@@ -45,7 +45,7 @@ Firebase). El propietario autorizó el cambio el 14-12-2026, con los textos lega
 ## Los textos legales de la versión de pruebas
 
 El 14-12-2026 el propietario pidió que la versión de pruebas lleve los textos actualizados. Son los publicados (1.0) con los
-cambios del correo, en `pruebas/parches.json` (veinte parches): en `data/legal.js` y en `i18n/en-legal.js`, los datos de la
+cambios del correo, en `pruebas/parches/02-correo.json` (veinte de sus parches): en `data/legal.js` y en `i18n/en-legal.js`, los datos de la
 cuenta (el correo, para qué sirve, dónde se guarda y cómo se recupera la contraseña), que el correo es un dato personal, los
 mensajes de la cuenta entre las finalidades, su base (6.1.b), que el panel no muestra el correo, que Firebase manda los correos,
 que «Borrar todos los datos» no lo borra, la tarjeta del registro y, en el Aviso legal, que el correo sea propio y esté al día;
@@ -103,5 +103,5 @@ no los vuelve a pedir); y el inglés. Las reglas, en `tests/rules.test.mjs`.
 ## Para llevarlo a la app publicada
 
 Con autorización: hacer en sus módulos lo que hacen los parches, con import en vez de `globalThis.ffPruebas`; publicar los
-textos legales con el correo (los de la 1.1, o los de la 1.0.1 de aquí); borrar esta carpeta, `pruebas/cuenta.js`, su parte de `pruebas/parches.json`
-y `src/js/i18n/en-cuenta-correo.js`; y pasar la prueba a la batería de la app. Las reglas ya irían desplegadas.
+textos legales con el correo (los de la 1.1, o los de la 1.0.1 de aquí); borrar esta carpeta, `pruebas/cuenta.js`,
+`pruebas/parches/02-correo.json` y `src/js/i18n/en-cuenta-correo.js`; y pasar la prueba a la batería de la app. Las reglas ya irían desplegadas.

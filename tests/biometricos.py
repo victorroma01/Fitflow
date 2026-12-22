@@ -1,6 +1,6 @@
 """Versión de pruebas (17-12-2026): Perfil → Datos biométricos, más claro y con las medidas dentro, y Ajustes → Estilo
 (src/js/profile/biometricos y src/js/profile/tema, README.md; los parches de profile/home, profile/settings y
-profile/appearance, en pruebas/parches.json), en el navegador, con datos sintéticos.
+profile/appearance, en pruebas/parches/11-biometricos.json), en el navegador, con datos sintéticos.
 - La app publicada, igual: Perfil con la fila de Medidas y la tarjeta de siempre; Ajustes, «Tema y estilo».
 - La versión de pruebas: Perfil sin la fila de Medidas; la tarjeta, cerrada, dice la edad, la altura y el peso (sin datos,
   qué hay dentro); abierta, el sexo en dos botones, la edad, la altura y el peso con su unidad, la actividad y el objetivo con

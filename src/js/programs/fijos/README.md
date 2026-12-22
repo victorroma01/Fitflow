@@ -47,7 +47,7 @@ Con un programa predefinido, el menú de Workout tiene «Ordenar esta semana», 
 | `orden.js` | Si el plan es predefinido (`fixedPlan`), el orden de la semana (`weekSlot`, la hoja, que usa el motor de `programs/arrastrar`, y sus acciones) y la entrada del menú. |
 | `index.js` | Lo que no se puede hacer en un predefinido, el aviso de un programa propio, lo que se ve en Overview y la Librería, y `globalThis.ffPruebas`. |
 | `pruebas/programas.js` | Lo carga en la versión de pruebas. |
-| `pruebas/parches.json` | Los cambios en módulos de la app publicada (abajo). |
+| `pruebas/parches/01-fijos.json` | Los cambios en módulos de la app publicada (abajo). |
 | `src/js/i18n/en-programas-fijos.js` | El inglés. |
 
 Los parches ([pruebas/README.md](../../../../pruebas/README.md#los-parches)) cambian cuatro módulos en la copia que compila
@@ -67,5 +67,5 @@ semana, también en un ciclo, al volver a abrir la app y con días hechos; el av
 ## Para llevarlo a la app publicada
 
 Con autorización: hacer en sus módulos lo que hacen los parches, con import en vez de `globalThis.ffPruebas`, y pasar aquí lo
-de `index.js` a `workout/day`, `workout/overview` y `library/picker`. Después, borrar esta carpeta, `pruebas/programas.js`, su
-parte de `pruebas/parches.json` y `src/js/i18n/en-programas-fijos.js`, y pasar la prueba a la batería de la app.
+de `index.js` a `workout/day`, `workout/overview` y `library/picker`. Después, borrar esta carpeta, `pruebas/programas.js`,
+`pruebas/parches/01-fijos.json` y `src/js/i18n/en-programas-fijos.js`, y pasar la prueba a la batería de la app.

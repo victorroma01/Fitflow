@@ -1,7 +1,7 @@
 /* ═══ profile/biometricos ═══
    Versión de pruebas (pedido el 17-12-2026): Perfil → Datos biométricos, más claro y con las medidas dentro. Lo cuenta su
    README.md.
-   - La tarjeta (bioPanel, en lugar de la de profile/home, con un parche de pruebas/parches.json): cerrada, dice la edad, la
+   - La tarjeta (bioPanel, en lugar de la de profile/home, con un parche de pruebas/parches/11-biometricos.json): cerrada, dice la edad, la
      altura y el peso que haya; abierta, el sexo en dos botones, la edad, la altura y el peso en una fila con su unidad, la
      actividad y el objetivo con lo que significa la elegida, el gasto diario estimado en una barra (el metabolismo basal y lo
      que suma la actividad) y, al final, Medidas, con la fecha de la última.

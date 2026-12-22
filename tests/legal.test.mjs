@@ -191,7 +191,7 @@ test('versión y fecha de cada texto, y lo que se da por aceptado', async () => 
   assert.ok(LEGAL.terms.valid.includes(LEGAL.terms.v));
   assert.ok(LEGAL.health.valid.includes(LEGAL.health.v));
   /* la sesión de las pruebas (tests/init.js) lleva aceptadas versiones que valen (cloud/consent, accepted): las vigentes o
-     una posterior, que la app da por buena (las condiciones 1.0.2 y el consentimiento 1.0.1 de la versión de pruebas: pruebas/parches.json) */
+     una posterior, que la app da por buena (las condiciones 1.0.2 y el consentimiento 1.0.1 de la versión de pruebas: pruebas/parches/07-privacidad.json) */
   const init = read('tests/init.js');
   const cs = /cs:\{t:\{v:'([\d.]+)',at:1\},h:\{v:'([\d.]+)',at:1,st:1\}\}/.exec(init);
   assert.ok(cs, 'tests/init.js lleva la constancia de la sesión de prueba');

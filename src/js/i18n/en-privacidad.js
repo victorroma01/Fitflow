@@ -2,7 +2,7 @@
    Inglés (de Estados Unidos): la protección de datos de la versión de pruebas (account/privacidad). Cada clave es la frase en
    español tal como la busca la app (core/i18n: el texto fijo de una plantilla html, con {0}, {1}… donde van sus valores; un
    say`…`; o un texto suelto) y su valor, la frase en inglés. tools/i18n.js saca las claves del código y comprueba que no falta
-   ni sobra ninguna. Los textos legales en inglés van en i18n/en-legal (con sus parches, pruebas/parches.json).
+   ni sobra ninguna. Los textos legales en inglés van en i18n/en-legal (con sus parches, pruebas/parches/07-privacidad.json).
 */
 import { addEnglish } from '../core/i18n.js';
 addEnglish({

@@ -125,7 +125,7 @@ demás módulos de la carpeta: cada uno pone en las listas de la app lo suyo o d
 | `tarjeta.js` | La tarjeta del final en el Overview y en el entreno, y las rondas (+1 ronda, «− Ronda», «+ Ronda», repeticiones y peso). Las series siguen siendo las de siempre (`W.sets`, una fila por ronda): el historial, los récords y guardar el entreno no cambian. |
 
 La app publicada no sabe nada de esto: sus módulos llaman a esos enganches solo en la versión de pruebas, por los parches de
-`pruebas/parches.json`, que `build.py --pruebas` aplica a la copia que compila. Son veintisiete:
+`pruebas/parches/03-ondulante.json`, que `build.py --pruebas` aplica a la copia que compila. Son veintisiete:
 
 | Módulo de la app | Parches | Para qué |
 | --- | --- | --- |

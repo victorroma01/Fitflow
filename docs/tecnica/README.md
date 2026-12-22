@@ -1,10 +1,12 @@
 # Documentación técnica
 
-Cómo está hecha StrataFit y dónde está cada cosa en el código. Para saber qué hace la app desde el punto de vista de quien la usa,
-ver la [documentación funcional](../funcional/README.md).
+Cómo está hecha StrataFit y dónde está cada cosa en el código. **Si es la primera vez que abres el repositorio, empieza por
+[Empezar a programar en StrataFit](empezar.md).** Para saber qué hace la app desde el punto de vista de quien la usa, ver la
+[documentación funcional](../funcional/README.md).
 
 | Documento | Qué cuenta |
 | --- | --- |
+| [Empezar](empezar.md) | La guía de entrada: ponerla en marcha, cómo está organizado el código, qué pasa al tocar un botón, dónde están los datos y por dónde se empieza cada cambio. |
 | [Este archivo](#cómo-está-hecha) | Arquitectura, principios del código, convenciones y estructura del repositorio. |
 | [Mapa de módulos](modulos.md) | Qué hace cada módulo de `src/js`, qué declara y cuántas acciones registra. Se genera solo. |
 | [Nombres de la V1.0.2](nombres.md) | Los nombres de antes y de ahora de las acciones y de las claves del estado, para leer código, issues o commits anteriores. |
@@ -22,6 +24,8 @@ ver la [documentación funcional](../funcional/README.md).
 | [Informe de issues](issues.md) | Lo encontrado en la revisión final (M8, T-22): lo corregido y lo que queda abierto, con su prioridad, el orden recomendado y su coste en puntos función. |
 | [Figuras de ejercicio](figuras.md) | El modelo anatómico haciendo cada uno de los 529 ejercicios, en lugar de fotos: cómo está hecho, cómo se escribe una postura, cómo se añade un ejercicio, lo que pesa y cómo se prueba. |
 | [Idiomas](idiomas.md) | El inglés: cómo decide la app en qué idioma sale, cómo se traduce al pintar con el español de clave, cómo se añade una frase, la nota de cada versión en inglés y qué se comprueba. |
+| [La versión de pruebas](../../pruebas/README.md) | Qué lleva hoy lo que aún no está en la app publicada, cómo funciona (entradas, estilos y parches) y cómo se añade o se publica algo. |
+| [Historia del proyecto](historia.md) | Lo que trajo cada versión, por milestones. |
 | [Versiones de prueba](versiones-de-prueba.md) | Historial de la serie 1.19 – 1.24, anterior a la V1.0.0. |
 
 ## Cómo está hecha
@@ -141,15 +145,17 @@ el que usan la mayoría de las pruebas.
 │   │                       lo que genera tools/marca.py), equipment/ (los iconos del material: tools/equipamiento.py) y
 │   │                       catalog/ (las tarjetas de los grupos de la librería: tools/catalogo.py)
 │   └── media/              ejercicios/ (las animaciones de los ejercicios, solo en la versión de pruebas: tools/animaciones.py)
+├── pruebas/                la versión de pruebas (README): sus entradas, una por cosa, y sus parches en módulos de la app
 ├── static/                 sw.js (plantilla), manifiesto, iconos de la app y de los accesos directos (tools/marca.py)
-├── tools/                  comprobaciones: check.js (reglas, con globals.json), types.js (tipos), classes.js (clases CSS),
+├── tools/                  abrir.py (ver la app en este ordenador con una cuenta de prueba); comprobaciones: check.js (reglas, con globals.json), types.js (tipos), classes.js (clases CSS),
 │                           i18n.js (el inglés, con i18n-skip.json), same.js (un cambio de formato no cambia el programa);
 │                           format.js y format_css.js (formato) y modindex.js (cabeceras y mapa de módulos); para compilar,
 │                           templates.js (plantillas HTML) y modules.js (el orden de los módulos); figboxes.js (encuadres de
 │                           las figuras 3D); imágenes: marca.py (logo e iconos), fondo.py (el fondo del inicio de sesión),
 │                           portadas.py y variantes.py (las portadas de los días y sus otras fotos), equipamiento.py (los
-│                           iconos del material), catalogo.py y animaciones.py (las animaciones de los ejercicios)
-│                           (las tarjetas de la librería); rename.js (renombrar globales) y pages.py (GitHub Pages)
+│                           iconos del material), catalogo.py (las tarjetas de la librería) y animaciones.py (las animaciones
+│                           de los ejercicios); parches.js y pruebas_figuras.js (la versión de pruebas); rename.js (renombrar
+│                           globales) y pages.py (GitHub Pages)
 │   ├── figuras3d/          las pruebas y la página de revisión de las figuras 3D por lotes, y huella.js (README)
 │   └── admin/              scripts de administración de Firebase para GitHub Actions (contraseña temporal, rol, comprobar,
 │                           pasar las cuentas al dominio nuevo, limpieza de cuentas sin usar y reglas)

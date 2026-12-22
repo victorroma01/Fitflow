@@ -1,7 +1,7 @@
 /* ═══ routines/carta ═══
    Versión de pruebas (pedido el 17-12-2026): Entrenos a la carta con las tarjetas como las de Programas y su foto bien
    encuadrada, en la lista y dentro, en la vista previa. Lo cuenta su README.md.
-   - La lista (cartaCard, en lugar de la tarjeta de routines/ondemand, con un parche de pruebas/parches.json): cada rutina, una
+   - La lista (cartaCard, en lugar de la tarjeta de routines/ondemand, con un parche de pruebas/parches/13-carta.json): cada rutina, una
      tarjeta como las de Programas (programs/manager y css/pruebas/programas.css), casi 16:9 y con más foto; abajo, su nombre
      con su nivel a la derecha (programs/levels: programRow) y, debajo, su subtítulo, sus grupos y sus cifras
      (css/pruebas/carta.css). Se toca igual que antes (onDemandShow) y sigue siendo un botón para el lector de pantalla.

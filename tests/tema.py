@@ -1,5 +1,5 @@
 """Versión de pruebas (16-12-2026): solo el tema oscuro (src/js/profile/tema, README.md; lo que cambia en core/state,
-profile/settings, profile/appearance y system/updates, en pruebas/parches.json), en el navegador.
+profile/settings, profile/appearance y system/updates, en pruebas/parches/09-tema.json), en el navegador.
 - La app publicada, igual: con el móvil en claro y el tema automático, en claro; en Ajustes → Tema y estilo, los tres temas; y
   el icono de la app, el del tema claro.
 - La versión de pruebas, siempre en oscuro: con el móvil en claro, el fondo y el color de la barra del sistema, los del tema

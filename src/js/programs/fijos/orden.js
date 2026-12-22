@@ -2,7 +2,7 @@
    Solo en la versión de pruebas (pruebas/programas.js; README.md). En un programa predefinido, el orden de los días de la
    semana en curso, cambiado solo para esa semana (pedido por el propietario el 14-12-2026): S.weekOrder = { k: el programa y
    su nivel, w: la semana, o: los siete días }, donde o[j] es el día del programa (0-6, en su orden de siempre) que se hace el
-   día j de esa semana. Lo aplica workout/week (planIndex) con el parche de pruebas/parches.json, que llama a weekSlot. La
+   día j de esa semana. Lo aplica workout/week (planIndex) con el parche de pruebas/parches/01-fijos.json, que llama a weekSlot. La
    semana siguiente, otro nivel u otro programa vuelven al orden de siempre, y los días ya hechos no se mueven. Los días se
    mueven manteniéndolos pulsados y arrastrándolos (programs/arrastrar, pedido el 16-12-2026), no con flechas. La app
    publicada no conoce S.weekOrder: lo conserva sin usarlo.

@@ -161,7 +161,7 @@ pierde los retoques de sus archivos de antes, y la entrega queda apuntada con c�
 | `src/css/pruebas/animaciones.css` | El sitio en 16:9 sobre negro, la portada debajo, el vídeo encima y la miniatura en todo su recuadro. |
 | `pruebas/animaciones.js` | Lo carga en la versión de pruebas. |
 
-Cinco parches de `pruebas/parches.json` ([pruebas/README.md](../../../../pruebas/README.md#los-parches)) cambian
+Cinco parches (`pruebas/parches/06-animaciones.json`; [cómo funcionan](../../../../pruebas/README.md#los-parches)) cambian
 `extras/pictures` en la copia que compila la versión de pruebas:
 
 - `exPicture` y `exPictureLater` dan la miniatura de la portada si la hay (`animThumb`);
@@ -222,7 +222,7 @@ Medido en Chromium, sirviendo la página en local:
 - **En la versión de pruebas.** Revertir la fusión de esta solicitud (o volver a la rama `respaldo-antes-animaciones-01-10`,
   que es `main` justo antes) y dejar que GitHub la publique. La app publicada no cambia en ningún caso.
 - **Quitar solo las animaciones.** Borrar esta carpeta, `src/media/ejercicios`, `src/css/pruebas/animaciones.css`,
-  `pruebas/animaciones.js` y los cinco parches de `extras/pictures`. Los ejercicios vuelven a su figura 3D.
+  `pruebas/animaciones.js` y `pruebas/parches/06-animaciones.json`. Los ejercicios vuelven a su figura 3D.
 - **Lo guardado en el móvil** (la base `ffanim`) no estorba. Se puede borrar desde el navegador.
 - **Los datos de los usuarios no cambian en ningún caso**: ni el plan, ni el historial, ni la nube.
 

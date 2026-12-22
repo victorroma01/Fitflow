@@ -1,5 +1,5 @@
 """Versión de pruebas (14-12-2026): los programas predefinidos, fijos, y el aviso antes de dejar sin ejercicios un día de un
-programa propio (src/js/programs/fijos, README.md; lo que cambia en módulos de la app publicada, en pruebas/parches.json).
+programa propio (src/js/programs/fijos, README.md; lo que cambia en módulos de la app publicada, en pruebas/parches/01-fijos.json).
 - La app publicada, igual: en Overview se edita todo, el menú no tiene «Ordenar esta semana», la Librería tiene «+ Al día»,
   quitar el último ejercicio de un día no pregunta y, si la cuenta trae un orden de la semana (S.weekOrder), no lo usa.
 - Un predefinido: al editar en Overview, de cada ejercicio solo «Cambiar» (que funciona) y sus tres rayas para moverlo, sin

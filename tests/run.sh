@@ -36,6 +36,7 @@ run node tools/classes.js --check tests/clases-1.0.32.txt
 run node tools/i18n.js --check
 run python3 tests/changelog.py
 run node --test --test-reporter=dot tests/claves.test.mjs
+run node --test --test-reporter=dot tests/enlaces.test.mjs
 run node --test --test-reporter=dot tests/aviso.test.mjs
 run node --test --test-reporter=dot tests/templates.test.mjs
 run node --test --test-reporter=dot tests/classes.test.mjs
@@ -60,6 +61,7 @@ run node --test --test-reporter=dot tests/animaciones.test.mjs
 run node --test --test-reporter=dot tests/nombres.test.mjs
 run python3 tests/smoke.py dist/stratafit.html
 run python3 tests/smoke.py dist/app/index.html
+run python3 tests/abrir.py
 run python3 tests/figures.py dist/stratafit.html
 run python3 tests/security.py dist/stratafit.html
 run python3 tests/a11y.py dist/stratafit.html
@@ -93,9 +95,12 @@ run python3 tests/syncfuzz.py dist/stratafit.html 1-10 80
 run python3 tests/login.py dist/stratafit.html
 run python3 tests/covers.py dist/stratafit.html
 run python3 tests/deploy.py dist/app
-# la versión de pruebas (pruebas/README.md: temporal): el diagnóstico de Supabase, para cualquier cuenta con la sesión iniciada, y
-# Nutrición V5 con la Librería (src/js/nutrition/v5), con un Supabase de prueba
+# la versión de pruebas (pruebas/README.md: temporal): primero, sus pantallas y las de la app (tamaños, nombres, zonas táctiles y
+# contraste) y, después, cada cosa que lleva, con un Supabase y un Firebase de prueba
 run python3 build.py --pruebas
+run python3 tests/layout.py dist/pruebas/index.html
+run python3 tests/a11y.py dist/pruebas/index.html
+if [ "${SF_BROWSER:-chromium}" = chromium ]; then run python3 tests/contrast.py dist/pruebas/index.html --only=oscuro; fi
 run python3 tests/supabase_pruebas.py dist/pruebas/index.html
 run python3 tests/nutricion_v5.py dist/pruebas/index.html dist/stratafit.html
 run python3 tests/v5_codigos.py dist/pruebas/index.html dist/stratafit.html
@@ -113,6 +118,7 @@ run python3 tests/inicio.py dist/pruebas/index.html dist/stratafit.html
 run python3 tests/biometricos.py dist/pruebas/index.html dist/stratafit.html
 run python3 tests/recorrido.py dist/pruebas/index.html dist/stratafit.html
 run python3 tests/carta.py dist/pruebas/index.html dist/stratafit.html
+run python3 tests/appcheck_guardado.py dist/pruebas/index.html dist/stratafit.html
 echo
 echo "La batería entera: $(( (SECONDS - inicio_bateria) / 60 )) min $(( (SECONDS - inicio_bateria) % 60 )) s"
 if [ $fallos -eq 0 ]; then echo "Todas las pruebas correctas"; else echo "$fallos pruebas fallan"; exit 1; fi

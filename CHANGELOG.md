@@ -43,6 +43,27 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   escribiéndolos, y la cuenta atrás se elige con un toque.
 
 ### Interno
+- Revisión general del código (22-12-2026), como pidió el propietario, sin cambios en la app publicada, que sale igual, byte a
+  byte. Lo que se corrige y lo que mejora, en la versión de pruebas:
+  - **La Librería de alimentos ya no dice que la sesión ha caducado si lo que falla es la red.** Al no poder renovar la sesión con
+    Firebase por falta de cobertura, pedía volver a entrar; ahora lo dice como lo que es, con «Reintentar». Y si el proyecto de
+    Supabase está en pausa, «La Librería no está disponible ahora mismo» (`nutrition/v5/request`; lo comprueba
+    `tests/nutricion_v5.py`).
+  - **Al volver a abrir la app se sincroniza antes**: el token de App Check se guarda en el móvil mientras vale (una hora) y no hace
+    falta cargar reCAPTCHA otra vez. Si Firebase lo rechaza, se pide otro y la petición se repite sola
+    (`src/js/cloud/appcheck-guardado`; lo comprueba `tests/appcheck_guardado.py`).
+  - **El código, en piezas más pequeñas.** Las llamadas a la Librería, que iban en un módulo con lo guardado y los errores, están en
+    `api`, `request` y `cache`; la pestaña, en `library`, `detail`, `recent` y `messages`. El diagnóstico de Supabase, un archivo de
+    1.700 líneas fuera de las comprobaciones, son seis módulos en `src/js/system/supabase`, con ellas; de paso, la pantalla ya no
+    se queda encendida si la prueba de carga no llega a empezar.
+  - **Los parches**, un archivo por cosa en `pruebas/parches/`, en lugar de uno con todos; `tools/parches.js` dice qué módulos cambia
+    cada una.
+  - **La documentación, para quien llega nuevo**: `docs/tecnica/empezar.md`, la guía de entrada; el README, más corto, con la historia
+    de las versiones aparte (`docs/tecnica/historia.md`); y el de la versión de pruebas, con una tabla de lo que lleva, cómo funciona
+    y cómo se añade o se publica algo. `tools/abrir.py` abre la app en un ordenador con una cuenta de prueba y datos inventados.
+  - **Más comprobaciones**: los tamaños de pantalla, la accesibilidad y el contraste, también en la versión de pruebas y con sus
+    pantallas (de ahí sale que los dos enlaces de Open Food Facts se tocan ahora en 24 px de alto); y `tests/enlaces.test.mjs`, que
+    ningún enlace de la documentación lleve a algo que no existe.
 - Versión de pruebas (17-12-2026), sin cambios en la app publicada: Entrenos a la carta con las tarjetas como las de
   Programas, como pidió el propietario. Cada rutina, una tarjeta del mismo tamaño (casi 16:9 en un móvil), con más foto, el
   nombre de 24 px con su nivel a la derecha y debajo sus grupos y sus cifras; dentro, en su vista previa, la portada igual de
@@ -195,7 +216,7 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   semana en curso, con «Ordenar esta semana» en el menú: la semana siguiente vuelve al orden del programa. Lo demás que
   cambiaría el programa no se hace y lo dice. En un programa propio se edita todo, y quitar el último ejercicio de un día
   pregunta antes, porque el día pasa a ser de descanso. Lo que cambia en módulos de la app publicada va en
-  `pruebas/parches.json`, que `build.py --pruebas` aplica a la copia que compila. El detalle, en
+  `pruebas/parches/`, que `build.py --pruebas` aplica a la copia que compila. El detalle, en
   [src/js/programs/fijos/README.md](src/js/programs/fijos/README.md).
 - Versión de pruebas (11-12-2026), sin cambios en la app publicada: en Nutrición V5, una sola plantilla de comidas, en vez de
   una para los días de entreno y otra para los de descanso. Su tarjeta, «Plantilla», va bajo el resumen del día (encima de
@@ -211,7 +232,7 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   «Buscando…» se pinta una vez y lo que llega de una búsqueda ya sustituida no se pinta; los elegidos hace poco se ponen al
   día sin repintar la hoja. Retirado, por ahora solo aquí (`src/css/pruebas/retirado.css`, sin tocar los módulos de la app):
   en un día de descanso, «+ Convertir en día de entreno»; en Nutrición, el tipo de día de la cabecera. El detalle, en
-  [src/js/nutrition/v5/README.md](src/js/nutrition/v5/README.md#fluidez) y [pruebas/README.md](pruebas/README.md#lo-retirado-solo-aquí).
+  [src/js/nutrition/v5/README.md](src/js/nutrition/v5/README.md#fluidez) y [pruebas/README.md](pruebas/README.md#lo-que-se-hace-solo-con-estilos).
 - Versión de pruebas (07-12-2026), sin cambios en la app publicada: la atribución de la Librería, más corta y discreta, con
   el texto que propone Open Food Facts: «© Open Food Facts contributors · ODbL», con su enlace y el de la licencia, al pie de
   la Librería, de cada lista y de cada ficha. La completa, con la copia de la base, sigue en el Aviso legal.
@@ -245,7 +266,7 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   descargar la nueva, sin avisar: así, el 04-12-2026, Chrome hizo una prueba con el panel anterior. Ahora la página lleva su
   huella y, a su lado, se publica `version.json` con la de la última; si no coinciden, la cinta y el panel dicen «Versión
   nueva» con «Recargar», y la prueba de concurrencia no empieza. El informe dice con qué versión del panel se hizo cada
-  carga. El service worker no cambia. El detalle, en [pruebas/README.md](pruebas/README.md#la-versión-del-panel).
+  carga. El service worker no cambia. El detalle, en [pruebas/README.md](src/js/system/supabase/README.md#la-versión-del-panel).
 - Versión de pruebas (04-12-2026, tarde), sin cambios en la app publicada ni en Supabase: la Librería de Nutrición V5 despierta
   la API al enseñarse. En las pruebas con dispositivos, la primera consulta tras un rato sin uso tardaba de 1 a 1,3 s, porque
   la API abría su conexión con la base de datos; ahora, al abrir la Librería o el escáner, si la página lleva 5 minutos sin

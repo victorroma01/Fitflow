@@ -2,7 +2,7 @@
    Versión de pruebas (pedido el 16-12-2026): solo el tema oscuro. Lo cuenta su README.md.
    - La app se ve siempre en oscuro, tenga el móvil el tema claro o el oscuro: core/state (applyTheme) lo pregunta aquí
      (onlyDark), y Ajustes → Tema y estilo ya no ofrece elegir el tema (profile/settings), con los parches de
-     pruebas/parches.json. Lo guardado no cambia: el tema que se eligió en la app publicada (S.theme) se queda como estaba y
+     pruebas/parches/09-tema.json. Lo guardado no cambia: el tema que se eligió en la app publicada (S.theme) se queda como estaba y
      ella lo sigue usando.
    - Al cargar, la página ya va en oscuro (data-theme), sin esperar al arranque.
    - El icono de la app, el que queda en la pantalla de inicio al añadirla, sí sigue al tema del móvil: el logo del tema

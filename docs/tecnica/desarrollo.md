@@ -1,5 +1,8 @@
 # Desarrollo
 
+La referencia de quien programa: comandos, cómo se añade cada cosa, las reglas de calidad y cómo se publica. Para la primera vez,
+[Empezar](empezar.md).
+
 ## Requisitos
 
 Python 3.10 o más, Node 18 o más y, para las pruebas, Playwright.
@@ -14,8 +17,11 @@ python -m playwright install chromium webkit
 
 | Comando | Qué hace |
 | --- | --- |
+| `python3 tools/abrir.py` | Abre la app en este ordenador (`http://localhost:8123`) con una cuenta de prueba y datos inventados, y la compila otra vez al recargar si algo ha cambiado. Con `--pruebas`, la versión de pruebas. No habla con Firebase ni con Supabase. |
 | `python3 build.py` | Compila `dist/app/` (lo que se publica) y `dist/stratafit.html` (archivo único). |
 | `python3 build.py --check` | Además pasa las reglas de `tools/check.js`. |
+| `python3 build.py --pruebas` | Solo la [versión de pruebas](../../pruebas/README.md), en `dist/pruebas/`. |
+| `node tools/parches.js` | Qué módulos de la app publicada cambia la versión de pruebas, y con cuántos parches; con un módulo (`node tools/parches.js core/util`), cuáles son los suyos. |
 | `python3 build.py --emulador` | Solo el archivo único, en `dist/emu/`, conectado al emulador de Firebase de este ordenador (pruebas de la nube). |
 | `python3 build.py --appcheck` | Solo el archivo único, en `dist/appcheck/`, con App Check configurado con valores de prueba y la CSP que eso abre (lo usa `tests/cloud.py`). |
 | `npm run format` | Formatea JS y CSS, reparte en líneas las [plantillas HTML](#plantillas-html) que no caben en una, y pone al día la línea «Define:» de cada módulo y el [mapa de módulos](modulos.md). |

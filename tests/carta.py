@@ -1,5 +1,5 @@
 """Versión de pruebas (17-12-2026): Entrenos a la carta con las tarjetas como las de Programas y su foto bien encuadrada
-(src/js/routines/carta, README.md; lo que cambia en routines/ondemand, en pruebas/parches.json), en el navegador, con la cuenta
+(src/js/routines/carta, README.md; lo que cambia en routines/ondemand, en pruebas/parches/13-carta.json), en el navegador, con la cuenta
 sintética de las pruebas.
 - La app publicada, igual: sus tarjetas de 132 px, con la foto centrada, y la portada de dentro, baja.
 - La lista: diez tarjetas del tamaño de las de Programas (a lo ancho, casi 16:9: a 390 px, 203 de alto), con el nombre de 24 px
