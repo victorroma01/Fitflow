@@ -92,7 +92,7 @@
         "    pageTrail.pop();",
         "    p.scrollTop = top.y;",
         "    if (ffP.pageBack)",
-        "      ffP.pageBack(p, from);"
+        "      ffP.pageBack(p, from, top.y);"
       ]
     },
     {

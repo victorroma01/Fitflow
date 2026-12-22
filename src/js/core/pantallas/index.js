@@ -14,7 +14,7 @@
    Lo llaman los parches (pruebas/parches/15-pantallas.json) de core/render (paintScreen), core/ui (sheetWill, pageOpen, pageWill,
    pageIn, pageBack, pageStep) y core/swipe (settle, byFinger). El menú y los avisos, sin parches: aquí se amplían A.menuItem y
    A.dialogAnswer, que son de core/ui.
-   Define: ptHooks, ptRoot, PT_EASE, PT_PAGE, PT_BACK, PT_TAB, PT_FADE, PT_MENU, PT_ASK, RIGHT, LEFT, HERE, ptNow, ptFinger, ptTour, ptWide, ptStill, ptSettle, ptRun, ptLayer, screenLayer, pageLayer, ptTab, ptHow, seenAt, barAt, scrollNow, pinFixed, screenMoves, pageBtns, ptWas, hasStep, ptSlideIn, ptSlideOut, ptCopy, ptWrap
+   Define: ptHooks, ptRoot, PT_EASE, PT_PAGE, PT_BACK, PT_TAB, PT_FADE, PT_MENU, PT_ASK, RIGHT, LEFT, HERE, ptNow, ptFinger, ptTour, ptWide, ptStill, ptSettle, ptRun, ptLayer, listRows, rowSizes, keepRows, screenLayer, pageLayer, ptTab, ptHow, seenAt, barAt, scrollNow, pinFixed, screenMoves, pageBtns, ptWas, pageRows, hasStep, ptSlideIn, ptSlideOut, ptCopy, ptWrap
 */
 import { $ } from '../util.js';
 import { A } from '../registry.js';
@@ -85,12 +85,23 @@ const ptLayer = (/** @type {string} */ cls) => {
   u.setAttribute('aria-hidden', 'true');
   return u;
 };
+/* las filas de las listas largas que no se ven no se colocan: cuentan con un alto aproximado hasta que se ven (.item-split,
+   content-visibility: css/61-anatomy-folds). Al mover una página de sitio o pintarla otra vez, el navegador olvida lo que medían y la
+   lista saltaría: se apunta antes (rowSizes) y se les pone después (keepRows, con css/pruebas/pantallas) */
+const listRows = (/** @type {Element} */ p) => /** @type {HTMLElement[]} */ ([...p.querySelectorAll('.item-split')]);
+const rowSizes = (/** @type {Element} */ p) => listRows(p).map(e => e.getBoundingClientRect().height);
+const keepRows = (/** @type {Element} */ p, /** @type {number[]} */ sizes) => {
+  const rows = listRows(p);
+  if (rows.length == sizes.length)
+    rows.forEach((e, i) => e.style.minHeight = sizes[i] + 'px');
+};
 /** Lo que hay en #app pasa a una capa fija, colocado igual y en el mismo punto, `y` (como la de core/swipe, showScreenBelow), con la
     barra de pestañas si se veía y la pantalla nueva no la lleva. Lo que iba fijo (el botón de Overview, los mandos del entreno) sale de
     lo que se desplaza, que en una capa que se mueve lo arrastraría.
     @param {HTMLElement} app @param {number} y @param {string} cls @param {boolean} nav */
 const screenLayer = (app, y, cls, nav) => {
   const u = ptLayer('screen-under pt-screen ' + cls);
+  const sizes = rowSizes(app);
   const view = document.createElement('div');
   const page = document.createElement('div');
   view.className = 'pt-view';
@@ -100,19 +111,20 @@ const screenLayer = (app, y, cls, nav) => {
   u.append(view, ...page.querySelectorAll('.sticky-btn,.player-bar'));
   if (nav)
     u.append(tabbarCopy());
+  keepRows(page, sizes);
   document.body.append(u);
   if (y)
     view.scrollTop = y;
   return u;
 };
-/** Una página (o el paso de una) que ya no está, con sus nodos y sus botones fijos, en una capa y en el punto en que estaba: por encima
-    de la abierta (pt-over) o por debajo (pt-below). @param {Node} nodes @param {number} y @param {HTMLElement[]} btns
-    @param {string} cls */
-const pageLayer = (nodes, y, btns, cls) => {
+/** Una página (o el paso de una) que ya no está, con sus nodos y lo que se apuntó de ella (ptWas), en una capa y en el punto en que
+    estaba: por encima de la abierta (pt-over) o por debajo (pt-below). @param {Node} nodes @param {PageWas} was @param {string} cls */
+const pageLayer = (nodes, { y, btns, sizes }, cls) => {
   const u = ptLayer('pt-gone full ' + cls);
   const p = document.createElement('div');
   p.className = 'sheet';
   p.append(nodes);
+  keepRows(p, sizes);
   u.append(p, ...btns);
   document.body.append(u);
   if (y)
@@ -215,9 +227,13 @@ ptHooks.paintScreen = (h, from, to) => {
 /* ── las hojas y las páginas (core/ui) ───────────────────────────────────────────────── */
 /* los botones fijos de abajo de la página abierta: core/ui (sheetBarFix) los pone en #sh, fuera de ella, y aquí van con ella */
 const pageBtns = () => /** @type {HTMLElement[]} */ ([...document.querySelectorAll('#sh > .sticky-btn')]);
-/** La página abierta justo antes de cambiar (pageWill): sus botones y, si la que viene es ella misma, lo que llevaba y dónde estaba.
-    @type {{ btns: HTMLElement[], step?: boolean, y?: number, nodes?: DocumentFragment }} */
-let ptWas = { btns: [] };
+/** La página abierta justo antes de cambiar (pageWill): su punto, sus botones y lo que medían sus filas y, si la que viene es ella
+    misma, lo que llevaba (`nodes`) y si estaba en un paso suyo.
+    @typedef {{ y: number, btns: HTMLElement[], sizes: number[], step?: boolean, nodes?: DocumentFragment }} PageWas */
+/** @type {PageWas} */
+let ptWas = { y: 0, btns: [], sizes: [] };
+/* lo que medían las filas de cada página al salir de ella hacia una suya, por su clave (data-pg: core/ui), para cuando se vuelva */
+const pageRows = new Map();
 /* con un paso atrás dentro (un grupo de la Librería: «‹ Grupos») */
 const hasStep = (/** @type {HTMLElement} */ p) => !!p.querySelector('[data-back]');
 /** La página `p` entra por la derecha, con sus botones y por encima de lo que haya; `done`, al llegar.
@@ -258,6 +274,7 @@ ptHooks.sheetWill = (s, p, h) => {
   const full = s.className == 'full';
   const y = p.scrollTop;
   const u = ptLayer('pt-gone' + (full ? ' full' : ''));
+  keepRows(p, rowSizes(p));
   u.append(...s.childNodes);
   document.body.append(u);
   p.scrollTop = y;
@@ -282,11 +299,13 @@ ptHooks.pageOpen = s => {
 /** Antes de cambiar lo que lleva la página abierta. `same`: por ella misma, pintada de nuevo; lo de antes se guarda, por si con eso se
     entra en un paso suyo o se vuelve de él. @param {HTMLElement} p @param {boolean} same */
 ptHooks.pageWill = (p, same) => {
-  ptWas = { btns: pageBtns() };
+  ptWas = { y: p.scrollTop, btns: pageBtns(), sizes: rowSizes(p) };
   if (same) {
-    Object.assign(ptWas, { step: hasStep(p), y: p.scrollTop, nodes: document.createDocumentFragment() });
+    Object.assign(ptWas, { step: hasStep(p), nodes: document.createDocumentFragment() });
     ptWas.nodes.append(...p.childNodes);
   }
+  else
+    pageRows.set(p.dataset.pg, ptWas.sizes);
 };
 /** De una página a otra suya: entra por encima de la de antes, que se queda debajo tal como estaba (core/ui, showPageBelow), con sus
     botones. @param {HTMLElement} p */
@@ -295,6 +314,9 @@ ptHooks.pageIn = p => {
   const off = ptStill() ? null : showPageBelow();
   if (!off)
     return;
+  const below = $('#sh .sheet-under');
+  keepRows(below, ptWas.sizes);
+  below.scrollTop = ptWas.y;
   const u = ptLayer('pt-gone pt-below');
   u.append(...ptWas.btns);
   document.body.append(u);
@@ -304,28 +326,31 @@ ptHooks.pageIn = p => {
   });
 };
 /** De vuelta a la página de antes, que ya está puesta: la que se deja (`from`: sus nodos y su punto) se va. La que se ve otra vez sale
-    tal cual, sin las animaciones de entrada. @param {HTMLElement} p @param {{ nodes: DocumentFragment, y: number }} from */
-ptHooks.pageBack = (p, from) => {
+    tal cual, sin las animaciones de entrada, con sus filas como medían y en el punto en que estaba, `y`.
+    @param {HTMLElement} p @param {{ nodes: DocumentFragment, y: number }} from @param {number} y */
+ptHooks.pageBack = (p, from, y) => {
   ptSettle();
   p.classList.add('still');
+  keepRows(p, pageRows.get(p.dataset.pg) || []);
+  p.scrollTop = y;
   if (!ptStill() && !ptTour())
-    ptSlideOut(pageLayer(from.nodes, from.y, ptWas.btns, 'pt-over'), p);
+    ptSlideOut(pageLayer(from.nodes, ptWas, 'pt-over'), p);
 };
 /** La misma página, pintada de nuevo. Si con eso entra en un paso suyo (data-back: un grupo de la Librería) o vuelve de él, se pasa de uno
     a otro como entre dos páginas; si no, cambia y ya está. @param {HTMLElement} p */
 ptHooks.pageStep = p => {
-  const { btns, step, y, nodes } = ptWas;
-  ptWas = { btns: [] };
+  const was = ptWas;
+  ptWas = { y: 0, btns: [], sizes: [] };
   const is = hasStep(p);
-  if (step == is || ptStill())
+  if (was.step == is || ptStill())
     return;
   ptSettle();
   if (is) {
-    const u = pageLayer(nodes, y, btns, 'pt-below');
+    const u = pageLayer(was.nodes, was, 'pt-below');
     ptSlideIn(p, () => u.remove());
   }
   else
-    ptSlideOut(pageLayer(nodes, y, btns, 'pt-over'), p);
+    ptSlideOut(pageLayer(was.nodes, was, 'pt-over'), p);
 };
 /* ── el menú ☰ y los avisos (core/ui) ────────────────────────────────────────────────── */
 /* una copia de lo que lleva #mn o #dg, para después de que se vacíe (core/ui, closeLayer). Una copia, y no lo mismo: core/boot vigila

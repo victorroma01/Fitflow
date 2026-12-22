@@ -12,6 +12,11 @@ html.pt-same #sh .sheet,html.pt-same #sh .backdrop {
 #sh.full>.sticky-btn {
   animation:none;
 }
+/* en la página que se va, la de debajo y la que se ve otra vez, las filas que no se ven miden lo que se apuntó de ellas (min-height, en
+   core/pantallas: keepRows), y no los 72 px aproximados de css/61-anatomy-folds */
+.sheet.still .item-split,.sheet.sheet-under .item-split,.pt-gone .item-split,.pt-view .item-split {
+  contain-intrinsic-size:auto 0px;
+}
 /* al acabar de deslizarse, la página de Cristal recupera su transparencia poco a poco (mientras se mueve, va lisa: «sliding»,
    css/90-glass) */
 html.glass:not(.sliding) #sh.full .sheet {

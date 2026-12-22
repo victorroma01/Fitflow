@@ -31,16 +31,17 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 passes, fails = [], []
 # hace algo y mira en el acto; después para las animaciones en el punto `t` (ms), mira otra vez y las deja seguir
 LOOK = """(()=>{window.__x=(e)=>e?Math.round(e.getBoundingClientRect().left):null;
+window.__row=r=>{const e=[...r.querySelectorAll('.item-split')].find(e=>e.getBoundingClientRect().top>150);return e?[e.textContent.trim().slice(0,30),Math.round(e.getBoundingClientRect().top)]:null};
 window.__see=()=>{const q=s=>document.querySelector(s),r=document.documentElement.classList,b=q('#app .sticky-btn');
   const g=q('.pt-screen'),o=q('.pt-gone:not(.pt-over):not(.pt-below)'),u=q('#sh .sheet-under,.pt-gone.pt-below .sheet'),v=q('.pt-gone.pt-over .sheet'),p=q('#sh .sheet'),k=q('#sh>.sticky-btn'),j=q('.pt-gone.pt-over>.sticky-btn');
   return {app:__x(q('#app')),op:+getComputedStyle(q('#app')).opacity,head:(q('#app h1,#app h2')||{textContent:''}).textContent.trim(),
     ov:!!q('#app [data-a=overviewBack]'),y:Math.round(scrollY),nav:getComputedStyle(q('nav')).display!='none',
     old:g?{x:__x(g),op:+getComputedStyle(g).opacity,y:Math.round(g.querySelector('.pt-view').scrollTop),nav:!!g.querySelector('nav'),inert:g.inert,z:getComputedStyle(g).zIndex,
       low:[...g.querySelectorAll('nav,.sticky-btn,.player-bar')].map(e=>Math.round(innerHeight-e.getBoundingClientRect().bottom))}:null,
-    gone:o?{x:__x(o),full:o.classList.contains('full'),top:Math.round(o.querySelector('.sheet').getBoundingClientRect().top),y:Math.round(o.querySelector('.sheet').scrollTop),dark:o.querySelector('.backdrop')?+getComputedStyle(o.querySelector('.backdrop')).opacity:0}:null,
-    under:u?{x:__x(u),y:Math.round(u.scrollTop),t:(u.querySelector('h1,h2')||{textContent:''}).textContent}:null,
-    over:v?{x:__x(v),y:Math.round(v.scrollTop),t:(v.querySelector('h1,h2')||{textContent:''}).textContent}:null,
-    page:p?{x:__x(p),y:Math.round(p.scrollTop),t:(p.querySelector('h1,h2,h3')||{textContent:''}).textContent,blur:getComputedStyle(p).backdropFilter||getComputedStyle(p).webkitBackdropFilter||'none',top:Math.round(p.getBoundingClientRect().top),op:+getComputedStyle(p).opacity,btn:__x(k),fade:!!k&&k.getAnimations().length>0}:null,overBtn:__x(j),
+    gone:o?{x:__x(o),row:__row(o),full:o.classList.contains('full'),top:Math.round(o.querySelector('.sheet').getBoundingClientRect().top),y:Math.round(o.querySelector('.sheet').scrollTop),dark:o.querySelector('.backdrop')?+getComputedStyle(o.querySelector('.backdrop')).opacity:0}:null,
+    under:u?{x:__x(u),row:__row(u),y:Math.round(u.scrollTop),t:(u.querySelector('h1,h2')||{textContent:''}).textContent}:null,
+    over:v?{x:__x(v),row:__row(v),y:Math.round(v.scrollTop),t:(v.querySelector('h1,h2')||{textContent:''}).textContent}:null,
+    page:p?{x:__x(p),row:__row(p),y:Math.round(p.scrollTop),t:(p.querySelector('h1,h2,h3')||{textContent:''}).textContent,blur:getComputedStyle(p).backdropFilter||getComputedStyle(p).webkitBackdropFilter||'none',top:Math.round(p.getBoundingClientRect().top),op:+getComputedStyle(p).opacity,btn:__x(k),fade:!!k&&k.getAnimations().length>0}:null,overBtn:__x(j),
     bar:Math.round(innerHeight-(window.__bar||q('nav').getBoundingClientRect()).bottom),btn:b?{pos:getComputedStyle(b).position,x:__x(b),gap:Math.round(innerHeight-b.getBoundingClientRect().bottom)}:null,
     bar_blur:(s=>s?s.backdropFilter||s.webkitBackdropFilter||'none':'')(q('#app .player-bar')&&getComputedStyle(q('#app .player-bar'))),
     menu:q('.pt-menu .menu-panel')?{out:q('.pt-menu .menu-panel').classList.contains('out'),x:__x(q('.pt-menu .menu-items')),op:+getComputedStyle(q('.pt-menu .menu-items')).opacity,item:+getComputedStyle(q('.pt-menu .menu-item')).opacity,z:getComputedStyle(q('.pt-menu')).zIndex}:null,
@@ -165,17 +166,22 @@ def main(path, prod):
         n, m, e, clean = go(pg, "A.openLibrary()")
         n, m, e, clean = go(pg, "document.querySelector('#sh [data-a=libraryGroup]').click()")
         check('un grupo entra como una página, con los grupos debajo', n['under'] and 0 < m['page']['x'] < 390 and clean and ev("!!document.querySelector('#sh .sheet [data-back]')"), str([n, clean]))
-        ev("document.querySelector('#sh .sheet').scrollTop=900")
-        pg.wait_for_timeout(500)
-        # el primer ejercicio que se ve entero y dónde (y no el desplazamiento: en Firefox cambia si llega la imagen de una fila de arriba)
-        seen = "(()=>{const e=[...document.querySelectorAll('#sh .sheet .item')].find(e=>e.getBoundingClientRect().top>150);return [e.textContent.trim().slice(0,40),e.getBoundingClientRect().top]})()"
-        was = ev(seen)
-        n, m, e, clean = go(pg, "A.exerciseDetail(3)")
+        # se baja poco a poco (las filas de arriba ya se han visto) y con un alto aproximado que no acierta, como pasa con otras letras: el
+        # navegador lo usa para las filas que no se ven (content-visibility), y la lista saltaría al mover la página o pintarla otra vez
+        ev("(()=>{const s=[...document.styleSheets].pop();s.insertRule('.item-split{contain-intrinsic-size:auto 40px}',s.cssRules.length)})()")
+        for y in range(200, 2300, 150):
+            ev(f"document.querySelector('#sh .sheet').scrollTop={y}")
+            pg.wait_for_timeout(40)
+        pg.wait_for_timeout(400)
+        was = ev("__see()")['page']['row']
+        same = lambda r: r and r[0] == was[0] and abs(r[1] - was[1]) < 2
+        # (la ficha tarda un momento, lo que tardan en llegar sus textos: se mira en cuanto la lista queda debajo)
+        a = ev("new Promise(done=>{A.exerciseDetail(3);const look=()=>{const s=__see();s.under?done(s.under.row):requestAnimationFrame(look)};look()})")
+        pg.wait_for_timeout(750)
         n, m, e, clean = go(pg, "A.libraryBack()")
-        now = ev(seen)
-        check('al volver de la ficha de un ejercicio, la lista sigue donde estaba', now[0] == was[0] and abs(now[1] - was[1]) < 2 and e['page']['y'] > 600 and clean, str([was, now, e['page'], clean]))
+        check('al abrir la ficha de un ejercicio y al volver, la lista, muy abajo, sigue donde estaba', same(a) and same(n['page']['row']) and same(e['page']['row']) and clean, str([was, a, n['page'], e['page'], clean]))
         n, m, e, clean = go(pg, "document.querySelector('#sh [data-back]').click()")
-        check('y «‹ Grupos» se va por la derecha', n['over'] and 0 < m['over']['x'] < 390 and clean and not ev("!!document.querySelector('#sh .sheet [data-back]')"), str([n, clean]))
+        check('y «‹ Grupos» se va por la derecha, sin que la lista salte', n['over'] and same(m['over']['row']) and 0 < m['over']['x'] < 390 and clean and not ev("!!document.querySelector('#sh .sheet [data-back]')"), str([was, n, m['over'], clean]))
         n, m, e, clean = go(pg, "document.querySelector('#sh input[data-u=librarySearch]').value='remo';U.librarySearch('remo')")
         check('buscar no mueve la página', not n['under'] and not n['over'] and n['page']['x'] == 0 and clean, str(n))
         ev("A.closeSheet()")

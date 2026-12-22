@@ -25,7 +25,7 @@ Además:
 - **Deslizar para volver** (`core/swipe`) sigue igual: la página va con el dedo y, al soltarla, no se anima otra vez.
 - **En una pantalla más ancha que la app** (un iPad, un ordenador, el móvil tumbado), donde la app va en el centro, las páginas se funden:
   deslizándose, empezarían ya a la vista, a un lado, y las de debajo asomarían por el otro.
-- **En la Librería**, al volver de la ficha de un ejercicio, la lista sigue donde estaba (antes volvía arriba del todo).
+- **En la Librería**, al volver de la ficha de un ejercicio, la lista sigue donde estaba, por abajo que esté (antes volvía arriba del todo).
 - **Con el recorrido abierto**, las pantallas cambian con un fundido corto y sin moverse: es él quien lleva la vista de un sitio a otro.
 - **Sin animaciones**, de golpe, como antes: si el usuario las ha quitado (Ajustes → Reducir animaciones) o lo pide su sistema.
 
@@ -59,6 +59,11 @@ temporizador lo acaba igual.
 mueve deja de serlo: mientras se desliza se queda en su sitio dentro de la página (`pinFixed`) y después vuelve a quedar fijo. Los de las
 páginas los pone `core/ui` fuera de ellas, en `#sh`, y al cambiar de página los quita: `pageWill` los guarda antes, y se mueven con la suya.
 
+**Las listas largas** no saltan. El navegador no coloca las filas que no se ven: cuenta con un alto aproximado hasta que se ven (`.item-split`,
+con `content-visibility`, en `css/61-anatomy-folds`), y lo que medían lo olvida al mover una página de sitio o pintarla otra vez. Con muchas
+filas por encima, la lista quedaba dos o tres más abajo. Antes de cada cambio se apunta lo que mide cada una (`rowSizes`) y después se le pone
+(`keepRows`); medirlas todas de nuevo costaría unos 100 ms con 700 entrenos en Registros.
+
 **El menú ☰ y los avisos** no llevan parches: el módulo amplía sus acciones, `A.menuItem` y `A.dialogAnswer`. Lo que queda a la vista es una
 copia, y no el aviso mismo, porque `core/boot` espera a que uno de los suyos se quite de la página para recargarla.
 
@@ -70,7 +75,7 @@ Los parches (`pruebas/parches/15-pantallas.json`, dieciséis):
 | `core/ui` | `sheetWill(s, p, h)` | Antes de abrir, cambiar o cerrar una hoja |
 | `core/ui` y `routines/builder` | `pageOpen(s)` | Se abre una página desde una pestaña («Workout personalizado» se abre por su cuenta, sin `fullPage`) |
 | `core/ui` | `pageWill(p, same)` | Va a cambiar lo que lleva la página abierta: guarda lo que hace falta de la de antes |
-| `core/ui` | `pageIn(p)` y `pageBack(p, from)` | Se ha entrado en una subpágina, o se ha vuelto de ella |
+| `core/ui` | `pageIn(p)` y `pageBack(p, from, y)` | Se ha entrado en una subpágina, o se ha vuelto de ella (al punto `y`) |
 | `core/ui` | `pageStep(p)` | La misma página se ha pintado de nuevo: si con eso entra en un paso suyo (`data-back`), o vuelve de él, se pasa como entre dos páginas |
 | `core/swipe` | `settle` y `byFinger(go)` | Empieza un gesto; y lo que hace al soltarlo, que ya no hay que animar |
 | `library/browse` | — | La «←» de la ficha de un ejercicio ya no lleva la lista arriba del todo |
@@ -91,6 +96,7 @@ punto) y al acabar:
 - la app publicada, de golpe y sin capas;
 - Overview y Evolución del peso, las pestañas, las páginas, las subpáginas, los grupos de la Librería, las ventanas de abajo y el
   entreno: de dónde viene cada cosa, dónde se queda la de antes y que al acabar no queda nada de ella;
+- la lista de la Librería, muy abajo y con un alto aproximado que no acierta, no salta al abrir una ficha, al volver ni al irse;
 - mientras una página se mueve, ni desenfoque ni tarjetas animándose una a una; al llegar, su cristal; su botón fijo, con ella;
 - el menú ☰, quieto debajo de la página que abre o cerrándose como con su ✕, y un aviso contestado, que se apaga;
 - toques seguidos, doce rondas al azar de seis: siempre acaba en la pantalla del último y sin restos;
