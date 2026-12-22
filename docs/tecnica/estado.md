@@ -40,6 +40,7 @@ historial por año, las comidas por mes, las preferencias en el perfil y la foto
 | `fflgn` (`lgn`) | Intentos fallidos de entrar `{ n, t }`, para la espera creciente (`account/login`). |
 | `ffgone` (`gone`) | 1 justo después de eliminar la cuenta en este dispositivo: al abrirse la app, ya sin sesión, lo dice una vez y lo borra (`account/privacy`). |
 | `ffspace` (`space`) | Cuándo se avisó por última vez de que queda poco espacio (`system/space`, I-04): como mucho, una vez a la semana. No se sincroniza. |
+| `ffac` | Solo en la versión de pruebas, desde el 22-12-2026: su token de App Check mientras vale (`{ t: el token, x: cuándo caduca, s: cuándo se guardó, a: la app de App Check }`; [cloud/appcheck-guardado](../../src/js/cloud/appcheck-guardado/README.md)). Es del dispositivo: no se sincroniza, no entra en las copias y se conserva al cerrar sesión. |
 | `ffrev` (`rev`) | Marca de lo último guardado: cambia con cada guardado, y por ella una apertura de la app sabe si otra ha guardado después ([la app abierta dos veces](#la-app-abierta-dos-veces)). Empieza por el identificador de la apertura que la deja. No es un dato: no se sincroniza ni entra en las copias. |
 
 En IndexedDB: `ffdata` (almacén `parts`: las partes del estado, con las mismas claves `ff:logs`, `ff:hist` y `ff:meals:AAAA-MM`, su
