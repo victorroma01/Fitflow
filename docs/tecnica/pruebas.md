@@ -4,7 +4,8 @@
 (`tools/types.js`) y todas las pruebas. Cualquier fallo hace que falle entero. Cada prueba tiene un tiempo máximo (15 minutos; `SF_LIMIT`, en segundos, lo
 cambia): una que se quede colgada se para y falla con su nombre, en vez de agotar el tiempo del trabajo de GitHub sin decir
 cuál era (pasó una vez con `tests/contrast.py`, sin que se haya podido repetir). Tras cada prueba dice lo que ha tardado y, al
-final, la batería entera (en este ordenador, de dos núcleos, una media hora). Las pruebas abren la app en un navegador de verdad con Playwright: Chrome (Chromium)
+final, la batería entera (en este ordenador, de dos núcleos, una media hora). Son dos partes, y con `SF_PARTE` se pasa solo una:
+`app`, las comprobaciones del código y la app publicada, o `pruebas`, la versión de pruebas. Las pruebas abren la app en un navegador de verdad con Playwright: Chrome (Chromium)
 por defecto o, con `SF_BROWSER=webkit`, el motor de Safari (con `SF_BROWSER=firefox`, el de Firefox), sirviendo la app por HTTP
 como GitHub Pages (`tests/browser.py`). Con `SF_FONT="DejaVu Sans"` toda la app usa esa letra: el ancho de los textos cambia de
 un sistema a otro (la de los ordenadores de GitHub es de las más anchas) y nada debe depender de él; sirve para repetir aquí lo
@@ -165,7 +166,8 @@ fusión lo lleva puesto.
 ## En GitHub
 
 GitHub Actions pasa `tests/run.sh` en Chrome y en Safari en cada cambio de `main`, de las ramas de desarrollo (`desarrollo-*`) y de cada solicitud de
-fusión, y el trabajo **Reglas y nube** arranca el emulador de Firebase (Authentication y Firestore, con `firestore.rules`) para
+fusión. Desde el 22-12-2026, en cada navegador van a la vez las dos partes de la batería (`SF_PARTE`), cada una en su máquina: con una
+sola, Safari ya tardaba más de 40 minutos, cerca del límite de 45. Además, el trabajo **Reglas y nube** arranca el emulador de Firebase (Authentication y Firestore, con `firestore.rules`) para
 probar las reglas (`tests/rules.test.mjs`: qué puede leer y escribir cada cuenta y el admin, también la copia de seguridad y los fallos y sugerencias; lo aceptado en el perfil, con su forma; que cada cuenta lista y borra sus documentos, sus avisos y su perfil, y nadie los de otra; una cuenta con el dominio anterior, antes y después de pasarla, y ningún correo que solo se parezca al técnico; y, con las reglas del correo personal, una cuenta de correo con su usuario como nombre, una sin él y una de antes que pasa a su correo, también la del admin) y la app entera contra él
 (`tests/cloud.py` sobre `dist/emu/stratafit.html`, con el script de verdad de la contraseña temporal). En las solicitudes de fusión, además, compara con la versión anterior (paseo aleatorio y capturas). La comparación es
 informativa salvo con la etiqueta **`refactor`**, que exige que no cambie nada.

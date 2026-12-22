@@ -68,14 +68,15 @@ SCAN = """((min, floor) => {
   }
   if (min) {
     // zona táctil: desde el centro, hacia cada lado, hasta dónde un toque sigue cayendo en el control (elementFromPoint,
-    // que cuenta también la zona ampliada con ::after); el alto y el ancho que resultan deben llegar a min px
+    // que cuenta también la zona ampliada con ::after); el alto y el ancho que resultan deben llegar a min px. No hace falta
+    // seguir más allá de min hacia un lado: ya llega (y en Safari, con las listas largas, cada punto cuesta)
     const all = [...document.querySelectorAll('#app button, #app input:not([type=hidden]), #app select, #app textarea, #app [role=button], #app [data-a]')]
       .filter(e => vis(e) && !e.parentElement.closest('button, [role=button], [role=img]') && !e.matches('""" + BACKDROPS + """'));
     for (const e of all) {
       e.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
       const r = e.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
       const reach = (dx, dy, lim) => { let k = 0; while (k < lim) { const h = document.elementFromPoint(cx + (k + 1) * dx, cy + (k + 1) * dy); if (!h || !(h == e || e.contains(h))) break; k++; } return k; };
-      const w = reach(-1, 0, r.width / 2 + min) + reach(1, 0, r.width / 2 + min) + 1, h = reach(0, -1, r.height / 2 + min) + reach(0, 1, r.height / 2 + min) + 1;
+      const w = reach(-1, 0, min) + reach(1, 0, min) + 1, h = reach(0, -1, min) + reach(0, 1, min) + 1;
       if (w < min - 1 || h < min - 1)
         out.pequeños.push(Math.round(r.width) + '×' + Math.round(r.height) + ' (toca en ' + w + '×' + h + ') ' + desc(e));
     }
@@ -98,7 +99,7 @@ SCAN = """((min, floor) => {
       // tapado ahora mismo por una barra fija (se alcanza desplazando): no se mide
       if (!at || !(at == e || e.contains(at))) continue;
       const reach = (dx, dy, lim) => { let k = 0; while (k < lim) { const h = document.elementFromPoint(cx + (k + 1) * dx, cy + (k + 1) * dy); if (!h || !(h == e || e.contains(h))) break; k++; } return k; };
-      const w = reach(-1, 0, r.width / 2 + 44) + reach(1, 0, r.width / 2 + 44) + 1, h = reach(0, -1, r.height / 2 + 44) + reach(0, 1, r.height / 2 + 44) + 1;
+      const w = reach(-1, 0, 44) + reach(1, 0, 44) + 1, h = reach(0, -1, 44) + reach(0, 1, 44) + 1;
       out.medidos++;
       if (w >= 43 && h >= 43) out.de44++;
       if (w < floor - 1 || h < floor - 1) out.diminutos.push(Math.round(r.width) + '×' + Math.round(r.height) + ' (toca en ' + w + '×' + h + ') ' + desc(e));
