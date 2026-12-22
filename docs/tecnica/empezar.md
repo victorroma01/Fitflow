@@ -180,6 +180,7 @@ byte a byte**, que antes.
 | **lo que se guarda** | [Estado y datos](estado.md) y, si va a la nube, `firestore.rules` y su prueba. |
 | **una foto, un icono o el logo** | [Fotos](desarrollo.md#fotos) y [Logo e iconos](desarrollo.md#logo-e-iconos). |
 | **publicar una versión** | [Publicar una versión](desarrollo.md#publicar-una-versión). |
+| **mejorar el código que ya hay** | [Qué se puede mejorar](mejoras.md), con lo que haría en cada sitio. |
 
 ## 9. Reglas que sorprenden al principio
 

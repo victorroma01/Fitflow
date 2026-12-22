@@ -16,6 +16,7 @@ Cómo está hecha StrataFit y dónde está cada cosa en el código. **Si es la p
 | [Servidor: Firebase](backend.md) | El servidor: cuentas, roles, documentos de Firestore, sincronización sin conexión, reglas de seguridad y administración desde GitHub. |
 | [Desarrollo](desarrollo.md) | Requisitos, comandos, cómo añadir una función, reglas de calidad y cómo se publica una versión. |
 | [Pruebas](pruebas.md) | Qué comprueba cada prueba, en qué navegadores y cuándo se pasan. |
+| [Qué se puede mejorar](mejoras.md) | Los sitios del código donde más cuesta entrar, con lo que haría en cada uno y cómo comprobarlo sin riesgo. |
 | [Rendimiento](rendimiento.md) | Cómo se mide (arranque, guardar y pintar con muchos datos) y lo medido en cada versión desde la V1.0.2 (T-26). |
 | [Llevarla a iOS y Android](movil.md) | La frontera con el sistema (qué módulo hace cada cosa que cambia dentro de una app nativa), lo que ya está y los pasos para meterla en una app de iOS y de Android. |
 | [Auditoría de la V1.0.3](auditoria-1.0.3.md) | Auditoría técnica completa de la V1.0.2: diagnóstico por áreas, lo corregido en la V1.0.3, lo pendiente y las recomendaciones. |
@@ -155,7 +156,7 @@ el que usan la mayoría de las pruebas.
 │                           portadas.py y variantes.py (las portadas de los días y sus otras fotos), equipamiento.py (los
 │                           iconos del material), catalogo.py (las tarjetas de la librería) y animaciones.py (las animaciones
 │                           de los ejercicios); parches.js y pruebas_figuras.js (la versión de pruebas); rename.js (renombrar
-│                           globales) y pages.py (GitHub Pages)
+│                           globales), pages.py (GitHub Pages) y supabase_activo.mjs (que Supabase no se pare: cada día)
 │   ├── figuras3d/          las pruebas y la página de revisión de las figuras 3D por lotes, y huella.js (README)
 │   └── admin/              scripts de administración de Firebase para GitHub Actions (contraseña temporal, rol, comprobar,
 │                           pasar las cuentas al dominio nuevo, limpieza de cuentas sin usar y reglas)
@@ -164,7 +165,7 @@ el que usan la mayoría de las pruebas.
 │   ├── funcional/          qué hace la app, pantalla a pantalla
 │   ├── tecnica/            esta documentación
 │   └── img/                capturas
-├── .github/workflows/      pruebas y publicación automáticas, y los flujos de Firebase (reglas y administración)
+├── .github/workflows/      pruebas y publicación automáticas, los flujos de Firebase (reglas y administración) y el de Supabase
 ├── firestore.rules · firebase.json · .firebaserc     reglas y proyecto de Firebase
 └── build.py · package.json · CHANGELOG.md · LICENSE
 ```

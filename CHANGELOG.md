@@ -43,6 +43,13 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   escribiéndolos, y la cuenta atrás se elige con un toque.
 
 ### Interno
+- Versión de pruebas (22-12-2026), sin cambios en la app publicada: la portada de Entreno rápido, como la de dentro de Entrenos a la
+  carta, con el visto bueno del propietario. Es más alta, con las cifras abajo y la foto encuadrada por la cabeza y lo que se levanta;
+  antes, en una franja baja, la foto se quedaba sin cabeza. Las 29 fotos que puede llevar tienen su foco (`src/js/routines/carta`, dos
+  parches de `routines/fast`; lo comprueba `tests/carta.py`).
+- Supabase no se para por falta de uso (22-12-2026), con el visto bueno del propietario: cada día, un flujo de GitHub Actions llama a las
+  funciones de la Librería de alimentos, sin sesión, sin leer datos y sin secretos. De paso avisa si el proyecto está en pausa o si
+  la API contestara a quien no tiene sesión (`tools/supabase_activo.mjs`; lo comprueba `tests/supabase_activo.test.mjs`).
 - Revisión general del código (22-12-2026), como pidió el propietario, sin cambios en la app publicada, que sale igual, byte a
   byte. Lo que se corrige y lo que mejora, en la versión de pruebas:
   - **La Librería de alimentos ya no dice que la sesión ha caducado si lo que falla es la red.** Al no poder renovar la sesión con
@@ -69,6 +76,8 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
     `tests/enlaces.test.mjs`, que ningún enlace de la documentación lleve a algo que no existe.
   - **Las pruebas de GitHub, en la mitad de tiempo**: la batería va en dos partes a la vez, la app publicada y la versión de
     pruebas (`SF_PARTE` en `tests/run.sh`), y `tests/a11y.py` mide las zonas táctiles con muchos menos toques.
+  - **Qué se puede mejorar** (`docs/tecnica/mejoras.md`): los sitios del código donde más cuesta entrar, que no se han tocado porque van
+    en la app publicada, con lo que haría en cada uno y cómo comprobarlo sin riesgo.
 - Versión de pruebas (17-12-2026), sin cambios en la app publicada: Entrenos a la carta con las tarjetas como las de
   Programas, como pidió el propietario. Cada rutina, una tarjeta del mismo tamaño (casi 16:9 en un móvil), con más foto, el
   nombre de 24 px con su nivel a la derecha y debajo sus grupos y sus cifras; dentro, en su vista previa, la portada igual de

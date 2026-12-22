@@ -18,17 +18,21 @@ import { coverStyle, dayImage, photosOf } from '../../workout/images.js';
 import { dayMinutes } from '../../workout/targets.js';
 import { daySets, dayStats } from '../../workout/day.js';
 const cartaHooks = globalThis.ffPruebas || (globalThis.ffPruebas = {});
-/** Dónde se encuadra cada foto de portada que lleva un entreno a la carta, por su nombre (el de su archivo en src/img/day, sin
-    la extensión; las de la modelo, en mujer/): su posición en la tarjeta (background-position), en % de lo que sobra a lo
+/** Dónde se encuadra cada foto de portada que lleva un entreno a la carta o un entreno rápido, por su nombre (el de su archivo en
+    src/img/day, sin la extensión; las de la modelo, en mujer/): su posición en la tarjeta (background-position), en % de lo que sobra a lo
     ancho y a lo alto. 0 % muestra el borde de arriba (o el de la izquierda) y 100 %, el de abajo. Casi todas las fotos son más
     altas que la tarjeta y sobra de arriba y de abajo: el foco deja dentro las mancuernas o la barra que se levanta y la cara,
     por encima del texto. La de brazos de hombre es más ancha: sobra de los lados, y se queda con el que hace el curl. Una
     foto que no está aquí, centrada, como en el resto de la app. Las comprueba tests/carta.py. */
 const CARTA_FOCO = {
-  'brazos': '22% 50%', 'brazos-2': '50% 20%', 'hombros': '50% 12%', 'pecho': '50% 40%', 'pecho-2': '50% 0%',
-  'piernas': '50% 30%', 'espalda': '50% 8%', 'espalda-2': '50% 10%', 'funcional': '50% 80%',
-  'mujer/brazos': '50% 10%', 'mujer/hombros': '50% 8%', 'mujer/pecho': '50% 40%', 'mujer/piernas': '50% 22%',
-  'mujer/espalda': '50% 8%', 'mujer/espalda-2': '50% 25%'
+  'brazos': '22% 50%', 'brazos-2': '50% 20%', 'hombros': '50% 12%', 'hombros-2': '50% 0%', 'pecho': '50% 40%',
+  'pecho-2': '50% 0%', 'pecho-3': '50% 0%', 'piernas': '50% 18%', 'legs': '50% 10%', 'espalda': '50% 8%',
+  'espalda-2': '50% 0%', 'espalda-3': '50% 5%', 'espalda-4': '50% 0%', 'espalda-5': '50% 0%', 'core': '50% 100%',
+  'funcional': '50% 80%',
+  'mujer/brazos': '50% 10%', 'mujer/hombros': '50% 8%', 'mujer/hombros-2': '50% 0%', 'mujer/pecho': '50% 40%',
+  'mujer/piernas': '50% 5%', 'mujer/piernas-2': '50% 10%', 'mujer/piernas-3': '50% 10%', 'mujer/piernas-4': '50% 0%',
+  'mujer/legs': '50% 5%', 'mujer/legs-2': '50% 0%', 'mujer/legs-3': '50% 0%', 'mujer/espalda': '50% 8%',
+  'mujer/espalda-2': '50% 10%', 'mujer/espalda-3': '50% 5%'
 };
 /* el nombre de cada foto de portada por su dirección, que es la misma en el archivo único (con la foto dentro) y en el
    paquete (img/day/…): «pecho», «pecho-2»… y, las de la modelo, «mujer/pecho»… (build.py: las otras versiones de una
@@ -57,7 +61,8 @@ const cartaCard = (r, i, d, v) => html`
     <small>${r.g.join(' · ')}</small>
     <small>${raw(d.ex.length)} ejercicios · ${raw(daySets(d))} series · ${raw(dayMinutes(d))} min</small>
   </div>`;
-/** La portada de dentro, en la vista previa: igual de alta que la tarjeta, con la foto encuadrada y las cifras abajo. */
+/** La portada de dentro, en la vista previa, y la de la propuesta de un entreno rápido (routines/fast): igual de alta que la
+    tarjeta, con la foto encuadrada y las cifras abajo. */
 const cartaHero = (d, v) => html`<div class="card hero od-hero carta-hero" data-style="${cartaFrame(d, v)}">${dayStats(d)}</div>`;
 cartaHooks.odCard = cartaCard;
 cartaHooks.odHero = cartaHero;

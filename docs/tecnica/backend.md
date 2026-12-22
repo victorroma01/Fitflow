@@ -326,7 +326,7 @@ opcional.
 
 Flujos de GitHub Actions que se lanzan a mano (Actions → el flujo → *Run workflow*) y usan la cuenta de servicio
 (`tools/admin`, con `firebase-admin`). El usuario les llega por una variable de entorno, nunca pegado en el código del paso.
-Solo uno se lanza además solo, cada mes: la limpieza de cuentas.
+Uno se lanza además solo, cada mes: la limpieza de cuentas. El último de la tabla no toca Firebase ni usa la cuenta de servicio.
 
 | Flujo | Archivo | Qué hace |
 | --- | --- | --- |
@@ -336,6 +336,7 @@ Solo uno se lanza además solo, cada mes: la limpieza de cuentas.
 | Comprobar Firebase | `firebase-comprobar.yml` | Sin cambiar nada: el secreto, Authentication (cuántas cuentas hay, cuántas tienen el correo técnico con el dominio de ahora y cuántas con el anterior, y el acceso con correo y contraseña), la base de datos y su ubicación, y las reglas. Resultado en el resumen del flujo. |
 | Limpieza de cuentas | `admin-limpieza.yml` | Cada mes, sola, y a mano (`simulacro`, que es lo que sale puesto, o `aplicar`): [Limpieza de cuentas](#limpieza-de-cuentas). Solo desde `main`. Solo escribe recuentos. |
 | Pasar las cuentas al dominio nuevo | `admin-dominio.yml` | `simulacro`, `aplicar` (solo si nadie lo va a notar) o `aplicar-todo` ([El dominio de las cuentas](#el-dominio-de-las-cuentas)). Solo desde `main`. No escribe usuarios ni correos, solo recuentos: el registro es público. |
+| Supabase activo | `supabase-activo.yml` | Cada día, solo, y a mano: una llamada mínima a cada función de la Librería de alimentos, para que Supabase no ponga el proyecto en pausa ([cómo](../../src/js/nutrition/v5/README.md#que-el-proyecto-no-se-pare)). Sin secretos. |
 
 Los flujos manuales solo aparecen en Actions cuando están en `main`, y el que va con fecha solo se lanza desde ella.
 

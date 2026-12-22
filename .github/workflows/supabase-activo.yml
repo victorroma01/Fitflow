@@ -1,0 +1,37 @@
+# Que Supabase no ponga en pausa la Librería de alimentos por falta de uso (el plan gratuito lo hace tras una semana con muy pocas
+# consultas). Cada día, una llamada mínima a cada función de su API: gratis, sin sesión, sin leer datos y sin secretos. Si el proyecto
+# está en pausa o la API no contesta como debe, termina con error y GitHub avisa por correo.
+# También a mano (Actions → Supabase activo → Run workflow) y al cambiar su código. Código: tools/supabase_activo.mjs.
+# Si el repositorio pasa 60 días sin cambios, GitHub para las tareas con fecha y avisa por correo: se reactiva en Actions.
+name: Supabase activo
+
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - tools/supabase_activo.mjs
+      - .github/workflows/supabase-activo.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supabase-activo
+  cancel-in-progress: false
+
+jobs:
+  llamadas:
+    name: Una llamada a cada función de la Librería
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          package-manager-cache: false
+          node-version: 22
+      - name: Llamar
+        run: node tools/supabase_activo.mjs
