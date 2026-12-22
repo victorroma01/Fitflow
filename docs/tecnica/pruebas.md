@@ -8,7 +8,9 @@ final, la batería entera (en este ordenador, de dos núcleos, una media hora). 
 por defecto o, con `SF_BROWSER=webkit`, el motor de Safari (con `SF_BROWSER=firefox`, el de Firefox), sirviendo la app por HTTP
 como GitHub Pages (`tests/browser.py`). Con `SF_FONT="DejaVu Sans"` toda la app usa esa letra: el ancho de los textos cambia de
 un sistema a otro (la de los ordenadores de GitHub es de las más anchas) y nada debe depender de él; sirve para repetir aquí lo
-que falla allí.
+que falla allí. Con `SF_DAYS=3` la app cree que hoy es dentro de 3 días: la semana de la cuenta de prueba cambia con el día, y
+una prueba que solo pasa algunos días de la semana falla en GitHub sin que nadie haya tocado nada (le pasó a
+`tests/recorrido.py`, que fallaba los martes). Antes de dar por buena una prueba nueva de Workout, se pasa con `SF_DAYS` de 0 a 6.
 Todas entran con una sesión de prueba y sin red hacia Firebase (`tests/init.js`); la cuenta y la nube se prueban aparte, con un
 Firebase de prueba en memoria (`tests/fakefb.py`) y, en GitHub, con el emulador de Firebase. Como la app lee sus partes de IndexedDB
 antes de pintar y las guarda sin esperar (I-04), `page.goto` y `page.reload` esperan antes a que lo guardado quede escrito

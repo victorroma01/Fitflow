@@ -8,6 +8,9 @@ Dirección: todo se sirve por HTTP desde su carpeta, como en GitHub Pages: el pa
 sus módulos ES no cargan desde file://, y también el archivo único (con file://, WebKit no guarda datos, y Chromium a veces
 abre la página recargada con el almacenamiento vacío). SF_HTTP=0 abre el archivo único como archivo, con Chromium.
 
+Día: SF_DAYS=3 abre la app como si hoy fuera dentro de 3 días (también con números negativos): la semana de la cuenta de prueba
+cambia con el día, y una prueba no puede depender de en cuál se pasa. Para las pruebas que no comparan con la fecha de Python.
+
 Errores de página: en WebKit, el aviso de una lectura de Blob cortada por una recarga no llega a quien los escucha
 (BLOB_NOISE).
 
@@ -26,6 +29,9 @@ ENGINE = os.environ.get('SF_BROWSER', 'chromium')
 HTTP = os.environ.get('SF_HTTP', '1') != '0' or ENGINE != 'chromium'
 FONT = os.environ.get('SF_FONT', '')
 LOCALE = os.environ.get('SF_LOCALE', 'es-ES')
+DAYS = int(os.environ.get('SF_DAYS') or 0)
+# el reloj de la página, adelantado DAYS días: un Date con el mismo prototipo (instanceof sigue valiendo), solo con otro «ahora»
+DAYS_JS = "(function(){var N=%d*864e5,D=Date;function F(){return new.target?Reflect.construct(D,arguments.length?arguments:[D.now()+N],new.target):new D(D.now()+N).toString()}F.prototype=D.prototype;F.prototype.constructor=F;F.now=function(){return D.now()+N};F.parse=D.parse;F.UTC=D.UTC;window.Date=F})()" % DAYS
 # la letra pedida, puesta con una hoja de estilo creada desde el código (la CSP de la app no deja añadir una etiqueta <style>)
 FONT_JS = "addEventListener('DOMContentLoaded',()=>{try{const s=new CSSStyleSheet();s.replaceSync(%s);document.adoptedStyleSheets=[...document.adoptedStyleSheets,s]}catch(e){}})" % json.dumps('*{font-family:"%s" !important}' % FONT)
 
@@ -148,12 +154,14 @@ def recaptcha_route(route):
 
 
 def _with_setup(make):
-    """browser.new_context que prepara cada página del contexto: con SF_FONT, pone esa letra; en Firefox, lee bien el texto de las
+    """browser.new_context que prepara cada página del contexto: con SF_DAYS, adelanta su reloj; con SF_FONT, pone esa letra; en Firefox, lee bien el texto de las
     hojas; y reCAPTCHA, siempre de prueba. El idioma del navegador es el español salvo que la prueba pida otro (locale): la app
     se pone en el idioma del móvil, y el de Playwright, si no se dice, es el inglés."""
     def run(self, *a, **k):
         k.setdefault('locale', LOCALE)
         c = make(self, *a, **k)
+        if DAYS:
+            c.add_init_script(DAYS_JS)
         if FONT:
             c.add_init_script(FONT_JS)
         if ENGINE == 'firefox':
