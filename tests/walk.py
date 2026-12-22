@@ -2,6 +2,7 @@
 paso a paso, el DOM, el estado guardado y los pitidos. Sirve para demostrar que un refactor no cambia el comportamiento.
 
   python3 tests/walk.py run REFERENCIA.html CANDIDATA.html 0,1,2,3 150 [mapa.txt]
+  Vale también para dos versiones de pruebas (dist/pruebas/index.html): todo lo de fuera de la propia web se corta, también Supabase.
   Con mapa.txt (líneas «registro viejo nuevo», registro A, C o U), la referencia es de antes de renombrar acciones: sus nombres
   se traducen a los nuevos para elegir lo mismo y comparar el mismo DOM. Con el registro K son clases CSS (tests/clases-1.0.32.txt):
   las de la referencia se traducen antes de comparar («K dn@xs done»: «dn» pasa a «done» en un elemento que lleva también «xs»).
@@ -17,7 +18,7 @@ def _rd(n):
     t=open(os.path.join(HERE,n),encoding='utf-8').read()
     return chr(10).join(l for l in t.split(chr(10)) if not l.startswith('//'))
 SEED=_rd('seed.js');EXTRA=_rd('extra.js');INIT=_rd('init.js')
-SKIP={'resetAllAsk','resetAllConfirmed','resumeDiscard','backupDownload','csvDownload','summaryShare','openScanner','scannerLookupTyped','scannerClose','searchFoodOnline','backupCopyText','shareCopyCode','shareDownload','importCode','openImport','openMealScanner','searchListOnline','reportSend','signOut','signOutConfirmed','loginSubmit','loginCreatePassword','reloginShow','reloginSubmit','accountChangePassword','accountSyncNow','photoConsentOk','adminCopyPassword','adminDelete'}  # borrar todo, descargas, cámara, red, recargas, enlaces fuera, cuenta
+SKIP={'resetAllAsk','resetAllConfirmed','resumeDiscard','backupDownload','csvDownload','summaryShare','openScanner','scannerLookupTyped','scannerClose','searchFoodOnline','backupCopyText','shareCopyCode','shareDownload','importCode','openImport','openMealScanner','searchListOnline','reportSend','signOut','signOutConfirmed','loginSubmit','loginCreatePassword','reloginShow','reloginSubmit','accountChangePassword','accountSyncNow','photoConsentOk','adminCopyPassword','adminDelete','openSupabaseDiag'}  # borrar todo, descargas, cámara, red, recargas, enlaces fuera, cuenta; el diagnóstico de la versión de pruebas, que dice la huella de cada compilación
 CAND="""()=>{const out=[];const vis=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!='hidden'&&!e.disabled};
  document.querySelectorAll('[data-a],[data-c],[data-u]').forEach(e=>{if(!vis(e))return;
   const a=e.getAttribute('data-a'),c=e.getAttribute('data-c'),u=e.getAttribute('data-u');
@@ -43,10 +44,13 @@ SIG="""async (ren)=>{const b=document.body.cloneNode(true);b.querySelectorAll('s
     - cada miniatura (extras/pictures): su hueco (svg[data-pic]) se cambia por la imagen en cuanto se encuentra o se dibuja, y la
       imagen lleva una dirección blob: distinta en cada pasada. Queda que hay una, y de qué tamaño
     - los degradados de las figuras van en la página desde que llega el motor (un svg de 0 × 0 al principio): fuera, con los de
-      los músculos (extras/anatomy), que no cambian */
+      los músculos (extras/anatomy), que no cambian
+    - el vídeo de un ejercicio (versión de pruebas, extras/animaciones): cuál es (data-anim), y no si ya ha llegado (la etiqueta,
+      con su dirección blob:) ni si ya se mueve (la clase «on») */
  b.querySelectorAll('svg[data-f3]').forEach(x=>{x.innerHTML='';x.removeAttribute('data-on');x.removeAttribute('viewBox');x.classList.remove('on');if(!x.classList.length)x.removeAttribute('class')});
  b.querySelectorAll('[data-f3s]').forEach(x=>{x.innerHTML='';x.removeAttribute('data-on')});
  b.querySelectorAll('svg[data-pic],img[src^="blob:"]').forEach(x=>{const t=document.createElement('i');t.setAttribute('data-thumb',x.getAttribute('width')||'');x.replaceWith(t)});
+ b.querySelectorAll('[data-anim]').forEach(x=>{x.querySelectorAll('video').forEach(v=>v.remove());x.classList.remove('on')});
  b.querySelectorAll(':scope>svg[width="0"][height="0"]').forEach(x=>x.remove());
  if(ren){for(const [at,r] of [['data-a','A'],['data-enter','A'],['data-c','C'],['data-u','U']])b.querySelectorAll('['+at+']').forEach(e=>{const v=e.getAttribute(at);if(ren[r][v])e.setAttribute(at,ren[r][v])});
   b.querySelectorAll('[data-a=dialogAnswer][data-v],[data-a=menuItem][data-v]').forEach(e=>{const v=e.getAttribute('data-v');if(ren.A[v])e.setAttribute('data-v',ren.A[v])});
