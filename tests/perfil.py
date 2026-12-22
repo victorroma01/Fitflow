@@ -27,10 +27,11 @@ from browser import launch  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PHOTO = os.path.join(ROOT, 'src', 'img', 'day', 'hombros.jpg')
 passes, fails = [], []
+# con todos los logros que dan estos datos ya conseguidos: si faltara uno, su aviso saldría a los 4 s, encima del que se esté mirando
 SEED = """(()=>{S.biometrics={sex:'F',age:'34',h:'178',w:'79.5',act:'2',goal:'1'};
   S.measures=[{d:'2026-11-17',v:{ci:86,pe:101}},{d:'2026-12-15',v:{ci:84.5,pe:102}}];
   S.logs=[...Array(42)].map((_,i)=>({d:new Date(Date.UTC(2025,9,5)+i*3*864e5).toISOString().slice(0,10),n:'Pecho',v:4000,s:16,m:52,q:7}));
-  S.achievements=Object.fromEntries(ACHIEVEMENTS.slice(0,9).map(x=>[x[0],Date.now()]));saveState();R()})()"""
+  S.achievements=Object.fromEntries(ACHIEVEMENTS.filter((x,i)=>i<8||x[0]=='m1').map(x=>[x[0],Date.now()]));saveState();R()})()"""
 # Perfil, tal como se ve
 PROFILE = """(()=>{const a=document.getElementById('app');const t=(s,r)=>{const e=(r||a).querySelector(s);return e?e.textContent.replace(/\\s+/g,' ').trim():''};
   return {h1:t('.page-head h1'),folds:a.querySelectorAll('details').length,scroll:document.documentElement.scrollHeight-innerHeight,
@@ -217,7 +218,7 @@ def main(path, prod):
               and int(i4['total'].split()[0]) > int(i3['total'].split()[0]), str([i4['faces'], i4['total'], i3['total']]))
         pg.fill('#bodyp input[data-i=age]', '5')
         pg.press('#bodyp input[data-i=age]', 'Tab')
-        pg.wait_for_timeout(300)
+        wait(pg, "!!document.querySelector('.toast')")
         toast = ev("(document.querySelector('.toast')||{}).textContent||''")
         check('un valor imposible se avisa y no se guarda', ev("S.biometrics.age") == '35' and 'Escribe un valor entre' in toast and ev(BODY)['nums'][0][1] == '35', str([ev("S.biometrics.age"), toast]))
         pg.click('#bodyp [data-a=openMeasures]')
