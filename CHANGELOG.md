@@ -43,6 +43,14 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   escribiéndolos, y la cuenta atrás se elige con un toque.
 
 ### Interno
+- Versión de pruebas (22-12-2026), sin cambios en la app publicada: Perfil, más simple e intuitivo, como pidió el propietario
+  (con su visto bueno, sobre capturas). Donde había ocho tarjetas, dos de ellas desplegables, ahora todo cabe en una pantalla y
+  se abre con un toque: la ficha (la foto, el usuario, sus entrenos y sus tres datos, que llevan a Datos biométricos) y, en una
+  lista, los logros, el análisis mensual y los fallos y sugerencias. El plan ya no sale aquí: se ve y se cambia en Workout.
+  «Ajustes», arriba a la derecha; «Exportar datos (CSV)», en Ajustes, junto a la copia de seguridad; y Datos biométricos, en su
+  propia página, con las medidas dentro. Al tocar la foto se cambia o se quita, y en un aviso nuevo, «Fallo» queda centrado en su
+  botón. El recorrido, con un paso menos: 29. Los datos y su manejo, los de siempre (`src/js/profile/perfil`, siete parches; lo
+  comprueba `tests/perfil.py`).
 - Versión de pruebas (22-12-2026), sin cambios en la app publicada: la portada de Entreno rápido, como la de dentro de Entrenos a la
   carta, con el visto bueno del propietario. Es más alta, con las cifras abajo y la foto encuadrada por la cabeza y lo que se levanta;
   antes, en una franja baja, la foto se quedaba sin cabeza. Las 29 fotos que puede llevar tienen su foco (`src/js/routines/carta`, dos
@@ -97,7 +105,7 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   fecha de la última. Cerrada, la tarjeta dice la edad, la altura y el peso; abierta, el sexo en dos botones, los tres datos
   con su unidad, la actividad y el objetivo con lo que significan (sin cortarse) y el gasto diario estimado en una barra:
   el metabolismo basal y lo que suma la actividad. Los datos y su manejo, los de siempre (`src/js/profile/biometricos`, tres
-  parches de `profile/home`; lo comprueba `tests/biometricos.py`). Y en Ajustes, con solo el tema oscuro, «Tema y estilo»
+  parches de `profile/home`; lo comprueba `tests/biometricos.py`; desde el 22-12, en `profile/perfil` y `tests/perfil.py`). Y en Ajustes, con solo el tema oscuro, «Tema y estilo»
   pasa a ser «Estilo», con «Cristal» o «Clásico» y sin el tema (tres parches del tema oscuro).
 - Versión de pruebas (17-12-2026), sin cambios en la app publicada: las animaciones corregidas que entregó el propietario.
   L08-08 («Aperturas en suelo con mancuernas»), sobre negro puro, sin la caja gris; L07-01 a L07-03 (los press inclinados con

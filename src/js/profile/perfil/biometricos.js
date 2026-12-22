@@ -1,34 +1,26 @@
-/* ═══ profile/biometricos ═══
-   Versión de pruebas (pedido el 17-12-2026): Perfil → Datos biométricos, más claro y con las medidas dentro. Lo cuenta su
-   README.md.
-   - La tarjeta (bioPanel, en lugar de la de profile/home, con un parche de pruebas/parches/11-biometricos.json): cerrada, dice la edad, la
-     altura y el peso que haya; abierta, el sexo en dos botones, la edad, la altura y el peso en una fila con su unidad, la
-     actividad y el objetivo con lo que significa la elegida, el gasto diario estimado en una barra (el metabolismo basal y lo
-     que suma la actividad) y, al final, Medidas, con la fecha de la última.
-   - Perfil ya no tiene la fila de Medidas: está dentro de Datos biométricos (profile/home, otro parche).
-   - Los datos, los de siempre (S.biometrics, S.measures), y su manejo, el de profile/home (C.bioField): lo guardado no cambia
-     y la app publicada lo ve igual.
-   Define: bioHooks, BIO_UNITS, bioSummaryLine, bioNumberField, bioPick, energyBar, lastMeasureLine, bioPanel  · acciones/registros: 1
+/* ═══ profile/perfil/biometricos ═══
+   Versión de pruebas: Perfil → Datos biométricos, en su página (hasta el 22-12-2026, una tarjeta que se desplegaba en Perfil), con
+   las medidas dentro, como pidió el propietario el 17-12-2026. Lo cuenta su README.md.
+   - El sexo en dos botones; la edad, la altura y el peso en una fila con su unidad; la actividad y el objetivo, con lo que
+     significa la elegida; el gasto diario estimado en una barra (el metabolismo basal y lo que suma la actividad); y Medidas, con
+     la fecha de la última.
+   - Los datos, los de siempre (S.biometrics, S.measures), y su manejo, el de profile/home (C.bioField): lo guardado no cambia y la
+     app publicada lo ve igual. Al cambiar uno, la página se pone al día sin moverse.
+   Define: bodyHooks, BIO_UNITS, bioNumberField, bioPick, energyBar, lastMeasureLine, bodyPage, repaintBody, alsoPaintPage  · acciones/registros: 2
 */
 import { html, raw } from '../../core/html.js';
 import { say } from '../../core/i18n.js';
 import { A, C } from '../../core/registry.js';
 import { S } from '../../core/state.js';
 import { icon } from '../../core/icons.js';
-import { segmented } from '../../core/ui.js';
-import { fmtDateShort, roundInt } from '../../core/util.js';
+import { morph } from '../../core/morph.js';
+import { fullPage, pgHead, segmented, sheetDialog } from '../../core/ui.js';
+import { $, fmtDateShort, roundInt } from '../../core/util.js';
 import { ACTIVITY_LEVELS, GOAL_LABELS, goalName, tdee } from '../../nutrition/diet.js';
 import { measureList } from '../../extras/measures.js';
-import '../../i18n/en-biometricos.js';
-const bioHooks = globalThis.ffPruebas || (globalThis.ffPruebas = {});
+const bodyHooks = globalThis.ffPruebas || (globalThis.ffPruebas = {});
 /* edad, altura y peso: [clave en S.biometrics, nombre, unidad] */
 const BIO_UNITS = [['age', 'Edad', 'años'], ['h', 'Altura', 'cm'], ['w', 'Peso', 'kg']];
-/** Lo que dice la tarjeta cerrada: la edad, la altura y el peso que haya; sin ninguno, lo que hay dentro.
-    @param {Record<string, string>} bio */
-const bioSummaryLine = bio => {
-  const parts = [+bio.age > 0 ? say `${bio.age} años` : '', +bio.h > 0 ? bio.h + ' cm' : '', +bio.w > 0 ? bio.w + ' kg' : ''].filter(Boolean);
-  return parts.length ? parts.join(' · ') : 'Edad, altura, peso, actividad, objetivo y medidas';
-};
 /** Un dato con su unidad dentro del campo; lo guarda C.bioField (profile/home), que comprueba que el valor es posible.
     @param {Record<string, string>} bio
     @param {string[]} unit [clave, nombre, unidad] */
@@ -62,13 +54,13 @@ const bioPick = (key, label, title, note, options) => html`
 const energyBar = () => {
   const spend = tdee();
   if (!spend)
-    return html`<p class="bio-energy-empty">Rellena edad, altura y peso para calcular tu gasto diario.</p>`;
+    return html`<p class="card bio-energy-empty">Rellena edad, altura y peso para calcular tu gasto diario.</p>`;
   const basal = roundInt(spend.bm);
   const total = roundInt(spend.td);
   const active = Math.max(0, total - basal);
   const share = total > 0 ? Math.round(1000 * basal / total) / 10 : 100;
   return html`
-    <div class="bio-energy">
+    <div class="card">
       <div class="bio-energy-total"><span>Gasto diario estimado</span><b>${total} kcal</b></div>
       <div class="bio-energy-bar" aria-hidden="true"><i data-style="width:${share}%"></i></div>
       <div class="bio-energy-parts">
@@ -84,32 +76,54 @@ const lastMeasureLine = () => {
   const last = list[list.length - 1];
   return last ? say `La última, el ${fmtDateShort(last.d, { day: 'numeric', month: 'long' })}` : 'Cintura, brazo, pecho… y cómo cambian';
 };
-/** Perfil → Datos biométricos (profile/home la pide aquí en lugar de la suya). */
-const bioPanel = () => {
+/** La página: quién eres, cómo es tu día, lo que gastas y tus medidas. */
+const bodyPage = () => {
   const bio = S.biometrics;
   const act = bio.act == null ? 1 : +bio.act;
   const goal = bio.goal == null ? 1 : +bio.goal;
   const level = ACTIVITY_LEVELS[act] || ACTIVITY_LEVELS[1];
   return html`
-    <details class="card bio-panel">
-      <summary class="profile-summary">
-        ${icon('bio', 30)}
-        <span><b>Datos biométricos</b><br><small>${bioSummaryLine(bio)}</small></span>
-      </summary>
-      <div class="bio-body">
+    <div id="bodyp">
+      ${pgHead('Datos biométricos')}
+      <p class="muted m-n6-0-10 fs-14">Con ellos se calculan tu gasto diario y tus objetivos de nutrición.</p>
+      <div class="card bio-body">
         <div class="bio-sex"><span class="bio-pick-name">Sexo</span>${segmented('bioSex', bio.sex, [['M', 'Hombre'], ['F', 'Mujer']])}</div>
         <div class="bio-nums">${BIO_UNITS.map(u => bioNumberField(bio, u))}</div>
         ${bioPick('act', 'Actividad diaria', level[0], level[1], ACTIVITY_LEVELS.map((a, i) => html`<option value="${i}"${act == i ? ' selected' : ''}>${raw(a[0])} · ${raw(a[1])}</option>`))}
         ${bioPick('goal', 'Objetivo físico', goalName(goal), '', GOAL_LABELS.map((g, i) => html`<option value="${i}"${goal == i ? ' selected' : ''}>${goalName(i)}</option>`))}
-        ${energyBar()}
-        <button class="bio-measures" data-a="openMeasures">
-          ${icon('ruler', 30)}
-          <span><b>Medidas</b><small>${lastMeasureLine()}</small></span>
+      </div>
+      ${energyBar()}
+      <div class="card setting-group">
+        <button class="setting-row" data-a="openMeasures">
+          <span class="setting-icon">${icon('ruler', 20)}</span>
+          <span class="bio-measures-text"><b>Medidas</b><small>${lastMeasureLine()}</small></span>
           ${icon('chr', 18)}
         </button>
       </div>
-    </details>`;
+      <div class="h-40"></div>
+    </div>`;
 };
-bioHooks.bioPanel = bioPanel;
+/* tras cambiar un dato, la página se pinta otra vez cambiando solo lo distinto: se conservan el foco y el sitio */
+const repaintBody = () => {
+  const p = $('#sh .sheet');
+  if (!p || !$('#bodyp'))
+    return;
+  morph(p, bodyPage());
+  /* el título recién pintado vuelve a dar nombre a la ventana (su id lo pone core/ui, no la plantilla) */
+  sheetDialog(p, 0);
+};
+/* Medidas (extras/measures) vuelve aquí con su «←» */
+bodyHooks.measuresBack = 'openBody';
+/* — manejadores (registros A / C / U) — */
+A.openBody = () => fullPage(bodyPage());
+/* C.bioField guarda el dato y pinta la pestaña (profile/home); con la página abierta, también ella se pone al día */
+const alsoPaintPage = (/** @type {string} */ name) => {
+  const save = C[name];
+  C[name] = e => {
+    save(e);
+    repaintBody();
+  };
+};
+alsoPaintPage('bioField');
 /* el sexo, con los dos botones: lo guarda C.bioField, como la lista de antes */
 A.bioSex = (/** @type {number} */ i, /** @type {HTMLElement} */ b) => C.bioField({ dataset: { i: 'sex' }, value: b.dataset.v });

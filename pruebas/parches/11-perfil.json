@@ -1,0 +1,63 @@
+{
+  "qué es": "Perfil, más simple e intuitivo: todo en una pantalla y sin desplegables; Datos biométricos, en su página, con las medidas dentro; y «Exportar datos (CSV)», en Ajustes → Datos.",
+  "código": "src/js/profile/perfil",
+  "parches": [
+    {
+      "archivo": "profile/home.js",
+      "para": "Perfil nuevo (22-12): lo que dejan los módulos de pruebas (profile/perfil)",
+      "busca": "import { html, raw } from '../core/html.js';",
+      "pon": [
+        "import { html, raw } from '../core/html.js';",
+        "const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});"
+      ]
+    },
+    {
+      "archivo": "profile/home.js",
+      "para": "Perfil nuevo (22-12): la pestaña, la de profile/perfil (profilePage)",
+      "busca": [
+        "export function profileTab() {"
+      ],
+      "pon": [
+        "export function profileTab() {",
+        "  if (ffP.profilePage)",
+        "    return ffP.profilePage();"
+      ]
+    },
+    {
+      "archivo": "profile/settings.js",
+      "para": "Perfil nuevo (22-12): en Ajustes → Datos, «Exportar datos (CSV)», que estaba en Perfil",
+      "busca": "settingsRow('bkp', 'Copia de seguridad', lastCopy, 'openBackup'), ",
+      "pon": "settingsRow('bkp', 'Copia de seguridad', lastCopy, 'openBackup'), ffP.profilePage ? settingsRow('dwn', 'Exportar datos (CSV)', '', 'openCsvExport') : '', "
+    },
+    {
+      "archivo": "extras/csv.js",
+      "para": "Perfil nuevo (22-12): lo que dejan los módulos de pruebas (profile/perfil)",
+      "busca": "import { html, raw } from '../core/html.js';",
+      "pon": [
+        "import { html, raw } from '../core/html.js';",
+        "const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});"
+      ]
+    },
+    {
+      "archivo": "extras/csv.js",
+      "para": "Perfil nuevo (22-12): Exportar datos vuelve a Ajustes con su «←»",
+      "busca": "${pgHead('Exportar datos')}",
+      "pon": "${pgHead('Exportar datos', ffP.profilePage ? 'openSettings' : '')}"
+    },
+    {
+      "archivo": "extras/measures.js",
+      "para": "Perfil nuevo (22-12): lo que dejan los módulos de pruebas (profile/perfil)",
+      "busca": "import { html, raw } from '../core/html.js';",
+      "pon": [
+        "import { html, raw } from '../core/html.js';",
+        "const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});"
+      ]
+    },
+    {
+      "archivo": "extras/measures.js",
+      "para": "Perfil nuevo (22-12): Medidas vuelve a Datos biométricos con su «←»",
+      "busca": "${pgHead('Medidas')}",
+      "pon": "${pgHead('Medidas', ffP.measuresBack || '')}"
+    }
+  ]
+}

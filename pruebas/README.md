@@ -33,8 +33,8 @@ cómo volver atrás y qué hay que hacer para llevarla a la app publicada.
 | **Las tarjetas de Programas**, más grandes | 16-12-2026 | — | [solo estilos](#lo-que-se-hace-solo-con-estilos) | — | `ondulante.py` |
 | **Solo el tema oscuro** | 16-12-2026 | `tema.js` | [profile/tema](../src/js/profile/tema/README.md) | `09-tema` | `tema.py` |
 | **Abrir siempre en Workout** | 17-12-2026 | `inicio.js` | [profile/inicio](../src/js/profile/inicio/README.md) | `10-inicio` | `inicio.py` |
-| **Datos biométricos, con las medidas dentro** | 17-12-2026 | `biometricos.js` | [profile/biometricos](../src/js/profile/biometricos/README.md) | `11-biometricos` | `biometricos.py` |
-| **El recorrido nuevo**, de 30 pasos | 17-12-2026 | `recorrido.js` | [system/recorrido](../src/js/system/recorrido/README.md) | `12-recorrido` | `recorrido.py` |
+| **Perfil, más simple**, y Datos biométricos en su página, con las medidas dentro | 22-12-2026 (los datos, 17-12) | `perfil.js` | [profile/perfil](../src/js/profile/perfil/README.md) | `11-perfil` | `perfil.py` |
+| **El recorrido nuevo**, de 29 pasos | 17-12-2026 | `recorrido.js` | [system/recorrido](../src/js/system/recorrido/README.md) | `12-recorrido` | `recorrido.py` |
 | **Entrenos a la carta**, con las tarjetas como las de Programas, y la foto encuadrada, también en Entreno rápido | 17-12-2026 | `carta.js` | [routines/carta](../src/js/routines/carta/README.md) | `13-carta` | `carta.py` |
 | **El token de App Check, guardado**: al volver a abrir la app no se carga reCAPTCHA otra vez | 22-12-2026 | `appcheck.js` | [cloud/appcheck-guardado](../src/js/cloud/appcheck-guardado/README.md) | `14-appcheck` | `appcheck_guardado.py` |
 
