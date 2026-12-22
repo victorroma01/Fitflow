@@ -1,5 +1,5 @@
 /* ═══ account/correo/acceso ═══
-   Solo en la versión de pruebas (README.md). El inicio de sesión con el correo personal: los parches de pruebas/parches.json en
+   Solo en la versión de pruebas (README.md). El inicio de sesión con el correo personal: los parches de pruebas/parches/02-correo.json en
    account/login llaman a esto en lugar de lo de siempre. Entrar con «Correo o usuario»; crear la cuenta con correo, usuario y
    contraseña; volver a entrar con el correo, si la cuenta lo tiene (o si se le añadió en otro móvil: se escribe); y recuperar
    la contraseña con un enlace al correo.

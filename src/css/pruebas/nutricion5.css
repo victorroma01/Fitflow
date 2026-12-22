@@ -399,8 +399,12 @@ body.n5-fab-on #app {
   font-size:11px;
   color:var(--mu);
 }
+/* los dos enlaces se tocan en 24 px de alto (WCAG 2.2, 2.5.8), sin separar más las líneas */
 .n5-attr a {
   color:inherit;
+  display:inline-block;
+  padding:5px 0;
+  margin:-5px 0;
 }
 .n5-link {
   display:block;

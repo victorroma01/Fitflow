@@ -23,8 +23,8 @@ from playwright.sync_api import sync_playwright
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from shots import SCR, SEED, EXTRA, INIT  # noqa: E402
-from browser import app_url, context_opts  # noqa: E402
+from shots import screens, SEED, EXTRA, INIT  # noqa: E402
+from browser import app_url, context_opts, no_library  # noqa: E402
 
 # las pantallas donde más se ven el acento y el Cristal (para las configuraciones que no recorren todas)
 MAIN = ['workout', 'nutri', 'dash', 'perfil_open', 'go', 'go_rest', 'menu', 'dlg', 'prog', 'ajustes_tema', 'nutri_my', 'ach', 'analisis', 'cal']
@@ -206,16 +206,17 @@ def look_js(scheme, glass, accent):
 def run_configs(args):
     """Mide unas cuantas configuraciones (en su propio navegador: se reparten entre varios procesos)."""
     path, configs = args
-    url = app_url(path)
+    url, scr = app_url(path), screens(path)
     bad, near, total, errs = {}, {}, 0, []
     with sync_playwright() as p:
         b = p.chromium.launch()
-        for name, scheme, glass, accent, screens in configs:
+        for name, scheme, glass, accent, names in configs:
             c = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=1, color_scheme=scheme, has_touch=True, is_mobile=True, **context_opts(path))
             c.add_init_script(INIT)
+            no_library(c)
             pg = c.new_page()
             pg.on('pageerror', lambda e: errs.append(str(e)[:160]))
-            for k in screens:
+            for k in names:
                 try:
                     pg.goto(url)
                     pg.evaluate('localStorage.clear()')
@@ -226,7 +227,7 @@ def run_configs(args):
                     pg.evaluate(look_js(scheme, glass, accent))
                     pg.reload()
                     pg.clock.set_fixed_time('2026-10-29T12:00:00')
-                    js = SCR[k]
+                    js = scr[k]
                     # (la pantalla del color propio pone el suyo; en las demás configuraciones se queda el de la configuración)
                     pg.evaluate(js if k != 'acento' or accent is None else js.replace("S.accent=-1;S.accentColor='#ff2d55';", ''))
                     pg.wait_for_timeout(700 if k in ('edit', 'overview', 'go_open') else 300)
@@ -246,8 +247,8 @@ def run_configs(args):
     return bad, near, total, errs
 
 
-def all_configs(only=None):
-    configs = [('oscuro', 'dark', 2, None, list(SCR)), ('claro', 'light', 2, None, list(SCR)),
+def all_configs(scr, only=None):
+    configs = [('oscuro', 'dark', 2, None, list(scr)), ('claro', 'light', 2, None, list(scr)),
                ('oscuro sin Cristal', 'dark', 0, None, MAIN), ('claro sin Cristal', 'light', 0, None, MAIN),
                ('oscuro, Cristal suave', 'dark', 1, None, MAIN), ('claro, Cristal suave', 'light', 1, None, MAIN),
                ('oscuro, Cristal intenso', 'dark', 3, None, MAIN), ('claro, Cristal intenso', 'light', 3, None, MAIN)]
@@ -258,12 +259,12 @@ def all_configs(only=None):
 
 
 def main(path, listing, only, close):
-    configs = all_configs(only)
+    configs = all_configs(screens(path), only)
     # las configuraciones largas (todas las pantallas), partidas en trozos, para repartir el trabajo entre los procesos
     jobs = []
-    for name, scheme, glass, accent, screens in configs:
-        for i in range(0, len(screens), 12):
-            jobs.append((name, scheme, glass, accent, screens[i:i + 12]))
+    for name, scheme, glass, accent, names in configs:
+        for i in range(0, len(names), 12):
+            jobs.append((name, scheme, glass, accent, names[i:i + 12]))
     n = max(1, min(4, os.cpu_count() or 1, len(jobs)))
     chunks = [jobs[i::n] for i in range(n)]
     bad, near, total, errs = {}, {}, 0, []

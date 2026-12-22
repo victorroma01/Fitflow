@@ -1,0 +1,46 @@
+{
+  "qué es": "Las fechas, más rápidas (core/util). No tiene módulo propio: el cambio entero va en los parches.",
+  "parches": [
+    {
+      "archivo": "core/util.js",
+      "para": "rendimiento (16-12): fmtDate ya no pasa sus opciones a texto (JSON.stringify) en cada fecha: recuerda el formato de cada objeto de opciones (las constantes MONTH_YEAR, WEEKDAY_DAY…). Y la primera fecha de la sesión, que carga los datos del idioma (en Chromium, 17 ms; 60 con la CPU de un móvil lento), se escribe en un rato libre poco después de arrancar, y no al abrir Dashboard, Registros o Peso",
+      "busca": [
+        "export const fmtDate = (d, o) => {",
+        "  const k = JSON.stringify(o);",
+        "  let f = dateFormats.get(k);",
+        "  if (!f)",
+        "    dateFormats.set(k, f = new Intl.DateTimeFormat(LOCALE, o));",
+        "  return f.format(d);",
+        "};"
+      ],
+      "pon": [
+        "/* el formato de cada objeto de opciones ya visto (el mismo objeto: MONTH_YEAR, WEEKDAY_DAY, SHORT_DATE…), sin pasarlo a texto",
+        "   en cada fecha; uno nuevo con las mismas opciones (un objeto escrito en la llamada) da el mismo formato, por su texto */",
+        "const formatOf = new WeakMap();",
+        "const SHORT_DATE = { day: 'numeric', month: 'short' };",
+        "export const fmtDate = (d, o) => {",
+        "  let f = o && typeof o == 'object' ? formatOf.get(o) : undefined;",
+        "  if (!f) {",
+        "    const k = JSON.stringify(o);",
+        "    f = dateFormats.get(k);",
+        "    if (!f)",
+        "      dateFormats.set(k, f = new Intl.DateTimeFormat(LOCALE, o));",
+        "    if (o && typeof o == 'object')",
+        "      formatOf.set(o, f);",
+        "  }",
+        "  return f.format(d);",
+        "};",
+        "/* la primera fecha de la sesión carga los datos del idioma (en Chromium, unos 17 ms; con la CPU de un móvil lento, unos 60): se",
+        "   escribe una en un rato libre poco después de arrancar, y no al abrir Dashboard, Registros o Peso */",
+        "const warmDates = () => fmtDate(new Date(), SHORT_DATE);",
+        "setTimeout(() => typeof requestIdleCallback == 'function' ? requestIdleCallback(warmDates, { timeout: 3000 }) : warmDates(), 1500);"
+      ]
+    },
+    {
+      "archivo": "core/util.js",
+      "para": "rendimiento (16-12): el formato de siempre de fmtDateShort, un solo objeto (SHORT_DATE) en vez de uno nuevo en cada fecha",
+      "busca": "  return isNaN(t) ? String(d || '') : fmtDate(t, o || { day: 'numeric', month: 'short' });",
+      "pon": "  return isNaN(t) ? String(d || '') : fmtDate(t, o || SHORT_DATE);"
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 """Versión de pruebas (16-12-2026): los ejercicios con el nombre de su lote de animaciones y el cruce de poleas nuevo
-(src/js/library/nombres, README.md; lo que cambia en core/i18n, core/html e i18n/en-library, en pruebas/parches.json), en el
+(src/js/library/nombres, README.md; lo que cambia en core/i18n, core/html e i18n/en-library, en pruebas/parches/08-nombres.json), en el
 navegador.
 - La app publicada, igual: «Press banca» se llama así y no hay cruce de poleas nuevo.
 - En la librería, cada uno de los 11 se ve con el nombre de su lote, en su ficha (el título y «Cómo se hace: …») y en las

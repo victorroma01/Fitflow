@@ -38,7 +38,7 @@ cuando cambia el objetivo. Los dos botones del sexo le pasan su valor (`A.bioSex
 | `src/css/pruebas/biometricos.css` | Su aspecto: la fila de tres campos, la cara de las listas, la barra del gasto y la fila de Medidas. |
 | `pruebas/biometricos.js` | La entrada de la versión de pruebas. |
 
-Los parches de `pruebas/parches.json` («datos biométricos y medidas», tres, en `profile/home`):
+Los parches (`pruebas/parches/11-biometricos.json`, tres, en `profile/home`):
 
 - trae `globalThis.ffPruebas`;
 - la fila de Medidas de Perfil, solo si no hay `bioPanel`;
@@ -67,8 +67,8 @@ parches del grupo de solo el tema oscuro (`profile/settings`, dos, y `profile/ap
 
 ## Cómo volver atrás
 
-Borrar esta carpeta, `src/js/i18n/en-biometricos.js`, `src/css/pruebas/biometricos.css`, `pruebas/biometricos.js` y los tres
-parches de «datos biométricos y medidas». Vuelven la fila de Medidas y la tarjeta de antes, con los mismos datos.
+Borrar esta carpeta, `src/js/i18n/en-biometricos.js`, `src/css/pruebas/biometricos.css`, `pruebas/biometricos.js` y
+`pruebas/parches/11-biometricos.json`. Vuelven la fila de Medidas y la tarjeta de antes, con los mismos datos.
 
 ## Para llevarlo a la app publicada
 

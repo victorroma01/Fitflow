@@ -11,15 +11,14 @@ el código, y typescript, con el que tools/templates.js lee las plantillas html`
   python3 build.py --only single   → solo el archivo único
   python3 build.py --version       → escribe la versión (APPV) y termina
   python3 build.py --notes         → escribe la entrada de CHANGELOG.md de esa versión (notas de la publicación en GitHub)
-  python3 build.py --pruebas       → dist/pruebas/index.html: la versión de pruebas, el código en una sola página con lo de
-                                     pruebas/ (el diagnóstico de Supabase, Nutrición V5, src/js/nutrition/v5, y los programas
-                                     fijos, src/js/programs/fijos, con sus estilos de src/css/pruebas) y los parches de
-                                     pruebas/parches.json en la copia que compila (pruebas_parches); sus fotos e iconos (también
+  python3 build.py --pruebas       → dist/pruebas/index.html: la versión de pruebas, el código en una sola página con lo que
+                                     cargan los módulos de pruebas/, sus estilos (src/css/pruebas) y los parches de
+                                     pruebas/parches/ en la copia que compila (pruebas_parches); sus fotos e iconos (también
                                      los de src/img/nutrition), aparte, en dist/pruebas/img/, como en el paquete: la página pesa
                                      la mitad y cada foto se descarga al verse. GitHub Pages la publica en /pruebas/ y la app
                                      publicada no lleva nada de eso (pruebas/README.md). Con ella, dist/pruebas/version.json: su
                                      huella (la de la página y sus fotos), que también lleva la página (<meta name="ff-pruebas">),
-                                     para avisar de que hay una nueva (pruebas/supabase.js)
+                                     para avisar de que hay una nueva (system/supabase/version.js)
 
 La clave web de Firebase (cloud/config, FIREBASE.apiKey) no está en el repositorio: el código lleva su marca y cada compilación
 pone la de verdad, de la variable de entorno FIREBASE_API_KEY (en GitHub Actions, el secreto del mismo nombre) o del archivo
@@ -654,32 +653,35 @@ def anim_media():
 
 
 def pruebas_parches(st):
-    """Los parches de la versión de pruebas (pruebas/parches.json): lo que cambia en módulos de la app publicada, que solo lleva
-    la versión de pruebas. Se aplican a la copia que compila (dist/.stage, con las plantillas ya en una línea: flat_js), nunca a
-    src/js, así que la app publicada sale igual. Cada parche busca en su módulo un texto que tiene que estar una sola vez y lo
-    cambia por otro («busca» y «pon»: un texto o una lista de líneas). Si no está, o está más de una vez, la compilación para:
-    el módulo ha cambiado y hay que revisar el parche. El código que ponen llama a lo que dejan los módulos de pruebas/ en
+    """Los parches de la versión de pruebas (pruebas/parches/, un archivo por cosa): lo que cambia en módulos de la app publicada,
+    que solo lleva la versión de pruebas. Se aplican a la copia que compila (dist/.stage, con las plantillas ya en una línea:
+    flat_js), nunca a src/js, así que la app publicada sale igual. Van en el orden de los nombres de sus archivos (uno puede
+    cambiar lo que puso otro anterior). Cada parche busca en su módulo un texto que tiene que estar una sola vez y lo cambia por
+    otro («busca» y «pon»: un texto o una lista de líneas). Si no está, o está más de una vez, la compilación para: el módulo ha
+    cambiado y hay que revisar el parche. El código que ponen llama a lo que dejan los módulos de pruebas/ en
     globalThis.ffPruebas, sin importarlos."""
-    if not os.path.isfile(PRUEBAS_PARCHES):
+    if not os.path.isdir(PRUEBAS_PARCHES):
         return
-    try:
-        data = json.loads(read(PRUEBAS_PARCHES))
-    except ValueError as e:
-        die('pruebas/parches.json no es un JSON válido: %s' % e)
     text = lambda v: '\n'.join(v) if isinstance(v, list) else v
-    for n, x in enumerate(data.get('parches', []), 1):
-        f = x.get('archivo', '')
-        busca, pon = text(x.get('busca', '')), text(x.get('pon', ''))
-        p = os.path.normpath(os.path.join(st, f))
-        if not f.endswith('.js') or not p.startswith(os.path.join(st, '')) or f.startswith('pruebas/') or not os.path.isfile(p):
-            die('pruebas/parches.json, parche %d: «%s» no es un módulo de src/js' % (n, f))
-        if not busca or not pon or busca == pon:
-            die('pruebas/parches.json, parche %d (%s): le falta «busca» o «pon»' % (n, f))
-        t = read(p)
-        if t.count(busca) != 1:
-            die('pruebas/parches.json, parche %d (%s): lo que busca está %d veces y tiene que estar una (¿ha cambiado el módulo?):\n%s'
-                % (n, f, t.count(busca), busca))
-        write(p, t.replace(busca, pon))
+    for name in sorted(f for f in os.listdir(PRUEBAS_PARCHES) if f.endswith('.json')):
+        where = 'pruebas/parches/' + name
+        try:
+            data = json.loads(read(os.path.join(PRUEBAS_PARCHES, name)))
+        except ValueError as e:
+            die('%s no es un JSON válido: %s' % (where, e))
+        for n, x in enumerate(data.get('parches', []), 1):
+            f = x.get('archivo', '')
+            busca, pon = text(x.get('busca', '')), text(x.get('pon', ''))
+            p = os.path.normpath(os.path.join(st, f))
+            if not f.endswith('.js') or not p.startswith(os.path.join(st, '')) or f.startswith('pruebas/') or not os.path.isfile(p):
+                die('%s, parche %d: «%s» no es un módulo de src/js' % (where, n, f))
+            if not busca or not pon or busca == pon:
+                die('%s, parche %d (%s): le falta «busca» o «pon»' % (where, n, f))
+            t = read(p)
+            if t.count(busca) != 1:
+                die('%s, parche %d (%s): lo que busca está %d veces y tiene que estar una (¿ha cambiado el módulo?):\n%s'
+                    % (where, n, f, t.count(busca), busca))
+            write(p, t.replace(busca, pon))
 
 
 def bundle_single(st):
@@ -815,14 +817,14 @@ APPCHECK_CONNECT = 'https://content-firebaseappcheck.googleapis.com https://www.
 # CSP deja llamar
 PRUEBAS_DIR = os.path.join(ROOT, 'pruebas')
 PRUEBAS_CONNECT = 'https://geczdfrycywzziphetfk.supabase.co'
-# el nombre de la <meta> con la huella de la versión de pruebas (la lee pruebas/supabase.js)
+# el nombre de la <meta> con la huella de la versión de pruebas (la lee src/js/system/supabase/version.js)
 PRUEBAS_ID = 'ff-pruebas'
 # lo que solo lleva la versión de pruebas además de pruebas/: los estilos de src/css/pruebas (compile_css no entra en
 # subcarpetas) y los iconos de las categorías de la Librería de Nutrición V5 (src/img/nutrition, en MEDIA.nutri)
 PRUEBAS_CSS = os.path.join(SRC, 'css', 'pruebas')
 NUTRI_IMG = os.path.join(IMG, 'nutrition')
 # los cambios que la versión de pruebas lleva en módulos de la app publicada (pruebas_parches)
-PRUEBAS_PARCHES = os.path.join(PRUEBAS_DIR, 'parches.json')
+PRUEBAS_PARCHES = os.path.join(PRUEBAS_DIR, 'parches')
 # la configuración de prueba de «--appcheck» (no existe en Firebase: reCAPTCHA y App Check van simulados en tests/cloud.py)
 APPCHECK_TEST = ('clave-de-prueba', '1:1234:web:abcd')
 
@@ -984,16 +986,16 @@ def main():
             js = bundle_single(st)
         finally:
             shutil.rmtree(st, ignore_errors=True)
-        extra = ''.join(read(os.path.join(d, f)) for d in (PRUEBAS_CSS, PRUEBAS_DIR) if os.path.isdir(d) for f in sorted(os.listdir(d)) if f.endswith('.css'))
+        extra = ''.join(read(os.path.join(PRUEBAS_CSS, f)) for f in sorted(os.listdir(PRUEBAS_CSS)) if f.endswith('.css')) if os.path.isdir(PRUEBAS_CSS) else ''
         pcss = css + (run_esbuild(['--loader=css', '--minify', '--log-level=warning'], extra).strip() if extra else '')
         if '</style' in pcss.lower():
-            die('"</style" dentro del CSS de pruebas/')
+            die('"</style" dentro del CSS de src/css/pruebas')
         html = page(tpl, pcss, js, connect=PRUEBAS_CONNECT)
         # que no salga en los buscadores, y que se vea en la pestaña que es la de pruebas
         html = html.replace('<title>StrataFit</title>', '<title>StrataFit · pruebas</title>\n<meta name="robots" content="noindex, nofollow">', 1)
         # su huella (PRUEBAS_ID): las 10 primeras cifras del SHA-256 de la página, la misma si no cambia nada. Va en la página y
         # en version.json, que GitHub Pages publica a su lado: si no coinciden, la que se ve es una copia vieja (la que guarda el
-        # service worker de la app publicada, o el navegador) y el panel lo avisa (pruebas/supabase.js, «La versión del panel»)
+        # service worker de la app publicada, o el navegador) y el panel lo avisa (src/js/system/supabase/version.js)
         # (y de sus fotos y sus animaciones: una que cambie también es una versión nueva)
         anim = anim_media()
         hid = hashlib.sha256(html.encode('utf-8'))

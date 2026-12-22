@@ -10,6 +10,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import parches from '../tools/parches.js';
 
 globalThis.window = {}; // core/util anota en window que ha cargado
 const ROOT = new URL('..', import.meta.url);
@@ -53,7 +54,7 @@ test('se encuentran al buscarlos también por el nombre de su lote', () => {
 test('en inglés, el nombre de siempre de cada uno (con los parches de i18n/en-library) dice lo mismo que el de su lote', () => {
   const dict = src => Object.fromEntries([...src.matchAll(/^ {2}"((?:[^"\\]|\\.)*)": "((?:[^"\\]|\\.)*)",?$/gm)].map(m => [m[1], m[2]]));
   let lib = read('src/js/i18n/en-library.js');
-  const P = JSON.parse(read('pruebas/parches.json')).parches.filter(p => p.archivo == 'i18n/en-library.js');
+  const P = parches.allPatches().filter(p => p.archivo == 'i18n/en-library.js');
   assert.equal(P.length, 5);
   for (const p of P) {
     assert.equal(lib.split(p.busca).length, 2, p.busca);

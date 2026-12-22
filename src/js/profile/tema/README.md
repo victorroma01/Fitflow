@@ -34,7 +34,7 @@ en la nube. La versión de pruebas no lo usa ni lo cambia, y la app publicada lo
 | `src/js/i18n/en-tema.js` | El inglés del aviso del color de acento. |
 | `pruebas/tema.js` | La entrada de la versión de pruebas. |
 
-Los parches de `pruebas/parches.json` (once):
+Los parches de `pruebas/parches/09-tema.json` (once):
 
 - `core/state` (dos): `applyTheme` pone siempre el oscuro con `onlyDark`, sin tocar `S.theme`. El inicio de sesión ya iba
   siempre en oscuro.
@@ -61,8 +61,8 @@ El CSS no cambia: con `data-theme="dark"` ya se ven los colores, el logo y el re
 
 ## Cómo volver atrás
 
-Borrar esta carpeta, `src/js/i18n/en-tema.js`, `pruebas/tema.js` y los once parches de `pruebas/parches.json` (los de «solo el
-tema oscuro»). Lo guardado no ha cambiado: cada uno vuelve a ver el tema que eligió.
+Borrar esta carpeta, `src/js/i18n/en-tema.js`, `pruebas/tema.js` y `pruebas/parches/09-tema.json`. Lo guardado no ha cambiado: cada
+uno vuelve a ver el tema que eligió.
 
 ## Para llevarlo a la app publicada
 

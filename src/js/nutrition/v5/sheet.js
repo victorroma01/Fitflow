@@ -21,8 +21,9 @@ import { toast } from '../../core/toast.js';
 import { habitsCard } from '../templates.js';
 import { ADD_HOOKS, groupNames } from '../add.js';
 import { bodyScroll, defaultMeal, fmtVal, ico, isOpen, mealLabel, mealOptions, noteAdd, nutriScale, setMeal, st, ui } from './state.js';
-import { libraryAbort, libraryDetail, libraryTab } from './library.js';
-import { warmLibrary } from './api.js';
+import { libraryAbort, libraryTab } from './library.js';
+import { libraryDetail } from './detail.js';
+import { warmLibrary } from './request.js';
 import { dishesTab, prepareSave, saveView } from './dishes.js';
 import { scanStart, scanStop, scanView } from './scan.js';
 /** Las pestañas, en el orden del diseño. */

@@ -1,0 +1,59 @@
+{
+  "qué es": "El token de App Check, guardado en el móvil mientras vale: al volver a abrir la app no se carga reCAPTCHA otra vez.",
+  "código": "src/js/cloud/appcheck-guardado",
+  "parches": [
+    {
+      "archivo": "cloud/appcheck.js",
+      "para": "token de App Check guardado (22-12): lo que llama a cloud/appcheck-guardado",
+      "busca": "const EXCHANGE_URL =",
+      "pon": [
+        "const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});",
+        "const EXCHANGE_URL ="
+      ]
+    },
+    {
+      "archivo": "cloud/appcheck.js",
+      "para": "token de App Check guardado (22-12): guardar cada token nuevo",
+      "busca": [
+        "  lastFailure = '';",
+        "  return token || null;"
+      ],
+      "pon": [
+        "  lastFailure = '';",
+        "  if (token && ffP.checkSave)",
+        "    ffP.checkSave(token, expires);",
+        "  return token || null;"
+      ]
+    },
+    {
+      "archivo": "cloud/appcheck.js",
+      "para": "token de App Check guardado (22-12): en la primera petición de cada apertura, usar el guardado si aún vale (y ninguno, si Firebase lo ha rechazado)",
+      "busca": "  if (token && Date.now() < expires - 3e5)",
+      "pon": [
+        "  const kept = ffP.checkKept && ffP.checkKept(token);",
+        "  if (kept) {",
+        "    token = kept.t;",
+        "    expires = kept.x;",
+        "  }",
+        "  if (token && Date.now() < expires - 3e5)"
+      ]
+    },
+    {
+      "archivo": "cloud/net.js",
+      "para": "token de App Check guardado (22-12): si Firebase rechaza una petición que llevaba el guardado, repetirla una vez con uno nuevo",
+      "busca": [
+        "  if (!r.ok)",
+        "    throw netError(errorCode(j, r.status), r.status);"
+      ],
+      "pon": [
+        "  if (!r.ok) {",
+        "    const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});",
+        "    const again = o.appCheck && (r.status == 401 || r.status == 403) && ffP.checkAgain ? await ffP.checkAgain(o.appCheck) : '';",
+        "    if (again)",
+        "      return fetchJson(url, { ...o, appCheck: again });",
+        "    throw netError(errorCode(j, r.status), r.status);",
+        "  }"
+      ]
+    }
+  ]
+}

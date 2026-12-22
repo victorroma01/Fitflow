@@ -2,8 +2,8 @@
    Solo en la versión de pruebas (pruebas/privacidad.js; README.md), pedido por el propietario el 16-12-2026: la protección de
    datos al día, con el consentimiento para los datos de salud más detallado, como en otras apps de entrenamiento. Los textos
    (la Política de privacidad 1.0.2 y el consentimiento informado 1.0.1, en español y en inglés) y sus versiones van en
-   pruebas/parches.json (data/legal, i18n/en-legal y cloud/consent). Lo que cambia en la pantalla (account/login) también va
-   en parches.json, que llama a lo que este módulo deja en globalThis.ffPruebas: la casilla del consentimiento, que dice qué
+   pruebas/parches/07-privacidad.json (data/legal, i18n/en-legal y cloud/consent). Lo que cambia en la pantalla (account/login) también va
+   en parches/07-privacidad.json, que llama a lo que este módulo deja en globalThis.ffPruebas: la casilla del consentimiento, que dice qué
    abarca y que se puede retirar, y el aviso de que se ha ampliado. También la edad mínima, 18 años (lo decidió el
    propietario el 05-12-2026; hasta entonces, 16): la casilla de las condiciones de uso, su aviso si falta y el de que las
    condiciones han cambiado. La app publicada no cambia.
@@ -46,7 +46,7 @@ const consentNote = () => {
   ` : termsOld ? html`
     Hemos actualizado las condiciones de uso: ahora StrataFit es para personas de 18 años o más. Léelas y, si estás de acuerdo, vuelve a marcar las casillas. Hasta entonces, la app no usa ni sincroniza tus datos.` : '';
 };
-/* lo que llaman los parches (pruebas/parches.json) */
+/* lo que llaman los parches (pruebas/parches/07-privacidad.json) */
 const privacyHooks = /** @type {any} */ (globalThis).ffPruebas || ( /** @type {any} */(globalThis).ffPruebas = {});
 privacyHooks.healthConsentLabel = healthConsentLabel;
 privacyHooks.termsLabel = termsLabel;

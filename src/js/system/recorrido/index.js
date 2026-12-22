@@ -422,7 +422,7 @@ const rcSwipe = (/** @type {PointerEvent} */ e) => {
   if (Math.abs(dx) > 56 && Math.abs(dx) > 1.5 * Math.abs(dy))
     rcGo(rc.i + (dx < 0 ? 1 : -1));
 };
-/* — lo que le pasa system/tour (parches de pruebas/parches.json) — */
+/* — lo que le pasa system/tour (parches de pruebas/parches/12-recorrido.json) — */
 rcHooks.tourCheck = rcCheck;
 rcHooks.tourSkip = () => A.rcSkip();
 /* Ajustes → Ver el recorrido: directo al primer paso */

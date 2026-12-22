@@ -146,7 +146,8 @@ class Library:
     401). mode: 'ok', 'off' (sin conexión), 'limit' (429 con Retry-After), 'daily' (429 con el detalle «daily»: el cupo del día de
     la cuenta, desde el 04-12-2026), 'global' y 'ip' (429 con esos detalles: el tope de todas las cuentas y el de la conexión,
     desde el 05-12-2026), 'blocked' (403 con el detalle «blocked»: la cuenta está bloqueada), 'noselect' (400 de PostgREST si
-    la llamada lleva select), 'server' (500) o 'quota' (402: el proyecto restringido por su cuota). Con select (las listas,
+    la llamada lleva select), 'server' (500), 'quota' (402: el proyecto restringido por su cuota) o 'paused' (540: el
+    proyecto en pausa, como los deja Supabase en el plan Free tras una semana casi sin uso). Con select (las listas,
     desde el 05-12-2026), contesta solo esas columnas, como PostgREST, y lo guarda en sel; fail_next: la página siguiente de una
     categoría falla una vez (500); crowd: cuántas de las próximas llamadas reciben el 429 de ir demasiadas a la vez (PT429 con
     el detalle «concurrent»: el servidor deja 6 en curso por cuenta desde el 03-12-2026). El despertar de la Librería (la
@@ -210,6 +211,8 @@ class Library:
             return send(500, {'message': 'boom'})
         if self.mode == 'quota':
             return send(402, {'message': 'Service for this project is restricted'})
+        if self.mode == 'paused':
+            return send(540, {'message': 'Project paused'})
         if fn == 'search_foods_v2':
             q, cat = body.get('p_query', ''), body.get('p_category_id')
             if cat is not None and not 1 <= cat <= 16:
@@ -1237,6 +1240,53 @@ def main(path, prod):
         typ('merluza')
         searched(pg)
         check('y no se insiste: no se vuelve a llamar en un rato', len(lib.calls) == n, str(len(lib.calls) - n))
+        check('sin errores', not errs, str(errs[:3]))
+        pg.context.close()
+
+        print('El token de la sesión que no se puede renovar (22-12-2026): sin red no es una sesión caducada')
+        for how, said in (('red', 'No se ha podido consultar la Librería. Comprueba la conexión.'), ('servidor', 'La Librería tiene un problema ahora mismo. Inténtalo en un momento.'),
+                          ('caducada', 'Tu sesión ha caducado: vuelve a entrar para usar la Librería.')):
+            lib = Library()
+            pg = page(b, path, lib, errs)
+            ev = pg.evaluate
+            # el token, a punto de caducar: antes de consultar hay que renovarlo, y la red falla (page corta googleapis.com), Firebase
+            # contesta un error suyo o la sesión ya no vale
+            if how != 'red':
+                st, m = (503, 'UNAVAILABLE') if how == 'servidor' else (400, 'TOKEN_EXPIRED')
+                reply = {'status': st, 'headers': {'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json'}, 'body': json.dumps({'error': {'code': st, 'message': m}})}
+                pg.context.route(re.compile(r'^https://securetoken\.googleapis\.com/'), lambda r: r.fulfill(**reply))
+            ev("(()=>{const a=JSON.parse(localStorage.getItem('ffacct'));a.exp=Date.now()+6e4;localStorage.setItem('ffacct',JSON.stringify(a))})()")
+            pg.reload()
+            until(pg, 'window.__ffok')
+            ev("S.tab=1;R()")
+            pg.wait_for_timeout(300)
+            ev("A.n5FabAdd()")
+            ev("document.querySelector('[data-a=n5Tab][data-v=lib]').click()")
+            pg.wait_for_timeout(300)
+            typ('salmon')
+            searched(pg)
+            t = res()
+            again = ev("!!document.querySelector('#n5res [data-a=reloginShow]')")
+            retry = 'Reintentar' in t
+            check('(%s) lo dice como es, con %s, y no llama a la Librería' % (how, '«Volver a entrar»' if how == 'caducada' else '«Reintentar» y sin pedir volver a entrar'),
+                  said in t and again == (how == 'caducada') and retry == (how != 'caducada') and not lib.calls, str([t, again, retry, len(lib.calls)]))
+            check('(%s) sin errores' % how, not errs, str(errs[:3]))
+            pg.context.close()
+
+        print('El proyecto en pausa (540)')
+        lib = Library()
+        pg = page(b, path, lib, errs)
+        ev = pg.evaluate
+        ev("S.tab=1;R()")
+        pg.wait_for_timeout(300)
+        ev("A.n5FabAdd()")
+        ev("document.querySelector('[data-a=n5Tab][data-v=lib]').click()")
+        pg.wait_for_timeout(300)
+        lib.mode = 'paused'
+        typ('salmon')
+        searched(pg)
+        t = res()
+        check('dice que la Librería no está disponible, sin «Reintentar»', 'La Librería no está disponible ahora mismo.' in t and 'Reintentar' not in t, t)
         check('sin errores', not errs, str(errs[:3]))
         pg.context.close()
 

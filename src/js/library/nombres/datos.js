@@ -5,7 +5,7 @@
    - LOT_NAMES: los ejercicios que, en español, se enseñan con el nombre de su lote (el de su animación), y ese nombre. Su nombre
      de siempre no cambia: es lo que lo identifica en lo guardado (su historial, sus récords, las rutinas y los programas que
      lo llevan) y el que sigue enseñando la app publicada. En inglés, el suyo de i18n/en-library, cambiado con un parche donde
-     el del lote dice más (pruebas/parches.json).
+     el del lote dice más (pruebas/parches/08-nombres.json).
    - LOT_EXERCISES: el ejercicio nuevo del lote 08 (L08-02), el cruce de poleas con las poleas a la altura de los hombros, que
      la librería no tenía. Se enseña como «Cruce de poleas»; el de siempre con ese nombre es el de las poleas altas (L08-04) y
      se enseña como «Cruce de poleas alto». Como los de programs/ondulante/ejercicios: nombre, categoría, grupo y tipo (como en

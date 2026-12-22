@@ -1,7 +1,7 @@
 /* ═══ nutrition/v5/library ═══
    Nutrición V5 (solo en la versión de pruebas). La pestaña Librería de la hoja «Añadir alimento»: el buscador del catálogo de
-   Supabase (api.js, API v2), sus 16 categorías reales (categories.js), los elegidos hace poco, la ficha de un producto (también
-   la del escáner) y anotarlo en la comida de destino.
+   Supabase (api.js, API v2), sus 16 categorías reales (categories.js) y los elegidos hace poco (recent.js). La ficha de un
+   producto y anotarlo, en detail.js; los errores y la atribución, en messages.js.
    · Buscar: al dejar de escribir (SEARCH_DELAY, 400 ms: el de la especificación del paso 9, que cuida el límite de 60 consultas
      por minuto) y con 3 caracteres o más, en todo el catálogo (también lo que no está clasificado) o, con una categoría
      abierta, dentro de ella (search_foods_v2). Una sola llamada por lista y sin más páginas: si llegan las 20 que caben (antes
@@ -16,39 +16,24 @@
      ninguna); al borrar lo escrito, vuelve su lista.
    · Cada fila trae sus kcal y su Nutri-Score, sin pedir la ficha de cada una: las kcal van con «referencia pendiente de
      confirmar» mientras el servidor no confirme si son por 100 g o por 100 ml; sin dato, «—».
-   · Abrir una fila de una lista pide su ficha con su código exacto (get_food_v1); el escáner y el código escrito, con
-     lookup_food_v1 (un UPC-E, también por su UPC-A). Antes de anotar, la ficha se pide otra vez por el mismo camino, salvo si
-     la enseñada llegó del servidor hace menos de FRESH_OK (2 minutos, desde el 05-12-2026: abrirla y anotarla seguido ya no
-     son dos consultas) y desde entonces no ha llegado una versión del catálogo más nueva (07-12-2026); si ha cambiado, se
-     enseña la nueva y no se anota. Una ficha en hold no llega (el servidor no la
-     manda): se dice que está bloqueada (sus datos tienen problemas o no es un alimento) y crearlo a mano no copia nada de ella.
-   · Anotar (anexo 9A, §5): la primera vez, el usuario confirma que los valores de la ficha son los de su etiqueta y dice si son
-     por 100 g o por 100 ml (los indicios de la fuente solo se enseñan: no eligen nada); si no lo sabe o no coinciden, se le
-     ofrece crearlo a mano. Lo confirmado se recuerda para ese código físico y esos datos (catalog.confirmedFor); review y un
-     grupo con conflicto piden comprobarlo cada vez; hold no se anota nunca.
-   Define: SEARCH_DELAY, FRESH_OK, searchTimer, searchCtl, searchId, browseCtl, browseId, attributionLine, ERRORS, errorText, retryable, errorBlock, detailCtl, apiLang, cardsHtml, categoryCards, historyOf, historyVia, freshening, freshTried, freshHistory, openLibFood, historyList, renderHistory, libraryTab, rowKcal, rowHtml, rowsHtml, countNote, staleLine, searchHtml, moreHtml, browseHtml, resultsHtml, renderResults, browseParts, renderMore, appendRows, runSearch, scheduleSearch, runBrowse, stopSearch, applyConfirmation, openFood, nutrientRows, detailBlock, qtyPreview, libraryDetail, libraryAbort, paintNote, scanText, libScanFound  · acciones/registros: 17
+   Define: SEARCH_DELAY, searchTimer, searchCtl, searchId, browseCtl, browseId, apiLang, cardsHtml, categoryCards, libraryTab, rowKcal, rowHtml, rowsHtml, countNote, staleLine, searchHtml, moreHtml, browseHtml, resultsHtml, renderResults, browseParts, renderMore, appendRows, runSearch, scheduleSearch, runBrowse, stopSearch, libraryAbort  · acciones/registros: 9
 */
-import { LANG, dayKey } from '../../core/util.js';
+import { LANG } from '../../core/util.js';
 import { say, tr } from '../../core/i18n.js';
-import { toast } from '../../core/toast.js';
-import { A, C, U } from '../../core/registry.js';
-import { mealList, nutriDate, saveState } from '../../core/state.js';
-import { signedIn } from '../../cloud/session.js';
-import { mealsPart } from '../../core/parts.js';
-import { R } from '../../core/render.js';
+import { A, U } from '../../core/registry.js';
 import { onSheetClose } from '../../core/ui.js';
-import { isOffline } from '../../core/platform.js';
 import { html } from '../../core/html.js';
 import { MEDIA } from '../../data/media.js';
-import { CATEGORIES, apiCategory, cardOf, categoryName } from './categories.js';
-import { MINERALS, QTY_MAX, QTY_MIN, QUERY_MAX, QUERY_MIN, SEARCH_LIMIT, VITAMINS, checkNeeded, cleanCode, cleanQuery, confirmation, confirmedFor, foodLabel, foodName, hintUnit, listCode, nutrients, perAmount, registerBlock, screenText, snapshot, upcA, validQty } from './catalog.js';
-import { BATCH_MAX, apiWaitLeft, browseCategory, catalogListeners, catalogVersion, getFood, lookupFood, lookupFoods, searchFoods } from './api.js';
 import { nutriScoreBadge } from '../add.js';
-import { bodyScroll, confirmationOf, fmtNum, fmtVal, ico, libData, mealLabel, noteAdd, nutriScale, rememberPick, st, ui } from './state.js';
+import { CATEGORIES, apiCategory, cardOf, categoryName } from './categories.js';
+import { QUERY_MAX, QUERY_MIN, SEARCH_LIMIT, cleanQuery } from './catalog.js';
+import { browseCategory, searchFoods } from './api.js';
+import { detailAbort, openFood } from './detail.js';
+import { attributionLine, errorBlock } from './messages.js';
+import { historyList } from './recent.js';
+import { fmtVal, ico, st, ui } from './state.js';
 /** Lo que se espera desde la última letra antes de buscar (ms). */
 const SEARCH_DELAY = 400;
-/** Una ficha que llegó del servidor hace menos que esto (ms) vale para anotar sin volver a pedirla. */
-const FRESH_OK = 12e4;
 /** @type {any} */
 let searchTimer = 0;
 /** @type {AbortController | null} */
@@ -58,43 +43,6 @@ let searchId = 0;
 /** @type {AbortController | null} */
 let browseCtl = null;
 let browseId = 0;
-/** La atribución que piden la licencia de los datos (ODbL 1.0) y Open Food Facts donde se enseñan: al pie de la Librería, de
-    cada lista y de cada ficha. Corta y discreta, con el texto que propone Open Food Facts y sus dos enlaces, el suyo y el de la
-    licencia (decidido el 07-12-2026); la completa, con la copia de la base, está en el Aviso legal. Es igual en inglés. */
-const attributionLine = () => html`
-  <p class="n5-attr">
-    © <a href="https://world.openfoodfacts.org/data" target="_blank" rel="noopener noreferrer">Open Food Facts contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/"
-        target="_blank" rel="noopener noreferrer">ODbL</a>
-  </p>`;
-/** Qué decir de cada error de la API (api.js). */
-const ERRORS = {
-  offline: 'Sin conexión. La Librería necesita internet; tus alimentos de «Alimentos» funcionan sin ella.',
-  timeout: 'La Librería tarda demasiado en responder. Inténtalo otra vez.',
-  session: 'Tu sesión ha caducado: vuelve a entrar para usar la Librería. Tus alimentos de «Alimentos» siguen disponibles.',
-  changed: 'La Librería se acaba de actualizar. Vuelve a intentarlo.',
-  forbidden: 'La Librería no permite esta consulta.',
-  schema: 'La Librería no está disponible ahora mismo.',
-  params: 'La Librería no ha aceptado esta consulta.',
-  server: 'La Librería tiene un problema ahora mismo. Inténtalo en un momento.',
-  net: 'No se ha podido consultar la Librería. Comprueba la conexión.',
-  bad: 'La Librería ha devuelto algo que no se puede usar. Inténtalo más tarde.',
-  daily: 'Has llegado al límite de consultas de hoy de la Librería. Mañana vuelve a funcionar; tus alimentos de «Alimentos» siguen disponibles.',
-  global: 'La Librería ha llegado hoy a su límite de consultas. Mañana vuelve a funcionar; tus alimentos de «Alimentos» siguen disponibles.',
-  blocked: 'Esta cuenta no puede usar ahora la Librería. Tus alimentos de «Alimentos» siguen disponibles.'
-};
-/** El texto de un error de la API (los de límite, con lo que falta para poder seguir). @param {any} e */
-const errorText = e => e == 'limit' || e == 'busy' ? say `Has hecho muchas consultas seguidas. Espera ${Math.max(1, apiWaitLeft())} s y vuelve a probar.`
-  : e == 'ip' ? say `Hay muchas consultas desde esta conexión. Espera ${Math.max(1, apiWaitLeft())} s y vuelve a probar.` : tr(ERRORS[ /** @type {keyof ERRORS} */(e)] || ERRORS.net);
-/** ¿Tiene sentido «Reintentar»? (no con la sesión, los permisos, el esquema, los cupos del día ni una cuenta bloqueada: repetir
-    no lo arregla) @param {any} e */
-const retryable = e => !['session', 'forbidden', 'schema', 'params', 'daily', 'global', 'blocked'].includes(e);
-/** Un error, con «Reintentar» (la acción `act`) si tiene sentido, o «Volver a entrar» si la sesión ha caducado.
-    @param {any} e @param {string} act */
-const errorBlock = (e, act) => html`
-  <p class="n5-msg n5-err" role="alert">${errorText(e)}</p>
-  ${e == 'session' ? html`<button class="primary w-full" data-a="reloginShow">Volver a entrar</button>` : retryable(e) ? html`<button class="w-full" data-a="${act}">Reintentar</button>` : ''}`;
-/** @type {AbortController | null} */
-let detailCtl = null;
 /** El idioma en el que se piden los nombres: el de la app. */
 const apiLang = () => LANG == 'en' ? 'en' : 'es';
 /* las 16 tarjetas, en dos columnas y en su orden. No cambian mientras la página está abierta (ni sus nombres, que van en el idioma
@@ -110,99 +58,6 @@ const categoryCards = () => cardsHtml || (cardsHtml = html`
         ${ico('next', 13)}
       </button>`)}
   </div>`);
-/** Los elegidos hace poco que se pueden abrir (S.foodLib.h: los 8 últimos). */
-const historyOf = () => libData().h.filter(x => x && typeof x.c == 'string' && typeof x.n == 'string' && historyVia(x)).slice(0, 8);
-/** Por dónde se vuelve a abrir uno: 'get' si se eligió de una lista (su código exacto), 'scan' si se leyó o se escribió (o es de
-    antes de la v2, que los abría todos así); '' si su código no vale para ninguno. @param {any} x */
-const historyVia = x => x.v == 'g' ? listCode(x.c) && 'get' : cleanCode(x.c) == x.c ? 'scan' : listCode(x.c) ? 'get' : '';
-/* poniendo al día los elegidos hace poco (para no pedirlo dos veces a la vez) y cuándo se pidió por última vez sin saber la
-   versión (si el servidor aún no la da, o no contesta, no se repite en cada repintado: una vez cada 10 minutos como mucho) */
-let freshening = false;
-let freshTried = 0;
-/** Pone al día los elegidos hace poco (S.foodLib.h) cuando cambia el catálogo: si la versión con la que se pusieron al día por
-    última vez (S.foodLib.r) no es `rev` (0: la primera vez, aún sin saber la de ahora), una llamada a lookup_foods_v1 con sus códigos
-    (sin caché; trae la versión). Los que se pueden anotar, con el nombre y la marca de ahora; los que ahora están bloqueados, fuera
-    de la lista (es solo un atajo: lo anotado no se toca); los que ya no están, como estaban. Sin sesión, sin conexión, sin nada
-    que poner al día o con el límite encima, nada (se intentará con la próxima versión que llegue). @param {number} rev */
-const freshHistory = async (rev) => {
-  const d = libData();
-  if (freshening || !signedIn() || isOffline() || rev && d.r === rev || !rev && (d.r || Date.now() - freshTried < 6e5))
-    return;
-  const codes = [...new Set(d.h.filter(x => x && listCode(x.c)).map(x => x.c))].slice(0, BATCH_MAX);
-  if (!codes.length) {
-    if (rev) {
-      d.r = rev;
-      saveState('core');
-    }
-    return;
-  }
-  if (!rev)
-    freshTried = Date.now();
-  freshening = true;
-  let found;
-  try {
-    found = await lookupFoods(codes, { fresh: true });
-  }
-  catch (e) {
-    return;
-  }
-  finally {
-    freshening = false;
-  }
-  const now = catalogVersion() || rev;
-  d.h = d.h.flatMap(x => {
-    const v = x && found.get(x.c);
-    if (!v)
-      return [x];
-    if (v.status == 'hold')
-      return [];
-    return v.status == 'pass' || v.status == 'review' ? [Object.assign({}, x, { n: foodLabel(v, LANG) })] : [x];
-  });
-  if (now)
-    d.r = now;
-  saveState('core');
-  renderHistory();
-};
-catalogListeners.push(rev => {
-  freshHistory(rev);
-});
-/** Abre la ficha de la Librería de un producto que llega de fuera (off.js: un resultado de Open Food Facts; reuse.js: lo de «Mis
-    alimentos» con código) con su código tal cual, por el camino del escáner (lookup_food_v1, que resuelve sus variantes): el mismo
-    con el que se acaba de comprobar, así que la ficha es la de esa comprobación, y con él se vuelve a pedir antes de anotarla. La
-    hoja de V5 ya tiene que estar abierta en la pestaña Librería (off.js la abre). @param {string} code */
-export const openLibFood = code => {
-  openFood(code, 'off', 'scan');
-};
-/* los elegidos hace poco: abren su ficha, que se pide al servidor. Van en su hueco (#n5hist, en resultsHtml) */
-const historyList = () => {
-  freshHistory(0);
-  const h = historyOf();
-  return h.length ? html`
-    <h3 class="n5-sub">Elegidos hace poco</h3>
-    <div class="n5-list">
-      ${h.map((x, i) => html`
-        <button class="n5-row" data-a="n5History" data-i="${i}">
-          <span class="n5-row-main"><b>${screenText(x.n, 90).t || x.c}</b><small>${fmtNum(x.g)} ${x.u == 'ml' ? 'ml' : 'g'}</small></span>
-          ${ico('next', 16)}
-        </button>`)}
-    </div>` : '';
-};
-/** Pinta solo los elegidos hace poco, si se están viendo (al ponerlos al día: freshHistory). Lo demás de la hoja no se toca: ni lo
-    escrito, ni por dónde va, ni el foco (antes se pintaba la hoja entera y volvía arriba). Si el foco estaba en uno de ellos, pasa
-    al que ahora ocupa su sitio o, si ya no hay, a la hoja. */
-const renderHistory = () => {
-  const e = document.getElementById('n5hist');
-  if (!e)
-    return;
-  const a = document.activeElement;
-  const at = a instanceof HTMLElement && e.contains(a) ? a.dataset.i : null;
-  e.innerHTML = historyList();
-  if (at == null)
-    return;
-  const to = e.querySelector('.n5-row[data-i="' + CSS.escape(at) + '"]') || e.closest('.n5-sheet');
-  if (to instanceof HTMLElement)
-    to.focus({ preventScroll: true });
-};
 /** La pestaña Librería: el buscador y, sin búsqueda, las tarjetas; con una tarjeta abierta, su nombre, «volver» y su lista (o lo
     buscado dentro de ella). */
 export const libraryTab = () => {
@@ -461,212 +316,13 @@ const stopSearch = () => {
   searchCtl = null;
   searchId++;
 };
-/** Lo que confirmó el usuario de ese código para esta ficha (catalog.confirmedFor): la unidad, si la comprobación ya está hecha,
-    la que confirmó la última vez (known) y si su confirmación ya no vale porque la ficha ha cambiado (reconfirm).
-    @param {any} it @param {any} f */
-const applyConfirmation = (it, f) => {
-  const conf = confirmationOf(f.scanned);
-  const c = confirmedFor(f, conf);
-  it.u = c.u;
-  it.checked = c.checked;
-  it.known = c.u && conf && conf.u == c.u ? c.u : '';
-  it.reconfirm = c.stale;
-  it.unsure = false;
-};
-/** Abre la ficha del código `code` (de una lista, de los elegidos hace poco o del escáner: `from`), que se pide por `via`:
-    'get' (get_food_v1, el código exacto de una fila) o 'scan' (lookup_food_v1, un código leído o escrito). Del servidor, o de la
-    caché de las últimas 24 h solo para consultarla. Con `alt` (solo el escáner: el otro código de un UPC-E, libScanFound), si
-    `code` no está, se prueba con `alt` y, si está, la ficha queda abierta con él (y con él se vuelve a pedir antes de anotar).
-    `shown` es el código que se enseña si no está ninguno (el leído). @param {string} code @param {string} from @param {string} via
-    @param {string} [alt] @param {string} [shown] */
-const openFood = async (code, from, via, alt = '', shown = '') => {
-  if (st.view == '')
-    st.scroll = bodyScroll();
-  if (detailCtl)
-    detailCtl.abort();
-  const ctl = detailCtl = new AbortController();
-  const it = st.item = { code, alt, shown: shown || code, from, via, state: 'loading', r: null, err: '', u: '', checked: false, qty: '100', unsure: false, known: '', reconfirm: false, note: '' };
-  st.view = 'detail';
-  ui.paint();
-  try {
-    let r = await (via == 'scan' ? lookupFood(code, { signal: ctl.signal }) : getFood(code, { signal: ctl.signal }));
-    if (st.item !== it || detailCtl !== ctl)
-      return;
-    if (r.status == 'not_found' && via == 'scan' && alt && alt != code) {
-      const r2 = await lookupFood(alt, { signal: ctl.signal });
-      if (st.item !== it || detailCtl !== ctl)
-        return;
-      if (r2.status != 'not_found') {
-        r = r2;
-        it.code = alt;
-      }
-    }
-    it.r = r;
-    it.state = 'done';
-    if (r.food)
-      applyConfirmation(it, r.food);
-  }
-  catch (e) {
-    if (e == 'aborted' || st.item !== it)
-      return;
-    it.state = 'error';
-    it.err = e;
-  }
-  ui.paint();
-};
-/** Las filas de la tabla de nutrientes por 100 (de la referencia). @param {Record<string, any>} n */
-const nutrientRows = n => [['Energía', n.kcal, 'kcal', ''], ['Grasas', n.fat, 'g', ''], ['de las cuales saturadas', n.sat, 'g', 'n5-sub-row'], ['Hidratos de carbono', n.carbs, 'g', ''], ['de los cuales azúcares', n.sugar, 'g', 'n5-sub-row'], ['Fibra', n.fiber, 'g', ''], ['Proteínas', n.protein, 'g', ''], ['Sal', n.salt, 'g', '']];
-/** La ficha de un producto que se puede anotar: nombre, marca, código, calidad, categoría, Nutri-Score, los nutrientes por 100,
-    la referencia que hay que confirmar (con los indicios de la fuente, que no eligen nada), la comprobación de la etiqueta, la
-    cantidad y «Añadir». @param {any} it */
-const detailBlock = it => {
-  const r = it.r;
-  const f = r.food;
-  const n = nutrients(f);
-  const per = !it.u ? 'referencia pendiente de confirmar' : f.basis ? say `por 100 ${it.u}` : say `por 100 ${it.u}, según tu etiqueta`;
-  /** las vitaminas y los minerales que tiene: [grupo ('vit' o 'min'), [campo, nombre, unidad]] @type {[string, string[]][]} */
-  const micro = VITAMINS.map(v => /** @type {[string, string[]]} */ (['vit', v])).concat(MINERALS.map(v => /** @type {[string, string[]]} */ (['min', v]))).filter(([g, v]) => n[g][v[0]] != null);
-  const unknown = VITAMINS.length + MINERALS.length - micro.length;
-  const block = registerBlock(f, it.u, it.checked);
-  const qty = validQty(it.qty);
-  const offline = isOffline();
-  const why = it.unsure ? '' : block == 'unit' ? 'Elige a qué se refieren los valores de tu etiqueta.' : block == 'check' ? 'Marca que has comprobado los valores con la etiqueta.' : block == 'mismatch' ? 'Esa no es la referencia de este producto.' : isNaN(qty) ? say `Escribe una cantidad entre ${fmtNum(QTY_MIN)} y ${fmtNum(QTY_MAX, 0)}.` : offline ? 'Sin conexión: para anotarlo hay que comprobar la ficha con el servidor.' : '';
-  const hint = hintUnit(f);
-  return html`
-    <h2 class="n5-title n5-food-name">${foodName(f, LANG)}</h2>
-    <p class="n5-food-meta">
-      ${f.brand ? html`<span>${f.brand}</span>` : ''}
-      <span>${f.scanned != f.code ? say `Código leído ${f.scanned} · ficha ${f.code}` : say `Código ${f.code}`}</span>
-    </p>
-    <div class="n5-tags">
-      ${r.status == 'review' ? html`<span class="n5-tag n5-tag-warn">Revisar con la etiqueta</span>` : html`<span class="n5-tag">Sin alertas detectadas</span>`}
-      ${f.cat ? html`<span class="n5-tag">${categoryName(f.cat)}</span>` : ''}
-      ${f.es ? html`<span class="n5-tag">España</span>` : ''}
-      ${r.stale ? html`<span class="n5-tag n5-tag-warn">Sin conexión: datos guardados</span>` : ''}
-    </div>
-    ${f.ns ? nutriScale(f.ns) : html`<p class="n5-note">Sin Nutri-Score en la Librería.</p>`}
-    ${r.status == 'review' ? html`
-      <p class="n5-msg n5-warn">Esta ficha tiene alguna alerta en sus datos: compara los valores con la etiqueta antes de anotarla.</p>` : ''}
-    ${f.flag ? html`
-      <p class="n5-msg n5-warn">
-        Este producto comparte ficha con otros códigos que no coinciden del todo: compara los valores con tu envase.
-      </p>` : ''}
-    <div class="n5-card">
-      <div class="n5-card-head"><b>Valores nutricionales</b><small>${per}</small></div>
-      <table class="n5-table">
-        <tbody>
-          ${nutrientRows(n).map(x => html`<tr class="${x[3]}"><th scope="row">${tr(x[0])}</th><td>${fmtVal(x[1], x[2])}</td></tr>`)}
-        </tbody>
-      </table>
-      ${micro.length ? html`
-        <details class="n5-micro">
-          <summary>${say `Vitaminas y minerales (${micro.length})`}</summary>
-          <table class="n5-table">
-            <tbody>${micro.map(([g, v]) => html`<tr><th scope="row">${tr(v[1])}</th><td>${fmtVal(n[g][v[0]], v[2])}</td></tr>`)}</tbody>
-          </table>
-        </details>` : ''}
-      <small class="n5-legend">${say `«—» es sin dato (no es cero). Sin dato de ${unknown} de las 28 vitaminas y minerales.`}</small>
-    </div>
-    ${f.basis == 0 ? html`
-      <div class="n5-card n5-basis">
-        <b>Referencia nutricional pendiente de confirmar</b>
-        <p class="n5-note">
-          ${hint == 'g' ? 'Indicios de referencia en g; comprueba la etiqueta.' : hint == 'ml' ? 'Indicios de referencia en ml; comprueba la etiqueta.' : 'La Librería no sabe si estos valores son por 100 g o por 100 ml.'} Mira la etiqueta de tu envase: ¿a qué se refieren sus valores?
-        </p>
-        ${it.known ? html`
-          <p class="n5-note">
-            ${it.known == 'ml' ? 'La última vez confirmaste que los valores de tu etiqueta son por 100 ml.' : 'La última vez confirmaste que los valores de tu etiqueta son por 100 g.'}
-          </p>` : ''}
-        ${it.reconfirm ? html`
-          <p class="n5-msg n5-warn">
-            Los datos de esta ficha han cambiado desde tu última confirmación: vuelve a comprobarlos con tu etiqueta.
-          </p>` : ''}
-        <div class="n5-seg" role="group" aria-label="Referencia de los valores de la etiqueta">
-          <button data-a="n5Unit" data-v="g" aria-pressed="${it.u == 'g' && !it.unsure ? 'true' : 'false'}">Por 100 g</button>
-          <button data-a="n5Unit" data-v="ml" aria-pressed="${it.u == 'ml' && !it.unsure ? 'true' : 'false'}">Por 100 ml</button>
-          <button data-a="n5Unit" data-v="?" aria-pressed="${it.unsure ? 'true' : 'false'}">No lo sé</button>
-        </div>
-        ${it.unsure ? html`
-          <p class="n5-msg n5-warn">
-            Sin la referencia no se puede calcular ni anotar desde la Librería. Puedes crear el alimento a mano con los valores de tu etiqueta.
-          </p>
-          <button class="w-full" data-a="n5Manual">Crear a mano en «Nuevo»</button>` : ''}
-      </div>` : ''}
-    ${it.unsure ? '' : html`
-      ${checkNeeded(f) ? html`
-        <label class="n5-check">
-          <input type="checkbox" id="n5chk" data-c="n5Check"${it.checked ? ' checked' : ''}>
-          <span>He comprobado en la etiqueta que estos valores coinciden</span>
-        </label>
-        <button class="n5-link" data-a="n5Manual">Los valores de mi etiqueta son distintos: crearlo a mano</button>` : ''}
-      <label class="n5-field" for="n5qty">${it.u == 'ml' ? 'Cantidad (ml)' : it.u == 'g' ? 'Cantidad (g)' : 'Cantidad'}</label>
-      <input id="n5qty" type="text" inputmode="decimal" autocomplete="off" value="${it.qty}" data-u="n5Qty"${it.u ? '' : ' disabled'}>
-      <div id="n5pv" class="n5-card n5-preview" aria-live="polite">${qtyPreview(it)}</div>
-      <button class="primary w-full" id="n5add" data-a="n5Add"${block || isNaN(qty) || offline ? ' disabled' : ''}>
-        ${say `Añadir a ${mealLabel(st.meal)}`}
-      </button>
-      ${why ? html`<p class="n5-note" id="n5why">${why}</p>` : ''}`}
-    ${it.note ? html`<p class="n5-msg n5-warn" id="n5note" role="alert">${it.note}</p>` : ''}
-    ${attributionLine()}
-    <p class="n5-note">La Librería revisa sus datos con reglas automáticas, no etiqueta a etiqueta.</p>`;
-};
-/** Lo que lleva la cantidad escrita: kcal, hidratos, proteínas y grasas (y fibra y sal), con «—» si no hay dato. @param {any} it */
-const qtyPreview = it => {
-  if (!it.r || !it.r.food || !it.u)
-    return html`<p class="n5-note">Elige la referencia para calcular la cantidad.</p>`;
-  const qty = validQty(it.qty);
-  if (isNaN(qty))
-    return html`<p class="n5-note">${say `Escribe una cantidad entre ${fmtNum(QTY_MIN)} y ${fmtNum(QTY_MAX, 0)}.`}</p>`;
-  const n = nutrients(it.r.food);
-  const v = k => perAmount(n[k], qty);
-  const missing = ['kcal', 'carbs', 'protein', 'fat'].filter(k => n[k] == null);
-  return html`
-    <div class="n5-pv-kcal">${fmtVal(v('kcal'), 'kcal')}</div>
-    <div class="n5-pv-macros">
-      <span class="c-ctx">${say `Hidratos ${fmtVal(v('carbs'), 'g')}`}</span>
-      <span class="c-ptx">${say `Proteínas ${fmtVal(v('protein'), 'g')}`}</span>
-      <span class="c-gtx">${say `Grasas ${fmtVal(v('fat'), 'g')}`}</span>
-    </div>
-    <small class="n5-note">${say `Fibra ${fmtVal(v('fiber'), 'g')} · Sal ${fmtVal(v('salt'), 'g')}`}</small>
-    ${missing.length ? html`<p class="n5-msg n5-warn">Faltan datos de este producto: los totales del día quedarán incompletos.</p>` : ''}`;
-};
-/** La ficha abierta (st.item): cargando, error, no está, hold o el producto. Su «Volver» (o «Escanear otro») va en la cabecera
-    fija de la hoja (sheet.js). */
-export const libraryDetail = () => {
-  const it = st.item;
-  if (!it)
-    return '';
-  if (it.state == 'loading')
-    return html`<p class="n5-note n5-loading">Abriendo la ficha…</p>`;
-  if (it.state == 'error')
-    return errorBlock(it.err, 'n5DetailRetry');
-  const r = it.r;
-  if (r.status == 'not_found')
-    return html`
-      <h2 class="n5-title">No está en la Librería</h2>
-      <p class="n5-note">
-        ${say `El código ${it.shown || it.code} no está en el catálogo. Puedes crear el alimento a mano con los valores de su etiqueta.`}
-      </p>
-      <button class="w-full" data-a="n5Manual">Crear a mano en «Nuevo»</button>`;
-  /* hold: sin la ficha (el servidor no la manda) y sin nada que la desbloquee; crearlo a mano no copia nada de ella */
-  if (r.status == 'hold')
-    return html`
-      <h2 class="n5-title">No se puede anotar desde la Librería</h2>
-      <p class="n5-msg n5-err">
-        ${say `La ficha del código ${r.scanned} está bloqueada: sus datos tienen problemas o el producto no es un alimento.`}
-      </p>
-      <p class="n5-note">Si es un alimento y tienes el envase, puedes crearlo a mano con los valores de su etiqueta.</p>
-      <button class="w-full" data-a="n5Manual">Crear a mano en «Nuevo»</button>`;
-  return detailBlock(it);
-};
 /** Cancela lo que esté en marcha (al cerrar la hoja o salir de una categoría). */
 export const libraryAbort = () => {
   stopSearch();
+  detailAbort();
   if (browseCtl)
     browseCtl.abort();
-  if (detailCtl)
-    detailCtl.abort();
-  browseCtl = detailCtl = null;
+  browseCtl = null;
   browseId++;
 };
 onSheetClose.push(libraryAbort);
@@ -721,159 +377,4 @@ A.n5Open = (i, b) => {
   if (x)
     openFood(x.code, from, 'get');
 };
-A.n5History = i => {
-  const x = historyOf()[i];
-  if (x)
-    openFood(x.c, 'history', historyVia(x));
-};
-A.n5Back = () => {
-  const from = st.item && st.item.from;
-  if (detailCtl)
-    detailCtl.abort();
-  st.item = null;
-  if (from == 'scan') {
-    A.n5Scan();
-    return;
-  }
-  st.view = '';
-  ui.paint();
-  bodyScroll(st.scroll);
-};
-A.n5DetailRetry = () => {
-  const it = st.item;
-  if (it)
-    openFood(it.code, it.from, it.via, it.alt, it.shown);
-};
-A.n5Unit = (i, b) => {
-  const it = st.item;
-  if (!it || !it.r || !it.r.food)
-    return;
-  const v = b.dataset.v;
-  it.unsure = v == '?';
-  it.u = v == 'g' || v == 'ml' ? v : '';
-  it.checked = false;
-  it.note = '';
-  ui.paint(true);
-};
-C.n5Check = e => {
-  if (st.item) {
-    st.item.checked = !!e.checked;
-    ui.paint(true);
-  }
-};
-U.n5Qty = v => {
-  const it = st.item;
-  if (!it)
-    return;
-  it.qty = String(v).slice(0, 12);
-  const pv = document.getElementById('n5pv');
-  if (pv)
-    pv.innerHTML = qtyPreview(it);
-  const btn = /** @type {HTMLButtonElement | null} */ (document.getElementById('n5add'));
-  if (btn && it.r && it.r.food)
-    btn.disabled = !!registerBlock(it.r.food, it.u, it.checked) || isNaN(validQty(it.qty)) || isOffline();
-};
-A.n5Manual = () => {
-  if (detailCtl)
-    detailCtl.abort();
-  st.item = null;
-  st.view = '';
-  st.tab = 'new';
-  ui.paint();
-};
 A.n5OldSearch = () => A.openFoodSearch(st.meal);
-/** Pinta la ficha con su aviso de «Añadir» (it.note, que va debajo del botón): se queda donde estaba (antes volvía arriba y el
-    aviso quedaba fuera de la vista) y, si aun así el aviso no se ve entero (la ficha nueva puede medir más), se lleva a la vista. */
-const paintNote = () => {
-  ui.paint(true);
-  const n = document.getElementById('n5note');
-  if (n)
-    n.scrollIntoView({ block: 'nearest' });
-};
-/* anotar: comprobado todo, con la ficha recién pedida al servidor por el mismo camino por el que se abrió (get_food_v1 o
-   lookup_food_v1), una sola vez aunque se toque dos */
-A.n5Add = async () => {
-  const it = st.item;
-  if (!it || !it.r || !it.r.food || st.busy)
-    return;
-  const qty = validQty(it.qty);
-  if (registerBlock(it.r.food, it.u, it.checked) || isNaN(qty))
-    return;
-  st.busy = true;
-  const btn = /** @type {HTMLButtonElement | null} */ (document.getElementById('n5add'));
-  if (btn)
-    btn.disabled = true;
-  try {
-    /* antes de anotar, la ficha otra vez del servidor (no de la caché), salvo si la enseñada llegó de él hace menos de FRESH_OK
-       y desde entonces no ha llegado una versión del catálogo más nueva: si ha cambiado (sus datos, su calidad o su referencia),
-       se enseña la nueva, la confirmación ya no vale y no se anota */
-    const recent = !it.r.stale && Date.now() - (it.r.at || 0) < FRESH_OK && (it.r.rev || 0) >= catalogVersion();
-    const r = recent ? it.r : await (it.via == 'scan' ? lookupFood(it.code, { fresh: true }) : getFood(it.code, { fresh: true }));
-    if (st.item !== it)
-      return;
-    if (!r.food || r.food.fp != it.r.food.fp || r.food.code != it.r.food.code) {
-      it.r = r;
-      it.note = 'La ficha ha cambiado en el servidor: revísala antes de anotarla.';
-      if (r.food)
-        applyConfirmation(it, r.food);
-      paintNote();
-      return;
-    }
-    const f = r.food;
-    const now = Date.now();
-    const item = snapshot(f, it.u, qty, LANG, now);
-    const k = dayKey(nutriDate());
-    mealList(k, st.meal).push(/** @type {FoodItem} */ ( /** @type {any} */(item)));
-    rememberPick(f.scanned, confirmation(it.u, it.checked, f.fp, now), { n: item.n, u: it.u, g: qty, v: it.via == 'scan' ? 's' : 'g' });
-    noteAdd(st.meal);
-    saveState(mealsPart(k), 'core');
-    R();
-    toast(say `Añadido a ${mealLabel(st.meal)}: ${item.n}`);
-    const from = it.from;
-    st.item = null;
-    if (from == 'scan') {
-      A.n5Scan();
-      return;
-    }
-    st.view = '';
-    ui.paint();
-    bodyScroll(st.scroll);
-  }
-  catch (e) {
-    if (st.item === it) {
-      it.note = errorText(e);
-      paintNote();
-    }
-  }
-  finally {
-    st.busy = false;
-  }
-};
-/** Lo que dice el escáner al leer algo que no se busca. @param {string} t */
-const scanText = t => {
-  const e = document.getElementById('f2sm');
-  if (e)
-    e.textContent = tr(t);
-};
-/** El código que lee la cámara (o se escribe): si vale, su ficha. Un UPC-E (la cámara dice su formato) se busca por su UPC-A y,
-    si no está, por sus 8 cifras: así no se confunde con un EAN-8 de otro producto con las mismas cifras. Unas 8 cifras escritas
-    (o leídas sin formato) se buscan como están y, si no están y son un UPC-E válido, por su UPC-A (catalog.upcA).
-    @param {string} code @param {string} [format] */
-export const libScanFound = (code, format) => {
-  if (format == 'upc_e') {
-    const raw = String(code == null ? '' : code);
-    const a = upcA(raw);
-    if (!a) {
-      scanText('Ese código UPC-E no se ha leído bien. Prueba otra vez o escríbelo.');
-      return;
-    }
-    openFood(a, 'scan', 'scan', raw, raw);
-    return;
-  }
-  const c = cleanCode(code);
-  if (!c) {
-    scanText('El código debe tener 8, 12, 13 o 14 cifras.');
-    return;
-  }
-  openFood(c, 'scan', 'scan', c.length == 8 ? upcA(c) : '');
-};

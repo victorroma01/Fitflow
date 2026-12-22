@@ -3,7 +3,7 @@
    nombre de su lote y el cruce de poleas nuevo (library/nombres/datos: LOT_NAMES y LOT_EXERCISES). Lo cuenta su README.md.
    - En español, la app enseña cada ejercicio de LOT_NAMES con el nombre de su lote allí donde enseña su nombre. Lo que lo pinta
      es lo mismo que en inglés lo traduce: core/i18n (tr) le pregunta aquí cómo se enseña (exShown), y core/html se lo pide
-     para cada valor de una plantilla que va donde se lee texto, igual que raw() y say`…` (los parches de pruebas/parches.json).
+     para cada valor de una plantilla que va donde se lee texto, igual que raw() y say`…` (los parches de pruebas/parches/08-nombres.json).
      Lo que va en un value o un data-… no cambia, y lo guardado tampoco: el ejercicio se sigue llamando como siempre.
    - Un nombre que se enseña y que es, a la vez, el de siempre de otro ejercicio («Cruce de poleas»: el que se enseña del
      nuevo y el de siempre del de las poleas altas) lleva un espacio duro antes de su última palabra: se ve igual y, si alguien

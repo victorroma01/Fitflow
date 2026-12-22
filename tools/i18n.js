@@ -216,7 +216,9 @@ const DATA = {
 };
 
 /* ── todo junto ───────────────────────────────────────────────────────────────────────────────────────────────────── */
-const UI_MODULES = () => allModules().filter(m => !m.startsWith('data/') && !m.startsWith('i18n/'));
+/* los que no se traducen: el diagnóstico de Supabase de la versión de pruebas, una herramienta para el propietario, en español */
+const SPANISH_ONLY = /^system\/supabase\//;
+const UI_MODULES = () => allModules().filter(m => !m.startsWith('data/') && !m.startsWith('i18n/') && !SPANISH_ONLY.test(m));
 const collect = () => {
   const need = new Map();   // frase → { kind, where, group }
   const words = new Set();  // textos del código que no hace falta traducir, pero pueden estar en el diccionario

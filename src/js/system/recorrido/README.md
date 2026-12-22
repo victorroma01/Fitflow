@@ -67,7 +67,7 @@ cambia nada de lo guardado.
 | `src/css/pruebas/recorrido.css` | Su aspecto, con Cristal y con Clásico, y sin animaciones si se piden. |
 | `pruebas/recorrido.js` | La entrada de la versión de pruebas. |
 
-Los parches de `pruebas/parches.json` («el recorrido nuevo», cuatro, en `system/tour`): trae `globalThis.ffPruebas`, y al
+Los parches (`pruebas/parches/12-recorrido.json`, cuatro, en `system/tour`): trae `globalThis.ffPruebas`, y al
 arrancar (`tourCheck`), con «Omitir» o «atrás» (`A.tourSkip`, al que llama `core/back`) y con «Ver el recorrido»
 (`A.tourReplay`) usa el nuevo si está.
 
@@ -96,8 +96,8 @@ queda debajo de su capa oscura, sin poder tocarse, para que su paso lo ilumine.
 
 ## Cómo volver atrás
 
-Borrar esta carpeta, `src/js/i18n/en-recorrido.js`, `src/css/pruebas/recorrido.css`, `pruebas/recorrido.js` y los cuatro
-parches de «el recorrido nuevo»; y en `nutrition/v5/fab.js`, volver a `!$('#tour')`. Vuelve el recorrido de 5 pasos, con el
+Borrar esta carpeta, `src/js/i18n/en-recorrido.js`, `src/css/pruebas/recorrido.css`, `pruebas/recorrido.js` y
+`pruebas/parches/12-recorrido.json`; y en `nutrition/v5/fab.js`, volver a `!$('#tour')`. Vuelve el recorrido de 5 pasos, con el
 mismo «visto».
 
 ## Para llevarlo a la app publicada

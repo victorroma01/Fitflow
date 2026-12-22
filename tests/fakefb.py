@@ -49,6 +49,7 @@ class FakeFirebase:
         self.no_delete = False   # True: el proyecto no deja que una cuenta se elimine a sí misma (ADMIN_ONLY_OPERATION)
         self.fail_delete = set() # rutas de documentos que no se dejan borrar (para probar un borrado que falla a medias)
         self.enforce = False     # True: App Check exigido, como en el proyecto desde el 28-11-2026 (lo que no lleva el token se rechaza)
+        self.ac_token = 'ac-tok' # el token de App Check que se da al pedirlo, que es también el único que vale con enforce
         self._t = 0
 
     # ── utilidades de prueba ───────────────────────────────────────────────────────────────────────────────────────────
@@ -61,7 +62,7 @@ class FakeFirebase:
         if ctx in self.off:
             return route.abort('internetdisconnected')
         self.exchanges.append((route.request.url, route.request.post_data or ''))
-        route.fulfill(content_type='application/json', body='{"token":"ac-tok","ttl":"3600s"}', headers={'access-control-allow-origin': '*'})
+        route.fulfill(content_type='application/json', body=json.dumps({'token': self.ac_token, 'ttl': '3600s'}), headers={'access-control-allow-origin': '*'})
 
     def set_offline(self, ctx, on):
         """Sin red en ese móvil (los demás siguen con ella)."""
@@ -211,7 +212,7 @@ class FakeFirebase:
                 body = {k: v[0] for k, v in parse_qs(req.post_data).items()}
         # App Check exigido: Authentication responde como Google (401, el mensaje nombra App Check); Firestore, con un permiso
         # denegado que no lo nombra
-        if self.enforce and req.headers.get('x-firebase-appcheck') != 'ac-tok':
+        if self.enforce and req.headers.get('x-firebase-appcheck') != self.ac_token:
             if url.netloc == 'firestore.googleapis.com':
                 status, out = 403, {'error': {'code': 403, 'message': 'The caller does not have permission to execute the specified operation.', 'status': 'PERMISSION_DENIED'}}
             else:

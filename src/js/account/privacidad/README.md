@@ -100,7 +100,8 @@ condiciones 1.0.2 y el consentimiento 1.0.1. `tests/enganches.test.mjs` comprueb
 
 Con autorización, y cuando los textos dejen de ser borradores: unir estos textos con los del borrador 1.1 (PR #104 y #112),
 que ya llevan la Librería y su propia casilla. Lo nuevo de aquí que no tiene el borrador es «Para qué no los usamos», el
-detalle de los datos, la AEPD, los códigos que se comprueban y las tarjetas. La edad mínima ya es la misma en los dos: 18 años. Después, publicar el consentimiento con la versión del borrador (1.1), que lo pedirá a
-todos. Hacer en `account/login` lo que hacen los cuatro parches; borrar esta carpeta, `pruebas/privacidad.js`, su parte de
-`pruebas/parches.json` y `src/js/i18n/en-privacidad.js`; pasar `tests/privacidad.py` a la batería de la app; y dejar en
-`tests/init.js` las versiones publicadas.
+detalle de los datos, la AEPD, los códigos que se comprueban y las tarjetas. La edad mínima ya es la misma en los dos: 18 años.
+Después, publicar el consentimiento con la versión del borrador (1.1), que lo pedirá a todos. Hacer en `account/login` lo que hacen
+sus cuatro parches; borrar esta carpeta, `pruebas/privacidad.js`, `pruebas/parches/07-privacidad.json` y
+`src/js/i18n/en-privacidad.js`; pasar `tests/privacidad.py` a la batería de la app; y dejar en `tests/init.js` las versiones
+publicadas.

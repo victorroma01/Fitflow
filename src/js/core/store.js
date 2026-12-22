@@ -33,6 +33,7 @@ import { logError } from './errors.js';
           (account/privacy; no se sincroniza)
    lang → idioma elegido en Ajustes para este móvil, 'es' o 'en'; si falta, manda el del móvil. Lo lee core/util al cargar,
           antes que nada (LANG_KEY), y no se sincroniza ni se borra al cerrar sesión: es del dispositivo
+   La versión de pruebas guarda además, en ffac, su token de App Check (cloud/appcheck-guardado; no se sincroniza).
    Las copias automáticas viven en IndexedDB (base "ffsnap"; ver system/snapshots). */
 export const Store = {
   K: { app: 'ff', wip: 'ffw', pre: 'ffpre', rs: 'ffrs', err: 'fferr', bad: 'ffbad', ver: 'ffver', seen: 'ffseen', inst: 'ffinst', icon: 'fficon', acct: 'ffacct', own: 'ffown', sync: 'ffsync', lgn: 'fflgn', space: 'ffspace', rev: 'ffrev', gone: 'ffgone', lang: LANG_KEY },

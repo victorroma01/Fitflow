@@ -27,7 +27,8 @@ La app publicada no cambia.
 | L09-01 | Fondos | Fondos en paralelas inclinado adelante | Forward-leaning parallel bar dips |
 
 - **En toda la app** se ven con el nombre de su lote: en la librería, el buscador, el día, el entreno, la ficha, «Cómo se
-  hace», los programas, el historial y lo demás.
+  hace», los programas, el historial y lo demás. También en lo que se exporta a CSV, que lleva los nombres como se ven (en inglés,
+  los suyos).
 - **Se encuentran al buscarlos** por el nombre de su lote y también por el de siempre.
 - **El cruce de poleas nuevo** es el de las poleas a la altura de los hombros: los brazos abiertos en cruz se cierran hasta
   juntar las manos delante del pecho. Está en Pecho, «Aperturas y cruces», entre las aperturas en polea y el cruce de poleas

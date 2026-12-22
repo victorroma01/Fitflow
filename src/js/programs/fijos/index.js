@@ -8,7 +8,7 @@
      «Cambiar» y sus tres rayas para moverlo.
    - En un programa propio, quitar el último ejercicio de un día lo deja de descanso: antes se pregunta.
    Lo que se ve distinto en módulos de la app publicada (Overview, la Librería, el menú y el reparto de los días de la semana)
-   va en pruebas/parches.json, que build.py aplica a la copia de la versión de pruebas. Esos parches llaman a lo que este módulo
+   va en pruebas/parches/01-fijos.json, que build.py aplica a la copia de la versión de pruebas. Esos parches llaman a lo que este módulo
    deja en globalThis.ffPruebas: la app publicada no cambia.
    Define: LOCKED, lockedToast, wrapAction, lockA, pendingRemoval, removeOne, clearOrder, swapOnly, fixedNote, addButton, hooks  · acciones/registros: 1
 */
@@ -85,7 +85,7 @@ const fixedNote = () => html`
   </p>`;
 /* la Librería (parche): «+ Al día» no sale con un predefinido */
 const addButton = (/** @type {string} */ b) => fixedPlan() ? '' : b;
-/* lo que llaman los parches (pruebas/parches.json) */
+/* lo que llaman los parches (pruebas/parches/01-fijos.json) */
 const hooks = /** @type {any} */ (globalThis).ffPruebas || ( /** @type {any} */(globalThis).ffPruebas = {});
 hooks.weekSlot = weekSlot;
 hooks.fixedPlan = fixedPlan;

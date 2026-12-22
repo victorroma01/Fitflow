@@ -1,5 +1,5 @@
 """Versión de pruebas (14-12-2026): el correo personal en las cuentas y la página «Cuenta», mejorada (src/js/account/correo,
-README.md; lo que cambia en módulos de la app publicada, en pruebas/parches.json). Con el Firebase de prueba de
+README.md; lo que cambia en módulos de la app publicada, en pruebas/parches/02-correo.json). Con el Firebase de prueba de
 tests/fakefb.py (sus enlaces, en `mails`, se «abren» con open_link).
 - La app publicada, igual: se entra con usuario, el registro pide usuario y contraseña, «¿Has olvidado la contraseña?» dice
   que se pida al administrador, Cuenta es la de siempre y, con una cuenta de usuario, no sale ningún aviso.

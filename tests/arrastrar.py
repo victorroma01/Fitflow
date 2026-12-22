@@ -1,5 +1,5 @@
 """Versión de pruebas (16-12-2026): mover días y ejercicios manteniéndolos pulsados y arrastrándolos, en lugar de con flechas
-(src/js/programs/arrastrar, README.md; lo que cambia en módulos de la app publicada, en pruebas/parches.json). Con el gesto de
+(src/js/programs/arrastrar, README.md; lo que cambia en módulos de la app publicada, en pruebas/parches/05-arrastrar.json). Con el gesto de
 verdad: el dedo (en Chromium, los eventos táctiles de Chrome por CDP; con WebKit y Firefox, que no los dan, el mismo gesto con el
 ratón, y deslizar para volver, que solo atiende al dedo, no se prueba), el ratón y el teclado.
 - «Ordenar esta semana» (un predefinido): mantener pulsado un día y arrastrarlo lo mueve; desde sus tres rayas, sin esperar; un

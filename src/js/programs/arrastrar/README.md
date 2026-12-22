@@ -109,7 +109,7 @@ página en lugar de 7, y 13 fotogramas largos (más de 25 ms) en lugar de 22.
 | `src/css/pruebas/arrastrar.css` | Las tres rayas, la tarjeta que se hunde, la levantada (con su capa de color y sombra), las que se apartan y la que se posa. |
 | `src/js/i18n/en-arrastrar.js` | El inglés. |
 | `pruebas/programas.js` | Lo carga en la versión de pruebas, con los programas fijos. |
-| `pruebas/parches.json` | Los cambios en módulos de la app publicada (abajo). |
+| `pruebas/parches/05-arrastrar.json` | Los cambios en módulos de la app publicada (abajo). |
 
 `programs/fijos/orden.js` usa el motor directamente («Ordenar esta semana» solo existe en la versión de pruebas), y
 `programs/ondulante/tarjeta.js` dice, al editar, que su final no se mueve. Los diez parches
@@ -139,5 +139,5 @@ final, que no se mueve); y el inglés. `tests/programas_fijos.py` mueve los día
 
 Con autorización: pasar `arrastre.js` a `core` (o a `programs/create`), hacer en sus módulos lo que hacen los parches, con
 import en vez de `globalThis.ffPruebas`, y quitar las flechas (`.create-move`, `createDayUp`, `createDayDown`). Después, borrar
-esta carpeta, su parte de `pruebas/parches.json`, `src/css/pruebas/arrastrar.css` y `src/js/i18n/en-arrastrar.js`, y pasar la
+esta carpeta, `pruebas/parches/05-arrastrar.json`, `src/css/pruebas/arrastrar.css` y `src/js/i18n/en-arrastrar.js`, y pasar la
 prueba a la batería de la app.

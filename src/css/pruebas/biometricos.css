@@ -52,6 +52,13 @@ html.glass .bio-num-box {
   box-shadow:none;
   font-size:17px;
   font-variant-numeric:tabular-nums;
+  /* sin las flechas del navegador en el ordenador, que ocupan el sitio de la unidad */
+  -moz-appearance:textfield;
+  appearance:textfield;
+}
+.bio-num-box input::-webkit-inner-spin-button,.bio-num-box input::-webkit-outer-spin-button {
+  -webkit-appearance:none;
+  margin:0;
 }
 .bio-num-box i {
   flex:none;
@@ -59,10 +66,35 @@ html.glass .bio-num-box {
   font-size:13px;
   color:var(--mu);
 }
-/* actividad y objetivo: la cara dice la elegida (y lo que significa); la lista del sistema va encima, transparente */
+/* en los móviles más estrechos, lo justo para que quepan un peso con decimales y su unidad */
+@media (max-width:350px) {
+  .bio-nums {
+    gap:6px;
+  }
+  .bio-num-box {
+    gap:2px;
+    padding-right:8px;
+  }
+  .bio-nums .bio-num-box input,html.glass .bio-nums .bio-num-box input {
+    padding-left:9px;
+    font-size:16px;
+  }
+  .bio-num-box i {
+    font-size:11px;
+  }
+}
+/* actividad y objetivo: la cara dice la elegida (y lo que significa); la lista del sistema va encima, transparente. En un móvil
+   estrecho, el texto de su opción es más ancho que ella y en Safari cuenta como contenido que se sale: ensanchaba Perfil. Se
+   recorta a lo ancho, como en los desplegables del entreno (css/74-workout-controls, .chip-select); por eso la luz del foco va en
+   la caja y no en la cara, que la perdería por los lados */
 .bio-pick-box {
   position:relative;
   display:block;
+  overflow-x:clip;
+  border-radius:12px;
+}
+html.glass .bio-pick-box {
+  border-radius:17px;
 }
 .bio-pick-face {
   display:flex;
@@ -101,9 +133,11 @@ html.glass .bio-num-box {
   opacity:0;
   cursor:pointer;
 }
+.bio-pick-box:focus-within {
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--a2) 20%,transparent);
+}
 .bio-pick-box:focus-within .bio-pick-face {
   border-color:var(--ac);
-  box-shadow:0 0 0 3px color-mix(in srgb,var(--a2) 20%,transparent);
 }
 html.glass .bio-pick-face {
   background:color-mix(in srgb,var(--tx) 6%,transparent);

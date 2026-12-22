@@ -24,7 +24,7 @@ versión de pruebas no la usa ni la cambia, y la app publicada la sigue usando.
 | `index.js` | Deja `openTab` en `globalThis.ffPruebas`: la pestaña con la que se abre la app, Workout (la primera de la barra). |
 | `pruebas/inicio.js` | La entrada de la versión de pruebas. |
 
-Los parches de `pruebas/parches.json` (tres):
+Los parches de `pruebas/parches/10-inicio.json` (tres):
 
 - `core/tabbar` (dos): al arrancar, `applyStartTab` pone la pestaña de `openTab` en lugar de la elegida en Ajustes. Lo que
   hacen después los accesos directos del icono (`system/phone`, `launchAction`) no cambia.
@@ -43,8 +43,8 @@ Los parches de `pruebas/parches.json` (tres):
 
 ## Cómo volver atrás
 
-Borrar esta carpeta, `pruebas/inicio.js` y los tres parches de `pruebas/parches.json` (los de «abrir siempre en Workout»). Lo
-guardado no ha cambiado: cada uno vuelve a abrir la app en la pestaña que eligió.
+Borrar esta carpeta, `pruebas/inicio.js` y `pruebas/parches/10-inicio.json`. Lo guardado no ha cambiado: cada uno
+vuelve a abrir la app en la pestaña que eligió.
 
 ## Para llevarlo a la app publicada
 

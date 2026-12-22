@@ -1,5 +1,5 @@
 """Versión de pruebas (17-12-2026): el recorrido nuevo (src/js/system/recorrido, README.md; lo que cambia en system/tour, en
-pruebas/parches.json), en el navegador, con la cuenta sintética de las pruebas.
+pruebas/parches/12-recorrido.json), en el navegador, con la cuenta sintética de las pruebas.
 - La app publicada, igual: su recorrido de 5 pasos.
 - La primera vez: la bienvenida, con los seis apartados y sus pasos; «Omitir» lo da por visto y deja la pestaña donde estaba;
   «atrás» del sistema, también.

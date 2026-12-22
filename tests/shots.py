@@ -83,6 +83,25 @@ SCR={
  'rapido_vista':"A.openFast&&(S.fastPrefs={m:35,g:[['Hombros',70],['Bíceps',15],['Tríceps',15]],l:'gym',t:'db'},A.openFast(),A.fastShow())",
  'rapido_entreno':"A.fastStart&&(S.fastPrefs={m:35,g:[['Hombros',70],['Bíceps',15],['Tríceps',15]],l:'gym',t:'db'},A.openFast(),A.fastShow(),A.fastStart())",
 }
+# las que solo tiene la versión de pruebas (pruebas/README.md): las recorren también tests/a11y.py, tests/layout.py y
+# tests/contrast.py cuando se les da esa compilación (screens)
+TEST_SCR={
+ 'n5_mas':"S.tab=1;R();A.n5FabOpen()",
+ 'n5_alimentos':"S.tab=1;R();A.n5FabAdd()",
+ 'n5_libreria':"S.tab=1;R();A.n5FabAdd();A.n5Tab(0,{dataset:{v:'lib'}})",
+ 'n5_nuevo':"S.tab=1;R();A.n5FabAdd();A.n5Tab(0,{dataset:{v:'new'}})",
+ 'n5_platos':"S.tab=1;R();A.n5FabAdd();A.n5Tab(0,{dataset:{v:'dishes'}})",
+ 'n5_guardar':"S.tab=1;R();A.n5FabSave()",
+ 'orden_semana':"S.tab=0;R();A.weekOrderOpen()",
+ 'ondulante':"A.openPrograms();A.openProgramPreview(PROGRAM_NAMES.indexOf('Híbrido ondulante'),{dataset:{}})",
+ 'correo':"S.tab=3;R();A.openSettings();A.openSettingsPage(0,{dataset:{v:'cuenta'}});A.ffMailForm()",
+ 'recorrido_nuevo':"S.tab=0;R();A.tourReplay();A.rcStart&&A.rcStart()",
+ 'supabase':"S.tab=0;R();A.openSupabaseDiag()",
+}
+def screens(path):
+    """Las pantallas de una compilación: las de la app y, si es la versión de pruebas, también las suyas."""
+    with open(path,encoding='utf-8') as f:
+        return {**SCR,**TEST_SCR} if 'name="ff-pruebas"' in f.read(4000) else SCR
 CFG={ # nombre: (w,h,scheme,gm,gl)
  'a':(390,844,'dark',3,1),'b':(390,844,'light',3,1),'c':(390,844,'dark',0,0),'d':(390,844,'dark',1,1),'e':(320,568,'dark',3,1),'f':(430,932,'light',2,1),
 }

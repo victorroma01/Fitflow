@@ -18,12 +18,18 @@ on:
   pull_request:
 
 jobs:
-  # la batería entera tarda unos 20 minutos en Chrome y, según la máquina que toque, de 20 a más de 30 en Safari (WebKit): con
-  # 30 de límite, Safari se cortaba a veces al final sin haber fallado nada. Con 45 queda margen y una prueba colgada se para igual
+  # la batería entera pasa de 30 minutos en Chrome y, según la máquina que toque, de 40 en Safari (WebKit): va en dos partes a la
+  # vez, de unos 20. Con 45 de límite queda margen, y una prueba colgada se para antes (tests/run.sh)
   pruebas:
-    name: Compilar y probar (Chrome)
+    name: Compilar y probar (Chrome, ${{ matrix.parte }})
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    # las dos partes de la batería (tests/run.sh, SF_PARTE), a la vez y cada una en su máquina: la app publicada y la versión de
+    # pruebas. Si falla una, la otra acaba igual
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [app, pruebas]
     permissions:
       contents: read
       pages: read
@@ -44,14 +50,17 @@ jobs:
       # avisos de seguridad conocidos de las dependencias de desarrollo (la app publicada no lleva ninguna librería: solo se usan
       # para compilar y probar). No detiene la publicación, pero queda anotado en la ejecución para revisarlo
       - name: Avisos de seguridad de las dependencias (npm audit)
+        if: matrix.parte == 'app'
         run: |
           npm audit --audit-level=high || echo "::warning title=npm audit::Hay avisos de seguridad altos o críticos en las dependencias de desarrollo (esbuild, acorn o typescript): revísalos con npm audit"
       - name: Formato, compilación, reglas y pruebas
         env:
+          SF_PARTE: ${{ matrix.parte }}
           FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
         run: bash tests/run.sh
       # con «Deploy from a branch» lo publicado es la copia de la raíz: tiene que ser la app que sale de este código
       - name: Copia publicada (GitHub Pages)
+        if: matrix.parte == 'app'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -59,9 +68,13 @@ jobs:
           python3 tools/pages.py comprobar "$modo"
 
   safari:
-    name: Probar en Safari (WebKit)
+    name: Probar en Safari (WebKit, ${{ matrix.parte }})
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [app, pruebas]
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -80,16 +93,21 @@ jobs:
       - name: Pruebas en WebKit
         env:
           SF_BROWSER: webkit
+          SF_PARTE: ${{ matrix.parte }}
           FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
         run: bash tests/run.sh
 
   # informativo: las mismas pruebas con el motor de Firefox (Gecko). No detiene la publicación: quien usa la app está en Safari
   # (iPhone) o en Chrome (Android), que son los dos trabajos de arriba; sirve para saber si algo depende de un solo motor
   firefox:
-    name: Probar en Firefox (informativo)
+    name: Probar en Firefox (informativo, ${{ matrix.parte }})
     runs-on: ubuntu-latest
     timeout-minutes: 45
     continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [app, pruebas]
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -107,6 +125,7 @@ jobs:
       - name: Pruebas en Firefox
         env:
           SF_BROWSER: firefox
+          SF_PARTE: ${{ matrix.parte }}
           FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
         run: bash tests/run.sh
 

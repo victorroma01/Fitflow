@@ -1,5 +1,5 @@
-"""Tamaños de pantalla (auditoría de la V1.0.3, fases 6 y 7): las 55 pantallas de tests/shots.py, del iPhone SE (320 px de
-ancho) a un portátil (1280 px), sin desbordes, sin nada que se salga por un lado y sin textos cortados.
+"""Tamaños de pantalla (auditoría de la V1.0.3, fases 6 y 7): las pantallas de tests/shots.py (en la versión de pruebas, también las
+suyas), del iPhone SE (320 px de ancho) a un portátil (1280 px), sin desbordes, sin nada que se salga por un lado y sin textos cortados.
 
 En cada tamaño y cada pantalla, en la ventana que esté encima (la hoja, el aviso, el menú o la pestaña):
   · la página y la ventana no se desplazan en horizontal,
@@ -13,11 +13,11 @@ Y, al arrancar con datos, nada da un salto en la pantalla (layout shift), en Chr
 """
 import os, sys, datetime
 from playwright.sync_api import sync_playwright
-from browser import launch, app_url, context_opts, ENGINE
+from browser import launch, app_url, context_opts, no_library, ENGINE
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from shots import SCR  # noqa: E402
+from shots import screens  # noqa: E402
 
 
 def rd(n):
@@ -73,7 +73,8 @@ SCAN = """(() => {
   // ¿dentro de algo que se desplaza en horizontal a propósito?
   const scrolls = e => { for (let p = e.parentElement; p && p != document.body; p = p.parentElement) { const s = getComputedStyle(p); if (/(auto|scroll)/.test(s.overflowX) && p.scrollWidth > p.clientWidth + 1) return true; } return false; };
   for (const e of top.querySelectorAll('*')) {
-    if (!vis(e) || (e.closest('svg') && e.tagName != 'svg')) continue;
+    // (lo de .visually-hidden es solo para los lectores de pantalla: mide 1 px a propósito)
+    if (!vis(e) || (e.closest('svg') && e.tagName != 'svg') || e.closest('.visually-hidden')) continue;
     const r = e.getBoundingClientRect(), s = getComputedStyle(e);
     if ((r.right > W + 1 || r.left < -1) && !scrolls(e) && s.position != 'fixed' && !e.closest('[aria-hidden=true]'))
       out.push(['se sale por un lado', desc(e) + ' [' + Math.round(r.left) + ', ' + Math.round(r.right) + ']']);
@@ -95,11 +96,13 @@ SHIFTS = """(() => { window.__ls = []; try { new PerformanceObserver(l => { for 
 def main(path, show):
     fails = 0
     total = {}
+    scr = screens(path)
     with sync_playwright() as p:
         b = launch(p)
         for w, h, name in SIZES:
             c = b.new_context(viewport={'width': w, 'height': h}, has_touch=w < 1000, is_mobile=w < 1000 and ENGINE == 'chromium', color_scheme='dark', **context_opts(path))
             c.add_init_script(rd('init.js'))
+            no_library(c)
             pg = c.new_page()
             errs = []
             pg.on('pageerror', lambda e: errs.append(str(e)[:150]))
@@ -115,7 +118,7 @@ def main(path, show):
             pg.clock.run_for(800)
             bad = {}
             column = None
-            for k, js in SCR.items():
+            for k, js in scr.items():
                 try:
                     # cada pantalla, sin lo que dejó abierto la anterior
                     pg.evaluate("document.querySelector('#dg').innerHTML='';sheet();if(W){W=null};S.planBackup=null;overviewMode=0;weightView=0;localStorage.removeItem('ffw')")
@@ -134,7 +137,7 @@ def main(path, show):
             col_ok = bool(column) and (column[0] <= COLUMN and abs(column[1] - w / 2) <= 2 if wide else column[0] >= w - 40)
             n = sum(len(v) for v in bad.values())
             ok = not n and not errs and col_ok
-            print(('  ok   ' if ok else '  FALLA'), '%d × %d (%s): %d pantallas%s' % (w, h, name, len(SCR), '' if ok else ' · ' + ' · '.join('%d %s' % (len(v), kind) for kind, v in bad.items())),
+            print(('  ok   ' if ok else '  FALLA'), '%d × %d (%s): %d pantallas%s' % (w, h, name, len(scr), '' if ok else ' · ' + ' · '.join('%d %s' % (len(v), kind) for kind, v in bad.items())),
                   '' if col_ok else '· columna de contenido %s' % column, '' if not errs else '· errores de JS: %s' % errs[:2])
             if not ok:
                 fails += 1
@@ -162,7 +165,7 @@ def main(path, show):
             fails += 0 if ok else 1
             c.close()
         b.close()
-    print('\n  %d tamaños × %d pantallas · problemas: %s' % (len(SIZES), len(SCR), ', '.join('%d %s' % (v, k) for k, v in total.items()) or 'ninguno'))
+    print('\n  %d tamaños × %d pantallas · problemas: %s' % (len(SIZES), len(scr), ', '.join('%d %s' % (v, k) for k, v in total.items()) or 'ninguno'))
     print('\n%s' % ('TODO CORRECTO' if not fails else 'FALLAN %d' % fails))
     sys.exit(1 if fails else 0)
 

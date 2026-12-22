@@ -1,5 +1,5 @@
 """Versión de pruebas (16-12-2026): la protección de datos al día (src/js/account/privacidad, README.md; los textos, sus
-versiones y lo que cambia en la pantalla de la cuenta, en pruebas/parches.json). Con el Firebase de prueba de tests/fakefb.py.
+versiones y lo que cambia en la pantalla de la cuenta, en pruebas/parches/07-privacidad.json). Con el Firebase de prueba de tests/fakefb.py.
 - La app publicada, igual: las casillas de siempre (16 años), el consentimiento informado 1.0 y la Política de privacidad 1.0,
   con sus tarjetas de siempre.
 - La versión de pruebas: la casilla del consentimiento explícito, sin marcar, que dice qué datos abarca, para qué y que se puede

@@ -8,7 +8,7 @@
      mueve entero (una superserie, con sus ejercicios). Vale también en un programa predefinido, cuyo día por lo demás solo
      cambia ejercicios por otros (programs/fijos). El final de un día del Híbrido ondulante (su EMOM o su AMRAP) no se mueve y
      va siempre el último (programs/ondulante/finales, finishOf).
-   Lo que se pinta en módulos de la app publicada (Overview, programs/create) va en pruebas/parches.json y llama a lo que este
+   Lo que se pinta en módulos de la app publicada (Overview, programs/create) va en pruebas/parches/05-arrastrar.json y llama a lo que este
    módulo deja en globalThis.ffPruebas; ahí también, core/swipe deja de mirar un dedo que ha levantado una tarjeta.
    Define: dragHooks, isFinish, movable, dragBlock, exerciseHandle, editHint, daysHint, reblock  · acciones/registros: 1
 */
@@ -20,7 +20,7 @@ import { dayBlocks } from '../../workout/day.js';
 import { dragHandle, validOrder } from './arrastre.js';
 import { finishOf } from '../ondulante/finales.js';
 import '../../i18n/en-arrastrar.js';
-/* lo que llaman los parches (pruebas/parches.json) */
+/* lo que llaman los parches (pruebas/parches/05-arrastrar.json) */
 const dragHooks = /** @type {any} */ (globalThis).ffPruebas || ( /** @type {any} */(globalThis).ffPruebas = {});
 /** ¿El bloque `k` del día `d` es el final de un día del Híbrido ondulante (EMOM o AMRAP), que va siempre el último?
     @param {PlanDay} d @param {{ x: number[] }} k */

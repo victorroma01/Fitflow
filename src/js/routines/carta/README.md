@@ -64,7 +64,7 @@ listas de fotos de la app (`data/photos`), que es la misma en el archivo único 
 va en `background-position`, después del fondo de siempre (`0 0` para el degradado que oscurece la foto y el foco para la
 foto). Nada más cambia: ni la foto, ni el oscurecido, ni los textos.
 
-Los parches de `pruebas/parches.json` («Entrenos a la carta (17-12)», tres, en `routines/ondemand`):
+Los parches (`pruebas/parches/13-carta.json`, tres, en `routines/ondemand`):
 
 - trae `globalThis.ffPruebas`;
 - la tarjeta de cada rutina, la de `odCard` si la hay;
@@ -90,7 +90,7 @@ el propietario pidió Entrenos a la carta.
 
 ## Cómo volver atrás
 
-Borrar esta carpeta, `src/css/pruebas/carta.css`, `pruebas/carta.js` y los tres parches de «Entrenos a la carta (17-12)».
+Borrar esta carpeta, `src/css/pruebas/carta.css`, `pruebas/carta.js` y `pruebas/parches/13-carta.json`.
 Vuelven las tarjetas de antes, con su foto centrada.
 
 ## Para llevarlo a la app publicada

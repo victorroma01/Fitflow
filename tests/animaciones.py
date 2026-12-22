@@ -1,5 +1,5 @@
 """Versión de pruebas (16-12-2026): las animaciones de los ejercicios (src/js/extras/animaciones, README.md; lo que cambia en
-extras/pictures, en pruebas/parches.json), en el navegador.
+extras/pictures, en pruebas/parches/06-animaciones.json), en el navegador.
 - La app publicada, igual: sus figuras 3D, sin vídeos ni nada de media/.
 - Las miniaturas: la de un ejercicio con animación es la de su portada (cuadrada, 216 × 216, en todo su recuadro); la de uno
   sin animación, su figura 3D. Las 100 miniaturas, las 100 portadas y los 100 vídeos están en la web (media/ejercicios/m/),

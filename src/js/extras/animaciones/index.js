@@ -63,7 +63,7 @@ const animStage = (n, still) => {
       <img class="anim-poster" src="${a.portada}" alt="" draggable="false" decoding="async">
     </div>`;
 };
-/* lo que llaman los parches (pruebas/parches.json) */
+/* lo que llaman los parches (pruebas/parches/06-animaciones.json) */
 const animHooks = /** @type {any} */ (globalThis).ffPruebas || ( /** @type {any} */(globalThis).ffPruebas = {});
 animHooks.animOf = animOf;
 animHooks.animThumb = animThumb;

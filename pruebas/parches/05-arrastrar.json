@@ -1,0 +1,109 @@
+{
+  "qué es": "Mover días y ejercicios manteniéndolos pulsados y arrastrándolos, en lugar de con flechas.",
+  "código": "src/js/programs/arrastrar",
+  "parches": [
+    {
+      "archivo": "programs/create.js",
+      "para": "Mover días y ejercicios arrastrando (programs/arrastrar): en la lista de días de un programa propio (al crearlo y en «Ordenar semana»), cada día es una tarjeta que se mantiene pulsada y se arrastra",
+      "busca": "<div class=\"card create-day${r ? ' rest-day' : ''}\">",
+      "pon": "<div class=\"card create-day${r ? ' rest-day' : ''}\" data-drag=\"createDayMove\" data-i=\"${j}\">"
+    },
+    {
+      "archivo": "programs/create.js",
+      "para": "Mover días y ejercicios arrastrando (programs/arrastrar): en la lista de días de un programa propio, sus tres rayas en lugar de las flechas",
+      "busca": "<span class=\"create-move\"><button data-a=\"createDayUp\" data-i=\"${j}\" aria-label=\"Subir\"${j ? '' : ' disabled'}>${icon('chev', 18)}</button><button data-a=\"createDayDown\" data-i=\"${j}\" aria-label=\"Bajar\"${j < pl.length - 1 ? '' : ' disabled'}>${icon('chev', 18)}</button></span>",
+      "pon": "${ffP.dragHandle(say `Día ${j + 1} · ${d.n}`)}"
+    },
+    {
+      "archivo": "programs/create.js",
+      "para": "Mover días y ejercicios arrastrando (programs/arrastrar): en la lista de días de un programa propio, lo que hace al soltar un día (en lugar de subir y bajar con las flechas)",
+      "busca": [
+        "A.createDayUp = i => {",
+        "  const p = progDraft.plan;",
+        "  const k = +i;",
+        "  if (k > 0) {",
+        "    [p[k - 1], p[k]] = [p[k], p[k - 1]];",
+        "    refreshCreate();",
+        "  }",
+        "};",
+        "A.createDayDown = i => {",
+        "  const p = progDraft.plan;",
+        "  const k = +i;",
+        "  if (k < p.length - 1) {",
+        "    [p[k + 1], p[k]] = [p[k], p[k + 1]];",
+        "    refreshCreate();",
+        "  }",
+        "};"
+      ],
+      "pon": [
+        "/* los días, en el orden en que se han dejado al arrastrarlos (programs/arrastrar): order[k] es el sitio que tenía el que queda",
+        "   en el k */",
+        "A.createDayMove = order => {",
+        "  const p = progDraft.plan;",
+        "  if (p && ffP.validOrder(order, p.length)) {",
+        "    const was = p.slice();",
+        "    order.forEach((k, j) => {",
+        "      p[j] = was[k];",
+        "    });",
+        "  }",
+        "  refreshCreate();",
+        "};"
+      ]
+    },
+    {
+      "archivo": "programs/create.js",
+      "para": "Mover días y ejercicios arrastrando (programs/arrastrar): en la propuesta hecha con mis workouts, cómo se mueven los días (programs/arrastrar, daysHint)",
+      "busca": "<p class=\"muted fs-12 m-4-0-8\">Alterno grupos musculares para que descanses cada zona. Usa las flechas para cambiar el orden.</p>",
+      "pon": "${ffP.daysHint('mine')}"
+    },
+    {
+      "archivo": "programs/create.js",
+      "para": "Mover días y ejercicios arrastrando (programs/arrastrar): en la propuesta guiada, cómo se mueven los días",
+      "busca": "<p class=\"muted fs-12 m-4-0-8\">Usa las flechas para mover días y descansos a tu gusto.</p>",
+      "pon": "${ffP.daysHint('guide')}"
+    },
+    {
+      "archivo": "programs/create.js",
+      "para": "Mover días y ejercicios arrastrando (programs/arrastrar): en «Ordenar semana» de un programa propio, cómo se mueven los días",
+      "busca": "<p class=\"muted m-n6-0-8\">Mueve días y descansos con las flechas.</p>",
+      "pon": "${ffP.daysHint('order')}"
+    },
+    {
+      "archivo": "workout/overview.js",
+      "para": "Mover días y ejercicios arrastrando (programs/arrastrar): en Overview, al editar, las tres rayas a la derecha de cada ejercicio (exerciseHandle; no en el final del Híbrido ondulante)",
+      "busca": "${editing ? overviewEditButtons(d, e, i) : ''}</div>",
+      "pon": "${editing ? overviewEditButtons(d, e, i) : ''}</div>${editing ? ffP.exerciseHandle(d, i) : ''}"
+    },
+    {
+      "archivo": "workout/overview.js",
+      "para": "Mover días y ejercicios arrastrando (programs/arrastrar): en Overview, al editar, cada bloque es una tarjeta que se mantiene pulsada y se arrastra; el final del Híbrido ondulante, fija (dragBlock)",
+      "busca": "${dayBlocks(d).map((k, n) => overviewBlock(d, k, n, editing))}",
+      "pon": "${dayBlocks(d).map((k, n) => editing ? ffP.dragBlock(d, k, n, overviewBlock(d, k, n, editing)) : overviewBlock(d, k, n, editing))}"
+    },
+    {
+      "archivo": "workout/overview.js",
+      "para": "Mover días y ejercicios arrastrando (programs/arrastrar): en Overview, al editar un día de un programa propio, cómo se mueven los ejercicios (editHint)",
+      "busca": "${raw(editing && ffFixed() ? ffP.fixedNote() : '')}",
+      "pon": "${raw(editing && ffFixed() ? ffP.fixedNote() : '')}${raw(editing ? ffP.editHint(d) : '')}"
+    },
+    {
+      "archivo": "core/swipe.js",
+      "para": "Mover días y ejercicios arrastrando (programs/arrastrar): deslizar para volver no se queda con el dedo que ha levantado una tarjeta",
+      "busca": [
+        "  if (!s.on) {",
+        "    if (Math.abs(dx) < 10 && Math.abs(dy) < 10)",
+        "      return;"
+      ],
+      "pon": [
+        "  if (!s.on) {",
+        "    /* un dedo que ha levantado una tarjeta para moverla (programs/arrastrar) no vuelve atrás: es suyo */",
+        "    if (document.documentElement.classList.contains('dragging')) {",
+        "      swipe = null;",
+        "      return;",
+        "    }",
+        "    if (Math.abs(dx) < 10 && Math.abs(dy) < 10)",
+        "      return;"
+      ]
+    }
+  ]
+}

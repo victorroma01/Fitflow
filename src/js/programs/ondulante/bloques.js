@@ -3,7 +3,7 @@
    sale como superserie («SS»): lleva el código de lo que es, TS (triserie), SG (serie gigante) o CIR (circuito), también en
    la leyenda de técnicas, como lo llama el entreno (workout/day, blockKind). Los finales del Híbrido ondulante, que son un
    EMOM o un AMRAP (programs/ondulante/finales), llevan el suyo: EMOM o AMRAP. Vale también para un programa hecho con
-   workouts personalizados con triseries. Lo usan los parches de programs/create (pruebas/parches.json).
+   workouts personalizados con triseries. Lo usan los parches de programs/create (pruebas/parches/03-ondulante.json).
    Define: BLOCK_CODES, FINISH_CODES, blockSize, blockCode, blockHooks
 */
 import { techLabel } from '../../workout/technique.js';

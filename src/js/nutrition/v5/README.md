@@ -33,7 +33,7 @@ versión (sus iconos, aparte, en `img/nutrition/`). La app publicada no lleva na
     toque, el buscador, los grupos y la lista con «Mis alimentos» y su borrado. Al elegir un alimento, su ficha (gramos y lo que
     lleva) se pinta en esta hoja; «Añadir» es el de siempre (también lo pone en los habituales) y dice a qué comida ha ido. La
     lista se enseña por tramos ([Fluidez](#fluidez)).
-  - **Librería** (`library.js`): el buscador del catálogo de Supabase, las 16 categorías reales con las tarjetas de
+  - **Librería** (`library.js`; la ficha de un producto, `detail.js`): el buscador del catálogo de Supabase, las 16 categorías reales con las tarjetas de
     `categorias.json` (en su orden, con sus iconos: `src/img/nutrition`), cada una con su lista por páginas, los elegidos hace
     poco y la ficha de cada producto, con la atribución corta de Open Food Facts al pie («© Open Food Facts contributors ·
     ODbL», con su enlace y el de la licencia); la completa, con la copia de la base, está en el Aviso legal.
@@ -52,7 +52,7 @@ versión (sus iconos, aparte, en `img/nutrition/`). La app publicada no lleva na
   incompletos.
 - **La plantilla** (`template.js`), desde el 11-12-2026: una sola, en vez de una para los días de entreno y otra para los de
   descanso ([más abajo](#la-plantilla-única)). Su tarjeta, «Plantilla», va bajo el resumen del día; la de siempre («Plantillas ·
-  día de…») no se enseña. Con lo retirado el 09-12 ([pruebas/README.md](../../../../pruebas/README.md#lo-retirado-solo-aquí)),
+  día de…») no se enseña. Con lo retirado el 09-12 ([pruebas/README.md](../../../../pruebas/README.md#lo-que-se-hace-solo-con-estilos)),
   Nutrición ya no dice el tipo de día por ningún lado.
 
 ## Módulos
@@ -62,8 +62,13 @@ versión (sus iconos, aparte, en `img/nutrition/`). La app publicada no lleva na
 | `index.js` | La entrada: pone los enganches de `nutrition/home` y carga el resto. |
 | `state.js` | Lo que recuerda la hoja, la comida de destino (y la que se propone), lo guardado de la Librería (`S.foodLib`), formatos e iconos. |
 | `sheet.js` | La hoja: cabecera, pestañas, Alimentos, Nuevo, la ficha de un alimento de la lista y cómo se pinta. |
-| `library.js` | La Librería: buscador, categorías (su lista por páginas), resultados, ficha de un producto y anotarlo. |
-| `api.js` | Las llamadas a Supabase (las cinco funciones de la v2), sus errores, el límite propio, la caché y la versión del catálogo. |
+| `library.js` | La pestaña Librería: el buscador, las categorías (su lista por páginas) y los resultados. |
+| `detail.js` | La ficha de un producto (de una lista, de los recientes o del escáner), la comprobación de la etiqueta y anotarlo. |
+| `recent.js` | «Elegidos hace poco»: los últimos productos anotados, puestos al día una vez por versión del catálogo. |
+| `messages.js` | Lo que se dice de la Librería: el texto de cada error, con «Reintentar» o «Volver a entrar», y la atribución. |
+| `api.js` | Lo que se le puede preguntar a la Librería: buscar, las páginas de una categoría, una ficha y uno o varios códigos. |
+| `request.js` | Cómo se pregunta: la petición a Supabase, el token, la espera, el límite propio, los reintentos y el nombre de cada error. |
+| `cache.js` | Lo que se recuerda mientras la página está abierta (listas, fichas y códigos comprobados) y la versión del catálogo. |
 | `catalog.js` | Lo puro: qué devuelve la API (comprobado campo a campo), el cursor, la huella de una ficha, los nutrientes y cuándo se puede anotar. |
 | `categories.js` | Las 16 tarjetas, su categoría real (1–16) y su nombre en cada idioma. |
 | `dishes.js` | Platos guardados y «Guardar plato». |
@@ -76,6 +81,10 @@ versión (sus iconos, aparte, en `img/nutrition/`). La app publicada no lleva na
 
 Además: `src/js/i18n/en-nutricion5.js` (el inglés), `src/css/pruebas/nutricion5.css` (los estilos, oscuro como el diseño y
 adaptado al tema claro) y `src/img/nutrition/*.webp` (los 16 iconos del paquete, tal cual).
+
+De quien llama a quien, sin vueltas: la pantalla (`sheet.js`, `library.js`, `detail.js`, `scan.js`, `off.js`, `reuse.js`) pregunta a
+`api.js`; `api.js` mira en `cache.js` y, si no está, llama con `request.js`; y todo lo que llega pasa por `catalog.js`, que no llama a
+nadie. Hasta el 22-12-2026, `api.js` llevaba también `request.js` y `cache.js`, y `library.js`, la ficha, los recientes y los mensajes.
 
 ## Lo que toca de la app publicada
 
@@ -116,7 +125,7 @@ iguales.
     Nutri-Score). Junto a las kcal, «referencia pendiente de confirmar» mientras `basis` sea 0: no se rotulan como por 100 g o
     por 100 ml. No se pide la ficha de cada fila.
   - **Listas más ligeras** (punto 21, desde el 05-12-2026): 20 filas en vez de 30 (el servidor tampoco da más) y solo las
-    columnas que se usan, con el parámetro `select` de PostgREST (`api.LIST_COLS`; las de una categoría, con su cursor): sin
+    columnas que se usan, con el parámetro `select` de PostgREST (`LIST_COLS`, en `api.js`; las de una categoría, con su cursor): sin
     `original_name`, que en la búsqueda es igual que `display_name`, ni `auto_registration_allowed`, que siempre es false.
     Con las fichas sin sus campos vacíos (lo hace el servidor), un día normal pasa de unos 250 KB a unos 125 KB. Si el
     servidor no acepta el `select` (un 400 de PostgREST), se repite una vez sin él y ya no se manda en esa página. Las listas
@@ -129,8 +138,11 @@ iguales.
   `PT429` con el detalle `concurrent`), no es el límite del minuto: la app espera 0,4 s y la repite sola, y si hace falta
   otra vez a los 0,8 s; si sigue igual, lo dice y deja reintentar a los 2 s. Sin esto, escribir deprisa con el servidor
   lento dejaría la Librería parada hasta el minuto siguiente.
-  Un 402, con el que Supabase contesta a todo si restringe el proyecto por pasarse de su cuota, se enseña como «La Librería
-  no está disponible ahora mismo», sin «Reintentar».
+  Un 402, con el que Supabase contesta a todo si restringe el proyecto por pasarse de su cuota, y un 540 (desde el 22-12-2026), si
+  el proyecto está en pausa, se enseñan como «La Librería no está disponible ahora mismo», sin «Reintentar».
+  Si lo que falla es renovar el token de la sesión (lo hace Firebase, antes de preguntar a Supabase), el error dice por qué: sin
+  conexión, sin respuesta o un fallo del servidor, con «Reintentar». «Tu sesión ha caducado» sale solo si Firebase dice que la sesión
+  ya no vale. Hasta el 22-12-2026 salía siempre: con mala cobertura, la Librería pedía volver a entrar sin motivo.
   El cupo del día (decisión 9, desde el 04-12-2026): el servidor deja a cada cuenta 600 consultas por día de Madrid (3.000 a
   la de admin) y a la siguiente contesta `PT429` con el detalle `daily`. La app no pide nada más hasta las 00:00 de Madrid y
   dice «Has llegado al límite de consultas de hoy de la Librería. Mañana vuelve a funcionar…», sin «Reintentar».
@@ -257,7 +269,7 @@ código y nada más) y las listas no lo traen.
   uno por su nombre). Desde el 07-12-2026, lo anotado de Open Food Facts que no estaba en la Librería lleva su código tal cual
   llegó (`src: 'offx'`, `c`) y el habitual que deja, también (`e`): el habitual se mira en la Librería antes de añadirlo (si está
   en `hold` o no se puede mirar, no se añade), y las copias lo comprueban con lo de la Librería.
-- **Sin sesión, o con la sesión caducada** (`api.sessionOk`, desde el 07-12-2026; antes, sin sesión todo seguía como siempre,
+- **Sin sesión, o con la sesión caducada** (`sessionOk`, en `request.js`, desde el 07-12-2026; antes, sin sesión todo seguía como siempre,
   sin comprobar): no sale ninguna petición y no se puede comprobar nada. Un producto o un habitual con código no se añaden y se
   ofrece volver a entrar («Tu sesión ha caducado», con «Entrar»); una copia se hace y se apunta para comprobarla al volver a
   entrar, y Nutrición lo dice con «Volver a entrar»; el buscador de Open Food Facts y la Librería lo dicen y ofrecen volver a
@@ -374,7 +386,7 @@ versiones alternadas en la misma máquina (cuatro pasadas de nueve medidas; de u
   antes, `toLocaleString` creaba uno en cada número); las 16 tarjetas se montan una vez (`categoryCards`: llevan sus iconos
   dentro del HTML); `mealOptions` solo cuenta los alimentos de cada comida si se le pide; y las 28 vitaminas y minerales
   juntas son una constante (`catalog.MICROS`).
-- **Lo que no se ha tocado**: `api.js` (la caché, el límite y el despertar), las reglas de `catalog.js`, el escáner, el botón
+- **Lo que no se ha tocado**: las llamadas a Supabase (la caché, el límite y el despertar), las reglas de `catalog.js`, el escáner, el botón
   + y las filas de la pestaña: medidos (la pestaña de Nutrición con 30 alimentos se pinta en unos 10 ms; la Librería, en unos
   15 ms; los platos, en menos de 10 ms) y sin nada que ganar. Lo que queda de la lista de Alimentos (unos 60 ms) es, sobre
   todo, montar el HTML de las 495 filas, que es de `nutrition/add` (la app publicada): se puede acortar allí cuando V5 pase a
@@ -420,7 +432,7 @@ versiones alternadas en la misma máquina (cuatro pasadas de nueve medidas; de u
   las copias y la sesión caducada.
 - `tests/v5_fluidez.py`: lo de [Fluidez](#fluidez) (los tramos de la lista, la comida de destino, «Ver más», la búsqueda en
   marcha, los elegidos hace poco y la ficha que no vuelve arriba) y lo retirado solo en la versión de pruebas
-  ([pruebas/README.md](../../../../pruebas/README.md#lo-retirado-solo-aquí)), con la app publicada igual.
+  ([pruebas/README.md](../../../../pruebas/README.md#lo-que-se-hace-solo-con-estilos)), con la app publicada igual.
 - `tests/v5_plantilla.py`: [la plantilla única](#la-plantilla-única) (la tarjeta, guardar, aplicar, deshacer, las plantillas de
   antes y la elección entre dos, la comprobación en la Librería y el inglés), y que la app publicada sigue con las suyas y
   conserva la única sin usarla ni contarla.

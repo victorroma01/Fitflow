@@ -1,5 +1,5 @@
 """Versión de pruebas (17-12-2026): la app se abre siempre en Workout (src/js/profile/inicio, README.md; los parches de
-core/tabbar y profile/settings, en pruebas/parches.json), en el navegador.
+core/tabbar y profile/settings, en pruebas/parches/10-inicio.json), en el navegador.
 - La app publicada, igual: con «Al abrir la app» en Dashboard, se abre en Dashboard; y Ajustes tiene «Al abrir la app».
 - La versión de pruebas, al abrirla cerrada, siempre en Workout: con «Al abrir la app» en Dashboard (lo elegido en la app
   publicada) y con la última pestaña usada, Perfil. Lo elegido se queda guardado como estaba.
