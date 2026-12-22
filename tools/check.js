@@ -415,14 +415,15 @@ for (const m of mods) {
 //     comentarios: navigator.<x>, history.<x>, los globales de la lista, el evento popstate y el nombre de una descarga
 const BORDER = {
   localStorage: ['core/store.js', 'core/persist.js', 'core/util.js'],
-  sessionStorage: ['core/persist.js'],
+  // (los de system/supabase son del diagnóstico de la versión de pruebas, que no va en la app: ni en la web ni en una nativa)
+  sessionStorage: ['core/persist.js', 'system/supabase/comun.js'],
   indexedDB: ['core/idb.js'],
   'navigator.storage': ['system/space.js'],
   'navigator.share': ['system/files.js'], 'navigator.canShare': ['system/files.js'], 'navigator.clipboard': ['system/files.js'],
   'navigator.standalone': ['system/files.js'], 'descarga (a.download)': ['system/files.js'],
-  'navigator.serviceWorker': ['system/updates.js'],
+  'navigator.serviceWorker': ['system/updates.js', 'system/supabase/version.js'],
   Notification: ['system/phone.js'], 'navigator.setAppBadge': ['system/phone.js'], 'navigator.clearAppBadge': ['system/phone.js'],
-  'navigator.wakeLock': ['workout/wake.js'],
+  'navigator.wakeLock': ['workout/wake.js', 'system/supabase/carga.js'],
   'navigator.vibrate': ['profile/feedback.js'], AudioContext: ['profile/feedback.js'], webkitAudioContext: ['profile/feedback.js'],
   history: ['core/back.js', 'system/phone.js'], 'evento popstate': ['core/back.js'],
   'navigator.mediaDevices': ['extras/foods-online.js'], BarcodeDetector: ['extras/foods-online.js'],

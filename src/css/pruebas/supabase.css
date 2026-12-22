@@ -1,5 +1,5 @@
-/* ═══ pruebas/supabase.css ═══ Solo en la versión de pruebas («python3 build.py --pruebas» lo añade al final del CSS): la cinta
-   «Versión de pruebas», sobre la barra de pestañas, y la página del diagnóstico de Supabase (pruebas/supabase.js). */
+/* ═══ css/pruebas/supabase ═══ Solo en la versión de pruebas («python3 build.py --pruebas» lo añade al final del CSS): la cinta
+   «Versión de pruebas», sobre la barra de pestañas, y la página del diagnóstico de Supabase (system/supabase). */
 .pruebas-cinta {
   position:fixed;
   left:16px;
@@ -31,7 +31,7 @@ body.n5-fab-on .pruebas-cinta {
 body:has(.n5-fab-menu) .pruebas-cinta {
   visibility:hidden;
 }
-/* si la página es una copia vieja (pruebas/supabase.js, «La versión del panel»), al lado «Versión nueva · recargar», que
+/* si la página es una copia vieja (system/supabase/version.js), al lado «Versión nueva · recargar», que
    destaca, y arriba del panel, el aviso con «Recargar» */
 .pruebas-cinta:has(.pruebas-nueva) {
   display:flex;
