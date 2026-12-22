@@ -61,9 +61,14 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   - **La documentación, para quien llega nuevo**: `docs/tecnica/empezar.md`, la guía de entrada; el README, más corto, con la historia
     de las versiones aparte (`docs/tecnica/historia.md`); y el de la versión de pruebas, con una tabla de lo que lleva, cómo funciona
     y cómo se añade o se publica algo. `tools/abrir.py` abre la app en un ordenador con una cuenta de prueba y datos inventados.
+  - **En un iPhone estrecho (de 375 px o menos), Perfil ya no se mueve hacia los lados** con Datos biométricos abierto. En Safari,
+    el texto de la actividad elegida, más ancho que su campo, ensanchaba la página. Y en uno de 320 px, un peso con decimales se ve
+    entero.
   - **Más comprobaciones**: los tamaños de pantalla, la accesibilidad y el contraste, también en la versión de pruebas y con sus
-    pantallas (de ahí sale que los dos enlaces de Open Food Facts se tocan ahora en 24 px de alto); y `tests/enlaces.test.mjs`, que
-    ningún enlace de la documentación lleve a algo que no existe.
+    pantallas (de ahí salen lo de Perfil y que los dos enlaces de Open Food Facts se tocan ahora en 24 px de alto); y
+    `tests/enlaces.test.mjs`, que ningún enlace de la documentación lleve a algo que no existe.
+  - **Las pruebas de GitHub, en la mitad de tiempo**: la batería va en dos partes a la vez, la app publicada y la versión de
+    pruebas (`SF_PARTE` en `tests/run.sh`), y `tests/a11y.py` mide las zonas táctiles con muchos menos toques.
 - Versión de pruebas (17-12-2026), sin cambios en la app publicada: Entrenos a la carta con las tarjetas como las de
   Programas, como pidió el propietario. Cada rutina, una tarjeta del mismo tamaño (casi 16:9 en un móvil), con más foto, el
   nombre de 24 px con su nivel a la derecha y debajo sus grupos y sus cifras; dentro, en su vista previa, la portada igual de

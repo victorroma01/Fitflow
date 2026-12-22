@@ -8,6 +8,7 @@ profile/appearance, en pruebas/parches/11-biometricos.json), en el navegador, co
   la actividad, los de tdee(), y la barra en proporción) y Medidas, con la fecha de la última, que abre su página.
 - Se cambian como siempre (C.bioField): la edad, el sexo y la actividad se guardan, la tarjeta sigue abierta y todo se pone
   al día; un valor imposible se avisa y no se guarda.
+- En un móvil de 320 px, los números caben con su unidad y la página no se mueve hacia los lados.
 - Ajustes: «Estilo», con «Cristal» o «Clásico» según el elegido y sin el tema; su página se llama Estilo y no repite la
   etiqueta. En inglés, todo traducido. Sin errores de página.
 
@@ -116,6 +117,13 @@ def main(path, prod):
         pg.wait_for_timeout(300)
         toast = ev("(document.querySelector('.toast')||{}).textContent||''")
         check('un valor imposible se avisa y no se guarda', ev("S.biometrics.age") == '35' and 'Escribe un valor entre' in toast, str([ev("S.biometrics.age"), toast]))
+        pg.set_viewport_size({'width': 320, 'height': 568})
+        ev("S.biometrics={sex:'M',age:'34',h:'178',w:'102.5',act:'2',goal:'1'};R()")
+        ev(OPEN)
+        pg.wait_for_timeout(300)
+        cut = ev("[...document.querySelectorAll('#app .bio-num input')].filter(i=>i.scrollWidth>i.clientWidth).map(i=>i.value)")
+        check('en 320 px, los números caben con su unidad y la página no se mueve hacia los lados', cut == [] and ev("document.documentElement.scrollWidth") <= 320, str([cut, ev("document.documentElement.scrollWidth")]))
+        pg.set_viewport_size({'width': 390, 'height': 844})
         ev("S.biometrics={};S.measures=[];R()")
         pg.wait_for_timeout(300)
         s5, i5 = ev(PROFILE), ev(INSIDE)
