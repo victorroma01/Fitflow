@@ -112,6 +112,7 @@ run python3 tests/tema.py dist/pruebas/index.html dist/stratafit.html
 run python3 tests/inicio.py dist/pruebas/index.html dist/stratafit.html
 run python3 tests/biometricos.py dist/pruebas/index.html dist/stratafit.html
 run python3 tests/recorrido.py dist/pruebas/index.html dist/stratafit.html
+run python3 tests/carta.py dist/pruebas/index.html dist/stratafit.html
 echo
 echo "La batería entera: $(( (SECONDS - inicio_bateria) / 60 )) min $(( (SECONDS - inicio_bateria) % 60 )) s"
 if [ $fallos -eq 0 ]; then echo "Todas las pruebas correctas"; else echo "$fallos pruebas fallan"; exit 1; fi

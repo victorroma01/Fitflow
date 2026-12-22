@@ -43,6 +43,12 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   escribiéndolos, y la cuenta atrás se elige con un toque.
 
 ### Interno
+- Versión de pruebas (17-12-2026), sin cambios en la app publicada: Entrenos a la carta con las tarjetas como las de
+  Programas, como pidió el propietario. Cada rutina, una tarjeta del mismo tamaño (casi 16:9 en un móvil), con más foto, el
+  nombre de 24 px con su nivel a la derecha y debajo sus grupos y sus cifras; dentro, en su vista previa, la portada igual de
+  alta, con las cifras abajo. Las fotos, encuadradas en lo que importa (la cara y lo que se levanta), cada una con su foco, en
+  lugar de por el centro, que dejaba fuera mancuernas y cabezas (`src/js/routines/carta`, tres parches de
+  `routines/ondemand`; lo comprueba `tests/carta.py`).
 - Versión de pruebas (17-12-2026), sin cambios en la app publicada: el recorrido nuevo, como pidió el propietario. Treinta
   pasos en seis apartados (Workout, Programas, Nutrición, Dashboard, Perfil y Ajustes) en lugar de cinco, con lo nuevo de la
   versión de pruebas (Overview con los vídeos, mover arrastrando, el Híbrido ondulante, el botón + y la Librería, Datos

@@ -1,0 +1,38 @@
+/* ═══ css/pruebas/carta ═══ Versión de pruebas: Entrenos a la carta (routines/carta), con las tarjetas como las de Programas
+   (css/pruebas/programas.css; pedido por el propietario el 17-12-2026): casi 16:9 en un móvil (180 px como poco y 240 como
+   mucho) y con más foto; abajo, el nombre (de 22 a 24 px, o 21 en una pantalla estrecha) con su nivel a la derecha, y debajo
+   el subtítulo, los grupos y las cifras, más grandes. Dentro, en la vista previa, la portada igual de alta, con las cifras
+   abajo. Lo demás, como en css/79-workout-hub */
+.od-card {
+  min-height:clamp(180px,52vw,240px);
+  margin:0 0 14px;
+  padding:18px 18px 16px;
+}
+.od-card .program-row {
+  margin-bottom:4px;
+}
+/* el nombre lleva .fs-17, con !important (programs/levels, programRow): por eso hace falta aquí también. Como en Programas, en
+   una pantalla estrecha pasa a dos líneas en lugar de cortarse con puntos suspensivos */
+.od-card .program-row b {
+  font-size:clamp(21px,6.2vw,24px)!important;
+  letter-spacing:-.01em;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+.od-card .program-row .level-tag {
+  font-size:13px;
+  color:#ffffffe0;
+}
+.od-card small {
+  font-size:14.5px;
+}
+/* la portada de dentro: igual de alta que la tarjeta, con la foto a la vista y las cifras abajo */
+.carta-hero {
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  min-height:clamp(180px,52vw,240px);
+}
+.carta-hero .stats {
+  margin:0;
+}

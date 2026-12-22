@@ -27,6 +27,7 @@ import nutricion_v5 as nv  # noqa: E402  la página con la cuenta de prueba
 from browser import launch  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+EN = os.path.join(ROOT, 'src', 'js', 'i18n')
 passes, fails = [], []
 # el paso de ahora: lo que dice la tarjeta, dónde está el foco y lo que ilumina, y si la tarjeta lo tapa
 STEP = """(()=>{const t=document.querySelector('#tour .rc-tip');if(!t)return null;const sp=document.querySelector('#tour .rc-spot');
@@ -65,6 +66,15 @@ def open_page(b, path, errs, lang='es', reduced=True):
     if reduced:
         pg.emulate_media(reduced_motion='reduce')
     return pg
+
+
+def english(f):
+    """Las frases de un módulo del inglés (src/js/i18n): {español: inglés}."""
+    out = {}
+    for line in open(os.path.join(EN, f), encoding='utf-8'):
+        if line.startswith('  "'):
+            out.update(json.loads('{' + line.strip().rstrip(',') + '}'))
+    return out
 
 
 def main(path, prod):
@@ -261,12 +271,11 @@ def main(path, prod):
             texts.append(x['title'] + ' ' + x['text'] + ' ' + x['where'])
             ev("A.rcNext()")
             pg.wait_for_timeout(350)
-        # lo que el recorrido busca y no encuentra: una frase suya sin inglés, o ya en inglés (traducida dos veces)
-        mine = set()
-        for line in open(os.path.join(ROOT, 'src', 'js', 'i18n', 'en-recorrido.js'), encoding='utf-8'):
-            if line.startswith('  "'):
-                k, v = json.loads('{' + line.strip().rstrip(',') + '}').popitem()
-                mine |= {k, v}
+        # lo que el recorrido busca y no encuentra: una frase suya sin inglés, o ya en inglés (traducida dos veces). Un texto en
+        # inglés que también lo es de otra parte de la app no cuenta: «Back» es «Atrás», pero también la espalda, y los martes el
+        # programa de la cuenta de prueba entrena espalda (con él, esta prueba fallaba un día a la semana)
+        mine = set().union(*english('en-recorrido.js').items())
+        mine -= set().union(*(english(f).values() for f in os.listdir(EN) if f != 'en-recorrido.js'))
         mine |= {'Programs', 'Nutrition', 'Profile', 'Settings', 'Welcome to StrataFit', 'Start the tour', 'Skip', 'Next', 'Finish', 'All set!'}
         miss = [m for m in ev("[...(window.__i18nMiss||[])]") if m in mine or m.startswith('Go to ') or m.startswith('Ir a ')]
         check('la bienvenida y los pasos, traducidos', sh and sh['h'] == 'Welcome to StrataFit' and sh['b'] == ['Start the tour', 'Skip'] and s['where'] == 'Workout · 1 of 7'
