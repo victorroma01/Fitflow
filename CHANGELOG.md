@@ -43,6 +43,10 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   escribiéndolos, y la cuenta atrás se elige con un toque.
 
 ### Interno
+- Versión de pruebas (22-12-2026), sin cambios en la app publicada: la portada de Entreno rápido, como la de dentro de Entrenos a la
+  carta, con el visto bueno del propietario. Es más alta, con las cifras abajo y la foto encuadrada por la cabeza y lo que se levanta;
+  antes, en una franja baja, la foto se quedaba sin cabeza. Las 29 fotos que puede llevar tienen su foco (`src/js/routines/carta`, dos
+  parches de `routines/fast`; lo comprueba `tests/carta.py`).
 - Revisión general del código (22-12-2026), como pidió el propietario, sin cambios en la app publicada, que sale igual, byte a
   byte. Lo que se corrige y lo que mejora, en la versión de pruebas:
   - **La Librería de alimentos ya no dice que la sesión ha caducado si lo que falla es la red.** Al no poder renovar la sesión con

@@ -1,6 +1,6 @@
 """Versión de pruebas (17-12-2026): Entrenos a la carta con las tarjetas como las de Programas y su foto bien encuadrada
-(src/js/routines/carta, README.md; lo que cambia en routines/ondemand, en pruebas/parches/13-carta.json), en el navegador, con la cuenta
-sintética de las pruebas.
+(src/js/routines/carta, README.md; lo que cambia en routines/ondemand y routines/fast, en pruebas/parches/13-carta.json), en el
+navegador, con la cuenta sintética de las pruebas.
 - La app publicada, igual: sus tarjetas de 132 px, con la foto centrada, y la portada de dentro, baja.
 - La lista: diez tarjetas del tamaño de las de Programas (a lo ancho, casi 16:9: a 390 px, 203 de alto), con el nombre de 24 px
   y, a su derecha, el nivel; debajo, el subtítulo, los grupos y las cifras, de 14,5 px. Dicen lo mismo que antes y llevan la
@@ -9,7 +9,9 @@ sintética de las pruebas.
 - Dentro, la vista previa: la portada igual de alta que la tarjeta, con la misma foto en el mismo foco y las cifras de antes,
   abajo.
 - A 320 px: 180 de alto y el nombre de 21 px, que pasa a dos líneas en lugar de cortarse.
-- Lo demás, igual: la portada del entreno rápido, como siempre. En inglés, traducido, y sin errores de página.
+- El entreno rápido (22-12-2026): la portada de la propuesta, como la de dentro de una rutina: igual de alta y con la foto en su
+  foco. Con cada grupo de músculos y todas las fotos de su portada, con hombre y con mujer; la misma foto y las cifras de antes.
+- En inglés, traducido, y sin errores de página.
 
   python3 build.py && python3 build.py --pruebas && python3 tests/carta.py [dist/pruebas/index.html] [dist/stratafit.html]
 """
@@ -66,6 +68,35 @@ def css_pos(at):
 def open_list(pg, sex):
     pg.evaluate("sx => { sheet(); S.biometrics = S.biometrics || {}; S.biometrics.sex = sx; A.openOnDemand(); }", sex)
     pg.wait_for_timeout(700)
+
+
+# los grupos de un entreno rápido, uno por cada portada (Tríceps y Antebrazos llevan la de Bíceps, y Gemelos la de Cuádriceps)
+FAST = ['Pecho', 'Espalda', 'Hombros', 'Bíceps', 'Cuádriceps', 'Isquios y glúteos', 'Abdomen']
+
+
+def fast_covers(pg, sex):
+    """La portada de la propuesta de un entreno rápido con cada grupo y cada foto suya («Otra propuesta» pasa a la siguiente), y la
+    que pintaría la app sin el módulo: [grupo, la de ahora, la de antes]."""
+    out = []
+    for g in FAST:
+        pg.evaluate("""([sx, g]) => { sheet(); S.biometrics = S.biometrics || {}; S.biometrics.sex = sx;
+          S.fastPrefs = { m: 35, g: [[g, 100]], l: 'gym', t: 'db' }; A.openFast(); A.fastShow(); }""", [sex, g])
+        shown = []
+        for _ in range(8):
+            pg.wait_for_timeout(150)
+            now = pg.evaluate(HERO)
+            if not now or now['img'] in shown:
+                break
+            shown.append(now['img'])
+            # la de antes, de la misma propuesta: sin el módulo, routines/fast pinta la suya (el parche no hace nada)
+            pg.evaluate("window.__odHero = ffPruebas.odHero; delete ffPruebas.odHero; A.fastAgain()")
+            pg.wait_for_timeout(150)
+            nxt = pg.evaluate(HERO)
+            out.append([g, now, nxt])
+            pg.evaluate("ffPruebas.odHero = window.__odHero; A.openFast(); A.fastShow()")
+            for _ in shown:
+                pg.evaluate("A.fastAgain()")
+    return out
 
 
 def main(path, prod):
@@ -156,13 +187,20 @@ def main(path, prod):
         t2 = ev("(document.querySelector('#sh h1')||{}).textContent")
         check('tocándola y con Intro', t1 == 'Chest Crusher' and t2 == 'Pull Essentials', str([t1, t2]))
 
-        print('Lo demás, igual')
-        ev("sheet();S.fastPrefs={m:35,g:[['Hombros',70],['Bíceps',15],['Tríceps',15]],l:'gym',t:'db'};A.openFast()")
-        pg.wait_for_timeout(600)
-        pg.click('#sh [data-a=fastShow]')
-        pg.wait_for_timeout(700)
-        fast = ev(HERO)
-        check('la portada del entreno rápido, como siempre', fast and 'carta-hero' not in fast['cls'] and fast['h'] < 150 and fast['pos'] == '0% 0%, 50% 50%', str(fast))
+        print('El entreno rápido')
+        for sex in ('M', 'F'):
+            covers = fast_covers(pg, sex)
+            names = [photo_name(c[1]['img']) for c in covers]
+            check(f'({sex}) la portada de la propuesta, igual de alta que la de una rutina y con las cifras abajo, con cada grupo',
+                  {c[0] for c in covers} == set(FAST) and all('carta-hero' in c[1]['cls'] and abs(c[1]['h'] - seen[sex][0]['h']) <= 1 and 0 <= c[1]['gap'] <= 24 for c in covers),
+                  str([[c[0], c[1]['h'], c[1]['gap']] for c in covers]))
+            check(f'({sex}) sus {len(names)} fotos, cada una en su foco', len(names) >= 12 and all(n in foco and c[1]['pos'] == css_pos(foco[n]) for n, c in zip(names, covers)),
+                  str([[c[0], n, c[1]['pos']] for n, c in zip(names, covers) if n not in foco or c[1]['pos'] != css_pos(foco[n])]))
+            # la propuesta siguiente lleva la foto siguiente de la misma portada: sin el módulo, la app pasa por las mismas
+            check(f'({sex}) las mismas fotos que sin el módulo, donde van centradas y en una franja baja',
+                  {c[1]['img'] for c in covers} == {c[2]['img'] for c in covers} and all('carta-hero' not in c[2]['cls'] and c[2]['h'] < 150 and c[2]['pos'] == '0% 0%, 50% 50%' for c in covers),
+                  str([[c[0], c[1]['img'][-22:], c[2]['img'][-22:], c[2]['h']] for c in covers][:6]))
+            check(f'({sex}) y sus cifras', all(re.match(r'\d+ EJERCICIOS \d+ SERIES \d+ MINUTOS$', c[1]['stats']) for c in covers), str([c[1]['stats'] for c in covers][:4]))
         check('sin errores de página', not errs, str(errs[:5]))
         pg.context.close()
 

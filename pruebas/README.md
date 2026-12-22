@@ -35,7 +35,7 @@ cómo volver atrás y qué hay que hacer para llevarla a la app publicada.
 | **Abrir siempre en Workout** | 17-12-2026 | `inicio.js` | [profile/inicio](../src/js/profile/inicio/README.md) | `10-inicio` | `inicio.py` |
 | **Datos biométricos, con las medidas dentro** | 17-12-2026 | `biometricos.js` | [profile/biometricos](../src/js/profile/biometricos/README.md) | `11-biometricos` | `biometricos.py` |
 | **El recorrido nuevo**, de 30 pasos | 17-12-2026 | `recorrido.js` | [system/recorrido](../src/js/system/recorrido/README.md) | `12-recorrido` | `recorrido.py` |
-| **Entrenos a la carta**, con las tarjetas como las de Programas | 17-12-2026 | `carta.js` | [routines/carta](../src/js/routines/carta/README.md) | `13-carta` | `carta.py` |
+| **Entrenos a la carta**, con las tarjetas como las de Programas, y la foto encuadrada, también en Entreno rápido | 17-12-2026 | `carta.js` | [routines/carta](../src/js/routines/carta/README.md) | `13-carta` | `carta.py` |
 | **El token de App Check, guardado**: al volver a abrir la app no se carga reCAPTCHA otra vez | 22-12-2026 | `appcheck.js` | [cloud/appcheck-guardado](../src/js/cloud/appcheck-guardado/README.md) | `14-appcheck` | `appcheck_guardado.py` |
 
 Quien abre la dirección ve la app de siempre con lo nuevo y una cinta, «Versión de pruebas», sobre la barra de pestañas. Entra con la

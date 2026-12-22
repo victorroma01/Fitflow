@@ -1,5 +1,5 @@
 {
-  "qué es": "Entrenos a la carta, como las tarjetas de Programas y con la foto encuadrada.",
+  "qué es": "Entrenos a la carta, como las tarjetas de Programas y con la foto encuadrada, también en la portada de un entreno rápido.",
   "código": "src/js/routines/carta",
   "parches": [
     {
@@ -27,6 +27,21 @@
       "para": "Entrenos a la carta (17-12): dentro, en la vista previa, la portada igual de alta que la tarjeta, con su foto encuadrada",
       "busca": "<div class=\"card hero od-hero\" data-style=\"${coverStyle(d.n, d, false, odVariant(i))}\">${dayStats(d)}</div>",
       "pon": "${ffP.odHero ? ffP.odHero(d, odVariant(i)) : html`<div class=\"card hero od-hero\" data-style=\"${coverStyle(d.n, d, false, odVariant(i))}\">${dayStats(d)}</div>`}"
+    },
+    {
+      "archivo": "routines/fast.js",
+      "para": "Entreno rápido (22-12): lo que deja el módulo de pruebas (routines/carta: odHero)",
+      "busca": "import { html, raw } from '../core/html.js';",
+      "pon": [
+        "import { html, raw } from '../core/html.js';",
+        "const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});"
+      ]
+    },
+    {
+      "archivo": "routines/fast.js",
+      "para": "Entreno rápido (22-12): la portada de la propuesta, como la de dentro de Entrenos a la carta, con su foto encuadrada",
+      "busca": "<div class=\"card hero od-hero\" data-style=\"${coverStyle(d.n, d, false, shown.vr)}\">${dayStats(d)}</div>",
+      "pon": "${ffP.odHero ? ffP.odHero(d, shown.vr) : html`<div class=\"card hero od-hero\" data-style=\"${coverStyle(d.n, d, false, shown.vr)}\">${dayStats(d)}</div>`}"
     }
   ]
 }
