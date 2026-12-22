@@ -54,7 +54,7 @@ El CSS no cambia: con `data-theme="dark"` ya se ven los colores, el logo y el re
 - la app publicada, igual: con el móvil en claro, en claro; los tres temas en Ajustes; el icono, el del tema claro;
 - la versión de pruebas, en oscuro con el móvil en claro (el fondo y la barra del sistema), también con el tema claro guardado,
   que no cambia;
-- Estilo sin elegir el tema, la fila con el estilo y sin el tema (`tests/biometricos.py` la mira a fondo) y el aviso del color
+- Estilo sin elegir el tema, la fila con el estilo y sin el tema (`tests/perfil.py` la mira a fondo) y el aviso del color
   de acento, también en inglés;
 - el icono: el claro con el móvil en claro, el oscuro si pasa a oscuro con la app abierta (uno solo, con su manifiesto) y al
   abrirla con el móvil en oscuro.

@@ -5,7 +5,7 @@ profile/settings, profile/appearance y system/updates, en pruebas/parches/09-tem
 - La versión de pruebas, siempre en oscuro: con el móvil en claro, el fondo y el color de la barra del sistema, los del tema
   oscuro; también con el tema claro elegido en la app publicada, que se queda guardado como estaba.
 - En Ajustes → Estilo (hasta el 17-12-2026, «Tema y estilo»), sin elegir el tema (el cristal y el movimiento siguen); la
-  fila dice el estilo, sin el tema (tests/biometricos.py lo mira a fondo). El aviso del color de acento ya no habla del tema
+  fila dice el estilo, sin el tema (tests/perfil.py lo mira a fondo). El aviso del color de acento ya no habla del tema
   claro, también en inglés.
 - El icono de la app (el que queda en la pantalla de inicio al añadirla) sigue al tema del móvil: el logo del tema claro con
   el móvil en claro y el del oscuro con el móvil en oscuro, y cambia si el móvil cambia de tema con la app abierta, sin dejar

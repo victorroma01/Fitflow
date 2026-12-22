@@ -1,5 +1,5 @@
 /* ═══ system/recorrido/pasos ═══
-   Versión de pruebas: qué enseña el recorrido (system/recorrido), en seis apartados y treinta pasos.
+   Versión de pruebas: qué enseña el recorrido (system/recorrido), en seis apartados y veintinueve pasos.
    - RC_CHAPTERS: los apartados, en su orden, con su icono.
    - RC_STEPS: cada paso: su apartado (ch), la pestaña que abre (tab; -1, la que esté), la página que abre (page: una de
      RC_PAGES), qué ilumina (el: un elemento o varios; si no hay ninguno, la tarjeta sale sin foco), su título y su texto (p,
@@ -60,14 +60,13 @@ export const RC_STEPS = [
   { ch: 3, tab: 2, el: () => rcCardWith('#app .calendar'), t: 'Calendario', p: 'Cada día entrenado queda marcado. Cambia de mes con las flechas.' },
   { ch: 3, tab: 2, el: () => rcQ('#app [data-a=openWeight]'), t: 'Tu peso', p: 'Apunta tu peso y mira cómo cambia con el tiempo.' },
   /* Perfil */
-  { ch: 4, tab: 3, el: () => rcQ('#app .profile-head'), t: 'Tu perfil', p: 'Tu foto y tu nombre. Toca la foto para ponerla: se guarda en tu cuenta y solo la ves tú.' },
-  { ch: 4, tab: 3, el: () => rcQa('#app details.card').find(d => !d.classList.contains('bio-panel')), t: 'Tu plan', p: 'El programa que sigues y los entrenos por semana. Desde aquí cambias de programa o de nivel.' },
-  { ch: 4, tab: 3, el: () => rcQ('#app details.bio-panel'), t: 'Datos biométricos', p: 'Tu edad, altura, peso, actividad y objetivo: con ellos se calculan tu gasto diario y tus objetivos de nutrición. Dentro están tus medidas y cómo cambian.' },
-  { ch: 4, tab: 3, el: () => [rcQ('#app [data-a=openAchievements]'), rcQ('#app [data-a=openAnalysis]'), rcQ('#app [data-a=openCsvExport]')], t: 'Logros, análisis y tus datos', p: 'Tus logros, el análisis de cada mes (tras el primero) y tus datos en CSV. Más abajo, «Fallos y sugerencias», para avisarnos de lo que sea.' },
+  { ch: 4, tab: 3, el: () => rcQ('#app .pf-who'), t: 'Tu perfil', p: 'Tu foto y tu nombre. Toca la foto para ponerla: se guarda en tu cuenta y solo la ves tú.' },
+  { ch: 4, tab: 3, el: () => rcQ('#app .pf-body'), t: 'Datos biométricos', p: 'Tu edad, altura, peso, actividad y objetivo: con ellos se calculan tu gasto diario y tus objetivos de nutrición. Dentro están tus medidas y cómo cambian.' },
+  { ch: 4, tab: 3, el: () => rcQ('#app .pf-rows'), t: 'Logros y análisis', p: 'Tus logros y el análisis de cada mes (tras el primero). Y «Fallos y sugerencias», para avisarnos de lo que sea: te contestamos ahí mismo.' },
   /* Ajustes */
   { ch: 5, tab: -1, page: 'settings', el: () => rcQ('#sh .setting-group'), t: 'Tu cuenta', p: 'Tu usuario, tu correo y tu contraseña, y la sincronización: tus datos se guardan en el móvil y en tu cuenta.' },
   { ch: 5, tab: -1, page: 'settings', el: () => rcCardWith('#sh [data-a=openSettingsPage][data-v=tema]', '.setting-group'), t: 'Estilo, color e idioma', p: 'Elige el estilo, Cristal o Clásico, tu color de acento y el idioma.' },
-  { ch: 5, tab: -1, page: 'settings', el: () => rcCardWith('#sh [data-a=openBackup]', '.setting-group'), t: 'Copia de seguridad', p: 'Guarda una copia de tus datos cuando quieras, y recupérala si cambias de móvil.' },
+  { ch: 5, tab: -1, page: 'settings', el: () => rcCardWith('#sh [data-a=openBackup]', '.setting-group'), t: 'Tus datos', p: 'Guarda una copia de seguridad cuando quieras, y recupérala si cambias de móvil. También puedes exportar tus datos en CSV.' },
   { ch: 5, tab: -1, page: 'settings', el: () => rcCardWith('#sh [data-a=openLegal][data-v=privacy]', '.setting-group'), t: 'Tu privacidad', p: 'Cómo tratamos tus datos. En Privacidad puedes retirar tu consentimiento para los datos de salud cuando quieras.' },
   { ch: 5, tab: -1, page: 'settings', el: () => rcQ('#sh [data-a=tourReplay]'), t: 'Vuelve a verlo', p: 'Este recorrido está aquí, en Ajustes, siempre que quieras verlo otra vez.' }
 ];

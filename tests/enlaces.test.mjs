@@ -1,5 +1,6 @@
 /* StrataFit: los enlaces de la documentación, sin navegador. En cada .md del repositorio, un enlace a otro archivo lleva a uno que
    existe, y uno a un apartado (#…), a un título que está en ese documento. Los nombres de los apartados son los que pone GitHub.
+   Y ningún documento se ha quedado con las marcas de un conflicto de git sin resolver.
      node --test tests/enlaces.test.mjs */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -30,6 +31,10 @@ const anchorsOf = f => {
   }
   return anchors.get(f);
 };
+
+test('ningún documento lleva las marcas de un conflicto sin resolver', () => {
+  assert.deepEqual(docs.filter(f => /^(<{7}|>{7}) /m.test(readFileSync(join(ROOT, f), 'utf8'))), []);
+});
 
 test('cada enlace de la documentación lleva a algo que existe', () => {
   assert.ok(docs.length > 25, 'se ven los documentos');

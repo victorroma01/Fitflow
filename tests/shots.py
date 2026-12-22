@@ -94,6 +94,7 @@ TEST_SCR={
  'n5_guardar':"S.tab=1;R();A.n5FabSave()",
  'orden_semana':"S.tab=0;R();A.weekOrderOpen()",
  'ondulante':"A.openPrograms();A.openProgramPreview(PROGRAM_NAMES.indexOf('Híbrido ondulante'),{dataset:{}})",
+ 'perfil_datos':"S.tab=3;R();A.openBody()",
  'correo':"S.tab=3;R();A.openSettings();A.openSettingsPage(0,{dataset:{v:'cuenta'}});A.ffMailForm()",
  'recorrido_nuevo':"S.tab=0;R();A.tourReplay();A.rcStart&&A.rcStart()",
  'supabase':"S.tab=0;R();A.openSupabaseDiag()",

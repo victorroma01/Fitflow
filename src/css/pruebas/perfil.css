@@ -1,8 +1,128 @@
-/* ═══ css/pruebas/biometricos ═══ Versión de pruebas: Perfil → Datos biométricos (src/js/profile/biometricos) */
+/* ═══ css/pruebas/perfil ═══ Versión de pruebas: Perfil (src/js/profile/perfil) y su página Datos biométricos. Lo que se repite en la
+   app sale de sus estilos: las filas, de Ajustes (.setting-row); la tarjeta del plan, de Programas (.pg-card) */
+/* «Ajustes», junto al título, con su icono y su nombre */
+.pf-settings {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  min-height:44px;
+  padding:0 14px 0 11px;
+  border-radius:99px;
+  font-size:15px;
+  font-weight:600;
+}
+html.glass .pf-settings {
+  border-radius:99px;
+}
+/* la ficha: quién eres y, debajo, tus cifras, que abren Datos biométricos */
+.pf-card {
+  padding:16px 16px 4px;
+}
+.pf-who {
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+.pf-who .pf-photo,html.glass .pf-who .pf-photo {
+  flex:none;
+  width:68px;
+  height:68px;
+  margin:0;
+  border-radius:50%;
+}
+.pf-name {
+  min-width:0;
+}
+.pf-name b {
+  display:block;
+  font-size:22px;
+  line-height:1.2;
+  letter-spacing:-.02em;
+  overflow-wrap:anywhere;
+}
+.pf-name small {
+  display:block;
+  margin-top:3px;
+  font-size:14px;
+}
+.pf-name .pf-role {
+  font-weight:600;
+  color:var(--at);
+}
+.pf-body,html.glass .pf-body {
+  display:block;
+  width:100%;
+  margin:16px 0 0;
+  padding:0;
+  background:none;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  color:var(--tx);
+  font-weight:400;
+}
+.pf-figures {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:4px;
+}
+.pf-figures b {
+  display:block;
+  font-size:23px;
+  line-height:1.2;
+  letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;
+}
+.pf-figures small {
+  display:block;
+  margin-top:2px;
+  font-size:13px;
+}
+.pf-open {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  min-height:48px;
+  margin-top:14px;
+  border-top:1px solid var(--ln);
+  font-size:15px;
+  text-align:left;
+}
+.pf-open svg {
+  flex:none;
+  color:var(--mu);
+}
+.pf-open.pf-todo {
+  color:var(--at);
+  font-weight:600;
+}
+/* las filas, a la misma distancia que las demás tarjetas; el aviso de cada una, debajo de su nombre */
+.pf-rows {
+  margin-top:12px;
+}
+.setting-label.pf-label {
+  flex:1 1 auto;
+  min-width:0;
+}
+.pf-label small {
+  display:block;
+  margin-top:1px;
+  font-weight:400;
+  white-space:normal;
+}
+.pf-label .pf-news {
+  font-weight:600;
+  color:var(--at);
+}
+/* Fallos y sugerencias → Nuevo aviso: «Fallo», centrado en su botón, como las otras dos opciones (que ocupan dos líneas) */
+.report-kinds .chip {
+  justify-content:center;
+}
+/* ─── Datos biométricos, en su página ─── */
 .bio-body {
   display:grid;
   gap:16px;
-  margin-top:12px;
 }
 /* el nombre de cada dato, con el gris y el tamaño de las etiquetas de los campos */
 .bio-pick-name,.bio-num-name {
@@ -20,7 +140,7 @@
   grid-template-columns:repeat(3,minmax(0,1fr));
   gap:10px;
 }
-.bio-panel .bio-num {
+.bio-nums .bio-num {
   margin:0;
   font-size:inherit;
   color:inherit;
@@ -43,7 +163,7 @@ html.glass .bio-num-box {
   border-color:var(--gb);
   border-radius:17px;
 }
-.bio-panel .bio-num-box input,html.glass .bio-panel .bio-num-box input {
+.bio-nums .bio-num-box input,html.glass .bio-nums .bio-num-box input {
   flex:1;
   min-width:0;
   padding:11px 0 11px 12px;
@@ -84,7 +204,7 @@ html.glass .bio-num-box {
   }
 }
 /* actividad y objetivo: la cara dice la elegida (y lo que significa); la lista del sistema va encima, transparente. En un móvil
-   estrecho, el texto de su opción es más ancho que ella y en Safari cuenta como contenido que se sale: ensanchaba Perfil. Se
+   estrecho, el texto de su opción es más ancho que ella y en Safari cuenta como contenido que se sale: ensanchaba la página. Se
    recorta a lo ancho, como en los desplegables del entreno (css/74-workout-controls, .chip-select); por eso la luz del foco va en
    la caja y no en la cara, que la perdería por los lados */
 .bio-pick-box {
@@ -119,6 +239,7 @@ html.glass .bio-pick-box {
   margin-top:2px;
   font-size:13px;
   color:var(--mu);
+  text-wrap:balance;
 }
 .bio-pick-face svg {
   flex:none;
@@ -145,15 +266,6 @@ html.glass .bio-pick-face {
   border-radius:17px;
 }
 /* el gasto diario: el total y una barra con el metabolismo basal (el color de acento) y lo que suma la actividad (más claro) */
-.bio-energy {
-  padding:14px;
-  border-radius:14px;
-  background:color-mix(in srgb,var(--a2) 9%,transparent);
-  border:1px solid color-mix(in srgb,var(--a2) 26%,transparent);
-}
-html.glass .bio-energy {
-  border-radius:20px;
-}
 .bio-energy-total {
   display:flex;
   justify-content:space-between;
@@ -212,40 +324,17 @@ html.glass .bio-energy {
   font-size:14px;
   color:var(--mu);
 }
-/* Medidas, al final: una fila con raya encima, alineada con el icono de la tarjeta */
-.bio-panel .bio-measures,html.glass .bio-panel .bio-measures {
-  display:flex;
-  align-items:center;
-  gap:14px;
-  width:100%;
-  margin:0;
-  padding:14px 0 2px;
-  background:none;
-  border:0;
-  border-top:1px solid var(--ln);
-  border-radius:0;
-  box-shadow:none;
-  text-align:left;
-  font-weight:400;
-}
-html.glass .bio-panel .bio-measures {
-  border-top-color:var(--gb);
-}
-.bio-measures>span {
+/* Medidas: una fila como las de Ajustes, con su línea debajo del nombre */
+.bio-measures-text {
   flex:1;
   min-width:0;
 }
-.bio-measures b {
+.bio-measures-text b {
   display:block;
-  font-size:16px;
+  font-size:16.5px;
+  font-weight:500;
 }
-.bio-measures small {
+.bio-measures-text small {
   display:block;
-  color:var(--mu);
-}
-.bio-measures svg {
-  flex:none;
-}
-.bio-measures>svg:last-child {
-  color:var(--mu);
+  margin-top:1px;
 }
