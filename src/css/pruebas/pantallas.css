@@ -93,6 +93,17 @@ html.glass .pt-gone .sheet {
 html.glass .pt-gone.full .sheet {
   border:0;
 }
+/* el menú ☰, quieto debajo de la página que ha abierto, y un aviso contestado, que se apaga: son copias, y no vuelven a aparecer
+   animándose. Sin nada que las aísle (ni opacidad ni will-change en su capa), que el desenfoque del menú dejaría de ver lo de detrás */
+.pt-menu {
+  position:fixed;
+  inset:0;
+  z-index:8;
+  pointer-events:none;
+}
+.pt-menu .menu-panel:not(.out) *,.pt-menu .menu-items *,.pt-dialog * {
+  animation:none!important;
+}
 /* el botón + de Nutrición aparece con su pestaña */
 .n5-fab {
   animation:fdi .25s ease;

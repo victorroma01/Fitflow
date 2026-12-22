@@ -4,6 +4,7 @@
    - Las pestañas se funden, un poco hacia el lado de la que se toca, y cada una se queda donde se dejó.
    - Overview y Evolución del peso, las páginas y sus subpáginas entran por la derecha y, al volver, se van por donde vinieron,
      con la pantalla de debajo ya puesta. Las ventanas de abajo bajan al cerrarse. Empezar y acabar un entreno, un fundido.
+   - El menú ☰ se queda debajo de la página que abre hasta que ella llega, y un aviso contestado se apaga en lugar de desaparecer.
    - Lo que se mueve son capas ya pintadas (transform y opacity): no se vuelve a colocar ni a pintar nada en cada fotograma, y
      sin desenfoques mientras tanto.
    La pantalla nueva está puesta en el acto, como siempre (nada espera a la animación): lo que se mueve por encima o por debajo es la
@@ -11,10 +12,12 @@
    En una pantalla más ancha que la app, que va en el centro (un iPad, un ordenador, el móvil tumbado), se funden en lugar de deslizarse.
    Sin animaciones, si se han quitado (Reducir animaciones) o lo pide el sistema: todo como antes.
    Lo llaman los parches (pruebas/parches/15-pantallas.json) de core/render (paintScreen), core/ui (sheetWill, pageOpen, pageWill,
-   pageIn, pageBack, pageStep) y core/swipe (settle, byFinger).
-   Define: ptHooks, ptRoot, PT_EASE, PT_PAGE, PT_BACK, PT_TAB, PT_FADE, RIGHT, LEFT, HERE, ptNow, ptFinger, ptTour, ptWide, ptStill, ptSettle, ptRun, ptLayer, screenLayer, pageLayer, ptTab, ptHow, seenAt, barAt, scrollNow, pinFixed, screenMoves, pageBtns, ptWas, hasStep, ptSlideIn, ptSlideOut
+   pageIn, pageBack, pageStep) y core/swipe (settle, byFinger). El menú y los avisos, sin parches: aquí se amplían A.menuItem y
+   A.dialogAnswer, que son de core/ui.
+   Define: ptHooks, ptRoot, PT_EASE, PT_PAGE, PT_BACK, PT_TAB, PT_FADE, PT_MENU, PT_ASK, RIGHT, LEFT, HERE, ptNow, ptFinger, ptTour, ptWide, ptStill, ptSettle, ptRun, ptLayer, screenLayer, pageLayer, ptTab, ptHow, seenAt, barAt, scrollNow, pinFixed, screenMoves, pageBtns, ptWas, hasStep, ptSlideIn, ptSlideOut, ptCopy, ptWrap
 */
 import { $ } from '../util.js';
+import { A } from '../registry.js';
 import { applyStyles } from '../dynstyle.js';
 import { showPageBelow } from '../ui.js';
 import { tabbarCopy } from '../tabbar.js';
@@ -27,12 +30,16 @@ const PT_PAGE = 380;
 const PT_BACK = 340;
 const PT_TAB = 260;
 const PT_FADE = 200;
+/* lo que tarda en cerrarse el menú ☰ (como con su ✕: core/ui, A.closeMenu) y en apagarse un aviso */
+const PT_MENU = 240;
+const PT_ASK = 160;
 /* los sitios de una página que se desliza: fuera, a la derecha; la de debajo, un poco a la izquierda; y en su sitio */
 const RIGHT = { transform: 'translateX(100vw)' };
 const LEFT = { transform: 'translateX(-24vw)' };
 const HERE = { transform: 'none' };
-/** El cambio en curso: end() lo acaba ya; fresh, hasta que se pinta su primer fotograma; whole, si lo que se va tapa la pantalla.
-    @type {{ end: () => void, fresh: boolean, whole: boolean } | null} */
+/** El cambio en curso: end() lo acaba ya; fresh, hasta que se pinta su primer fotograma; whole, si lo que se va tapa la pantalla;
+    after, lo que además hay que hacer al acabar.
+    @type {{ end: () => void, fresh: boolean, whole: boolean, after: (() => void)[] } | null} */
 let ptNow = null;
 /* mientras corre lo que hace un gesto al soltarlo: la página ya la ha movido el dedo (core/swipe) */
 let ptFinger = false;
@@ -51,7 +58,9 @@ const ptSettle = () => ptNow && ptNow.end();
 const ptRun = (moves, done, whole = false) => {
   const all = moves.map(([el, frames, ms, ease]) => el.animate(frames, { duration: ms, easing: ease || PT_EASE, fill: 'both' }));
   let over = false;
-  const me = { fresh: true, whole, end: () => {
+  /** @type {(() => void)[]} */
+  const after = [];
+  const me = { fresh: true, whole, after, end: () => {
       if (over)
         return;
       over = true;
@@ -59,6 +68,7 @@ const ptRun = (moves, done, whole = false) => {
       if (ptNow == me)
         ptNow = null;
       done();
+      after.forEach(f => f());
       all.forEach(a => a.cancel());
     } };
   /* por si el navegador no avisa del final (la app pasa a segundo plano a medias) */
@@ -317,6 +327,46 @@ ptHooks.pageStep = p => {
   else
     ptSlideOut(pageLayer(nodes, y, btns, 'pt-over'), p);
 };
+/* ── el menú ☰ y los avisos (core/ui) ────────────────────────────────────────────────── */
+/* una copia de lo que lleva #mn o #dg, para después de que se vacíe (core/ui, closeLayer). Una copia, y no lo mismo: core/boot vigila
+   que un aviso suyo se quite de la página */
+const ptCopy = (/** @type {string} */ id, /** @type {string} */ cls) => {
+  const u = ptLayer(cls);
+  if (!ptStill())
+    u.append(...[...$(id).children].map(e => e.cloneNode(true)));
+  return u;
+};
+/** Amplía la acción `name`: `f` recibe la de siempre y sus argumentos. @param {string} name @param {(o: Function, ...a: any[]) => void} f */
+const ptWrap = (name, f) => {
+  const o = A[name];
+  A[name] = (/** @type {any[]} */ ...a) => f(o, ...a);
+};
+/* al elegir algo del menú: si abre una página, el menú se queda debajo hasta que ella llega; si no, se cierra como con su ✕ */
+ptWrap('menuItem', (o, ...a) => {
+  const u = ptCopy('#mn', 'pt-menu');
+  o(...a);
+  const p = u.querySelector('.menu-panel');
+  if (!p)
+    return;
+  document.body.append(u);
+  if (ptNow) {
+    ptNow.after.push(() => u.remove());
+    return;
+  }
+  p.classList.add('out');
+  setTimeout(() => u.remove(), PT_MENU);
+});
+/* al contestar un aviso, se apaga donde estaba mientras empieza lo que se haya elegido */
+ptWrap('dialogAnswer', (o, ...a) => {
+  const u = ptCopy('#dg', 'pt-dialog');
+  o(...a);
+  const e = u.firstElementChild;
+  if (!e)
+    return;
+  document.body.append(u);
+  const off = () => u.remove();
+  e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: PT_ASK, fill: 'forwards' }).finished.then(off, off);
+});
 /* ── deslizar para volver (core/swipe) ───────────────────────────────────────────────── */
 /** Un gesto empieza a mover una página: lo que se estuviera moviendo solo, acaba. */
 ptHooks.settle = ptSettle;

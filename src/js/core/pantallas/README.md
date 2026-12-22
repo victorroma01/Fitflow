@@ -15,6 +15,8 @@ cambia: en ella, casi todo cambia de golpe.
 | El botón fijo de una página («Cambiar plan de entrenamiento», «Crear workout»…) | Aparecía poco a poco, también cada vez que se tocaba algo de la página | Entra y se va con su página, y al tocar algo se queda quieto |
 | Una ventana de abajo («Cómo se hace», cambiar un ejercicio, apuntar una medida…) | Subía al abrirse y, al cerrarla, desaparecía | Baja al cerrarse. Si solo cambia lo de dentro, no vuelve a subir |
 | Empezar un entreno y salir de él | De golpe | Un fundido (0,2 s) |
+| Elegir algo en el menú ☰ | El menú desaparecía, se veía la pestaña un instante y entraba la página | El menú se queda debajo hasta que la página llega; si no abre ninguna, se cierra como con su ✕ |
+| Contestar un aviso («¿Salir sin guardar?») | Desaparecía | Se apaga (0,16 s) mientras empieza lo que se ha elegido |
 
 Además:
 
@@ -57,6 +59,9 @@ temporizador lo acaba igual.
 mueve deja de serlo: mientras se desliza se queda en su sitio dentro de la página (`pinFixed`) y después vuelve a quedar fijo. Los de las
 páginas los pone `core/ui` fuera de ellas, en `#sh`, y al cambiar de página los quita: `pageWill` los guarda antes, y se mueven con la suya.
 
+**El menú ☰ y los avisos** no llevan parches: el módulo amplía sus acciones, `A.menuItem` y `A.dialogAnswer`. Lo que queda a la vista es una
+copia, y no el aviso mismo, porque `core/boot` espera a que uno de los suyos se quite de la página para recargarla.
+
 Los parches (`pruebas/parches/15-pantallas.json`, dieciséis):
 
 | Módulo | Enganche | Cuándo |
@@ -87,6 +92,7 @@ punto) y al acabar:
 - Overview y Evolución del peso, las pestañas, las páginas, las subpáginas, los grupos de la Librería, las ventanas de abajo y el
   entreno: de dónde viene cada cosa, dónde se queda la de antes y que al acabar no queda nada de ella;
 - mientras una página se mueve, ni desenfoque ni tarjetas animándose una a una; al llegar, su cristal; su botón fijo, con ella;
+- el menú ☰, quieto debajo de la página que abre o cerrándose como con su ✕, y un aviso contestado, que se apaga;
 - toques seguidos, doce rondas al azar de seis: siempre acaba en la pantalla del último y sin restos;
 - en una pantalla de 1180 px, las páginas y Overview, con un fundido y sin moverse;
 - deslizar para volver, también si se empieza con la página a medio entrar;

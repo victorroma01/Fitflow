@@ -10,6 +10,7 @@ acabar (no queda nada de la de antes).
   los grupos de la Librería, igual, con la de antes debajo. El botón fijo de una página va con ella. Al volver de la ficha de un
   ejercicio, la lista sigue donde estaba.
 - Las ventanas de abajo bajan al cerrarse; al cambiar lo de dentro, no vuelven a subir. El entreno, con un fundido.
+- El menú ☰ se queda debajo de la página que abre hasta que ella llega, y un aviso contestado se apaga.
 - Toques seguidos: siempre acaba en la pantalla del último y sin restos. Deslizar para volver con el dedo no se anima dos veces.
 - En una pantalla más ancha que la app (un iPad, un ordenador, el móvil tumbado), las páginas se funden en lugar de deslizarse.
 - Sin animaciones (lo pide el sistema o Reducir animaciones), de golpe. Sin errores de página.
@@ -42,9 +43,11 @@ window.__see=()=>{const q=s=>document.querySelector(s),r=document.documentElemen
     page:p?{x:__x(p),y:Math.round(p.scrollTop),t:(p.querySelector('h1,h2,h3')||{textContent:''}).textContent,blur:getComputedStyle(p).backdropFilter||getComputedStyle(p).webkitBackdropFilter||'none',top:Math.round(p.getBoundingClientRect().top),op:+getComputedStyle(p).opacity,btn:__x(k),fade:!!k&&k.getAnimations().length>0}:null,overBtn:__x(j),
     bar:Math.round(innerHeight-(window.__bar||q('nav').getBoundingClientRect()).bottom),btn:b?{pos:getComputedStyle(b).position,x:__x(b),gap:Math.round(innerHeight-b.getBoundingClientRect().bottom)}:null,
     bar_blur:(s=>s?s.backdropFilter||s.webkitBackdropFilter||'none':'')(q('#app .player-bar')&&getComputedStyle(q('#app .player-bar'))),
+    menu:q('.pt-menu .menu-panel')?{out:q('.pt-menu .menu-panel').classList.contains('out'),x:__x(q('.pt-menu .menu-items')),op:+getComputedStyle(q('.pt-menu .menu-items')).opacity,item:+getComputedStyle(q('.pt-menu .menu-item')).opacity,z:getComputedStyle(q('.pt-menu')).zIndex}:null,
+    ask:q('.pt-dialog>*')?+getComputedStyle(q('.pt-dialog>*')).opacity:null,open:!!q('#mn').firstChild+2*!!q('#dg').firstChild,
     cls:['sliding','sliding-page','pt-in','pt-side'].filter(c=>r.contains(c)),cards:document.getAnimations().filter(a=>a.animationName=='rsi').length,moves:document.getAnimations().length}};
 window.__mid=(act,t)=>{act();const a=__see(),all=document.getAnimations();all.forEach(x=>{x.pause();x.currentTime=t});const m=__see();all.forEach(x=>x.play());return {now:a,mid:m}}})()"""
-CLEAN = "!document.querySelector('.pt-screen,.pt-gone,.sheet-under')&&!['sliding','sliding-page','pt-in','pt-side'].some(c=>document.documentElement.classList.contains(c))&&!document.querySelector('#app').getAttribute('style')"
+CLEAN = "!document.querySelector('.pt-screen,.pt-gone,.sheet-under,.pt-menu,.pt-dialog')&&!['sliding','sliding-page','pt-in','pt-side'].some(c=>document.documentElement.classList.contains(c))&&!document.querySelector('#app').getAttribute('style')"
 
 
 def check(name, cond, info=''):
@@ -163,10 +166,14 @@ def main(path, prod):
         n, m, e, clean = go(pg, "document.querySelector('#sh [data-a=libraryGroup]').click()")
         check('un grupo entra como una página, con los grupos debajo', n['under'] and 0 < m['page']['x'] < 390 and clean and ev("!!document.querySelector('#sh .sheet [data-back]')"), str([n, clean]))
         ev("document.querySelector('#sh .sheet').scrollTop=900")
-        pg.wait_for_timeout(200)
+        pg.wait_for_timeout(500)
+        # el primer ejercicio que se ve entero y dónde (y no el desplazamiento: en Firefox cambia si llega la imagen de una fila de arriba)
+        seen = "(()=>{const e=[...document.querySelectorAll('#sh .sheet .item')].find(e=>e.getBoundingClientRect().top>150);return [e.textContent.trim().slice(0,40),e.getBoundingClientRect().top]})()"
+        was = ev(seen)
         n, m, e, clean = go(pg, "A.exerciseDetail(3)")
         n, m, e, clean = go(pg, "A.libraryBack()")
-        check('al volver de la ficha de un ejercicio, la lista sigue donde estaba', e['page']['y'] == 900 and clean, str([e['page'], clean]))
+        now = ev(seen)
+        check('al volver de la ficha de un ejercicio, la lista sigue donde estaba', now[0] == was[0] and abs(now[1] - was[1]) < 2 and e['page']['y'] > 600 and clean, str([was, now, e['page'], clean]))
         n, m, e, clean = go(pg, "document.querySelector('#sh [data-back]').click()")
         check('y «‹ Grupos» se va por la derecha', n['over'] and 0 < m['over']['x'] < 390 and clean and not ev("!!document.querySelector('#sh .sheet [data-back]')"), str([n, clean]))
         n, m, e, clean = go(pg, "document.querySelector('#sh input[data-u=librarySearch]').value='remo';U.librarySearch('remo')")
@@ -190,6 +197,22 @@ def main(path, prod):
         ev("scrollTo({top:240,behavior:'instant'})")
         n, m, e, clean = go(pg, "A.discardWorkout()", 90)
         check('y al salir de él, vuelve la pestaña con su barra, y sus mandos se van donde estaban, abajo', not ev("!!W") and e['nav'] and n['old']['y'] == 240 and n['old']['low'] == [0] and clean, str([n, clean]))
+
+        print('El menú ☰ y los avisos')
+        ev("A.openMenu()")
+        pg.wait_for_timeout(700)
+        x0 = ev("Math.round(document.querySelector('#mn .menu-items').getBoundingClientRect().left)")
+        n, m, e, clean = go(pg, "document.querySelector('#mn [data-v=openPrograms]').click()")
+        check('al abrir una página desde el menú, se queda quieto debajo hasta que ella llega', n['open'] == 0 and m['menu'] and not m['menu']['out'] and m['menu']['x'] == x0 and m['menu']['op'] == 1 and m['menu']['z'] == '8'
+              and 0 < m['page']['x'] < 390 and e['page']['x'] == 0 and clean, str([x0, n['open'], m['menu'], m['page'], clean]))
+        ev("A.closeSheet();A.openMenu()")
+        pg.wait_for_timeout(700)
+        n, m, e, clean = go(pg, "document.querySelector('#mn [data-v=resetWeek]').click()")
+        check('si no abre ninguna, se cierra como con su ✕', n['open'] == 0 and m['menu'] and m['menu']['out'] and m['menu']['item'] == 1 and clean, str([n['open'], m['menu'], clean]))
+        ev("A.discardAsk()")
+        pg.wait_for_timeout(500)
+        n, m, e, clean = go(pg, "document.querySelector('#dg .dialog-box button').click()", 80)
+        check('un aviso contestado ya no está, y se apaga donde estaba', n['open'] == 0 and 0 < m['ask'] < 1 and clean, str([n['open'], m['ask'], clean]))
 
         print('Toques seguidos')
         acts = ["A.openOverview()", "A.overviewBack()", "A.openPrograms()", "A.closeSheet()", "A.openLibrary()", "document.querySelector('#sh [data-a=libraryGroup]')&&document.querySelector('#sh [data-a=libraryGroup]').click()", "A.selectTab(1)", "A.selectTab(2)", "A.selectTab(0)", "A.openWeight()", "A.weightBack()", "A.openSettings()"]
@@ -262,10 +285,10 @@ def main(path, prod):
             else:
                 ev("S.reduceMotion=1;R()")
             out = []
-            for a in ("A.selectTab(0);A.selectTab(1)", "A.selectTab(0);A.openOverview()", "A.overviewBack()", "A.openPrograms()", "document.querySelectorAll('#sh .pg-card')[2].click()", "document.querySelector('#sh [aria-label=Volver]').click()", "A.closeSheet()"):
+            for a in ("A.selectTab(0);A.openMenu();document.querySelector('#mn [data-v=resetWeek]').click()", "A.discardAsk();document.querySelector('#dg .dialog-box button').click()", "A.selectTab(0);A.selectTab(1)", "A.selectTab(0);A.openOverview()", "A.overviewBack()", "A.openPrograms()", "document.querySelectorAll('#sh .pg-card')[2].click()", "document.querySelector('#sh [aria-label=Volver]').click()", "A.closeSheet()"):
                 ev(f"(()=>{{{a}}})()")
                 s = ev("__see()")
-                out.append(not (s['old'] or s['gone'] or s['under'] or s['over'] or s['cls'] or s['app']) and (not s['page'] or s['page']['x'] == 0))
+                out.append(not (s['old'] or s['gone'] or s['under'] or s['over'] or s['cls'] or s['app'] or s['menu'] or s['ask'] is not None) and (not s['page'] or s['page']['x'] == 0))
                 pg.wait_for_timeout(60)
             check(f'{how}: ninguna capa y todo en su sitio en el acto', all(out) and not errs, str([out, errs[:3]]))
             pg.context.close()
