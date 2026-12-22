@@ -1,0 +1,99 @@
+/* ═══ css/pruebas/pantallas ═══ Versión de pruebas: el paso de una pantalla a otra (src/js/core/pantallas) */
+/* las páginas entran deslizándose enteras (core/pantallas): sin la animación de la hoja ni la de cada una de sus tarjetas, que en
+   una página larga eran decenas de capas a la vez */
+#sh.full .sheet,#sh.full .sheet .item,#sh.full .sheet .card {
+  animation:none;
+}
+/* una ventana de abajo que solo cambia lo de dentro no vuelve a subir ni a oscurecer el fondo */
+html.pt-same #sh .sheet,html.pt-same #sh .backdrop {
+  animation:none;
+}
+/* los botones fijos de abajo van con su página, y no aparecen otra vez cada vez que la página se repinta */
+#sh.full>.sticky-btn {
+  animation:none;
+}
+/* al acabar de deslizarse, la página de Cristal recupera su transparencia poco a poco (mientras se mueve, va lisa: «sliding»,
+   css/90-glass) */
+html.glass:not(.sliding) #sh.full .sheet {
+  transition:background-color .25s;
+}
+/* la pantalla que se va: sin animaciones que vuelvan a empezar ni desenfoques, y con sitio de sobra debajo para quedarse en el punto
+   en que estaba */
+.pt-screen,.pt-gone {
+  will-change:transform,opacity;
+}
+.pt-view {
+  position:absolute;
+  inset:0;
+  overflow:hidden;
+  padding-top:env(safe-area-inset-top,0px);
+}
+.pt-screen .screen-under-page {
+  padding-bottom:100vh;
+}
+.pt-screen *,.pt-screen *::before,.pt-screen *::after,.pt-gone *,.pt-gone *::before,.pt-gone *::after {
+  animation:none!important;
+}
+html.glass .pt-screen *,html.glass .pt-gone .sheet,html.glass .pt-gone .sheet *,html.glass.pt-side .pos-sticky,html.glass.pt-side .session-head,html.glass.pt-side .player-bar {
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+}
+/* al volver de Overview o de Evolución del peso, por encima de la pestaña y de su barra */
+.pt-screen.pt-over {
+  z-index:6;
+  box-shadow:-12px 0 32px rgba(0,0,0,.3);
+}
+/* lo que se corre de lado no ensancha la página */
+html.pt-side,html.pt-side body,html.pt-in,html.pt-in body {
+  overflow-x:clip;
+}
+/* Overview y Evolución del peso, al entrar por la derecha: tapan la pestaña con su fondo, también si son cortas */
+html.pt-in #app {
+  min-height:100vh;
+  background:var(--bg);
+  box-shadow:-12px 0 32px rgba(0,0,0,.3);
+}
+/* una página, o una ventana de abajo, que se cierra: la capa ocupa la pantalla y lleva lo mismo que #sh */
+.pt-gone {
+  position:fixed;
+  inset:0;
+  z-index:9;
+  pointer-events:none;
+}
+.pt-gone.full {
+  z-index:6;
+}
+/* al pasar de una página a otra suya, la de antes: por encima de la abierta (9, y sus botones, 10), si se vuelve de ella, o por debajo */
+.pt-gone.pt-over {
+  z-index:11;
+}
+.pt-gone.pt-below {
+  z-index:8;
+}
+/* en el iPhone, la banda de arriba (#edge, css/77-experience) sigue tapando lo que pasa por debajo de la barra de estado */
+body:has(>.pt-gone.pt-over)>#sh~#edge {
+  z-index:12;
+}
+.pt-gone.full .backdrop,.pt-gone.full .sheet::before {
+  display:none;
+}
+.pt-gone.full .sheet {
+  top:0;
+  height:100%;
+  max-height:100%;
+  border-radius:0;
+  box-shadow:-12px 0 32px rgba(0,0,0,.3);
+}
+.pt-gone>.sticky-btn {
+  z-index:10;
+}
+html.glass .pt-gone .sheet {
+  background:var(--bg);
+}
+html.glass .pt-gone.full .sheet {
+  border:0;
+}
+/* el botón + de Nutrición aparece con su pestaña */
+.n5-fab {
+  animation:fdi .25s ease;
+}

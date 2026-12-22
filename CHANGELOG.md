@@ -43,6 +43,14 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   escribiéndolos, y la cuenta atrás se elige con un toque.
 
 ### Interno
+- Versión de pruebas (22-12-2026), sin cambios en la app publicada: la fluidez entre pantallas y la del recorrido, como pidió el
+  propietario. Las pestañas se funden y, al volver a una con la barra, sigue donde se dejó. Overview, las páginas y sus subpáginas
+  entran por la derecha con su botón fijo y, al volver o cerrarlas, se van por donde vinieron; las ventanas de abajo bajan al
+  cerrarse. Se mueven capas ya pintadas y sin desenfoques, y la pantalla nueva se puede tocar desde el primer momento
+  (`src/js/core/pantallas`, dieciséis parches; lo comprueba `tests/pantallas.py`). Un paso del recorrido tarda la mitad, 0,38 s,
+  también a 30 fotogramas por segundo: la pantalla, el texto, la página y el foco cambian a la vez. Las miniaturas de las animaciones
+  del día se piden antes de abrir Overview. `tests/perf_pantallas.py` mide las dos cosas
+  ([lo medido](docs/tecnica/rendimiento.md#la-fluidez-de-la-versión-de-pruebas-el-22-12-2026)).
 - Versión de pruebas (22-12-2026), sin cambios en la app publicada: Perfil, más simple e intuitivo, como pidió el propietario
   (con su visto bueno, sobre capturas). Donde había ocho tarjetas, dos de ellas desplegables, ahora todo cabe en una pantalla y
   se abre con un toque: la ficha (la foto, el usuario, sus entrenos y sus tres datos, que llevan a Datos biométricos) y, en una

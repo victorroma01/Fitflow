@@ -14,7 +14,9 @@ cruce de poleas nuevo, y los ejercicios vinculados a mano se ven con el nombre d
 
 - **Las miniaturas** de un ejercicio con animación son su portada, recortada en cuadrado alrededor de la figura. Salen en el
   día, Overview, el entreno, la librería, el buscador, «Añadir ejercicio», Swap y los workouts. Llenan su recuadro sobre fondo
-  negro, y no se dibuja la figura 3D.
+  negro, y no se dibuja la figura 3D. Desde el 22-12-2026, las del día elegido se piden en un rato libre, al abrir la app y al
+  cambiar de día o de semana, y la que ya se ha cargado sale con su fila: Overview y el entreno se abren con ellas puestas, sin
+  recuadros vacíos mientras entran.
 - **«Cómo se hace»** (al tocar la imagen de un ejercicio) muestra el vídeo y no la figura 3D:
   - en 16:9 y sobre negro, sin deformarlo;
   - sin sonido, en bucle, sin controles y en su sitio (en el iPhone, sin pantalla completa);

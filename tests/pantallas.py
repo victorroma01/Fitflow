@@ -1,0 +1,280 @@
+"""Versión de pruebas (22-12-2026): el paso de una pantalla a otra, con fluidez (src/js/core/pantallas, README.md; lo que cambia en
+core/render, core/ui, core/swipe, library/browse y routines/builder, en pruebas/parches/15-pantallas.json). En el navegador, con la
+cuenta sintética. Cada cambio se mira en el acto (la pantalla nueva ya está puesta), a medias (la animación, parada en un punto) y al
+acabar (no queda nada de la de antes).
+- La app publicada, igual: todo cambia de golpe y sin capas.
+- Overview y Evolución del peso entran por la derecha por encima de la pestaña y, al volver, se van y la descubren donde estaba. El
+  botón «Empezar entreno» va con su página y vuelve a quedar fijo.
+- Las pestañas se funden, un poco hacia el lado de la que se toca; con la barra, cada una sigue donde se dejó, y una nueva se abre arriba.
+- Las páginas entran y se cierran por la derecha, lisas y sin desenfoque mientras se mueven, y sin animar cada tarjeta; las subpáginas y
+  los grupos de la Librería, igual, con la de antes debajo. El botón fijo de una página va con ella. Al volver de la ficha de un
+  ejercicio, la lista sigue donde estaba.
+- Las ventanas de abajo bajan al cerrarse; al cambiar lo de dentro, no vuelven a subir. El entreno, con un fundido.
+- Toques seguidos: siempre acaba en la pantalla del último y sin restos. Deslizar para volver con el dedo no se anima dos veces.
+- En una pantalla más ancha que la app (un iPad, un ordenador, el móvil tumbado), las páginas se funden en lugar de deslizarse.
+- Sin animaciones (lo pide el sistema o Reducir animaciones), de golpe. Sin errores de página.
+
+  python3 build.py && python3 build.py --pruebas && python3 tests/pantallas.py [dist/pruebas/index.html] [dist/stratafit.html]
+"""
+import os
+import random
+import sys
+
+from playwright.sync_api import sync_playwright
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import nutricion_v5 as nv  # noqa: E402  la página con la cuenta de prueba
+from browser import launch  # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+passes, fails = [], []
+# hace algo y mira en el acto; después para las animaciones en el punto `t` (ms), mira otra vez y las deja seguir
+LOOK = """(()=>{window.__x=(e)=>e?Math.round(e.getBoundingClientRect().left):null;
+window.__see=()=>{const q=s=>document.querySelector(s),r=document.documentElement.classList,b=q('#app .sticky-btn');
+  const g=q('.pt-screen'),o=q('.pt-gone:not(.pt-over):not(.pt-below)'),u=q('#sh .sheet-under,.pt-gone.pt-below .sheet'),v=q('.pt-gone.pt-over .sheet'),p=q('#sh .sheet'),k=q('#sh>.sticky-btn'),j=q('.pt-gone.pt-over>.sticky-btn');
+  return {app:__x(q('#app')),op:+getComputedStyle(q('#app')).opacity,head:(q('#app h1,#app h2')||{textContent:''}).textContent.trim(),
+    ov:!!q('#app [data-a=overviewBack]'),y:Math.round(scrollY),nav:getComputedStyle(q('nav')).display!='none',
+    old:g?{x:__x(g),op:+getComputedStyle(g).opacity,y:Math.round(g.querySelector('.pt-view').scrollTop),nav:!!g.querySelector('nav'),inert:g.inert,z:getComputedStyle(g).zIndex,
+      low:[...g.querySelectorAll('nav,.sticky-btn,.player-bar')].map(e=>Math.round(innerHeight-e.getBoundingClientRect().bottom))}:null,
+    gone:o?{x:__x(o),full:o.classList.contains('full'),top:Math.round(o.querySelector('.sheet').getBoundingClientRect().top),y:Math.round(o.querySelector('.sheet').scrollTop),dark:o.querySelector('.backdrop')?+getComputedStyle(o.querySelector('.backdrop')).opacity:0}:null,
+    under:u?{x:__x(u),y:Math.round(u.scrollTop),t:(u.querySelector('h1,h2')||{textContent:''}).textContent}:null,
+    over:v?{x:__x(v),y:Math.round(v.scrollTop),t:(v.querySelector('h1,h2')||{textContent:''}).textContent}:null,
+    page:p?{x:__x(p),y:Math.round(p.scrollTop),t:(p.querySelector('h1,h2,h3')||{textContent:''}).textContent,blur:getComputedStyle(p).backdropFilter||getComputedStyle(p).webkitBackdropFilter||'none',top:Math.round(p.getBoundingClientRect().top),op:+getComputedStyle(p).opacity,btn:__x(k),fade:!!k&&k.getAnimations().length>0}:null,overBtn:__x(j),
+    bar:Math.round(innerHeight-(window.__bar||q('nav').getBoundingClientRect()).bottom),btn:b?{pos:getComputedStyle(b).position,x:__x(b),gap:Math.round(innerHeight-b.getBoundingClientRect().bottom)}:null,
+    bar_blur:(s=>s?s.backdropFilter||s.webkitBackdropFilter||'none':'')(q('#app .player-bar')&&getComputedStyle(q('#app .player-bar'))),
+    cls:['sliding','sliding-page','pt-in','pt-side'].filter(c=>r.contains(c)),cards:document.getAnimations().filter(a=>a.animationName=='rsi').length,moves:document.getAnimations().length}};
+window.__mid=(act,t)=>{act();const a=__see(),all=document.getAnimations();all.forEach(x=>{x.pause();x.currentTime=t});const m=__see();all.forEach(x=>x.play());return {now:a,mid:m}}})()"""
+CLEAN = "!document.querySelector('.pt-screen,.pt-gone,.sheet-under')&&!['sliding','sliding-page','pt-in','pt-side'].some(c=>document.documentElement.classList.contains(c))&&!document.querySelector('#app').getAttribute('style')"
+
+
+def check(name, cond, info=''):
+    (passes if cond else fails).append(name)
+    print(('  ok   ' if cond else '  FALLA'), name, ('' if cond else str(info)[:900]))
+
+
+def main(path, prod):
+    with sync_playwright() as p:
+        b = launch(p)
+
+        def go(pg, act, t=120, rest=750):
+            """Hace `act`, lo mira en el acto y en el punto t, y espera a que acabe: (en el acto, a medias, al acabar)."""
+            r = pg.evaluate("__mid(()=>{" + act + "}," + str(t) + ")")
+            pg.wait_for_timeout(rest)
+            return r['now'], r['mid'], pg.evaluate("__see()"), pg.evaluate(CLEAN)
+
+        def open_page(f, **k):
+            errs = []
+            pg = nv.page(b, f, nv.Library(), errs, **k)
+            pg.evaluate(LOOK)
+            return pg, errs
+
+        print('La app publicada, igual')
+        pg, errs = open_page(prod)
+        pg.evaluate("A.selectTab(0)")
+        n, _, _, _ = go(pg, "A.openOverview()")
+        check('Overview, de golpe y sin capas', n['ov'] and n['app'] == 0 and not n['old'] and not n['cls'], str(n))
+        n, _, _, _ = go(pg, "A.overviewBack();A.openPrograms();A.closeSheet()")
+        check('y al cerrar una página, también', not n['gone'] and not n['page'], str(n))
+        pg.context.close()
+
+        print('Overview y Evolución del peso')
+        pg, errs = open_page(path)
+        ev = pg.evaluate
+        ev("A.selectTab(0);scrollTo({top:180,behavior:'instant'})")
+        pg.wait_for_timeout(500)
+        ev("window.__bar=document.querySelector('nav').getBoundingClientRect()")
+        n, m, e, clean = go(pg, "A.openOverview()")
+        check('Overview está puesto en el acto, arriba del todo; entra desde la derecha por encima de Workout, que se queda debajo donde estaba, con su barra y sin poder tocarse',
+              n['ov'] and n['y'] == 0 and n['app'] >= 380 and n['old'] and n['old']['y'] == 180 and n['old']['nav'] and n['old']['inert'] and n['old']['z'] == '-1', str(n))
+        bar = e['bar']
+        check('a medias, entre los dos sitios, y Workout se corre un poco a la izquierda, con su barra abajo', 0 < m['app'] < 380 and -95 < m['old']['x'] < 0 and m['old']['low'] == [bar], str([m['app'], m['old'], bar]))
+        check('«Empezar entreno» va con su página', m['btn'] and m['btn']['pos'] == 'absolute' and m['btn']['x'] == m['app'] + 14 and 0 < m['btn']['gap'] < 40, str(m['btn']))
+        gap = e['btn']['gap']
+        check('al acabar, no queda nada de lo de antes y el botón vuelve a quedar fijo', clean and e['app'] == 0 and e['btn']['pos'] == 'fixed' and e['btn']['x'] == 14 and gap == m['btn']['gap'], str([clean, e]))
+        ev("scrollTo({top:120,behavior:'instant'})")
+        n, m, e, clean = go(pg, "A.overviewBack()")
+        check('al volver, Workout está en el acto y Overview, con su botón abajo, se va por la derecha por encima de la barra', not n['ov'] and n['old'] and n['old']['y'] == 120 and n['old']['z'] == '6' and n['nav'] and 0 < m['old']['x'] < 390 and -95 < m['app'] < 0
+              and m['old']['low'] == [gap], str([n, m, gap]))
+        check('y Workout queda donde estaba', clean and e['y'] == 180 and e['app'] == 0, str([clean, e]))
+        ev("A.selectTab(2)")
+        pg.wait_for_timeout(500)
+        n, m, e, clean = go(pg, "A.openWeight()")
+        check('Evolución del peso, igual (la barra, siempre a la vista)', n['old'] and not n['old']['nav'] and n['nav'] and 0 < m['app'] < 390 and clean, str([n, clean]))
+        n, m, e, clean = go(pg, "A.weightBack()")
+        check('y vuelve a Dashboard', n['head'] == 'Dashboard' and 0 < m['old']['x'] < 390 and clean, str([n, m, clean]))
+
+        print('Las pestañas')
+        ev("A.selectTab(0)")
+        pg.wait_for_timeout(500)
+        n, m, e, clean = go(pg, "A.selectTab(1)", 90)
+        check('se funden: la de antes se apaga y la nueva aparece llegando desde su lado', n['old'] and m['old']['op'] < 1 and 0 < m['op'] < 1 and 0 < m['app'] <= 22, str(m))
+        check('y al acabar, solo la nueva', clean and e['op'] == 1 and e['app'] == 0, str([clean, e]))
+        n, m, e, clean = go(pg, "A.selectTab(0)", 90)
+        check('hacia la izquierda, desde la izquierda', -22 <= m['app'] < 0, str(m['app']))
+        ev("A.selectTab(2);scrollTo({top:300,behavior:'instant'})")
+        pg.wait_for_timeout(500)
+        pg.click('nav button:nth-child(4)')
+        pg.wait_for_timeout(600)
+        a = ev("[S.tab,scrollY]")
+        pg.click('nav button:nth-child(3)')
+        pg.wait_for_timeout(600)
+        check('con la barra, una pestaña nueva se abre arriba, y al volver a otra sigue donde se dejó', a == [3, 0] and ev("[S.tab,scrollY]") == [2, 300], str([a, ev("[S.tab,scrollY]")]))
+        ev("A.selectTab(1)")
+        pg.wait_for_timeout(700)
+        ev("A.selectTab(2)")
+        pg.wait_for_timeout(500)
+        check('desde otro sitio (una tarjeta, «atrás»), arriba', ev("[S.tab,scrollY]") == [2, 0], str(ev("[S.tab,scrollY]")))
+        check('sin errores de página', not errs, str(errs[:4]))
+
+        print('Las páginas')
+        ev("A.selectTab(0)")
+        pg.wait_for_timeout(500)
+        n, m, e, clean = go(pg, "A.openPrograms()")
+        check('una página entra por la derecha', n['page'] and n['page']['x'] >= 380 and 0 < m['page']['x'] < 390 and e['page']['x'] == 0 and clean, str([n['page'], m['page'], e['page'], clean]))
+        check('mientras se mueve va lisa, sin desenfoque, y sus tarjetas no se animan una a una', m['page']['blur'] == 'none' and not m['cards'], str([m['page'], m['cards']]))
+        check('y al llegar recupera su cristal', 'blur' in e['page']['blur'], str(e['page']))
+        ev("document.querySelector('#sh .sheet').scrollTop=400")
+        n, m, e, clean = go(pg, "document.querySelectorAll('#sh .pg-card')[2].click()")
+        check('una subpágina entra por encima de la de antes, que se queda debajo donde estaba', n['under'] and n['under']['t'] == 'Programas' and n['under']['y'] == 400 and 0 < m['page']['x'] < 390 and clean and e['page']['t'] != 'Programas', str([n, clean]))
+        n, m, e, clean = go(pg, "document.querySelector('#sh [aria-label=Volver]').click()")
+        check('al volver, se va y descubre la de antes, en el mismo sitio y sin animar otra vez sus tarjetas', n['page']['t'] == 'Programas' and n['over'] and 0 < m['over']['x'] < 390 and -95 < m['page']['x'] < 0 and not m['cards']
+              and e['page']['y'] == 400 and clean, str([n, m, e['page'], clean]))
+        n, m, e, clean = go(pg, "document.querySelectorAll('#sh .pg-card')[2].click()")
+        check('su botón fijo («Cambiar plan de entrenamiento») va con ella', m['page']['btn'] == m['page']['x'] + 14 and e['page']['btn'] == 14 and clean, str([m['page'], e['page'], clean]))
+        ev("document.querySelectorAll('#sh [data-a=previewChooseLevel]')[2].click()")
+        check('y al repintarse la página no aparece otra vez poco a poco', ev("(()=>{const s=__see();return s.page.btn==14&&!s.page.fade&&!s.over&&!s.under})()"), str(ev("__see()")))
+        n, m, e, clean = go(pg, "document.querySelector('#sh [aria-label=Volver]').click()")
+        check('también al volver', m['over'] and m['overBtn'] == m['over']['x'] + 14 and e['page']['btn'] is None and clean, str([m, e['page'], clean]))
+        n, m, e, clean = go(pg, "A.closeSheet()")
+        check('al cerrarla, ya no está (#sh vacío) y lo que se ve se va por la derecha, donde estaba', not n['page'] and n['gone'] and n['gone']['full'] and n['gone']['y'] == 400 and 0 < m['gone']['x'] < 390, str([n, m['gone']]))
+        check('y no queda nada', clean and not e['page'] and not e['gone'], str([clean, e]))
+
+        n, m, e, clean = go(pg, "A.routineEditorBack()")
+        check('«Workout personalizado» también entra así, con «Crear workout»', 0 < m['page']['x'] < 390 and m['page']['btn'] == m['page']['x'] + 14 and e['page']['btn'] == 14 and clean, str([m['page'], e['page'], clean]))
+        n, m, e, clean = go(pg, "A.routineNew()")
+        a = n['under'] and m['page']['btn'] == m['page']['x'] + 14 and clean and ev("document.querySelectorAll('#sh>.sticky-btn').length") == 1
+        n, m, e, clean = go(pg, "A.routineNewDiscard()")
+        check('y crear uno y dejarlo es entrar en otra página y volver', a and n['over'] and m['overBtn'] == m['over']['x'] + 14 and -95 < m['page']['x'] < 0 and m['page']['btn'] == m['page']['x'] + 14 and clean and ev("S.routines.length") == 0, str([a, m, clean]))
+        ev("A.closeSheet()")
+        pg.wait_for_timeout(500)
+
+        print('La Librería de ejercicios')
+        n, m, e, clean = go(pg, "A.openLibrary()")
+        n, m, e, clean = go(pg, "document.querySelector('#sh [data-a=libraryGroup]').click()")
+        check('un grupo entra como una página, con los grupos debajo', n['under'] and 0 < m['page']['x'] < 390 and clean and ev("!!document.querySelector('#sh .sheet [data-back]')"), str([n, clean]))
+        ev("document.querySelector('#sh .sheet').scrollTop=900")
+        pg.wait_for_timeout(200)
+        n, m, e, clean = go(pg, "A.exerciseDetail(3)")
+        n, m, e, clean = go(pg, "A.libraryBack()")
+        check('al volver de la ficha de un ejercicio, la lista sigue donde estaba', e['page']['y'] == 900 and clean, str([e['page'], clean]))
+        n, m, e, clean = go(pg, "document.querySelector('#sh [data-back]').click()")
+        check('y «‹ Grupos» se va por la derecha', n['over'] and 0 < m['over']['x'] < 390 and clean and not ev("!!document.querySelector('#sh .sheet [data-back]')"), str([n, clean]))
+        n, m, e, clean = go(pg, "document.querySelector('#sh input[data-u=librarySearch]').value='remo';U.librarySearch('remo')")
+        check('buscar no mueve la página', not n['under'] and not n['over'] and n['page']['x'] == 0 and clean, str(n))
+        ev("A.closeSheet()")
+        pg.wait_for_timeout(500)
+
+        print('Las ventanas de abajo y el entreno')
+        ev("A.exerciseHowTo(0,{dataset:{n:'Remo con barra'}})")
+        pg.wait_for_timeout(700)
+        top = ev("__see()")['page']['top']
+        n, m, e, clean = go(pg, "A.closeSheet()")
+        check('una ventana de abajo baja al cerrarse y el fondo se aclara a la vez', top > 60 and not n['page'] and n['gone'] and not n['gone']['full'] and m['gone']['top'] > top + 20 and 0 < m['gone']['dark'] < 1 and clean, str([top, n, m['gone'], clean]))
+        n, m, e, clean = go(pg, "A.exerciseHowTo(0,{dataset:{n:'Remo con barra'}})")
+        n, m, e, clean = go(pg, "A.exerciseHowTo(0,{dataset:{n:'Dominadas'}})")
+        check('si solo cambia lo de dentro, no vuelve a subir', n['page']['top'] == m['page']['top'] and clean, str([n['page'], m['page'], clean]))
+        ev("A.closeSheet()")
+        pg.wait_for_timeout(500)
+        n, m, e, clean = go(pg, "A.startWorkout()", 90)
+        check('empezar un entreno, con un fundido, sin moverse y sin quitarle el cristal a sus mandos', ev("!!W") and n['old'] and n['old']['nav'] and 0 < m['op'] < 1 and m['app'] == 0 and 'blur' in m['bar_blur'] and clean, str([n, m, clean]))
+        ev("scrollTo({top:240,behavior:'instant'})")
+        n, m, e, clean = go(pg, "A.discardWorkout()", 90)
+        check('y al salir de él, vuelve la pestaña con su barra, y sus mandos se van donde estaban, abajo', not ev("!!W") and e['nav'] and n['old']['y'] == 240 and n['old']['low'] == [0] and clean, str([n, clean]))
+
+        print('Toques seguidos')
+        acts = ["A.openOverview()", "A.overviewBack()", "A.openPrograms()", "A.closeSheet()", "A.openLibrary()", "document.querySelector('#sh [data-a=libraryGroup]')&&document.querySelector('#sh [data-a=libraryGroup]').click()", "A.selectTab(1)", "A.selectTab(2)", "A.selectTab(0)", "A.openWeight()", "A.weightBack()", "A.openSettings()"]
+        rnd = random.Random(7)
+        bad = []
+        for r in range(12):
+            seq = [rnd.choice(acts) for _ in range(6)]
+            for a in seq:
+                ev(f"(()=>{{{a}}})()")
+                pg.wait_for_timeout(rnd.choice([0, 20, 60, 130]))
+            pg.wait_for_timeout(700)
+            s = ev("[document.querySelectorAll('#sh .sheet').length<=1,document.querySelectorAll('nav').length==1,document.querySelector('#app').children.length>0]")
+            if not ev(CLEAN) or not all(s):
+                bad.append([seq, s, ev("__see()")])
+            ev("(()=>{A.closeSheet();if(document.querySelector('#app [data-a=overviewBack]'))A.overviewBack();A.weightBack();A.selectTab(0)})()")
+            pg.wait_for_timeout(550)
+        check('de cualquier manera, acaba sin restos', not bad, str(bad[:2]))
+        check('sin errores de página', not errs, str(errs[:4]))
+        pg.context.close()
+
+        print('En una pantalla más ancha que la app')
+        pg, errs = open_page(path)
+        ev = pg.evaluate
+        pg.set_viewport_size({'width': 1180, 'height': 820})
+        ev("A.selectTab(0)")
+        pg.wait_for_timeout(500)
+        x0 = ev("__see()")['app']
+        n, m, e, clean = go(pg, "A.openOverview()", 90)
+        check('Overview se funde, casi en su sitio, con su botón', x0 > 200 and x0 < m['app'] <= x0 + 22 and 0 < m['op'] < 1 and m['old']['op'] < 1 and m['old']['x'] == 0 and m['btn']['gap'] == e['btn']['gap']
+              and e['btn']['pos'] == 'fixed' and e['app'] == x0 and clean, str([x0, m, e, clean]))
+        n, m, e, clean = go(pg, "A.overviewBack()", 90)
+        check('y al volver, también', not n['ov'] and x0 - 22 <= m['app'] < x0 and 0 < m['op'] < 1 and clean, str([m, clean]))
+        n, m, e, clean = go(pg, "A.openPrograms()", 90)
+        a = m['page']['x'] == e['page']['x'] and 0 < m['page']['op'] < 1 and clean
+        n, m, e, clean = go(pg, "document.querySelectorAll('#sh .pg-card')[2].click()", 90)
+        c = m['page']['x'] == e['page']['x'] and 0 < m['page']['op'] < 1 and n['under'] and m['page']['fade'] and clean
+        n, m, e, clean = go(pg, "document.querySelector('#sh [aria-label=Volver]').click()", 90)
+        d = m['over'] and m['over']['x'] == e['page']['x'] == m['page']['x'] and clean
+        n, m, e, clean = go(pg, "A.closeSheet()", 90)
+        check('las páginas se funden sin moverse, al entrar, al volver y al cerrarlas', a and c and d and m['gone'] and m['gone']['x'] == 0 and clean, str([a, c, d, m['gone'], clean]))
+        check('sin errores de página', not errs, str(errs[:4]))
+        pg.context.close()
+
+        print('Deslizar para volver')
+        pg, errs = open_page(path, touch=True)
+        ev = pg.evaluate
+        finger = """(xs)=>{const t=document.querySelector('#sh .sheet')||document.querySelector('#app');const f=(n,x)=>t.dispatchEvent(new PointerEvent(n,{bubbles:true,pointerId:5,isPrimary:true,pointerType:'touch',clientX:x,clientY:300}));
+          f('pointerdown',20);xs.forEach(x=>f('pointermove',x));return ()=>0}"""
+        ev("A.selectTab(0);A.openPrograms()")
+        pg.wait_for_timeout(100)
+        ev("(" + finger + ")([40,90,160,240])")
+        s = ev("__see()")
+        check('si empieza a medias de entrar, la página se queda con el dedo', s['page']['x'] == 220 and s['cls'] == ['sliding'] and not s['gone'], str(s))
+        ev("document.querySelector('#sh .sheet').dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:5,isPrimary:true,pointerType:'touch',clientX:240,clientY:300}))")
+        seen = []
+        for _ in range(12):
+            pg.wait_for_timeout(30)
+            x = ev("__see()")
+            seen.append(bool(x['gone'] or x['over']))
+        check('y al soltarla se va con el dedo, sin animarse otra vez', not any(seen) and ev(CLEAN) and not ev("!!document.querySelector('#sh .sheet')"), str(seen))
+        check('sin errores de página', not errs, str(errs[:4]))
+        pg.context.close()
+
+        print('Sin animaciones, de golpe')
+        for how in ('el sistema', 'Reducir animaciones'):
+            pg, errs = open_page(path)
+            ev = pg.evaluate
+            if how == 'el sistema':
+                pg.emulate_media(reduced_motion='reduce')
+            else:
+                ev("S.reduceMotion=1;R()")
+            out = []
+            for a in ("A.selectTab(0);A.selectTab(1)", "A.selectTab(0);A.openOverview()", "A.overviewBack()", "A.openPrograms()", "document.querySelectorAll('#sh .pg-card')[2].click()", "document.querySelector('#sh [aria-label=Volver]').click()", "A.closeSheet()"):
+                ev(f"(()=>{{{a}}})()")
+                s = ev("__see()")
+                out.append(not (s['old'] or s['gone'] or s['under'] or s['over'] or s['cls'] or s['app']) and (not s['page'] or s['page']['x'] == 0))
+                pg.wait_for_timeout(60)
+            check(f'{how}: ninguna capa y todo en su sitio en el acto', all(out) and not errs, str([out, errs[:3]]))
+            pg.context.close()
+        b.close()
+    print(f'\n{len(passes)} correctas, {len(fails)} fallan')
+    if fails:
+        print('FALLAN:', *fails, sep='\n  ')
+        sys.exit(1)
+
+
+if __name__ == '__main__':
+    main(sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'dist', 'pruebas', 'index.html'), sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, 'dist', 'stratafit.html'))

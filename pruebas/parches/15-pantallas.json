@@ -1,0 +1,224 @@
+{
+  "qué es": "El paso de una pantalla a otra, con fluidez: las pestañas se funden y recuerdan dónde estaban, y las páginas entran y se van deslizándose. Va después de 01-fijos, que pone ffP en core/ui.",
+  "código": "src/js/core/pantallas",
+  "parches": [
+    {
+      "archivo": "core/render.js",
+      "para": "fluidez entre pantallas (22-12): lo que deja core/pantallas (paintScreen)",
+      "busca": "import { tabbarSync } from './tabbar.js';",
+      "pon": [
+        "import { tabbarSync } from './tabbar.js';",
+        "const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});"
+      ]
+    },
+    {
+      "archivo": "core/render.js",
+      "para": "fluidez entre pantallas (22-12): al pintar otra pantalla, se pasa a ella desde la de antes (core/pantallas, paintScreen)",
+      "busca": [
+        "    morph($('#app'), h);",
+        "  else {"
+      ],
+      "pon": [
+        "    morph($('#app'), h);",
+        "  else if (ffP.paintScreen)",
+        "    ffP.paintScreen(h, lastScreen, screen);",
+        "  else {"
+      ]
+    },
+    {
+      "archivo": "core/ui.js",
+      "para": "fluidez entre pantallas (22-12): antes de abrir, cambiar o cerrar una hoja; al cerrarla, lo que había se va deslizándose (core/pantallas, sheetWill). ffP lo pone 01-fijos",
+      "busca": [
+        "  pageTrail.length = 0;",
+        "  s.className = '';"
+      ],
+      "pon": [
+        "  if (ffP.sheetWill)",
+        "    ffP.sheetWill(s, p, h);",
+        "  pageTrail.length = 0;",
+        "  s.className = '';"
+      ]
+    },
+    {
+      "archivo": "core/ui.js",
+      "para": "fluidez entre pantallas (22-12): una página que se abre desde una pestaña entra por la derecha (core/pantallas, pageOpen)",
+      "busca": [
+        "  sheet(h);",
+        "  s.className = 'full';"
+      ],
+      "pon": [
+        "  sheet(h);",
+        "  s.className = 'full';",
+        "  if (ffP.pageOpen)",
+        "    ffP.pageOpen(s);"
+      ]
+    },
+    {
+      "archivo": "core/ui.js",
+      "para": "fluidez entre pantallas (22-12): antes de cambiar lo que lleva la página abierta, sus botones fijos y, si es la misma, lo que llevaba (core/pantallas, pageWill)",
+      "busca": [
+        "  const key = pageKey(h);",
+        "  p.classList.remove('still');"
+      ],
+      "pon": [
+        "  const key = pageKey(h);",
+        "  p.classList.remove('still');",
+        "  if (ffP.pageWill)",
+        "    ffP.pageWill(p, key == p.dataset.pg);"
+      ]
+    },
+    {
+      "archivo": "core/ui.js",
+      "para": "fluidez entre pantallas (22-12): dentro de una página, entrar en un paso suyo (un grupo de la Librería) o volver de él (core/pantallas, pageStep)",
+      "busca": [
+        "    sheetBarFix();",
+        "    sheetDialog(p, 0);"
+      ],
+      "pon": [
+        "    sheetBarFix();",
+        "    if (ffP.pageStep)",
+        "      ffP.pageStep(p);",
+        "    sheetDialog(p, 0);"
+      ]
+    },
+    {
+      "archivo": "core/ui.js",
+      "para": "fluidez entre pantallas (22-12): al volver a la página de antes, la que se deja se va por la derecha (core/pantallas, pageBack)",
+      "busca": [
+        "    pageTrail.pop();",
+        "    p.scrollTop = top.y;"
+      ],
+      "pon": [
+        "    pageTrail.pop();",
+        "    p.scrollTop = top.y;",
+        "    if (ffP.pageBack)",
+        "      ffP.pageBack(p, from);"
+      ]
+    },
+    {
+      "archivo": "core/ui.js",
+      "para": "fluidez entre pantallas (22-12): una subpágina entra por encima de la página de la que sale (core/pantallas, pageIn)",
+      "busca": [
+        "  else if (back != from.back)",
+        "    pageTrail.push(from);"
+      ],
+      "pon": [
+        "  else if (back != from.back) {",
+        "    pageTrail.push(from);",
+        "    if (ffP.pageIn)",
+        "      ffP.pageIn(p);",
+        "  }"
+      ]
+    },
+    {
+      "archivo": "core/swipe.js",
+      "para": "fluidez entre pantallas (22-12): lo que deja core/pantallas (settle, byFinger)",
+      "busca": "import { tabbarCopy } from './tabbar.js';",
+      "pon": [
+        "import { tabbarCopy } from './tabbar.js';",
+        "const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});"
+      ]
+    },
+    {
+      "archivo": "core/swipe.js",
+      "para": "fluidez entre pantallas (22-12): al empezar a deslizar para volver, el cambio en curso acaba (core/pantallas, settle)",
+      "busca": [
+        "    s.on = 1;",
+        "    document.documentElement.classList.add('sliding');"
+      ],
+      "pon": [
+        "    s.on = 1;",
+        "    if (ffP.settle)",
+        "      ffP.settle();",
+        "    document.documentElement.classList.add('sliding');"
+      ]
+    },
+    {
+      "archivo": "core/swipe.js",
+      "para": "fluidez entre pantallas (22-12): al soltar, la página ya se ha ido con el dedo y no se anima otra vez (core/pantallas, byFinger)",
+      "busca": [
+        "    s.t.go();",
+        "    const p = $('#sh .sheet');"
+      ],
+      "pon": [
+        "    if (ffP.byFinger)",
+        "      ffP.byFinger(s.t.go);",
+        "    else",
+        "      s.t.go();",
+        "    const p = $('#sh .sheet');"
+      ]
+    },
+    {
+      "archivo": "core/swipe.js",
+      "para": "fluidez entre pantallas (22-12): al empezar a bajar una ventana con el dedo, el cambio en curso acaba (core/pantallas, settle)",
+      "busca": [
+        "    d.on = 1;",
+        "    document.documentElement.classList.add('sliding');"
+      ],
+      "pon": [
+        "    d.on = 1;",
+        "    if (ffP.settle)",
+        "      ffP.settle();",
+        "    document.documentElement.classList.add('sliding');"
+      ]
+    },
+    {
+      "archivo": "core/swipe.js",
+      "para": "fluidez entre pantallas (22-12): una ventana que ya ha bajado con el dedo no baja otra vez (core/pantallas, byFinger)",
+      "busca": [
+        "    if (done)",
+        "      d.t.go();"
+      ],
+      "pon": [
+        "    if (done && ffP.byFinger)",
+        "      ffP.byFinger(d.t.go);",
+        "    else if (done)",
+        "      d.t.go();"
+      ]
+    },
+    {
+      "archivo": "library/browse.js",
+      "para": "fluidez entre pantallas (22-12): al volver de la ficha de un ejercicio, la lista de la Librería sigue donde estaba, y no arriba del todo",
+      "busca": [
+        "A.libraryBack = () => {",
+        "  sheet(libPage());",
+        "  sheetToTop();",
+        "};"
+      ],
+      "pon": [
+        "A.libraryBack = () => {",
+        "  sheet(libPage());",
+        "};"
+      ]
+    },
+    {
+      "archivo": "routines/builder.js",
+      "para": "fluidez entre pantallas (22-12): lo que deja core/pantallas (pageOpen)",
+      "busca": "import { html, raw } from '../core/html.js';",
+      "pon": [
+        "import { html, raw } from '../core/html.js';",
+        "const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});"
+      ]
+    },
+    {
+      "archivo": "routines/builder.js",
+      "para": "fluidez entre pantallas (22-12): «Workout personalizado», que se abre sin fullPage (core/ui), también entra por la derecha (core/pantallas, pageOpen)",
+      "busca": [
+        "const openRoutines = () => {",
+        "  sheet(routineListPage());",
+        "  $('#sh').className = 'full';",
+        "};"
+      ],
+      "pon": [
+        "const openRoutines = () => {",
+        "  const s = $('#sh');",
+        "  const opening = !s.firstChild;",
+        "  sheet(routineListPage());",
+        "  s.className = 'full';",
+        "  if (opening && ffP.pageOpen)",
+        "    ffP.pageOpen(s);",
+        "};"
+      ]
+    }
+  ]
+}
