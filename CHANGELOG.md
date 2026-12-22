@@ -43,6 +43,14 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   escribiéndolos, y la cuenta atrás se elige con un toque.
 
 ### Interno
+- Versión de pruebas (17-12-2026), sin cambios en la app publicada: el recorrido nuevo, como pidió el propietario. Treinta
+  pasos en seis apartados (Workout, Programas, Nutrición, Dashboard, Perfil y Ajustes) en lugar de cinco, con lo nuevo de la
+  versión de pruebas (Overview con los vídeos, mover arrastrando, el Híbrido ondulante, el botón + y la Librería, Datos
+  biométricos con las medidas, el estilo) y abriendo él solo Overview, Programas y Ajustes. Fluido: el foco se desliza de una
+  parte a otra y la sigue al desplazarse la página, el texto cambia con un fundido y la página se desplaza suave; sin
+  animaciones si se piden. «Omitir» siempre arriba de la tarjeta, «Atrás», las marcas de cada apartado, deslizar la tarjeta,
+  las flechas, Escape y «atrás» del sistema (`src/js/system/recorrido`, cuatro parches de `system/tour`; el botón + se queda
+  debajo para su paso; lo comprueba `tests/recorrido.py`).
 - Versión de pruebas (17-12-2026), sin cambios en la app publicada: Perfil → Datos biométricos, más claro y con las medidas
   dentro, como pidió el propietario. Medidas deja de ser una fila de Perfil y es el último apartado de la tarjeta, con la
   fecha de la última. Cerrada, la tarjeta dice la edad, la altura y el peso; abierta, el sexo en dos botones, los tres datos
