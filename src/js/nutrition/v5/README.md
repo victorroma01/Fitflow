@@ -205,6 +205,23 @@ iguales.
   se queda la más reciente (`cloud/merge`). Si se confirman productos distintos en dos móviles antes de que sincronicen, las
   confirmaciones de uno se pierden (se pide la unidad otra vez); lo anotado no, porque las comidas se unen por día.
 
+### Que el proyecto no se pare
+
+Supabase pone en pausa los proyectos gratuitos que pasan una semana con muy pocas consultas, y en pausa la Librería no funciona (la app
+dice «La Librería no está disponible ahora mismo»). Los datos no se pierden: se reactiva en su panel, con «Resume project», y antes
+avisa por correo ([sus condiciones](https://supabase.com/docs/guides/platform/free-project-pausing)).
+
+Para que no pase, desde el 22-12-2026 un flujo de GitHub Actions, **Supabase activo** (`.github/workflows/supabase-activo.yml`,
+`tools/supabase_activo.mjs`), hace cada día una llamada mínima a cada función de la API, con la clave publicable y sin sesión. Cada una
+llega a la base de datos y vuelve rechazada por `require_firebase`: no lee ni escribe nada, no gasta el cupo de nadie y no necesita
+secretos. Si el proyecto está en pausa, si la API no contesta o si alguna función contestara sin sesión, el flujo termina con error y
+GitHub avisa por correo. También se lanza a mano (Actions → Supabase activo → *Run workflow*).
+
+- Supabase no dice cuántas consultas bastan («unas pocas al día suele bastar»): el riesgo baja mucho, no desaparece. Si aun así
+  llega su aviso, basta con abrir el proyecto en su panel.
+- Si el repositorio pasa 60 días sin cambios, GitHub para las tareas con fecha y avisa por correo: se reactiva con un botón en Actions.
+- Para quitarlo: borrar esos dos archivos, `tests/supabase_activo.test.mjs` y su línea en `tests/run.sh`.
+
 ## La plantilla única
 
 Desde el 11-12-2026 (decisión del propietario, la 28 del informe), solo en la versión de pruebas. La app publicada sigue con

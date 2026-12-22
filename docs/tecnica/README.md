@@ -156,7 +156,7 @@ el que usan la mayoría de las pruebas.
 │                           portadas.py y variantes.py (las portadas de los días y sus otras fotos), equipamiento.py (los
 │                           iconos del material), catalogo.py (las tarjetas de la librería) y animaciones.py (las animaciones
 │                           de los ejercicios); parches.js y pruebas_figuras.js (la versión de pruebas); rename.js (renombrar
-│                           globales) y pages.py (GitHub Pages)
+│                           globales), pages.py (GitHub Pages) y supabase_activo.mjs (que Supabase no se pare: cada día)
 │   ├── figuras3d/          las pruebas y la página de revisión de las figuras 3D por lotes, y huella.js (README)
 │   └── admin/              scripts de administración de Firebase para GitHub Actions (contraseña temporal, rol, comprobar,
 │                           pasar las cuentas al dominio nuevo, limpieza de cuentas sin usar y reglas)
@@ -165,7 +165,7 @@ el que usan la mayoría de las pruebas.
 │   ├── funcional/          qué hace la app, pantalla a pantalla
 │   ├── tecnica/            esta documentación
 │   └── img/                capturas
-├── .github/workflows/      pruebas y publicación automáticas, y los flujos de Firebase (reglas y administración)
+├── .github/workflows/      pruebas y publicación automáticas, los flujos de Firebase (reglas y administración) y el de Supabase
 ├── firestore.rules · firebase.json · .firebaserc     reglas y proyecto de Firebase
 └── build.py · package.json · CHANGELOG.md · LICENSE
 ```

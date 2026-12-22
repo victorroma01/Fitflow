@@ -60,6 +60,7 @@ if [ "$parte" != pruebas ]; then
   run node --test --test-reporter=dot tests/i18n.test.mjs
   run node --test --test-reporter=dot tests/nutricion_v5.test.mjs
   run node --test --test-reporter=dot tests/v5_codigos.test.mjs
+  run node --test --test-reporter=dot tests/supabase_activo.test.mjs
   run node --test --test-reporter=dot tests/enganches.test.mjs
   run node --test --test-reporter=dot tests/animaciones.test.mjs
   run node --test --test-reporter=dot tests/nombres.test.mjs
