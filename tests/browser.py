@@ -153,6 +153,12 @@ def recaptcha_route(route):
     return route.fulfill(content_type='text/plain', body='ok', headers={'access-control-allow-origin': '*'})
 
 
+def no_library(context):
+    """La Librería de alimentos (Supabase, solo en la versión de pruebas), sin contestar: para las pruebas que abren todas las
+    pantallas y no traen un Supabase de prueba. Sin esto, llamarían al de verdad con una sesión inventada."""
+    context.route(re.compile(r'^https://[a-z0-9]+\.supabase\.co/'), lambda r: r.abort())
+
+
 def _with_setup(make):
     """browser.new_context que prepara cada página del contexto: con SF_DAYS, adelanta su reloj; con SF_FONT, pone esa letra; en Firefox, lee bien el texto de las
     hojas; y reCAPTCHA, siempre de prueba. El idioma del navegador es el español salvo que la prueba pida otro (locale): la app

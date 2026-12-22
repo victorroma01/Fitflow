@@ -1,4 +1,4 @@
-"""Prueba de accesibilidad: abre las 55 pantallas de tests/shots.py y comprueba que
+"""Prueba de accesibilidad: abre las pantallas de tests/shots.py (en la versión de pruebas, también las suyas) y comprueba que
   · cada botón tiene un nombre que se pueda leer (texto, aria-label o title; un símbolo suelto como ☰, ‹ o ✕ no vale),
   · cada campo (input, select, textarea) tiene una etiqueta asociada (aria-label, title, aria-labelledby o <label>),
   · lo que se toca sin ser un botón (un div con data-a) se anuncia como botón (role="button") y se puede enfocar,
@@ -16,11 +16,11 @@ cuando tocar un botón no le da el foco (como en Safari).
 """
 import os, sys, time, datetime
 from playwright.sync_api import sync_playwright
-from browser import launch, app_url, context_opts, LOCALE
+from browser import launch, app_url, context_opts, no_library, LOCALE
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from shots import SCR  # noqa: E402
+from shots import screens  # noqa: E402
 
 
 def rd(n):
@@ -30,8 +30,10 @@ def rd(n):
 
 # pantallas del entreno en curso: ahí se mide además la zona táctil, y también a 320 px de ancho (iPhone SE)
 WORKOUT = ('go', 'go_rest', 'go_open')
-VIEWS = [(390, 844, list(SCR)), (320, 568, list(WORKOUT))]
+VIEWS = [(390, 844, None), (320, 568, WORKOUT)]  # (None: todas)
 MIN = 44
+# cómo se llama la página del tema (en la versión de pruebas, solo «Estilo»: el tema es siempre el oscuro)
+STYLE_PAGE = ('Tema y estilo', 'Estilo')
 # fuera del entreno, lo mínimo que tiene que responder cualquier control (WCAG 2.2 AA, 2.5.8)
 FLOOR = 24
 # las pantallas con la lista de alimentos (unas 500 filas de 35 px de alto cada una): más de la mitad de los controles de la app;
@@ -165,9 +167,9 @@ def focus_checks(b, path):
     pg.evaluate("R()")
     check('y se sigue llamando «Ajustes» cuando se vuelve a pintar', pg.evaluate(SHEET_NAME) == 'Ajustes', pg.evaluate(SHEET_NAME))
     press('[data-a=openSettingsPage][data-v=tema]')
-    check('al pasar a «Tema y estilo», el foco va a la página nueva y se llama así', pg.evaluate(ACTIVE) == 'ventana hoja' and pg.evaluate(SHEET_NAME) == 'Tema y estilo', [pg.evaluate(ACTIVE), pg.evaluate(SHEET_NAME)])
+    check('al pasar a «Tema y estilo», el foco va a la página nueva y se llama así', pg.evaluate(ACTIVE) == 'ventana hoja' and pg.evaluate(SHEET_NAME) in STYLE_PAGE, [pg.evaluate(ACTIVE), pg.evaluate(SHEET_NAME)])
     pg.evaluate("(e => { e.checked = !e.checked; e.dispatchEvent(new Event('change', { bubbles: true })); })(document.querySelector('#ajs input[type=checkbox]'))")
-    check('y sigue con su nombre al cambiar un ajuste', pg.evaluate(SHEET_NAME) == 'Tema y estilo', pg.evaluate(SHEET_NAME))
+    check('y sigue con su nombre al cambiar un ajuste', pg.evaluate(SHEET_NAME) in STYLE_PAGE, pg.evaluate(SHEET_NAME))
     pg.evaluate("(e => { e.checked = !e.checked; e.dispatchEvent(new Event('change', { bubbles: true })); })(document.querySelector('#ajs input[type=checkbox]'))")
     press('#sh [data-a=openSettings]')
     check('con «←», de vuelta en «Ajustes», con el foco en ella', pg.evaluate(ACTIVE) == 'ventana hoja' and pg.evaluate(SHEET_NAME) == 'Ajustes', [pg.evaluate(ACTIVE), pg.evaluate(SHEET_NAME)])
@@ -213,13 +215,15 @@ def settle(pg, limit=2.0):
 def main(path, show):
     fails = 0
     total = {}
+    scr = screens(path)
     with sync_playwright() as p:
         b = launch(p)
         # controles medidos y cuántos responden en 44 × 44; y, de ellos, los de la lista de alimentos
         measured = [0, 0, 0, 0]
-        for w, h, screens in VIEWS:
+        for w, h, names in VIEWS:
             c = b.new_context(viewport={'width': w, 'height': h}, has_touch=True, is_mobile=True, color_scheme='dark', **context_opts(path))
             c.add_init_script(rd('init.js'))
+            no_library(c)
             pg = c.new_page()
             errs = []
             pg.on('pageerror', lambda e: errs.append(str(e)[:150]))
@@ -230,14 +234,14 @@ def main(path, show):
             pg.evaluate(rd('seed.js'))
             pg.evaluate(rd('extra.js'))
             print('\n%d × %d px%s' % (w, h, '' if w == 390 else ' (solo el entreno)'))
-            for k in screens:
+            for k in names or scr:
                 try:
                     # cada pantalla desde cero: sin entreno a medias que reanudar ni hojas abiertas de la anterior
                     pg.evaluate("localStorage.removeItem('ffw')")
                     pg.reload()
                     pg.wait_for_load_state('load')
                     pg.clock.run_for(800)
-                    pg.evaluate(SCR[k])
+                    pg.evaluate(scr[k])
                     pg.clock.run_for(400)
                     # con la pantalla quieta: mientras una hoja entra deslizándose, lo que se mide se está moviendo (en WebKit,
                     # la zona de un botón salía de 1 px de alto)
