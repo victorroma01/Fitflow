@@ -1,0 +1,62 @@
+{
+  "qué es": "Las animaciones de los ejercicios en lugar de la figura 3D: la miniatura y el vídeo.",
+  "código": "src/js/extras/animaciones",
+  "parches": [
+    {
+      "archivo": "extras/pictures.js",
+      "para": "Animaciones de los ejercicios (extras/animaciones): el acceso a sus funciones",
+      "busca": "import { liveName } from '../library/model.js';",
+      "pon": [
+        "import { liveName } from '../library/model.js';",
+        "const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});"
+      ]
+    },
+    {
+      "archivo": "extras/pictures.js",
+      "para": "Animaciones de los ejercicios (extras/animaciones): la miniatura de un ejercicio con animación es la de su portada (animThumb), sin dibujar la figura",
+      "busca": [
+        "export const exPicture = (n, s) => {",
+        "  const m = liveName(n);"
+      ],
+      "pon": [
+        "export const exPicture = (n, s) => {",
+        "  const m = liveName(n);",
+        "  const anim = ffP.animThumb ? ffP.animThumb(m, s) : '';",
+        "  if (anim)",
+        "    return anim;"
+      ]
+    },
+    {
+      "archivo": "extras/pictures.js",
+      "para": "Animaciones de los ejercicios (extras/animaciones): también en las filas que aún no se ven (exPictureLater)",
+      "busca": [
+        "export const exPictureLater = (n, s) => {",
+        "  const m = liveName(n);",
+        "  return !exHasFigure(m)"
+      ],
+      "pon": [
+        "export const exPictureLater = (n, s) => {",
+        "  const m = liveName(n);",
+        "  const anim = ffP.animThumb ? ffP.animThumb(m, s) : '';",
+        "  if (anim)",
+        "    return anim;",
+        "  return !exHasFigure(m)"
+      ]
+    },
+    {
+      "archivo": "extras/pictures.js",
+      "para": "Animaciones de los ejercicios (extras/animaciones): la imagen grande de «Cómo se hace» de un ejercicio con animación es su vídeo (animStage); los demás, la figura 3D",
+      "busca": "export const exMotion = (n, still) =>",
+      "pon": [
+        "export const exMotion = (n, still) => ffP.animStage && ffP.animStage(n, still) || figureMotion(n, still);",
+        "const figureMotion = (n, still) =>"
+      ]
+    },
+    {
+      "archivo": "extras/pictures.js",
+      "para": "Animaciones de los ejercicios (extras/animaciones): tras abrir la app, no se dibujan de antemano las miniaturas de los ejercicios del plan que tienen animación",
+      "busca": "      if (e && exHasFigure(e.n)) {",
+      "pon": "      if (e && exHasFigure(e.n) && !(ffP.animOf && ffP.animOf(e.n))) {"
+    }
+  ]
+}

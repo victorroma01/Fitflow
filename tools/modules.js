@@ -19,7 +19,7 @@ const lazyTree = () => {
 };
 /* los que solo lleva la versión de pruebas: los que importan los módulos de pruebas/ (build.py los pone en js/pruebas/, así que
    '../nutrition/v5/index.js' es src/js/nutrition/v5/index.js) y lo que importan ellos, si main.js no lo importa (como en
-   build.py: pruebas_tree). Hoy, Nutrición V5 */
+   build.py: pruebas_tree): pruebas/README.md */
 const pruebasTree = () => {
   const dir = path.join(ROOT, 'pruebas'), main = new Set(modules()), seen = new Set(), todo = [];
   const imports = f => [...fs.readFileSync(f, 'utf8').matchAll(/^import (?:[^;]*? from )?'([^']+)';/gm)].map(x => x[1]);

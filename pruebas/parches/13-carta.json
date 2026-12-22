@@ -1,0 +1,32 @@
+{
+  "qué es": "Entrenos a la carta, como las tarjetas de Programas y con la foto encuadrada.",
+  "código": "src/js/routines/carta",
+  "parches": [
+    {
+      "archivo": "routines/ondemand.js",
+      "para": "Entrenos a la carta (17-12): lo que deja el módulo de pruebas (routines/carta: odCard y odHero)",
+      "busca": "import { html, raw } from '../core/html.js';",
+      "pon": [
+        "import { html, raw } from '../core/html.js';",
+        "const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});"
+      ]
+    },
+    {
+      "archivo": "routines/ondemand.js",
+      "para": "Entrenos a la carta (17-12): cada rutina, una tarjeta como las de Programas, con su foto encuadrada",
+      "busca": "const odCard = (r, i) => {\n  const d = onDemandDay(r);",
+      "pon": [
+        "const odCard = (r, i) => {",
+        "  const d = onDemandDay(r);",
+        "  if (ffP.odCard)",
+        "    return ffP.odCard(r, i, d, odVariant(i));"
+      ]
+    },
+    {
+      "archivo": "routines/ondemand.js",
+      "para": "Entrenos a la carta (17-12): dentro, en la vista previa, la portada igual de alta que la tarjeta, con su foto encuadrada",
+      "busca": "<div class=\"card hero od-hero\" data-style=\"${coverStyle(d.n, d, false, odVariant(i))}\">${dayStats(d)}</div>",
+      "pon": "${ffP.odHero ? ffP.odHero(d, odVariant(i)) : html`<div class=\"card hero od-hero\" data-style=\"${coverStyle(d.n, d, false, odVariant(i))}\">${dayStats(d)}</div>`}"
+    }
+  ]
+}

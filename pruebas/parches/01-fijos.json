@@ -1,0 +1,97 @@
+{
+  "qué es": "Los programas predefinidos, fijos: solo se cambia un ejercicio por otro y el orden; en uno propio se pregunta antes de que un día se quede sin ejercicios.",
+  "código": "src/js/programs/fijos",
+  "parches": [
+    {
+      "archivo": "workout/week.js",
+      "para": "programas fijos: el orden de los días de la semana en curso, cambiado solo para ella (programs/fijos/orden.js, weekSlot)",
+      "busca": "export const planIndex = (j, wk = S.week, pl = S.plan) => pl.length == 7 ? j : ((Math.max(1, wk) - 1) * 7 + j) % pl.length;",
+      "pon": [
+        "const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});",
+        "const presetIndex = (j, wk = S.week, pl = S.plan) => pl.length == 7 ? j : ((Math.max(1, wk) - 1) * 7 + j) % pl.length;",
+        "export const planIndex = (j, wk = S.week, pl = S.plan) => presetIndex(ffP.weekSlot ? ffP.weekSlot(j, wk, pl) : j, wk, pl);"
+      ]
+    },
+    {
+      "archivo": "workout/overview.js",
+      "para": "programas fijos: si el plan es de un programa predefinido (programs/fijos, fixedPlan)",
+      "busca": "import { html, raw } from '../core/html.js';",
+      "pon": [
+        "import { html, raw } from '../core/html.js';",
+        "const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});",
+        "const ffFixed = () => !!(ffP.fixedPlan && ffP.fixedPlan());"
+      ]
+    },
+    {
+      "archivo": "workout/overview.js",
+      "para": "programas fijos: al editar un día de un predefinido, de cada ejercicio solo «Cambiar» (programs/fijos, swapOnly)",
+      "busca": "const overviewEditButtons = (d, e, i) => {",
+      "pon": [
+        "const overviewEditButtons = (d, e, i) => {",
+        "  if (ffFixed())",
+        "    return ffP.swapOnly(i);"
+      ]
+    },
+    {
+      "archivo": "workout/overview.js",
+      "para": "programas fijos: sin «+ Añadir ejercicio» en un predefinido",
+      "busca": "const add = editing ? html",
+      "pon": "const add = editing && !ffFixed() ? html"
+    },
+    {
+      "archivo": "workout/overview.js",
+      "para": "programas fijos: el nombre del día de un predefinido no se edita",
+      "busca": "const name = editing ? html",
+      "pon": "const name = editing && !ffFixed() ? html"
+    },
+    {
+      "archivo": "workout/overview.js",
+      "para": "programas fijos: al editar un predefinido, qué se puede cambiar (programs/fijos, fixedNote)",
+      "busca": "${overviewHero(d, editing)}",
+      "pon": "${overviewHero(d, editing)}${raw(editing && ffFixed() ? ffP.fixedNote() : '')}"
+    },
+    {
+      "archivo": "library/browse.js",
+      "para": "programas fijos: «+ Al día» no sale con un predefinido (programs/fijos, addButton)",
+      "busca": "import { html, raw } from '../core/html.js';",
+      "pon": [
+        "import { html, raw } from '../core/html.js';",
+        "const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});",
+        "const ffAdd = b => ffP.addButton ? ffP.addButton(b) : b;"
+      ]
+    },
+    {
+      "archivo": "library/browse.js",
+      "para": "programas fijos: «+ Al día» de la lista de un grupo o de una búsqueda",
+      "busca": "h += exRowHtml(o, html`<button data-a=\"libraryAddToDay\" data-i=\"${o.i}\">+ Al día</button>`, '', row);",
+      "pon": "h += exRowHtml(o, ffAdd(html`<button data-a=\"libraryAddToDay\" data-i=\"${o.i}\">+ Al día</button>`), '', row);"
+    },
+    {
+      "archivo": "library/browse.js",
+      "para": "programas fijos: «+ Al día» de las variantes de un ejercicio",
+      "busca": "exRowHtml(o, html`<button data-a=\"libraryAddToDay\" data-i=\"${o.i}\">+ Al día</button>`))",
+      "pon": "exRowHtml(o, ffAdd(html`<button data-a=\"libraryAddToDay\" data-i=\"${o.i}\">+ Al día</button>`)))"
+    },
+    {
+      "archivo": "library/browse.js",
+      "para": "programas fijos: «+ Al día» de la ficha de un ejercicio",
+      "busca": "<button class=\"primary p-9-14\" data-a=\"libraryAddToDay\" data-i=\"${i}\">+ Al día</button>",
+      "pon": "${ffAdd(html`<button class=\"primary p-9-14\" data-a=\"libraryAddToDay\" data-i=\"${i}\">+ Al día</button>`)}"
+    },
+    {
+      "archivo": "core/ui.js",
+      "para": "programas fijos: la entrada «Ordenar esta semana» del menú (programs/fijos/orden.js, menuItems)",
+      "busca": "import { html, raw } from './html.js';",
+      "pon": [
+        "import { html, raw } from './html.js';",
+        "const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});"
+      ]
+    },
+    {
+      "archivo": "core/ui.js",
+      "para": "programas fijos: la entrada del menú, entre «Rotar ejercicios» y «Reiniciar semana»",
+      "busca": "['rotationShow', 'swp', 'Rotar ejercicios'], ['resetWeek', 'reset', 'Reiniciar semana']]",
+      "pon": "['rotationShow', 'swp', 'Rotar ejercicios'], ...(ffP.menuItems ? ffP.menuItems() : []), ['resetWeek', 'reset', 'Reiniciar semana']]"
+    }
+  ]
+}

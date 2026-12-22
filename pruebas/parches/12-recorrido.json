@@ -1,0 +1,45 @@
+{
+  "qué es": "El recorrido nuevo de la primera vez, en lugar del de system/tour.",
+  "código": "src/js/system/recorrido",
+  "parches": [
+    {
+      "archivo": "system/tour.js",
+      "para": "el recorrido nuevo (17-12): lo que dejan los módulos de pruebas (system/recorrido: tourCheck, tourSkip y tourReplay)",
+      "busca": "import { html, raw } from '../core/html.js';",
+      "pon": [
+        "import { html, raw } from '../core/html.js';",
+        "const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});"
+      ]
+    },
+    {
+      "archivo": "system/tour.js",
+      "para": "el recorrido nuevo (17-12): al arrancar, el recorrido nuevo",
+      "busca": "export const tourCheck = () => {",
+      "pon": [
+        "export const tourCheck = () => {",
+        "  if (ffP.tourCheck)",
+        "    return ffP.tourCheck();"
+      ]
+    },
+    {
+      "archivo": "system/tour.js",
+      "para": "el recorrido nuevo (17-12): «Omitir» y «atrás» del sistema, los del recorrido nuevo",
+      "busca": "A.tourSkip = () => {",
+      "pon": [
+        "A.tourSkip = () => {",
+        "  if (ffP.tourSkip)",
+        "    return ffP.tourSkip();"
+      ]
+    },
+    {
+      "archivo": "system/tour.js",
+      "para": "el recorrido nuevo (17-12): Ajustes → Ver el recorrido, el nuevo",
+      "busca": "A.tourReplay = () => {",
+      "pon": [
+        "A.tourReplay = () => {",
+        "  if (ffP.tourReplay)",
+        "    return ffP.tourReplay();"
+      ]
+    }
+  ]
+}

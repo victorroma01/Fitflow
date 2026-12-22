@@ -1,28 +1,29 @@
 #!/usr/bin/env node
 /* StrataFit · versión de pruebas: las figuras 3D de los ejercicios que solo lleva la versión de pruebas
    (src/js/programs/ondulante/ejercicios.js y src/js/library/nombres/datos.js). La app publicada calcula los encuadres de las suyas con tools/figboxes.js
-   (src/js/data/figboxes.js); los de estos van en un parche de pruebas/parches.json, el de data/figboxes.js, que los añade a
+   (src/js/data/figboxes.js); los de estos van en un parche de pruebas/parches/03-ondulante.json, el de data/figboxes.js, que los añade a
    FIG_BOXES en la copia que compila la versión de pruebas. Se calculan igual que los de la app (boxesOf, de tools/figboxes.js),
-   con el motor tal como va en la versión de pruebas: el de build.py (motor3d_js) con los parches de pruebas/parches.json que lo
-   cambian (los de extras/motor3d.js: las variantes nuevas de sus familias).
+   con el motor tal como va en la versión de pruebas: el de build.py (motor3d_js) con los parches que lo cambian (los de
+   extras/motor3d.js: las variantes nuevas de sus familias).
    Uso:  node tools/pruebas_figuras.js            (calcula los encuadres y escribe su parche)
          node tools/pruebas_figuras.js --check    (falla si el parche no está al día con el motor o los ejercicios)
          node tools/pruebas_figuras.js --html f   (una página con cada figura en cinco momentos, para revisarlas a ojo) */
 const fs = require('fs'), path = require('path');
 const { ROOT, JS } = require('./modules');
 const { boxesOf, MOMENTS } = require('./figboxes.js');
+const { allPatches, DIR, text } = require('./parches.js');
 const read = f => fs.readFileSync(f, 'utf8');
-const PARCHES = path.join(ROOT, 'pruebas', 'parches.json');
+/* dónde va el parche que se escribe aquí */
+const OWN = path.join(DIR, '03-ondulante.json');
 const NEW = [['programs/ondulante/ejercicios.js', 'NEW_EXERCISES'], ['library/nombres/datos.js', 'LOT_EXERCISES']];
 const BOXES = 'data/figboxes.js';
 const ANCHOR = 'export const FIG_BOXES = {';
 const PARA = 'Híbrido ondulante y nombres de los lotes: los encuadres de las figuras de los ejercicios nuevos (programs/ondulante/ejercicios.js y library/nombres/datos.js), que calcula tools/pruebas_figuras.js (no se edita a mano)';
 // un módulo de datos de la app (sin dependencias): sus exportaciones
 const data = (f, names) => Function(read(path.join(JS, f)).replace(/^export /gm, '') + '\nreturn { ' + names.join(', ') + ' };')();
-const text = v => Array.isArray(v) ? v.join('\n') : v;
 
 /** El motor de la versión de pruebas: el de build.py (motor3d_js), con los parches de extras/motor3d.js. */
-const engine = parches => {
+const engine = () => {
   const files = [...read(path.join(ROOT, 'build.py')).match(/^FIG3D_FILES = \(([^)]*)\)$/m)[1].matchAll(/'([^']+)'/g)].map(m => m[1]);
   const END = '})(window);';
   let src = 'export const motor3d = (FIG_MAP, FIG_REG) => {\nconst G = { FIG_MAP, FIG_REG };\n' + files.map(f => {
@@ -30,10 +31,10 @@ const engine = parches => {
     if (!t.endsWith(END)) throw new Error(f + ' no acaba en ' + END);
     return t.slice(0, -END.length) + '})(G);';
   }).join('\n') + '\nreturn G.Fig3D;\n};';
-  for (const p of parches.filter(x => x.archivo == 'extras/motor3d.js')) {
-    const busca = text(p.busca), n = src.split(busca).length - 1;
+  for (const p of allPatches().filter(x => x.archivo == 'extras/motor3d.js')) {
+    const n = src.split(p.busca).length - 1;
     if (n != 1) throw new Error('el parche del motor «' + p.para + '» busca un texto que está ' + n + ' veces');
-    src = src.replace(busca, () => text(p.pon));
+    src = src.replace(p.busca, () => p.pon);
   }
   const motor3d = Function('"use strict";\n' + src.replace('export const motor3d = ', 'return '))();
   const { AN_R, AN_S, AN_H, AN_PA } = data('data/anatomy.js', ['AN_R', 'AN_S', 'AN_H', 'AN_PA']);
@@ -41,12 +42,11 @@ const engine = parches => {
   return motor3d({ R: AN_R, S: AN_S, H: AN_H, PA: AN_PA }, REG);
 };
 
-const parches = () => JSON.parse(read(PARCHES));
 const exercises = () => NEW.flatMap(([f, k]) => data(f, [k])[k]);
 const make = (F3, e) => F3.make(e.n, e.fig, e.p.split(','), e.s.split(','));
 /** El parche de data/figboxes.js con los encuadres de ahora. */
 const patchNow = () => {
-  const P = parches(), F3 = engine(P.parches);
+  const F3 = engine();
   const rows = exercises().map(e => {
     const ex = make(F3, e);
     if (!ex) throw new Error('sin figura: ' + e.n + ' (' + e.fig + ')');
@@ -56,19 +56,19 @@ const patchNow = () => {
 };
 
 if (require.main === module) {
-  const P = parches();
+  const P = JSON.parse(read(OWN));
   const at = P.parches.findIndex(x => x.archivo == BOXES && text(x.busca) == ANCHOR);
   const want = patchNow();
   if (process.argv.includes('--check')) {
     if (at < 0 || JSON.stringify(P.parches[at]) != JSON.stringify(want)) {
-      console.error('ERROR: los encuadres de las figuras de la versión de pruebas no están al día (pruebas/parches.json): node tools/pruebas_figuras.js');
+      console.error('ERROR: los encuadres de las figuras de la versión de pruebas no están al día (pruebas/parches/03-ondulante.json): node tools/pruebas_figuras.js');
       process.exit(1);
     }
     console.log('Encuadres de las figuras de la versión de pruebas al día (' + exercises().length + ' ejercicios)');
   }
   else if (process.argv.includes('--html')) {
     const out = process.argv[process.argv.indexOf('--html') + 1];
-    const F3 = engine(P.parches);
+    const F3 = engine();
     let n = 0;
     const cells = exercises().map(e => {
       const ex = make(F3, e);
@@ -84,8 +84,8 @@ if (require.main === module) {
   else {
     if (at < 0) P.parches.push(want);
     else P.parches[at] = want;
-    fs.writeFileSync(PARCHES, JSON.stringify(P, null, 2) + '\n');
-    console.log('pruebas/parches.json: los encuadres de ' + exercises().length + ' ejercicios');
+    fs.writeFileSync(OWN, JSON.stringify(P, null, 2) + '\n');
+    console.log('pruebas/parches/03-ondulante.json: los encuadres de ' + exercises().length + ' ejercicios');
   }
 }
 module.exports = { engine, patchNow };
