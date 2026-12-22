@@ -16,6 +16,7 @@ Cómo está hecha StrataFit y dónde está cada cosa en el código. **Si es la p
 | [Servidor: Firebase](backend.md) | El servidor: cuentas, roles, documentos de Firestore, sincronización sin conexión, reglas de seguridad y administración desde GitHub. |
 | [Desarrollo](desarrollo.md) | Requisitos, comandos, cómo añadir una función, reglas de calidad y cómo se publica una versión. |
 | [Pruebas](pruebas.md) | Qué comprueba cada prueba, en qué navegadores y cuándo se pasan. |
+| [Qué se puede mejorar](mejoras.md) | Los sitios del código donde más cuesta entrar, con lo que haría en cada uno y cómo comprobarlo sin riesgo. |
 | [Rendimiento](rendimiento.md) | Cómo se mide (arranque, guardar y pintar con muchos datos) y lo medido en cada versión desde la V1.0.2 (T-26). |
 | [Llevarla a iOS y Android](movil.md) | La frontera con el sistema (qué módulo hace cada cosa que cambia dentro de una app nativa), lo que ya está y los pasos para meterla en una app de iOS y de Android. |
 | [Auditoría de la V1.0.3](auditoria-1.0.3.md) | Auditoría técnica completa de la V1.0.2: diagnóstico por áreas, lo corregido en la V1.0.3, lo pendiente y las recomendaciones. |

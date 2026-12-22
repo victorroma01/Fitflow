@@ -69,6 +69,8 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
     `tests/enlaces.test.mjs`, que ningún enlace de la documentación lleve a algo que no existe.
   - **Las pruebas de GitHub, en la mitad de tiempo**: la batería va en dos partes a la vez, la app publicada y la versión de
     pruebas (`SF_PARTE` en `tests/run.sh`), y `tests/a11y.py` mide las zonas táctiles con muchos menos toques.
+  - **Qué se puede mejorar** (`docs/tecnica/mejoras.md`): los sitios del código donde más cuesta entrar, que no se han tocado porque van
+    en la app publicada, con lo que haría en cada uno y cómo comprobarlo sin riesgo.
 - Versión de pruebas (17-12-2026), sin cambios en la app publicada: Entrenos a la carta con las tarjetas como las de
   Programas, como pidió el propietario. Cada rutina, una tarjeta del mismo tamaño (casi 16:9 en un móvil), con más foto, el
   nombre de 24 px con su nivel a la derecha y debajo sus grupos y sus cifras; dentro, en su vista previa, la portada igual de
