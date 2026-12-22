@@ -1,8 +1,7 @@
 # Versión de pruebas (temporal)
 
-Una copia de la app con lo que hay en esta carpeta, para probar cosas sin tocar la app publicada. Hoy lleva nueve cosas,
-pedidas por el propietario (las dos primeras, el 29-11-2026; la tercera, el 09-12-2026; de la cuarta a la sexta, el 14-12-2026;
-las tres últimas, el 16-12-2026):
+Una copia de la app con lo que hay en esta carpeta, para probar cosas sin tocar la app publicada. Hoy lleva quince cosas,
+pedidas por el propietario entre el 29-11-2026 y el 17-12-2026:
 
 - el **diagnóstico de la integración entre Firebase Authentication y Supabase** (la biblioteca de alimentos: `supabase.js`);
 - **Nutrición V5** (`nutricion.js`): el rediseño de Nutrición con el botón +, la hoja «Añadir alimento» de cuatro pestañas y la
@@ -52,6 +51,10 @@ las tres últimas, el 16-12-2026):
   el texto cambia con un fundido, la página se desplaza suave) y con «Omitir» siempre arriba, «Atrás», las marcas de cada
   apartado, deslizar la tarjeta y «atrás» del sistema. Lo visto se guarda como el de antes. Su código está en
   [src/js/system/recorrido](../src/js/system/recorrido/README.md);
+- **Entrenos a la carta, como las tarjetas de Programas** (`carta.js`): cada rutina, una tarjeta del tamaño de las de
+  Programas, con más foto, el nombre de 24 px con su nivel a la derecha y debajo sus grupos y sus cifras; dentro, en su vista
+  previa, la portada igual de alta, con las cifras abajo. Las fotos, encuadradas en lo que importa (la cara y lo que se
+  levanta) en lugar de por el centro. Su código está en [src/js/routines/carta](../src/js/routines/carta/README.md);
 - **la protección de datos al día** (`privacidad.js`): la Política de privacidad 1.0.2, que explica la Librería de alimentos en
   Supabase (qué se envía, los contadores y cuánto duran, que no se guarda lo que se busca) y lo que guarda Nutrición V5, y un
   consentimiento para los datos de salud más detallado, como en otras apps de entrenamiento: el 1.0.1, con qué datos son, para
@@ -217,7 +220,7 @@ a la copia que compila (`pruebas_parches`), así que `src/js` no cambia y la app
 un parche no está en su módulo una sola vez, la compilación para y dice cuál: el módulo ha cambiado y hay que revisarlo.
 
 El código que ponen no importa nada: llama a lo que los módulos de aquí dejan en `globalThis.ffPruebas` (con esto,
-`tools/check.js` y `tools/types.js`, que no ven los parches, siguen comprobando todo lo demás). Hoy son ciento cincuenta y seis: doce
+`tools/check.js` y `tools/types.js`, que no ven los parches, siguen comprobando todo lo demás). Hoy son ciento cincuenta y nueve: doce
 de los programas fijos, en `workout/week`, `workout/overview`, `library/browse` y `core/ui` ([su README](../src/js/programs/fijos/README.md));
 treinta y cuatro del correo personal: catorce en `account/login`, `account/account` y `cloud/auth`, y veinte en los textos
 legales (`data/legal`, `i18n/en-legal` y su versión en `cloud/consent`: [su README](../src/js/account/correo/README.md#los-textos-legales-de-la-versión-de-pruebas));
@@ -236,7 +239,8 @@ trece de los nombres de los lotes, en `core/i18n`, `core/html`, `i18n/en-library
 `profile/settings`, `profile/appearance` y `system/updates` ([su README](../src/js/profile/tema/README.md#cómo-funciona-por-dentro));
 tres de abrir siempre en Workout, en `core/tabbar` y `profile/settings` ([su README](../src/js/profile/inicio/README.md#cómo-funciona-por-dentro));
 tres de Datos biométricos con las medidas dentro, en `profile/home` ([su README](../src/js/profile/biometricos/README.md#cómo-funciona-por-dentro));
-y cuatro del recorrido nuevo, en `system/tour` ([su README](../src/js/system/recorrido/README.md#cómo-funciona-por-dentro)).
+cuatro del recorrido nuevo, en `system/tour` ([su README](../src/js/system/recorrido/README.md#cómo-funciona-por-dentro));
+y tres de Entrenos a la carta, en `routines/ondemand` ([su README](../src/js/routines/carta/README.md#cómo-funciona-por-dentro)).
 Al llevar algo a la app publicada, se hace en su módulo, con import, y se quita su parche.
 
 `tests/enganches.test.mjs` comprueba, sin compilar, que cada enganche que usa un parche o un módulo lo pone un módulo de aquí,
