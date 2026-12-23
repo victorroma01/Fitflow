@@ -9,6 +9,8 @@ Ajustes → Estilo (src/js/profile/tema). En el navegador, con datos sintéticos
   abajo del todo, Información (Privacidad y Aviso legal, que al cerrarse vuelven a Perfil) y, al final, «Cerrar sesión», que
   pregunta antes. En Ajustes, Soporte, con «Informar de un fallo», «Fallos y sugerencias» y «Diagnóstico», cuyas «←» vuelven a
   Ajustes, y ni Información ni «Cerrar sesión», tampoco en Cuenta.
+- El Aviso legal (1.0.3) y la Política de privacidad (1.0.4) dicen que el contacto está en Ajustes → Fallos y sugerencias, y su enlace
+  abre el aviso de «Privacidad y datos».
 - La foto: sin ella, el consentimiento de siempre y el selector del móvil; con ella, se pregunta si cambiarla o quitarla.
 - Datos biométricos: el gasto diario, con la barra en proporción; los datos, con su unidad; la actividad, en cinco barras, con lo que
   significa la elegida; el objetivo, los cuatro a la vista; y Medidas. Se guardan como siempre (C.bioField), la página se pone al día sin moverse, un valor imposible se avisa
@@ -63,6 +65,10 @@ SETTINGS = """(A.openSettings(),new Promise(r=>setTimeout(()=>r([...document.que
 # Ajustes, por apartados: [título, [filas]]
 SECTIONS = """(A.openSettings(),new Promise(r=>setTimeout(()=>r([...document.querySelectorAll('#ajs .section-label')].map(h=>[h.textContent.trim(),
   [...h.nextElementSibling.querySelectorAll('.setting-row')].map(b=>[b.dataset.a,b.querySelector('.setting-label').textContent.replace(/\\s+/g,' ').trim(),(b.querySelector('.setting-value')||{textContent:''}).textContent.trim()])])),400)))"""
+# un texto legal: su fecha y su versión, dónde dice que está el contacto y qué abre el enlace
+CONTACT = """(v=>(A.openLegal(0,{dataset:{v}}),new Promise(r=>setTimeout(()=>{const s=document.querySelector('#sh .sheet'),t=s.textContent.replace(/\\s+/g,' '),l=[...s.querySelectorAll('[data-a=openPrivacyContact]')].filter(b=>b.textContent.includes('→'));
+  const out={v:(t.match(/\\d+ de \\S+ de \\d{4} · Versión [\\d.]+|\\S+ \\d+, \\d{4} · Version [\\d.]+/)||[''])[0],path:l.map(b=>b.textContent.trim()),old:/(Perfil|Profile) →/.test(t)};if(l[0])l[0].click();
+  setTimeout(()=>{out.kind=[...document.querySelectorAll('#rpp [data-a=reportChooseKind].on')].map(b=>b.textContent.trim()).join();r(out)},700)},700))))"""
 STYLE_PAGE = """(A.openSettingsPage(0,{dataset:{v:'tema'}}),new Promise(r=>setTimeout(()=>r({title:[...document.querySelectorAll('h1,h2,.page-title')].map(h=>h.textContent.trim()).filter(Boolean),
   labels:[...document.querySelectorAll('#app label, #sh label')].map(l=>l.textContent.trim()),glass:document.querySelectorAll('[data-a=glassToggle]').length,
   themes:document.querySelectorAll('[data-a=themeChoose]').length}),400)))"""
@@ -150,6 +156,10 @@ def main(path, prod):
         ev("A.openReport()")
         pg.wait_for_timeout(400)
         check('el aviso nuevo dice dónde se verá la respuesta', 'en Ajustes → Fallos y sugerencias' in ev("document.getElementById('rpp').textContent"), ev("document.getElementById('rpp').textContent")[:300])
+        texts = [ev(CONTACT + "('%s')" % v) for v in ('terms', 'privacy')]
+        check('el Aviso legal y la Política de privacidad, al día: el contacto, en Ajustes → Fallos y sugerencias, y su enlace abre el aviso de privacidad',
+              [x['v'] for x in texts] == ['23 de diciembre de 2026 · Versión 1.0.3', '23 de diciembre de 2026 · Versión 1.0.4']
+              and all(x['path'] == ['Ajustes → Fallos y sugerencias'] and not x['old'] and x['kind'] == 'Privacidad y datos' for x in texts), str(texts))
         off = ev("""[...document.querySelectorAll('.report-kinds .chip')].map(c=>{const g=document.createRange();g.selectNodeContents(c);
           const t=g.getBoundingClientRect(),r=c.getBoundingClientRect();return Math.round((t.left-r.left)-(r.right-t.right))})""")
         check('en un aviso nuevo, las tres opciones van centradas', len(off) == 3 and all(abs(x) <= 2 for x in off), str(off))
@@ -340,6 +350,9 @@ def main(path, prod):
         ev("A.openReport()")
         pg.wait_for_timeout(400)
         check('y dónde se ve la respuesta', 'in Settings → Bugs and suggestions' in ev("document.getElementById('rpp').textContent"), ev("document.getElementById('rpp').textContent")[:300])
+        texts = [ev(CONTACT + "('%s')" % v) for v in ('terms', 'privacy')]
+        check('y los textos legales, el contacto en Settings', [x['v'] for x in texts] == ['December 23, 2026 · Version 1.0.3', 'December 23, 2026 · Version 1.0.4']
+              and all(x['path'] == ['Settings → Bugs and suggestions'] and not x['old'] and x['kind'] == 'Privacy and data' for x in texts), str(texts))
         ev("S.biometrics={};S.logs=[];S.measures=[];S.noProgram=1;S.tab=3;A.closeSheet();R()")
         pg.wait_for_timeout(400)
         s = ev(PROFILE)

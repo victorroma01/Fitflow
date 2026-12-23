@@ -8,7 +8,7 @@ document.addEventListener('securitypolicyviolation',function(e){(window.__csp=wi
 // Sesión de prueba: sin cuenta, la app solo enseña el inicio de sesión (account/login). tests/cloud.py prueba la cuenta de
 // verdad y la quita antes con window.__sfNoSession. Lleva aceptadas las condiciones y dado el consentimiento (cs: cloud/consent):
 // sin ellos, la app solo enseña la pantalla que los pide (tests/login.py la prueba quitándolos). Las condiciones, en su versión
-// 1.0.2, y el consentimiento, en la 1.0.1: las de la versión de pruebas (pruebas/parches/07-privacidad.json), que la app publicada también da
+// 1.0.2 (sigue valiendo en la 1.0.3), y el consentimiento, en la 1.0.1: las de la versión de pruebas (pruebas/parches/07-privacidad.json), que la app publicada también da
 // por buenas por ser posteriores a las suyas (tests/legal.test.mjs lo comprueba; tests/privacidad.py, que la versión de pruebas
 // las pide a quien aceptó las de antes).
 if(!window.__sfNoSession)try{if(!localStorage.getItem('ffacct')){localStorage.setItem('ffacct',JSON.stringify({uid:'prueba',u:'Prueba',it:'x.e30.x',rt:'x',exp:4102444800000,cs:{t:{v:'1.0.2',at:1},h:{v:'1.0.1',at:1,st:1}}}));localStorage.setItem('ffown','prueba')}}catch(e){}

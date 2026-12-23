@@ -1,5 +1,5 @@
 {
-  "qué es": "Perfil, más simple e intuitivo: cada cosa con un toque y sin desplegables; Datos biométricos, en su página, con las medidas dentro; Información y «Cerrar sesión», al final de Perfil; y en Ajustes, «Exportar datos (CSV)» (Datos) y Soporte.",
+  "qué es": "Perfil, más simple e intuitivo: cada cosa con un toque y sin desplegables; Datos biométricos, en su página, con las medidas dentro; Información y «Cerrar sesión», al final de Perfil; y en Ajustes, «Exportar datos (CSV)» (Datos) y Soporte. Los textos legales dicen también el sitio nuevo de Fallos y sugerencias.",
   "código": "src/js/profile/perfil",
   "parches": [
     {
@@ -143,6 +143,42 @@
         "  if (ffP.measuresPage)",
         "    return ffP.measuresPage();"
       ]
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "Perfil (23-12), con permiso del propietario: el Aviso legal 1.0.3 (1), el contacto está en Ajustes",
+      "busca": "[Perfil → Fallos y sugerencias](#contact); para lo relativo a datos personales,",
+      "pon": "[Ajustes → Fallos y sugerencias](#contact); para lo relativo a datos personales,"
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "Perfil (23-12), con permiso del propietario: la Política de privacidad 1.0.4 (1), el contacto está en Ajustes",
+      "busca": "- Contacto de privacidad: desde la propia aplicación, en [Perfil → Fallos y sugerencias](#contact),",
+      "pon": "- Contacto de privacidad: desde la propia aplicación, en [Ajustes → Fallos y sugerencias](#contact),"
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "Perfil (23-12): en inglés, el Aviso legal 1.0.3 (1)",
+      "busca": "[Profile → Bugs and suggestions](#contact); for matters concerning personal data,",
+      "pon": "[Settings → Bugs and suggestions](#contact); for matters concerning personal data,"
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "Perfil (23-12): en inglés, la Política de privacidad 1.0.4 (1)",
+      "busca": "- Privacy contact: from within the application, in [Profile → Bugs and suggestions](#contact),",
+      "pon": "- Privacy contact: from within the application, in [Settings → Bugs and suggestions](#contact),"
+    },
+    {
+      "archivo": "cloud/consent.js",
+      "para": "Perfil (23-12): las condiciones de uso 1.0.3, solo con el camino del contacto. Vale haber aceptado la 1.0.2: no se piden otra vez",
+      "busca": "  terms: { v: '1.0.2', date: '2026-12-16', valid: ['1.0.2'] },",
+      "pon": "  terms: { v: '1.0.3', date: '2026-12-23', valid: ['1.0.2', '1.0.3'] },"
+    },
+    {
+      "archivo": "cloud/consent.js",
+      "para": "Perfil (23-12): la versión de la Política de privacidad, 1.0.4",
+      "busca": "  privacy: { v: '1.0.3', date: '2026-12-16' },",
+      "pon": "  privacy: { v: '1.0.4', date: '2026-12-23' },"
     }
   ]
 }

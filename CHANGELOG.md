@@ -43,6 +43,10 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   escribiéndolos, y la cuenta atrás se elige con un toque.
 
 ### Interno
+- Versión de pruebas (23-12-2026), sin cambios en la app publicada: el Aviso legal (1.0.3) y la Política de privacidad (1.0.4) dicen que el
+  contacto está en Ajustes → Fallos y sugerencias, que es donde está ahora, con permiso del propietario. No hay que volver a aceptarlos:
+  haber aceptado las condiciones 1.0.2 sigue valiendo. Siguen siendo borradores (`pruebas/parches/11-perfil.json`; lo comprueban
+  `tests/perfil.py`, `tests/privacidad.py` y `tests/cuenta_correo.py`).
 - Versión de pruebas (23-12-2026), sin cambios en la app publicada: Medidas, rehecha con el modelo del propietario y con su visto bueno
   sobre capturas. Al entrar salen ya las ocho partes del cuerpo, cada una con su cinta, su última medida y lo que ha cambiado. Al tocar
   una, su gráfica, dónde va la cinta por los tres lados, cómo se mide y sus registros; «Nuevo registro» las pide todas, con lo que medían

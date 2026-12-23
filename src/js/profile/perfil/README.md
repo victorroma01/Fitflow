@@ -36,8 +36,10 @@ como las otras dos opciones.
 - **Las frases que decían dónde estaba cada cosa** dicen el sitio nuevo (`movedTexts`): al escribir un aviso y al enviarlo, si el
   servidor no deja eliminar la cuenta y al volver a entrar con otra cuenta.
 
-**Pendiente: los textos legales.** El Aviso legal y la Política de privacidad dicen «Perfil → Fallos y sugerencias» como contacto. El
-enlace sigue abriendo el formulario, pero el camino que nombran ha cambiado. No se tocan sin decírselo antes al propietario.
+**Los textos legales también dicen el sitio nuevo**, con permiso del propietario (23-12-2026): en el Aviso legal y en la Política de
+privacidad, el contacto está en «Ajustes → Fallos y sugerencias». Es lo único que cambia en ellos. Suben a las versiones 1.0.3 y 1.0.4,
+con fecha del 23-12-2026, y no hay que volver a aceptar nada: haber aceptado la 1.0.2 sigue valiendo (`cloud/consent`, `valid`). Siguen
+siendo borradores.
 
 ### Datos biométricos
 
@@ -97,6 +99,8 @@ Los parches (`pruebas/parches/11-perfil.json`; `node tools/parches.js` los lista
 - `system/report`: la «←» de Fallos y sugerencias vuelve a Ajustes, las frases con el sitio nuevo y, al ver una respuesta, el punto
   de Ajustes se quita en el momento;
 - `account/privacy` y `account/login`: sus frases con el sitio nuevo;
+- `data/legal` e `i18n/en-legal`: dónde está el contacto, en el Aviso legal y en la Política de privacidad; y `cloud/consent`, sus
+  versiones y su fecha;
 - `core/icons`: el icono de Ajustes. El de la app parece un sol: al lado de la palabra se entendía, solo no.
 
 ### Las partes y sus cintas
