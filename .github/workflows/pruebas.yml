@@ -84,11 +84,23 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
+      # los paquetes del sistema que pide WebKit (140 MB) se guardan de una ejecución para otra: el servidor de Ubuntu va a veces a 70 kB/s,
+      # y el 23-12-2026 la descarga pasó de media hora dos veces y el trabajo se quedó sin tiempo
+      - name: Paquetes de WebKit, guardados
+        uses: actions/cache@v5
+        with:
+          path: ~/paquetes
+          key: webkit-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tests/requirements.txt') }}
       - name: Dependencias
         run: |
           npm install --no-audit --no-fund
           pip install -r tests/requirements.txt
+          mkdir -p ~/paquetes
+          echo "Dir::Cache::Archives \"$HOME/paquetes\"; APT::Keep-Downloaded-Packages \"true\";" | sudo tee /etc/apt/apt.conf.d/99-paquetes > /dev/null
           python -m playwright install --with-deps webkit
+          # lo que es solo de apt no se guarda, y lo demás tiene que poder leerse
+          sudo rm -rf ~/paquetes/partial ~/paquetes/lock
+          sudo chown -R "$(id -u):$(id -g)" ~/paquetes
       # mismas pruebas con el motor de Safari; la app se sirve por HTTP, como en GitHub Pages (tests/browser.py)
       - name: Pruebas en WebKit
         env:

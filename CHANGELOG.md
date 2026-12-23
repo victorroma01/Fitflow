@@ -43,6 +43,8 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   escribiéndolos, y la cuenta atrás se elige con un toque.
 
 ### Interno
+- Las pruebas en el motor de Safari guardan de una ejecución para otra los paquetes del sistema que piden (140 MB): el 23-12-2026 la descarga pasó
+  dos veces de media hora y el trabajo se quedó sin tiempo. La app no cambia.
 - Versión de pruebas (23-12-2026), sin cambios en la app publicada: la barra de pestañas, como la del iPhone, a partir de una grabación que
   mandó el propietario. Con el estilo Cristal, el vidrio queda solo en ella y en la de los mandos del entreno: las ventanas, los avisos, los
   menús, el botón de volver y la tarjeta fija de Nutrición van lisos, para que la app vaya más fluida. La barra casi no desenfoca, así que se
