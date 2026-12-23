@@ -55,6 +55,9 @@ Supabase (DPA), la revisión RGPD y las comprobaciones finales. La app publicada
   borrador 1.1 de V5 la pedirá otra vez (es anterior). El aviso de la pantalla de la aceptación dice lo que ha cambiado: las
   condiciones, el consentimiento o los dos.
 - **En inglés**, lo mismo (los textos legales, con los mismos apartados y en el mismo orden; las casillas y los avisos).
+- **Desde el 23-12-2026, las condiciones van por la 1.0.3 y la política, por la 1.0.4.** Solo cambia dónde dicen que está el contacto,
+  con permiso del propietario: Ajustes → Fallos y sugerencias (`pruebas/parches/11-perfil.json`; [por qué](../../profile/perfil/README.md)).
+  Haber aceptado las condiciones 1.0.2 sigue valiendo, así que no se piden otra vez.
 
 Lo que dicen los textos de la Librería se comprobó el 16-12-2026 en el código de la app (`nutrition/v5`: qué consultas hace y
 con qué) y en Supabase, solo con metadatos y sin leer datos de nadie: la región, qué guardan los contadores, cuándo los borra
@@ -74,7 +77,7 @@ que compila la versión de pruebas (veinticuatro de la protección de datos y oc
 - `data/legal` (doce) y `i18n/en-legal` (doce): el consentimiento entero; en la política, los apartados 2, 4, 8, 11, 12, 13, 15
   y 18; en las condiciones, la edad; y las dos tarjetas. Buscan el texto de la app publicada, que no toca ningún parche anterior;
 - `cloud/consent` (cuatro): la versión de la política (1.0.2 y, con la edad, 1.0.3), la del consentimiento (1.0.1, que es la
-  única que vale) y la de las condiciones (1.0.2, también la única que vale);
+  única que vale) y la de las condiciones (1.0.2, también la única que vale; la 1.0.3 la pone después `11-perfil`);
 - `account/login` (cuatro): las dos casillas (`healthConsentLabel`, `termsLabel`), el aviso si falta la de las condiciones
   (`ageProblem`) y, en la pantalla de la aceptación, el de lo que ha cambiado (`consentNote`).
 
@@ -84,17 +87,18 @@ que compila la versión de pruebas (veinticuatro de la protección de datos y oc
 
 - la app publicada, igual;
 - aquí, las casillas (18 años), el consentimiento 1.0.1 (sus diez apartados y lo nuevo de cada uno), la Política de privacidad
-  1.0.3 (lo nuevo de cada apartado, lo que ya no dice, las tarjetas y los 18 años) y las condiciones 1.0.2 (los 18 años);
+  1.0.4 (lo nuevo de cada apartado, lo que ya no dice, las tarjetas y los 18 años) y las condiciones 1.0.3 (los 18 años);
 - que se vuelven a pedir, con una cuenta creada en la app publicada: el aviso y las casillas sin marcar, que sin cualquiera de
-  las dos no se entra (el aviso de la primera dice los 18 años), las condiciones 1.0.2 y el consentimiento 1.0.1 en el
+  las dos no se entra (el aviso de la primera dice los 18 años), las condiciones 1.0.3 y el consentimiento 1.0.1 en el
   dispositivo y en la nube, «Tus datos» y que la app publicada no los vuelve a pedir; y el aviso cuando solo han cambiado las
   condiciones o solo el consentimiento;
-- que sin nada aceptado, o con el consentimiento retirado, la pantalla dice lo de siempre;
+- que sin nada aceptado, o con el consentimiento retirado, la pantalla dice lo de siempre, y que a quien aceptó las condiciones
+  1.0.2 y el consentimiento 1.0.1 no se le pide nada;
 - el inglés, sin nada por traducir, y sin errores de página.
 
 La sesión de las pruebas (`tests/init.js`) lleva las condiciones 1.0.2 y el consentimiento 1.0.1, que valen las dos apps; `tests/legal.test.mjs`
-comprueba que sus versiones son las vigentes o posteriores. `tests/cuenta_correo.py` espera la política 1.0.3, las
-condiciones 1.0.2 y el consentimiento 1.0.1. `tests/enganches.test.mjs` comprueba los dos enganches.
+comprueba que sus versiones son las vigentes o posteriores. `tests/cuenta_correo.py` espera la política 1.0.4, las
+condiciones 1.0.3 y el consentimiento 1.0.1. `tests/enganches.test.mjs` comprueba los dos enganches.
 
 ## Para llevarlo a la app publicada
 

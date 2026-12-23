@@ -97,8 +97,8 @@ versión de pruebas:
 `tests/cuenta_correo.py`, con el Firebase de prueba (`tests/fakefb.py`: sus correos se «abren» con `open_link`, y no deja
 entrar en Firestore a una cuenta que las reglas no admiten): la app publicada, igual; crear una cuenta con correo; Cuenta y
 confirmar el correo; entrar con el correo y con el usuario; una cuenta de antes que añade su correo, también desde otro móvil;
-recuperar la contraseña; los textos legales (la app publicada, la 1.0; aquí, la 1.0.1, también en inglés, y la app publicada
-no los vuelve a pedir); y el inglés. Las reglas, en `tests/rules.test.mjs`.
+recuperar la contraseña; los textos legales (la app publicada, la 1.0; aquí, los suyos, con el correo, también en inglés, y la app
+publicada no los vuelve a pedir); y el inglés. Las reglas, en `tests/rules.test.mjs`.
 
 ## Para llevarlo a la app publicada
 
