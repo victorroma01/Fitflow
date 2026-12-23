@@ -3,7 +3,7 @@
    lugar de la de siempre), y el aviso para añadir el correo a una cuenta que no lo tiene (no obliga: «Ahora no» lo aparta dos
    semanas, y siempre está en Cuenta).
    - La página: «Tu cuenta» (usuario, correo y tipo), el correo (añadirlo, confirmarlo o cambiarlo), «Sincronización»,
-     «Seguridad» (contraseña y correo), «Cerrar sesión» y «Eliminar cuenta».
+     «Seguridad» (contraseña y correo) y «Eliminar cuenta». «Cerrar sesión» está al final de Perfil (profile/perfil).
    - Añadir o cambiar el correo pide la contraseña: con el móvil desbloqueado, otra persona no podría llevarse la cuenta a su
      correo. Firebase manda un enlace al correo nuevo y lo cambia al abrirlo; hasta entonces se entra como antes.
    Define: mailUi, resentAt, checkedAt, noticeTries, mailState, accountRow, mailOut, mailForm, mailCard, autoCheck, accountPageV2, noticeDue, emailNoticeCheck  · acciones/registros: 7
@@ -139,8 +139,7 @@ export const accountPageV2 = () => {
     <p class="muted fs-13 m-14-2">
       Tus datos se guardan en este móvil y en tu cuenta. Sin conexión todo sigue funcionando: lo que hagas se sube solo al volver la red.
     </p>
-    <button data-a="signOut" class="w-full">Cerrar sesión</button>
-    <button data-a="openDeleteAccount" class="w-full danger-btn mt-12">Eliminar cuenta</button>`;
+    <button data-a="openDeleteAccount" class="w-full danger-btn">Eliminar cuenta</button>`;
 };
 /* el aviso toca con una sesión que vale, la aceptación hecha, sin contraseña temporal, sin correo personal ni pedido y sin un
    «Ahora no» de las dos últimas semanas */

@@ -3,7 +3,7 @@ pruebas/parches/12-recorrido.json), en el navegador, con la cuenta sintética de
 - La app publicada, igual: su recorrido de 5 pasos.
 - La primera vez: la bienvenida, con los seis apartados y sus pasos; «Omitir» lo da por visto y deja la pestaña donde estaba;
   «atrás» del sistema, también.
-- Los veintinueve pasos, con «Siguiente»: cada uno con su apartado y su número, su título y su texto, «Omitir» arriba y «Atrás» (no
+- Los treinta pasos, con «Siguiente»: cada uno con su apartado y su número, su título y su texto, «Omitir» arriba y «Atrás» (no
   en el primero); lo que explica existe, se ve entero y la tarjeta no lo tapa; abre la pestaña o la página que toca (Overview,
   Programas, Ajustes) y la cierra después; la barra de pestañas se puede usar en su paso, y el botón + de Nutrición está
   debajo, iluminado en el suyo. Al final, «¡Listo!» y «Empezar a entrenar», en Workout y sin nada abierto.
@@ -107,7 +107,7 @@ def main(path, prod):
         wait_for(pg, WELCOME)
         sh = ev(SHEET)
         check('la bienvenida, con los seis apartados, los pasos y que se puede omitir', sh and sh['h'] == 'Te damos la bienvenida a StrataFit'
-              and sh['p'] == '¿Te enseñamos la app? Son 29 pasos en seis apartados, unos 3 minutos. Puedes omitirlo cuando quieras.'
+              and sh['p'] == '¿Te enseñamos la app? Son 30 pasos en seis apartados, unos 4 minutos. Puedes omitirlo cuando quieras.'
               and sh['chips'] == ['Workout', 'Programas', 'Nutrición', 'Dashboard', 'Perfil', 'Ajustes'] and sh['b'] == ['Empezar el recorrido', 'Omitir'], str(sh))
         ev("document.querySelector('#tour [data-a=rcSkip]').click()")
         pg.wait_for_timeout(500)
@@ -118,7 +118,7 @@ def main(path, prod):
         pg.wait_for_timeout(500)
         check('«atrás» del sistema, también', ev(CLEAN) and ev("S.tourSeen") == 1, str([ev(CLEAN), ev("S.tourSeen")]))
 
-        print('Los veintinueve pasos')
+        print('Los treinta pasos')
         ev("delete S.tourSeen;saveState();A.selectTab(0);ffPruebas.tourCheck()")
         wait_for(pg, WELCOME)
         ev("document.querySelector('#tour [data-a=rcStart]').click()")
@@ -137,19 +137,19 @@ def main(path, prod):
             pg.wait_for_timeout(900)
         check('«Empezar el recorrido» lo da por visto', ev("S.tourSeen") == 1)
         chs = [x['where'].split(' · ')[0] for x in steps]
-        check('son veintinueve pasos, en seis apartados: 7, 3, 6, 5, 3 y 5, numerados en cada uno', len(steps) == 29
-              and [chs.count(c) for c in ['Workout', 'Programas', 'Nutrición', 'Dashboard', 'Perfil', 'Ajustes']] == [7, 3, 6, 5, 3, 5]
-              and [x['where'] for x in steps][0::6] == ['Workout · 1 de 7', 'Workout · 7 de 7', 'Nutrición · 3 de 6', 'Dashboard · 3 de 5', 'Ajustes · 1 de 5'], str([x['where'] for x in steps]))
+        check('son treinta pasos, en seis apartados: 7, 3, 6, 5, 4 y 5, numerados en cada uno', len(steps) == 30
+              and [chs.count(c) for c in ['Workout', 'Programas', 'Nutrición', 'Dashboard', 'Perfil', 'Ajustes']] == [7, 3, 6, 5, 4, 5]
+              and [x['where'] for x in steps][0::6] == ['Workout · 1 de 7', 'Workout · 7 de 7', 'Nutrición · 3 de 6', 'Dashboard · 3 de 5', 'Perfil · 4 de 4'], str([x['where'] for x in steps]))
         check('cada uno, con su título y su texto, «Omitir» arriba, las seis marcas y «Atrás» (no en el primero)',
               all(x['title'] and len(x['text']) > 40 and x['skip'] and x['marks'] == 6 and x['back'] == (i > 0) for i, x in enumerate(steps)), str([(x['title'], x['back']) for x in steps]))
-        check('el último dice «Terminar»; los demás, «Siguiente»', [x['next'] for x in steps].count('Siguiente') == 28 and steps[-1]['next'] == 'Terminar', str([x['next'] for x in steps]))
+        check('el último dice «Terminar»; los demás, «Siguiente»', [x['next'] for x in steps].count('Siguiente') == 29 and steps[-1]['next'] == 'Terminar', str([x['next'] for x in steps]))
         bad = [(x['title'], x['none'], x['inside'], x['cover']) for x in steps if x['none'] or not x['inside'] or x['cover']]
         check('lo que explica cada paso existe, se ve entero y la tarjeta no lo tapa', not bad, str(bad))
         pages = [(x['title'], x['tab'], x['page'], x['ov']) for x in steps]
         check('abre lo que toca: Overview en sus dos pasos, Programas en los suyos y Ajustes en los suyos, y cada pestaña en su apartado',
               [x[3] for x in pages[3:5]] == [True, True] and not any(x[3] for x in pages[:3] + pages[5:])
-              and {x[2] for x in pages[7:10]} == {'Programas'} and {x[2] for x in pages[24:29]} == {'Ajustes'} and not any(x[2] for x in pages[:7] + pages[10:24])
-              and {x[1] for x in pages[10:16]} == {1} and {x[1] for x in pages[16:21]} == {2} and {x[1] for x in pages[21:24]} == {3}, str(pages))
+              and {x[2] for x in pages[7:10]} == {'Programas'} and {x[2] for x in pages[25:30]} == {'Ajustes'} and not any(x[2] for x in pages[:7] + pages[10:25])
+              and {x[1] for x in pages[10:16]} == {1} and {x[1] for x in pages[16:21]} == {2} and {x[1] for x in pages[21:25]} == {3}, str(pages))
         live = [x for x in steps if x['title'] == 'Cambia de pestaña']
         check('la barra de pestañas se puede usar en su paso (y solo en él)', live and live[0]['live'] and live[0].get('tabbed') == 2 and sum(x['live'] for x in steps) == 1, str(live))
         fab = [x for x in steps if x['title'] == 'El botón +']
@@ -315,7 +315,7 @@ def main(path, prod):
         mine |= {'Programs', 'Nutrition', 'Profile', 'Settings', 'Welcome to StrataFit', 'Start the tour', 'Skip', 'Next', 'Finish', 'All set!'}
         miss = [m for m in ev("[...(window.__i18nMiss||[])]") if m in mine or m.startswith('Go to ') or m.startswith('Ir a ')]
         check('la bienvenida y los pasos, traducidos', sh and sh['h'] == 'Welcome to StrataFit' and sh['b'] == ['Start the tour', 'Skip'] and s['where'] == 'Workout · 1 of 7'
-              and s['title'] == 'Your program' and len(texts) == 29, str([sh, s, len(texts)]))
+              and s['title'] == 'Your program' and len(texts) == 30, str([sh, s, len(texts)]))
         check('sin frases sin traducir', not miss and not any(ch in ''.join(texts) for ch in 'ñ¿«'), str([miss[:5], [t for t in texts if any(ch in t for ch in 'ñ¿«')][:3]]))
         check('sin errores de página', not errs3, str(errs3[:5]))
         pg.context.close()
