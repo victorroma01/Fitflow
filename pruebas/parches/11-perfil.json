@@ -1,7 +1,13 @@
 {
-  "qué es": "Perfil, más simple e intuitivo: todo en una pantalla y sin desplegables; Datos biométricos, en su página, con las medidas dentro; y «Exportar datos (CSV)», en Ajustes → Datos.",
+  "qué es": "Perfil, más simple e intuitivo: cada cosa con un toque y sin desplegables; Datos biométricos, en su página, con las medidas dentro; Información y «Cerrar sesión», al final de Perfil; y en Ajustes, «Exportar datos (CSV)» (Datos) y Soporte.",
   "código": "src/js/profile/perfil",
   "parches": [
+    {
+      "archivo": "core/icons.js",
+      "para": "Perfil (23-12): el icono de Ajustes, una rueda dentada; el de siempre parece un sol, y ahora va solo, sin la palabra «Ajustes» al lado",
+      "busca": "IC.gear = '<circle cx=\"12\" cy=\"12\" r=\"3.1\"/><path d=\"M12 3.2v2.5M12 18.3v2.5M3.2 12h2.5M18.3 12h2.5M5.8 5.8l1.8 1.8M16.4 16.4l1.8 1.8M5.8 18.2l1.8-1.8M16.4 7.6l1.8-1.8\"/><circle cx=\"12\" cy=\"12\" r=\"6.6\"/>';",
+      "pon": "IC.gear = '<path d=\"M9.53 5.56L10.09 3h3.82l.56 2.56a6.9 6.9 0 0 1 1.87 1.08l2.5-.8 1.91 3.32-1.93 1.76a6.9 6.9 0 0 1 0 2.16l1.93 1.76-1.91 3.32-2.5-.8a6.9 6.9 0 0 1-1.87 1.08L13.91 21h-3.82l-.56-2.56a6.9 6.9 0 0 1-1.87-1.08l-2.5.8-1.91-3.32 1.93-1.76a6.9 6.9 0 0 1 0-2.16L3.25 9.16l1.91-3.32 2.5.8a6.9 6.9 0 0 1 1.87-1.08z\"/><circle cx=\"12\" cy=\"12\" r=\"2.9\"/>';"
+    },
     {
       "archivo": "profile/home.js",
       "para": "Perfil nuevo (22-12): lo que dejan los módulos de pruebas (profile/perfil)",
@@ -28,6 +34,18 @@
       "para": "Perfil nuevo (22-12): en Ajustes → Datos, «Exportar datos (CSV)», que estaba en Perfil",
       "busca": "settingsRow('bkp', 'Copia de seguridad', lastCopy, 'openBackup'), ",
       "pon": "settingsRow('bkp', 'Copia de seguridad', lastCopy, 'openBackup'), ffP.profilePage ? settingsRow('dwn', 'Exportar datos (CSV)', '', 'openCsvExport') : '', "
+    },
+    {
+      "archivo": "profile/settings.js",
+      "para": "Perfil (23-12): «Diagnóstico» e «Informar de un fallo» salen de App",
+      "busca": ", settingsRow('pulse', 'Diagnóstico', errors ? errors + (errors == 1 ? ' error' : ' errores') : '', 'openDiagnostics'), settingsRow('bug', 'Informar de un fallo', '', 'openReport')];",
+      "pon": ", ...(ffP.supportCard ? [] : [settingsRow('pulse', 'Diagnóstico', errors ? errors + (errors == 1 ? ' error' : ' errores') : '', 'openDiagnostics'), settingsRow('bug', 'Informar de un fallo', '', 'openReport')])];"
+    },
+    {
+      "archivo": "profile/settings.js",
+      "para": "Perfil (23-12): Soporte (profile/perfil, supportCard), en lugar de Información y «Cerrar sesión», que pasan al final de Perfil",
+      "busca": "${settingsSection('Información', infoRows())}<div class=\"card setting-group setting-signout\">${settingsRow('out', 'Cerrar sesión', '', 'signOut', { red: 1, act: 1 })}</div>",
+      "pon": "${ffP.supportCard ? ffP.supportCard() : html`${settingsSection('Información', infoRows())}<div class=\"card setting-group setting-signout\">${settingsRow('out', 'Cerrar sesión', '', 'signOut', { red: 1, act: 1 })}</div>`}"
     },
     {
       "archivo": "extras/csv.js",
@@ -58,6 +76,69 @@
       "para": "Perfil nuevo (22-12): Medidas vuelve a Datos biométricos con su «←»",
       "busca": "${pgHead('Medidas')}",
       "pon": "${pgHead('Medidas', ffP.measuresBack || '')}"
+    },
+    {
+      "archivo": "system/report.js",
+      "para": "Perfil (23-12): lo que dejan los módulos de pruebas (profile/perfil)",
+      "busca": "import { html, raw } from '../core/html.js';",
+      "pon": [
+        "import { html, raw } from '../core/html.js';",
+        "const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});"
+      ]
+    },
+    {
+      "archivo": "system/report.js",
+      "para": "Perfil (23-12): Fallos y sugerencias, que se abre desde Ajustes → Soporte, vuelve a Ajustes con su «←»",
+      "busca": "${pgHead('Fallos y sugerencias')}",
+      "pon": "${pgHead('Fallos y sugerencias', ffP.supportCard ? 'openSettings' : '')}"
+    },
+    {
+      "archivo": "system/report.js",
+      "para": "Perfil (23-12): al ver las respuestas, el punto de Ajustes se quita en el momento",
+      "busca": [
+        "        x.sn = 1;",
+        "    });",
+        "    saveState();"
+      ],
+      "pon": [
+        "        x.sn = 1;",
+        "    });",
+        "    saveState();",
+        "    R();"
+      ]
+    },
+    {
+      "archivo": "system/report.js",
+      "para": "Perfil (23-12): dónde se ve la respuesta, al escribir un aviso (movedTexts)",
+      "busca": "Cuéntanos qué ha fallado, qué mejorarías o qué necesitas sobre tus datos. Te contestamos aquí: verás el estado y la respuesta en Perfil → Fallos y sugerencias.",
+      "pon": "${ffP.movedTexts ? ffP.movedTexts.report : 'Cuéntanos qué ha fallado, qué mejorarías o qué necesitas sobre tus datos. Te contestamos aquí: verás el estado y la respuesta en Perfil → Fallos y sugerencias.'}"
+    },
+    {
+      "archivo": "system/report.js",
+      "para": "Perfil (23-12): dónde se ve la respuesta, tras enviarlo (movedTexts)",
+      "busca": "toast('Enviado. Te contestaremos en Perfil → Fallos y sugerencias');",
+      "pon": "toast(ffP.movedTexts ? ffP.movedTexts.sent : 'Enviado. Te contestaremos en Perfil → Fallos y sugerencias');"
+    },
+    {
+      "archivo": "account/privacy.js",
+      "para": "Perfil (23-12): lo que dejan los módulos de pruebas (profile/perfil)",
+      "busca": "import { html } from '../core/html.js';",
+      "pon": [
+        "import { html } from '../core/html.js';",
+        "const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});"
+      ]
+    },
+    {
+      "archivo": "account/privacy.js",
+      "para": "Perfil (23-12): dónde se pide lo que el servidor no deja hacer desde la app (movedTexts)",
+      "busca": "? 'Tus datos se han borrado, pero el servidor no deja eliminar la cuenta desde la app. Pídelo en Perfil → Fallos y sugerencias, con el tipo «Privacidad y datos».'",
+      "pon": "? ffP.movedTexts ? ffP.movedTexts.erase : 'Tus datos se han borrado, pero el servidor no deja eliminar la cuenta desde la app. Pídelo en Perfil → Fallos y sugerencias, con el tipo «Privacidad y datos».'"
+    },
+    {
+      "archivo": "account/login.js",
+      "para": "Perfil (23-12): la sesión se cierra en Perfil, y no en Ajustes (movedTexts)",
+      "busca": "out('Esa cuenta ya no es la de este móvil. Cierra la sesión en Ajustes y vuelve a entrar.');",
+      "pon": "out(ffP.movedTexts ? ffP.movedTexts.relogin : 'Esa cuenta ya no es la de este móvil. Cierra la sesión en Ajustes y vuelve a entrar.');"
     }
   ]
 }

@@ -7,6 +7,8 @@
 // - En inglés, el nombre de siempre de cada uno, con los parches de i18n/en-library, dice lo mismo que el de su lote.
 // - El ejercicio nuevo está en la librería con sus datos, su figura, su consejo y cómo se hace (en español y en inglés), que no
 //   se parecen a los de ningún otro.
+// - El remo con mancuerna, que en su animación se hace de pie (L02-04, corregida el 23-12-2026), con su consejo y cómo se hace de
+//   esa variante, también en inglés; la librería de la app publicada sigue contando la de la rodilla en el banco.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -19,7 +21,7 @@ const { EXERCISES } = await import('../src/js/data/library.js');
 const LIB = new Set(EXERCISES.map(e => e.n));
 const { EX_ALIASES } = await import('../src/js/data/aliases.js');
 const { FIG_POSES } = await import('../src/js/data/figposes.js');
-const { LOT_NAMES, LOT_EXERCISES } = await import('../src/js/library/nombres/datos.js');
+const { LOT_NAMES, LOT_EXERCISES, LOT_HOWTO } = await import('../src/js/library/nombres/datos.js');
 await import('../src/js/library/nombres/index.js');
 const ffP = globalThis.ffPruebas;
 const D = JSON.parse(read('src/media/ejercicios/animaciones.json'));
@@ -103,10 +105,24 @@ test('su consejo y cómo se hace: frases de una longitud razonable, que no se pa
   for (const [k, t] of [[1, tip], [2, how]])
     assert.deepEqual(rows.filter(r => jac(sh(t), sh(r[k])) > .5).map(r => r[0]), [], 'parecido: ' + t.slice(0, 40));
   /* y la versión de pruebas los da a library/howto en el idioma de la app (lotExInfo) */
-  assert.deepEqual(ffP.lotExInfo(), [[NEW.n, tip, how]]);
+  assert.deepEqual(ffP.lotExInfo()[0], [NEW.n, tip, how]);
   const en = read('src/js/i18n/en-nombres.js');
   for (const t of [NEW.n, tip, how])
     assert.ok(en.includes(JSON.stringify(t) + ': "'), 'sin inglés: ' + t.slice(0, 40));
+});
+
+test('el remo con mancuerna, contado de pie, como en su animación: en la versión de pruebas y también en inglés', () => {
+  assert.deepEqual(Object.keys(LOT_HOWTO), ['Remo mancuerna']);
+  const [tip, how] = LOT_HOWTO['Remo mancuerna'];
+  assert.deepEqual(ffP.lotExInfo().slice(LOT_EXERCISES.length), [['Remo mancuerna', tip, how]]);
+  assert.match(how, /ambos pies en el suelo.*respaldo del banco ajustado a 45°/);
+  assert.doesNotMatch(tip + how, /apoya una rodilla|mano y rodilla/i);
+  const en = read('src/js/i18n/en-nombres.js');
+  for (const t of [tip, how])
+    assert.ok(en.includes(JSON.stringify(t) + ': "'), 'sin inglés: ' + t.slice(0, 40));
+  /* la de la app publicada no cambia: su figura sigue siendo la de la rodilla en el banco */
+  assert.match(read('src/js/data/exinfo.js'), /^Remo mancuerna\|Apoya mano y rodilla en el banco/m);
+  assert.equal(FIG_POSES['Remo mancuerna'], 'row db');
 });
 
 test('la app publicada no lleva nada de esto', () => {

@@ -6,8 +6,9 @@ acabar (no queda nada de la de antes).
 - Overview y Evolución del peso entran por la derecha por encima de la pestaña y, al volver, se van y la descubren donde estaba. El
   botón «Empezar entreno» va con su página y vuelve a quedar fijo.
 - Las pestañas se funden, un poco hacia el lado de la que se toca; con la barra, cada una sigue donde se dejó, y una nueva se abre arriba.
-- Las páginas entran y se cierran por la derecha, lisas y sin desenfoque mientras se mueven, y sin animar cada tarjeta; las subpáginas y
-  los grupos de la Librería, igual, con la de antes debajo. El botón fijo de una página va con ella. Al volver de la ficha de un
+- Las páginas entran y se cierran por la derecha, lisas y sin animar cada tarjeta; con Cristal, tapan del todo la pestaña de la que
+  salen, también al llegar (23-12-2026: en el iPhone se leía detrás). Las subpáginas y los grupos de la Librería, igual, con la de
+  antes debajo. El botón fijo de una página va con ella. Al volver de la ficha de un
   ejercicio, la lista sigue donde estaba.
 - Las ventanas de abajo bajan al cerrarse; al cambiar lo de dentro, no vuelven a subir. El entreno, con un fundido.
 - El menú ☰ se queda debajo de la página que abre hasta que ella llega, y un aviso contestado se apaga.
@@ -41,12 +42,12 @@ window.__see=()=>{const q=s=>document.querySelector(s),r=document.documentElemen
     gone:o?{x:__x(o),row:__row(o),full:o.classList.contains('full'),top:Math.round(o.querySelector('.sheet').getBoundingClientRect().top),y:Math.round(o.querySelector('.sheet').scrollTop),dark:o.querySelector('.backdrop')?+getComputedStyle(o.querySelector('.backdrop')).opacity:0}:null,
     under:u?{x:__x(u),row:__row(u),y:Math.round(u.scrollTop),t:(u.querySelector('h1,h2')||{textContent:''}).textContent}:null,
     over:v?{x:__x(v),row:__row(v),y:Math.round(v.scrollTop),t:(v.querySelector('h1,h2')||{textContent:''}).textContent}:null,
-    page:p?{x:__x(p),row:__row(p),y:Math.round(p.scrollTop),t:(p.querySelector('h1,h2,h3')||{textContent:''}).textContent,blur:getComputedStyle(p).backdropFilter||getComputedStyle(p).webkitBackdropFilter||'none',top:Math.round(p.getBoundingClientRect().top),op:+getComputedStyle(p).opacity,btn:__x(k),fade:!!k&&k.getAnimations().length>0}:null,overBtn:__x(j),
+    page:p?{x:__x(p),row:__row(p),y:Math.round(p.scrollTop),t:(p.querySelector('h1,h2,h3')||{textContent:''}).textContent,blur:getComputedStyle(p).backdropFilter||getComputedStyle(p).webkitBackdropFilter||'none',bg:getComputedStyle(p).backgroundColor,top:Math.round(p.getBoundingClientRect().top),op:+getComputedStyle(p).opacity,btn:__x(k),fade:!!k&&k.getAnimations().length>0}:null,overBtn:__x(j),
     bar:Math.round(innerHeight-(window.__bar||q('nav').getBoundingClientRect()).bottom),btn:b?{pos:getComputedStyle(b).position,x:__x(b),gap:Math.round(innerHeight-b.getBoundingClientRect().bottom)}:null,
     bar_blur:(s=>s?s.backdropFilter||s.webkitBackdropFilter||'none':'')(q('#app .player-bar')&&getComputedStyle(q('#app .player-bar'))),
     menu:q('.pt-menu .menu-panel')?{out:q('.pt-menu .menu-panel').classList.contains('out'),x:__x(q('.pt-menu .menu-items')),op:+getComputedStyle(q('.pt-menu .menu-items')).opacity,item:+getComputedStyle(q('.pt-menu .menu-item')).opacity,z:getComputedStyle(q('.pt-menu')).zIndex}:null,
     ask:q('.pt-dialog>*')?+getComputedStyle(q('.pt-dialog>*')).opacity:null,open:!!q('#mn').firstChild+2*!!q('#dg').firstChild,
-    cls:['sliding','sliding-page','pt-in','pt-side'].filter(c=>r.contains(c)),cards:document.getAnimations().filter(a=>a.animationName=='rsi').length,moves:document.getAnimations().length}};
+    glass:r.contains('glass'),cls:['sliding','sliding-page','pt-in','pt-side'].filter(c=>r.contains(c)),cards:document.getAnimations().filter(a=>a.animationName=='rsi').length,moves:document.getAnimations().length}};
 window.__mid=(act,t)=>{act();const a=__see(),all=document.getAnimations();all.forEach(x=>{x.pause();x.currentTime=t});const m=__see();all.forEach(x=>x.play());return {now:a,mid:m}}})()"""
 CLEAN = "!document.querySelector('.pt-screen,.pt-gone,.sheet-under,.pt-menu,.pt-dialog')&&!['sliding','sliding-page','pt-in','pt-side'].some(c=>document.documentElement.classList.contains(c))&&!document.querySelector('#app').getAttribute('style')"
 
@@ -136,7 +137,8 @@ def main(path, prod):
         n, m, e, clean = go(pg, "A.openPrograms()")
         check('una página entra por la derecha', n['page'] and n['page']['x'] >= 380 and 0 < m['page']['x'] < 390 and e['page']['x'] == 0 and clean, str([n['page'], m['page'], e['page'], clean]))
         check('mientras se mueve va lisa, sin desenfoque, y sus tarjetas no se animan una a una', m['page']['blur'] == 'none' and not m['cards'], str([m['page'], m['cards']]))
-        check('y al llegar recupera su cristal', 'blur' in e['page']['blur'], str(e['page']))
+        check('con Cristal, al llegar tapa del todo la pestaña: lisa y sin desenfoque, que en el iPhone no volvía (23-12)',
+              e['glass'] and e['page']['blur'] == 'none' and e['page']['bg'] in ('rgb(0, 0, 0)', 'color(srgb 0 0 0)'), str([e['glass'], e['page']]))
         ev("document.querySelector('#sh .sheet').scrollTop=400")
         n, m, e, clean = go(pg, "document.querySelectorAll('#sh .pg-card')[2].click()")
         check('una subpágina entra por encima de la de antes, que se queda debajo donde estaba', n['under'] and n['under']['t'] == 'Programas' and n['under']['y'] == 400 and 0 < m['page']['x'] < 390 and clean and e['page']['t'] != 'Programas', str([n, clean]))

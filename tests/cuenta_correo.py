@@ -206,9 +206,9 @@ def main(path, prod):
         check('el perfil de Firestore no lleva el correo', prof.get('u') == 'Ana_1' and 'ana@example.com' not in json.dumps(prof), str(prof))
         open_account(pg)
         s = ev(SHEET)
-        check('Cuenta: «Tu cuenta» con el correo sin confirmar, cómo confirmarlo, Sincronización, Seguridad, Cerrar sesión y Eliminar cuenta',
+        check('Cuenta: «Tu cuenta» con el correo sin confirmar, cómo confirmarlo, Sincronización, Seguridad y Eliminar cuenta («Cerrar sesión», al final de Perfil)',
               'Usuario Ana_1 Correo ana@example.com (sin confirmar) Tipo de cuenta Usuario Confirma tu correo' in s and 'Sincronizar ahora' in s and 'Cambiar contraseña' in s
-              and 'Cambiar el correo' in s and 'Cerrar sesión' in s and 'Eliminar cuenta' in s, s)
+              and 'Cambiar el correo' in s and 'Cerrar sesión' not in s and 'Eliminar cuenta' in s, s)
         ev("document.querySelector('#sh [data-a=ffMailResend]').click()")
         pg.wait_for_timeout(600)
         t1 = ev(TOAST)

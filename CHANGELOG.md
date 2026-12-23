@@ -43,6 +43,16 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   escribiéndolos, y la cuenta atrás se elige con un toque.
 
 ### Interno
+- Versión de pruebas (23-12-2026), sin cambios en la app publicada: Perfil y Ajustes, con otro reparto, como pidió el propietario.
+  Al final de Perfil, Información (Privacidad y Aviso legal) y «Cerrar sesión», que salen de Ajustes. Ajustes se abre con su icono,
+  sin la palabra; el icono es una rueda dentada, porque el de antes parecía un sol, y lleva un punto si hay una respuesta nueva. En
+  Ajustes, Soporte, con «Informar de un fallo», «Fallos y sugerencias» y «Diagnóstico». El recorrido lo cuenta así: 30 pasos.
+- Versión de pruebas (23-12-2026), sin cambios en la app publicada: el remo con mancuerna (L02-04), con la animación corregida que
+  entregó el propietario, de pie y con la mano en el respaldo del banco a 45°. Su consejo y cómo se hace cuentan esa variante, en
+  español y en inglés. `tools/animaciones.py` lee también el manifiesto de una entrega de una sola ficha.
+- Versión de pruebas (23-12-2026), sin cambios en la app publicada: con Cristal, una página tapa del todo la pestaña de la que sale.
+  En el iPhone del propietario, desde la fluidez entre pantallas del 22-12, el desenfoque no volvía al llegar la página y la pestaña
+  se leía detrás del texto.
 - Versión de pruebas (22-12-2026), sin cambios en la app publicada: la fluidez entre pantallas y la del recorrido, como pidió el
   propietario. Las pestañas se funden y, al volver a una con la barra, sigue donde se dejó. Overview, las páginas y sus subpáginas
   entran por la derecha con su botón fijo y, al volver o cerrarlas, se van por donde vinieron; las ventanas de abajo bajan al

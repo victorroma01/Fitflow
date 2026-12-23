@@ -1,18 +1,22 @@
 /* ═══ profile/perfil ═══
-   Versión de pruebas (pedido el 22-12-2026): Perfil, más simple. Todo cabe en una pantalla y cada cosa se abre con un toque, sin
-   desplegables. Lo cuenta su README.md.
-   - Arriba, junto al título, «Ajustes».
+   Versión de pruebas (pedido el 22-12-2026): Perfil, más simple. Cada cosa se abre con un toque, sin desplegables. Lo cuenta su
+   README.md.
+   - Arriba, junto al título, el icono de Ajustes, con un punto si hay una respuesta nueva en Fallos y sugerencias.
    - La ficha: la foto, el usuario y sus entrenos; y la edad, la altura y el peso, que llevan a Datos biométricos (biometricos.js),
      con las medidas dentro.
    - El plan no está: se ve y se cambia en Workout, y aquí se repetía (lo quitó el propietario al verlo).
-   - Logros, Análisis mensual, Fallos y sugerencias y, para el admin, Administración. «Exportar datos (CSV)» pasa a Ajustes →
-     Datos, junto a la copia de seguridad.
+   - Logros, Análisis mensual y, para el admin, Administración. «Exportar datos (CSV)» pasa a Ajustes → Datos, junto a la copia de
+     seguridad.
+   - Abajo del todo, Información (Privacidad y Aviso legal) y, al final, «Cerrar sesión»: los dos salen de Ajustes (23-12-2026).
+   Ajustes tiene, en su lugar, Soporte (supportCard): «Informar de un fallo», «Fallos y sugerencias» y «Diagnóstico». Lo que otras
+   pantallas dicen de dónde están estas cosas, en movedTexts.
    Todo lo pinta profilePage, que va en lugar de profileTab (profile/home) por un parche (pruebas/parches/11-perfil.json). Los
    datos y sus acciones son los de siempre: nada de lo guardado cambia.
-   Define: profileHooks, trendIcon, photoButton, trainedLine, bodyFigures, personCard, profileRow, analysisNote, profileRows  · acciones/registros: 2
+   Define: profileHooks, lineIcon, trendIcon, talkIcon, newsLine, settingsButton, photoButton, trainedLine, bodyFigures, personCard, profileRow, analysisNote, profileRows, legalRows  · acciones/registros: 2
 */
 import { html, raw } from '../../core/html.js';
 import { say } from '../../core/i18n.js';
+import { errorLog } from '../../core/errors.js';
 import { icon } from '../../core/icons.js';
 import { A } from '../../core/registry.js';
 import { S } from '../../core/state.js';
@@ -25,14 +29,28 @@ import { analysisFrom } from '../home.js';
 import './biometricos.js';
 import '../../i18n/en-perfil.js';
 const profileHooks = globalThis.ffPruebas || (globalThis.ffPruebas = {});
-/* el icono del análisis mensual: una línea que sube, con sus ejes (hasta ahora llevaba el del código de barras) */
-const trendIcon = html`
+/** Un icono propio, con el trazo de los de la app (core/icons). @param {string[]} paths */
+const lineIcon = paths => html`
   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-      stroke-linejoin="round">
-    <path d="M4 4v14.5A1.5 1.5 0 0 0 5.5 20H20"></path>
-    <path d="M8 14.5l3.6-4.2 3 2.4L19.5 7"></path>
-    <path d="M15.8 7h3.7v3.7"></path>
-  </svg>`;
+      stroke-linejoin="round">${paths.map(d => html`<path d="${d}"></path>`)}</svg>`;
+/* el del análisis mensual: una línea que sube, con sus ejes (hasta ahora llevaba el del código de barras) */
+const trendIcon = lineIcon(['M4 4v14.5A1.5 1.5 0 0 0 5.5 20H20', 'M8 14.5l3.6-4.2 3 2.4L19.5 7', 'M15.8 7h3.7v3.7']);
+/* el de «Fallos y sugerencias»: un bocadillo, porque ahí se contesta (el del bicho es el de «Informar de un fallo», justo encima) */
+const talkIcon = lineIcon(['M5.5 5h13A2.5 2.5 0 0 1 21 7.5v7a2.5 2.5 0 0 1-2.5 2.5H12l-4.5 3.5V17h-2A2.5 2.5 0 0 1 3 14.5v-7A2.5 2.5 0 0 1 5.5 5z', 'M8 9.3h8M8 12.7h5']);
+/** «1 respuesta nueva», o '' si no hay ninguna sin ver en Fallos y sugerencias. */
+const newsLine = () => {
+  const n = reportsUnseen();
+  return n ? say `${n}${n == 1 ? ' respuesta nueva' : ' respuestas nuevas'}` : '';
+};
+/** Ajustes: solo su icono, con un punto si dentro (Soporte) hay una respuesta nueva. */
+const settingsButton = () => {
+  const news = newsLine();
+  return html`
+    <button class="pf-settings" data-a="openSettings" aria-label="${news ? say `Ajustes, ${news}` : 'Ajustes'}">
+      ${icon('gear', 24)}
+      ${news ? html`<i class="pf-dot"></i>` : ''}
+    </button>`;
+};
 /** La foto o, sin ella, la cámara. Lo que pasa al tocarla, en A.profilePhoto. */
 const photoButton = () => {
   const img = safeImage(S.profile.img);
@@ -77,14 +95,19 @@ const personCard = () => {
       </button>
     </div>`;
 };
-/** Una fila: su icono, su nombre, una cifra a la derecha o un aviso debajo (si los hay) y a dónde lleva.
-    @param {any} ic @param {string} label @param {{ value?: any, note?: any, news?: boolean }} o @param {string} action */
-const profileRow = (ic, label, o, action) => html`
-  <button class="setting-row" data-a="${action}">
-    <span class="setting-icon">${ic}</span>
-    <span class="setting-label pf-label">${label}${o.note ? html`<small class="${o.news ? 'pf-news' : ''}">${o.note}</small>` : ''}</span>
+/** Una fila: su icono, su nombre y a dónde lleva (`v`, su data-v). Si los hay, una cifra a la derecha (`value`) y un aviso debajo
+    (`note`; con `news`, resaltado). `red`: en rojo y sin la flecha, porque no abre ninguna página.
+    @param {any} ic @param {string} label @param {string} action
+    @param {{ value?: any, note?: any, news?: boolean, v?: string, red?: boolean }} [o] */
+const profileRow = (ic, label, action, o = {}) => html`
+  <button class="setting-row" data-a="${action}"${o.v ? html` data-v="${o.v}"` : ''}>
+    <span class="setting-icon${o.red ? ' red' : ''}">${ic}</span>
+    <span class="setting-label pf-label${o.red ? ' red' : ''}">
+      ${label}
+      ${o.note ? html`<small class="${o.news ? 'pf-news' : ''}">${o.note}</small>` : ''}
+    </span>
     ${o.value ? html`<span class="setting-value">${o.value}</span>` : ''}
-    ${icon('chr', 18)}
+    ${o.red ? '' : icon('chr', 18)}
   </button>`;
 /** El análisis de cada mes: desde cuándo se puede ver, si aún no ha pasado el primero. */
 const analysisNote = () => {
@@ -93,27 +116,50 @@ const analysisNote = () => {
 };
 const profileRows = () => {
   const won = S.achievements || {};
-  const news = reportsUnseen();
   return html`
     <div class="card setting-group pf-rows">
-      ${profileRow(icon('trf', 20), 'Logros', { value: say `${ACHIEVEMENTS.filter(x => won[x[0]]).length} de ${ACHIEVEMENTS.length}` }, 'openAchievements')}
-      ${profileRow(trendIcon, 'Análisis mensual', { note: analysisNote() }, 'openAnalysis')}
-      ${profileRow(icon('bug', 20), 'Fallos y sugerencias', { note: news ? say `${news}${news == 1 ? ' respuesta nueva' : ' respuestas nuevas'}` : '', news: true }, 'openMyReports')}
-      ${isAdmin() ? profileRow(icon('adm', 20), 'Administración', {}, 'openAdmin') : ''}
+      ${profileRow(icon('trf', 20), 'Logros', 'openAchievements', { value: say `${ACHIEVEMENTS.filter(x => won[x[0]]).length} de ${ACHIEVEMENTS.length}` })}
+      ${profileRow(trendIcon, 'Análisis mensual', 'openAnalysis', { note: analysisNote() })}
+      ${isAdmin() ? profileRow(icon('adm', 20), 'Administración', 'openAdmin') : ''}
     </div>`;
 };
+/** Información: las dos páginas legales (profile/legal), que al cerrarse vuelven aquí. */
+const legalRows = () => html`
+  <div class="section-label">Información</div>
+  <div class="card setting-group">
+    ${profileRow(icon('shd', 20), 'Privacidad', 'openLegal', { v: 'privacy' })}
+    ${profileRow(icon('doc', 20), 'Aviso legal', 'openLegal', { v: 'terms' })}
+  </div>`;
 /** La pestaña Perfil (profile/home la pide aquí en lugar de la suya). */
 profileHooks.profilePage = () => html`
-  <div class="page-head">
-    <h1>Perfil</h1>
-    <button class="pf-settings" data-a="openSettings">${icon('gear', 20)}<span>Ajustes</span></button>
-  </div>
+  <div class="page-head"><h1>Perfil</h1>${settingsButton()}</div>
   ${personCard()}
   ${profileRows()}
+  ${legalRows()}
+  <div class="card setting-group pf-signout">${profileRow(icon('out', 20), 'Cerrar sesión', 'signOut', { red: true })}</div>
   <div class="brand" aria-label="${say `StrataFit, versión ${APPV}`}">
     <span class="brand-word">STRATAFIT</span>
     <span class="brand-version">V${raw(APPV)}</span>
   </div>`;
+/** Ajustes → Soporte (profile/settings lo pide aquí). */
+profileHooks.supportCard = () => {
+  const errors = errorLog().length;
+  return html`
+    <div class="section-label">Soporte</div>
+    <div class="card setting-group">
+      ${profileRow(icon('bug', 20), 'Informar de un fallo', 'openReport')}
+      ${profileRow(talkIcon, 'Fallos y sugerencias', 'openMyReports', { note: newsLine(), news: true })}
+      ${profileRow(icon('pulse', 20), 'Diagnóstico', 'openDiagnostics', { value: errors ? say `${errors}${errors == 1 ? ' error' : ' errores'}` : '' })}
+    </div>`;
+};
+/** Lo que dicen otras pantallas de dónde están las cosas que han cambiado de sitio: al escribir un aviso y al enviarlo
+    (system/report), si el servidor no deja eliminar la cuenta (account/privacy) y si se entra con otra (account/login). */
+profileHooks.movedTexts = {
+  report: 'Cuéntanos qué ha fallado, qué mejorarías o qué necesitas sobre tus datos. Te contestamos aquí: verás el estado y la respuesta en Ajustes → Fallos y sugerencias.',
+  sent: 'Enviado. Te contestaremos en Ajustes → Fallos y sugerencias',
+  erase: 'Tus datos se han borrado, pero el servidor no deja eliminar la cuenta desde la app. Pídelo en Ajustes → Fallos y sugerencias, con el tipo «Privacidad y datos».',
+  relogin: 'Esa cuenta ya no es la de este móvil. Cierra la sesión en Perfil y vuelve a entrar.'
+};
 /* — manejadores (registros A / C / U) — */
 /* abre el selector de fotos del móvil; lo elegido lo recoge C.photoFile (profile/home) */
 A.profilePhotoPick = () => {

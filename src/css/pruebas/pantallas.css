@@ -17,10 +17,13 @@ html.pt-same #sh .sheet,html.pt-same #sh .backdrop {
 .sheet.still .item-split,.sheet.sheet-under .item-split,.pt-gone .item-split,.pt-view .item-split {
   contain-intrinsic-size:auto 0px;
 }
-/* al acabar de deslizarse, la página de Cristal recupera su transparencia poco a poco (mientras se mueve, va lisa: «sliding»,
-   css/90-glass) */
-html.glass:not(.sliding) #sh.full .sheet {
-  transition:background-color .25s;
+/* con Cristal, una página tapa del todo la pestaña de la que sale, como las del iPhone: el vidrio es de lo que flota (la barra, las
+   ventanas, los avisos). Hasta el 23-12-2026 dejaba ver un 14 % de la pestaña, desenfocada; en el iPhone, tras deslizarse, el
+   desenfoque no volvía y la pestaña se leía detrás del texto. Sin él, además, la página se desplaza más ligera */
+html.glass #sh.full .sheet {
+  background:var(--bg);
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
 }
 /* la pantalla que se va: sin animaciones que vuelvan a empezar ni desenfoques, y con sitio de sobra debajo para quedarse en el punto
    en que estaba */

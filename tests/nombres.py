@@ -7,6 +7,8 @@ navegador.
 - Se encuentran al buscarlos por el nombre del lote y también por el de siempre.
 - El cruce de poleas: el de siempre se ve como «Cruce de poleas alto», con la animación de L08-04 y lo que decía (poleas
   altas); el nuevo, como «Cruce de poleas», con la de L08-02, su consejo y cómo se hace; en la lista de Pecho, en su sitio.
+- El remo con mancuerna se cuenta de pie, como se ve en su animación (L02-04, corregida el 23-12-2026), en español y en
+  inglés; en la app publicada, con la rodilla en el banco, como su figura.
 - En el entreno (el día y la sesión) y en un programa predefinido, igual; y con un historial guardado con el nombre de
   siempre, su mejor marca sale en su ficha y lo guardado no cambia de nombre.
 - En inglés, el nombre de su lote, traducido (Barbell bench press, High cable crossover, Cable crossover…), sin frases sin
@@ -84,6 +86,8 @@ def main(path, prod):
         check('«Press banca» se llama así, sin el nombre del lote, y no hay cruce de poleas nuevo',
               d['title'] == 'Press banca' and d['label'] == 'Cómo se hace: Press banca' and not ev("EXERCISES.some(e=>e.n=='Cruce de poleas medio')")
               and not ev("!!(globalThis.ffPruebas&&globalThis.ffPruebas.exShown)"), str(d))
+        h0 = howto(pg, 'Remo mancuerna')
+        check('el remo con mancuerna, con la rodilla en el banco, como su figura', 'Apoya una rodilla y la mano del mismo lado' in h0['text'] and not h0['anim'], str(h0))
         pg.context.close()
 
         print('La librería, con el nombre de los lotes')
@@ -117,6 +121,10 @@ def main(path, prod):
         check('el nuevo, como «Cruce de poleas», con la animación de L08-02 y cómo se hace',
               h2['anim'].split('/')[-1].startswith('L08-02.') and h2['text'].startswith('Cruce de poleas') and not h2['text'].startswith('Cruce de poleas alto')
               and 'Con las poleas a la altura de los hombros' in h2['text'], str(h2))
+        h3 = howto(pg, 'Remo mancuerna')
+        check('el remo con mancuerna, de pie y con la mano en el respaldo, como en su animación (L02-04, corregida el 23-12)',
+              h3['anim'].split('/')[-1].startswith('L02-04.59fecd26') and 'Coloca ambos pies en el suelo' in h3['text'] and 'respaldo del banco ajustado a 45°' in h3['text']
+              and 'rodilla y la mano' not in h3['text'], str(h3))
         d = detail(pg, 'Cruce de poleas medio')
         check('su ficha: «Cruce de poleas», su consejo, sus músculos y su animación',
               d['title'] == 'Cruce de poleas' and 'Sube las poleas a la altura de los hombros' in d['text'] and 'Pectoral' in d['text']
@@ -163,6 +171,8 @@ def main(path, prod):
         miss = ev("[...(window.__i18nMiss||[])].filter(x=>/poleas|Press|Fondos|Flexiones|Aperturas|Remo/.test(x))")
         check('el nuevo, con cómo se hace en inglés, y sin frases sin traducir', 'With the pulleys at shoulder height' in h2['text'] and not miss and not errs2,
               str([h2['text'][:200], miss[:5], errs2[:3]]))
+        h3 = howto(pg, 'Remo mancuerna')
+        check('y el remo con mancuerna, de pie', 'Place both feet on the floor' in h3['text'] and 'knee and the hand' not in h3['text'], str(h3)[:300])
         pg.context.close()
         b.close()
     print(f'\n{len(passes)} correctas, {len(fails)} fallan')

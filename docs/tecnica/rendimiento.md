@@ -225,26 +225,27 @@ no se ha tocado.
 ## La fluidez de la versión de pruebas, el 22-12-2026
 
 Medido el 22 de diciembre de 2026 antes y después de optimizar el [paso entre pantallas](../../src/js/core/pantallas/README.md) y el
-[recorrido](../../src/js/system/recorrido/README.md): la versión de pruebas publicada ese día (huella 3c8a4307e1) y la nueva, con
-`python3 tests/perf_pantallas.py ANTES DESPUÉS` (3 vueltas, los datos de `tests/perf.py` y la CPU 4 veces más lenta, como un móvil).
-«Pintados» y «pintar» se miden sin frenarla.
+[recorrido](../../src/js/system/recorrido/README.md): la versión de pruebas publicada ese día (huella 3c8a4307e1) y la nueva
+(b50afec21e), por turnos, con `python3 tests/perf_pantallas.py ANTES DESPUÉS`: los datos de `tests/perf.py` y la CPU 4 veces más lenta,
+como un móvil. Los números, de la medida más baja a la más alta de las repetidas. «Pintados» y «pintar» se miden sin frenarla.
 
 | Medida | Antes | Después | Diferencia |
 | --- | ---: | ---: | --- |
-| Un paso del recorrido, hasta que todo se queda quieto | 721 ms | 359 ms | La mitad |
-| Un paso del recorrido, hasta que se ve el texto nuevo | 166 ms | 21 ms | El texto está puesto en el acto |
-| Fotogramas perdidos en todo el recorrido (28 cambios de paso) | 37 | 28 | Una cuarta parte menos |
-| Abrir Registros: veces que se pinta | 757 | 12 | Se mueve la página, y no cada tarjeta |
-| Abrir Registros: lo que se tarda en pintar | 52,8 ms | 8,6 ms | Seis veces menos |
-| Abrir Registros: fotogramas perdidos | 3 | 0 | |
+| Un paso del recorrido, hasta que todo se queda quieto | 721-735 ms | 359-364 ms | La mitad |
+| Un paso del recorrido, hasta que se ve el texto nuevo | 166-169 ms | 21-28 ms | El texto está puesto en el acto |
+| Abrir Registros: veces que se pinta | 757-786 | 12 | Se mueve la página, y no cada tarjeta |
+| Abrir Registros: lo que se tarda en pintar | 50-72 ms | 9-11 ms | Unas seis veces menos |
 | Abrir Programas y Ajustes: veces que se pinta | 22 y 12 | 4 y 4 | Lo mismo que en Registros, con menos tarjetas |
-| El primer fotograma tras tocar, en los 14 cambios medidos | 20-40 ms | 18-43 ms | Igual |
+| El primer fotograma tras tocar, en los 14 cambios medidos | 20-57 ms | 18-78 ms | Parecido |
+| Fotogramas perdidos en todo el recorrido (28 cambios de paso) | 37-50 | 28-59 | Igual: cambia más de una medida a otra que de una versión a otra |
+| Fotogramas perdidos en un cambio de pantalla, de media | 1,4 | 2,4 | Uno más, con la CPU frenada |
 
-En ninguna de las dos hay tareas largas (más de 50 ms sin poder contestar a un toque).
+En ninguna de las dos hay tareas largas (más de 50 ms sin poder contestar a un toque) en esos cambios.
 
 **Lo que cuesta.** Lo que antes cambiaba de golpe (las pestañas, Overview, volver y cerrar una página) ahora se anima, con dos pantallas a
-la vez durante un cuarto de segundo o algo más. Son de 2 a 4 ms más de pintado en cada cambio y, con la CPU frenada, uno o dos fotogramas
-perdidos más en algunos, al empezar. La pantalla nueva se puede tocar igual de pronto que antes.
+la vez durante un cuarto de segundo o algo más: de ahí el fotograma perdido de más, casi siempre al empezar, y de 2 a 5 ms más de pintado en
+cada cambio. Al abrir Dashboard son unos 9 ms, porque Chromium repinta en cada fotograma el desplegable de «Progreso por ejercicio». La
+pantalla nueva se puede tocar igual de pronto que antes.
 
 **Dónde se iba el tiempo.** En el recorrido, el foco perseguía a lo iluminado un 20 % en cada fotograma, después de cambiar el texto y de
 desplazarse la página, y su capa oscura era una sombra enorme que se repintaba entera cada vez. En las páginas, cada tarjeta tenía su

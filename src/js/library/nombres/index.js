@@ -12,6 +12,7 @@
    - El ejercicio nuevo, en la librería al cargar, como los del Híbrido ondulante (programs/ondulante/libreria): en EXERCISES,
      EX_ALIASES y FIG_POSES, y su consejo y cómo se hace con lotExInfo (library/howto, un parche detrás del de moreExInfo).
      Los encuadres de su figura van en el parche de data/figboxes (tools/pruebas_figuras.js).
+   - Los de LOT_HOWTO, con el consejo y cómo se hace de la variante que enseña su animación, también con lotExInfo.
    Define: namesHooks, lotNames
 */
 import { EXERCISES } from '../../data/library.js';
@@ -19,7 +20,7 @@ import { EX_ALIASES } from '../../data/aliases.js';
 import { FIG_POSES } from '../../data/figposes.js';
 import { tr } from '../../core/i18n.js';
 import '../../i18n/en-nombres.js';
-import { LOT_EXERCISES, LOT_NAMES } from './datos.js';
+import { LOT_EXERCISES, LOT_HOWTO, LOT_NAMES } from './datos.js';
 const namesHooks = globalThis.ffPruebas || (globalThis.ffPruebas = {});
 LOT_EXERCISES.forEach(x => {
   if (EXERCISES.some(e => e.n == x.n))
@@ -39,6 +40,6 @@ Object.entries(LOT_NAMES).forEach(([n, s]) => {
 /** Cómo se enseña en español el texto `s`: con el nombre de su lote si es un ejercicio de LOT_NAMES; si no, tal cual.
     @param {string} s */
 namesHooks.exShown = s => lotNames.has(s) ? lotNames.get(s) : s;
-/* el consejo y cómo se hace del nuevo, en el idioma de la app: [nombre, consejo, cómo se hace] (en inglés, los del diccionario:
-   i18n/en-nombres) */
-namesHooks.lotExInfo = () => LOT_EXERCISES.map(x => [x.n, tr(x.es[0]), tr(x.es[1])]);
+/* el consejo y cómo se hace del nuevo y de los que enseñan otra variante, en el idioma de la app: [nombre, consejo, cómo se hace]
+   (en inglés, los del diccionario: i18n/en-nombres) */
+namesHooks.lotExInfo = () => LOT_EXERCISES.map(x => [x.n, x.es]).concat(Object.entries(LOT_HOWTO)).map(([n, es]) => [n, tr(es[0]), tr(es[1])]);

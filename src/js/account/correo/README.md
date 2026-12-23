@@ -24,7 +24,7 @@ Firebase). El propietario autorizó el cambio el 14-12-2026, con los textos lega
   abrirlo, Firebase cambia el correo de la cuenta y cierra sus sesiones: en ese móvil, «Vuelve a entrar» con la contraseña;
   en otro que entraba con el usuario, «Vuelve a entrar» pide también el correo. Lo que hay en cada móvil no se pierde.
 - **Cuenta** (Ajustes): «Tu cuenta» (usuario, correo y tipo), el correo (añadirlo, confirmarlo con «Reenviar» y «Ya lo he
-  abierto», o cambiarlo), «Sincronización», «Seguridad» (contraseña y correo), «Cerrar sesión» y «Eliminar cuenta».
+  abierto», o cambiarlo), «Sincronización», «Seguridad» (contraseña y correo) y «Eliminar cuenta». «Cerrar sesión» está al final de Perfil (23-12-2026).
 - **La app publicada entra solo con usuario** (con el correo técnico). Una cuenta con correo personal, nueva o de antes, no
   entra en ella hasta que la app publicada lo admita: lo dicen el registro y el formulario de añadir el correo.
 

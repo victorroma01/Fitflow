@@ -2,9 +2,13 @@
 (src/js/profile/perfil/README.md; pruebas/parches/11-perfil.json). También Ajustes → Estilo (src/js/profile/tema). En el
 navegador, con datos sintéticos.
 - La app publicada, igual: Perfil con sus filas y sus tarjetas desplegables; Ajustes, «Tema y estilo» y sin exportar los datos.
-- Perfil: cabe en una pantalla (390 × 844), sin nada que desplegar. La ficha dice el usuario, sus entrenos y desde cuándo, y la
-  edad, la altura y el peso (sin alguno, qué falta); las filas, sus cifras y sus avisos. Todo lleva a su sitio, también lo del
-  admin, que solo ve él. El plan no sale, ni con programa ni sin él: se ve y se cambia en Workout.
+- Perfil, sin nada que desplegar. La ficha dice el usuario, sus entrenos y desde cuándo, y la edad, la altura y el peso (sin
+  alguno, qué falta); las filas, sus cifras y sus avisos. Todo lleva a su sitio, también lo del admin, que solo ve él. El plan no
+  sale, ni con programa ni sin él: se ve y se cambia en Workout.
+- Desde el 23-12-2026: Ajustes, solo con su icono (y su nombre para quien no lo ve), con un punto si hay una respuesta nueva;
+  abajo del todo, Información (Privacidad y Aviso legal, que al cerrarse vuelven a Perfil) y, al final, «Cerrar sesión», que
+  pregunta antes. En Ajustes, Soporte, con «Informar de un fallo», «Fallos y sugerencias» y «Diagnóstico», cuyas «←» vuelven a
+  Ajustes, y ni Información ni «Cerrar sesión», tampoco en Cuenta.
 - La foto: sin ella, el consentimiento de siempre y el selector del móvil; con ella, se pregunta si cambiarla o quitarla.
 - Datos biométricos: los datos, con su unidad y lo que significa la actividad elegida; el gasto diario, con la barra en
   proporción, y Medidas. Se guardan como siempre (C.bioField), la página se pone al día sin moverse, un valor imposible se avisa
@@ -35,10 +39,11 @@ SEED = """(()=>{S.biometrics={sex:'F',age:'34',h:'178',w:'79.5',act:'2',goal:'1'
 # Perfil, tal como se ve
 PROFILE = """(()=>{const a=document.getElementById('app');const t=(s,r)=>{const e=(r||a).querySelector(s);return e?e.textContent.replace(/\\s+/g,' ').trim():''};
   return {h1:t('.page-head h1'),folds:a.querySelectorAll('details').length,scroll:document.documentElement.scrollHeight-innerHeight,
-    settings:t('.page-head [data-a=openSettings]'),name:t('.pf-name b'),line:t('.pf-name small'),role:t('.pf-role'),photo:!!a.querySelector('.pf-photo img'),
+    settings:[...a.querySelectorAll('.page-head [data-a=openSettings]')].map(b=>[b.getAttribute('aria-label'),b.textContent.trim(),Math.round(b.offsetWidth),Math.round(b.offsetHeight),!!b.querySelector('.pf-dot')])[0],name:t('.pf-name b'),line:t('.pf-name small'),role:t('.pf-role'),photo:!!a.querySelector('.pf-photo img'),
     figures:[...a.querySelectorAll('.pf-figures>span')].map(f=>f.textContent.trim()),body:t('.pf-open'),todo:!!a.querySelector('.pf-todo'),
     plan:a.querySelectorAll('[data-a=openPrograms],.hero').length,
-    rows:[...a.querySelectorAll('.pf-rows .setting-row')].map(r=>[r.dataset.a,t('.setting-label',r),t('.setting-value',r)]),brand:t('.brand')}})()"""
+    rows:[...a.querySelectorAll('.pf-rows .setting-row')].map(r=>[r.dataset.a,t('.setting-label',r),t('.setting-value',r)]),brand:t('.brand'),
+    end:[...a.querySelectorAll('.pf-rows ~ *')].map(e=>e.matches('.section-label')?'# '+e.textContent.trim():[...e.querySelectorAll('.setting-row')].map(r=>r.dataset.a+(r.dataset.v?':'+r.dataset.v:'')+' '+t('.setting-label',r)).join(' | ')||t(':scope > span',e))}})()"""
 # la página Datos biométricos
 BODY = """(()=>{const p=document.getElementById('bodyp');if(!p)return null;const t=s=>(p.querySelector(s)||{}).textContent;
   const faces=[...p.querySelectorAll('.bio-pick-face')].map(f=>[...f.querySelectorAll('b,small')].map(x=>x.textContent.trim()).join(' · '));
@@ -54,6 +59,9 @@ TITLE = "(document.querySelector('#sh h1')||{textContent:''}).textContent.trim()
 DIALOG = "(()=>{const d=document.querySelector('#dg [role=dialog]');return d?[d.querySelector('h3').textContent.trim(),...[...d.querySelectorAll('button')].map(b=>b.textContent.trim())]:[]})()"
 SETTINGS = """(A.openSettings(),new Promise(r=>setTimeout(()=>r([...document.querySelectorAll('#sh .setting-row')].map(b=>
   [b.dataset.a+(b.dataset.v?':'+b.dataset.v:''),(b.querySelector('.setting-label')||{textContent:''}).textContent.trim(),(b.querySelector('.setting-value')||{textContent:''}).textContent.trim()])),400)))"""
+# Ajustes, por apartados: [título, [filas]]
+SECTIONS = """(A.openSettings(),new Promise(r=>setTimeout(()=>r([...document.querySelectorAll('#ajs .section-label')].map(h=>[h.textContent.trim(),
+  [...h.nextElementSibling.querySelectorAll('.setting-row')].map(b=>[b.dataset.a,b.querySelector('.setting-label').textContent.replace(/\\s+/g,' ').trim(),(b.querySelector('.setting-value')||{textContent:''}).textContent.trim()])])),400)))"""
 STYLE_PAGE = """(A.openSettingsPage(0,{dataset:{v:'tema'}}),new Promise(r=>setTimeout(()=>r({title:[...document.querySelectorAll('h1,h2,.page-title')].map(h=>h.textContent.trim()).filter(Boolean),
   labels:[...document.querySelectorAll('#app label, #sh label')].map(l=>l.textContent.trim()),glass:document.querySelectorAll('[data-a=glassToggle]').length,
   themes:document.querySelectorAll('[data-a=themeChoose]').length}),400)))"""
@@ -113,23 +121,32 @@ def main(path, prod):
         pg = nv.page(b, path, nv.Library(), errs)
         ev = pg.evaluate
         s = profile(pg)
-        check('cabe en una pantalla y no hay nada que desplegar', s['h1'] == 'Perfil' and s['scroll'] <= 0 and s['folds'] == 0, str(s))
+        check('sin nada que desplegar', s['h1'] == 'Perfil' and s['folds'] == 0, str(s))
+        check('Ajustes, solo con su icono, en un botón de 44 px con su nombre para quien no lo ve', s['settings'] == ['Ajustes', '', 44, 44, False], str(s['settings']))
         check('la ficha: el usuario, sus entrenos y desde cuándo', s['name'] == 'Prueba' and s['line'] == '42 entrenos desde octubre de 2025' and s['role'] == '', str(s))
         check('y la edad, la altura y el peso, que llevan a los datos', s['figures'] == ['34años', '178cm', '79.5kg'] and s['body'] == 'Datos biométricos y medidas' and not s['todo'], str(s))
         name = ev("PROGRAM_NAMES[S.program]")
         check('sin el plan, que se ve y se cambia en Workout', s['plan'] == 0 and name and name not in ev("document.getElementById('app').textContent"), str([s['plan'], name]))
-        check('las filas: los logros, el análisis y los fallos y sugerencias, sin Administración',
-              s['rows'] == [['openAchievements', 'Logros', '9 de 25'], ['openAnalysis', 'Análisis mensual', ''], ['openMyReports', 'Fallos y sugerencias', '']], str(s['rows']))
+        check('las filas: los logros y el análisis, sin Administración', s['rows'] == [['openAchievements', 'Logros', '9 de 25'], ['openAnalysis', 'Análisis mensual', '']], str(s['rows']))
+        check('abajo del todo, Información y, al final, «Cerrar sesión»; debajo, solo la marca',
+              s['end'][:3] == ['# Información', 'openLegal:privacy Privacidad | openLegal:terms Aviso legal', 'signOut Cerrar sesión'] and s['end'][3:] == ['STRATAFIT'], str(s['end']))
         for sel, title in [('.page-head [data-a=openSettings]', 'Ajustes'), ('.pf-rows [data-a=openAchievements]', 'Logros'),
-                           ('.pf-rows [data-a=openAnalysis]', 'Análisis mensual'), ('.pf-rows [data-a=openMyReports]', 'Fallos y sugerencias'), ('.pf-body', 'Datos biométricos')]:
+                           ('.pf-rows [data-a=openAnalysis]', 'Análisis mensual'), ('.pf-body', 'Datos biométricos'),
+                           ('[data-a=openLegal][data-v=privacy]', 'Política de privacidad de StrataFit'), ('[data-a=openLegal][data-v=terms]', 'Aviso legal')]:
             pg.click('#app ' + sel)
             got = wait(pg, TITLE)
-            check('se toca y abre ' + title, got == title, got)
-            ev("A.closeSheet()")
-            pg.wait_for_timeout(400)
+            check('se toca y abre ' + title, got.startswith(title), got)
+            back(pg)
+            check('y su «←» vuelve a Perfil', ev("!document.querySelector('#sh .sheet')") and ev("S.tab") == 3, ev(TITLE))
+        pg.click('#app [data-a=signOut]')
+        ask = wait(pg, DIALOG)
+        check('«Cerrar sesión» pregunta antes', len(ask) == 3 and ask[1] == 'Cancelar' and ('Cerrar sesión' in ask or 'Cerrar igualmente' in ask), str(ask))
+        pg.click('#dg button:has-text("Cancelar")')
+        pg.wait_for_timeout(400)
 
         ev("A.openReport()")
         pg.wait_for_timeout(400)
+        check('el aviso nuevo dice dónde se verá la respuesta', 'en Ajustes → Fallos y sugerencias' in ev("document.getElementById('rpp').textContent"), ev("document.getElementById('rpp').textContent")[:300])
         off = ev("""[...document.querySelectorAll('.report-kinds .chip')].map(c=>{const g=document.createRange();g.selectNodeContents(c);
           const t=g.getBoundingClientRect(),r=c.getBoundingClientRect();return Math.round((t.left-r.left)-(r.right-t.right))})""")
         check('en un aviso nuevo, las tres opciones van centradas', len(off) == 3 and all(abs(x) <= 2 for x in off), str(off))
@@ -151,8 +168,16 @@ def main(path, prod):
         ev("delete S.noProgram;R()")
         ev(ADMIN)
         adm = ev(PROFILE)
-        check('el admin: lo dice su ficha, tiene su fila y también cabe en la pantalla', adm['role'] == 'Administrador' and adm['rows'][3][:2] == ['openAdmin', 'Administración'] and adm['folds'] == 0, str(adm))
-        check('y las respuestas nuevas se avisan', adm['rows'][2][1] == 'Fallos y sugerencias1 respuesta nueva', str(adm['rows']))
+        check('el admin: lo dice su ficha y tiene su fila', adm['role'] == 'Administrador' and adm['rows'][2][:2] == ['openAdmin', 'Administración'] and adm['folds'] == 0, str(adm))
+        check('una respuesta nueva se avisa con un punto en Ajustes, y su nombre lo dice', adm['settings'] == ['Ajustes, 1 respuesta nueva', '', 44, 44, True], str(adm['settings']))
+        help_ = dict(ev(SECTIONS)).get('Soporte') or []
+        check('y dentro, en Soporte, en su fila', [r[1] for r in help_] == ['Informar de un fallo', 'Fallos y sugerencias1 respuesta nueva', 'Diagnóstico'], str(help_))
+        pg.click('#sh [data-a=openMyReports]')
+        wait(pg, "%s=='Fallos y sugerencias'" % TITLE)
+        pg.wait_for_timeout(500)
+        back(pg)
+        seen = dict(ev(SECTIONS)).get('Soporte') or []
+        check('al verla, deja de avisarse', ev(TITLE) == 'Ajustes' and [r[1] for r in seen][1:2] == ['Fallos y sugerencias'] and ev(PROFILE)['settings'][4] is False, str([seen, ev(PROFILE)['settings']]))
         pg.context.close()
 
         print('La foto')
@@ -244,6 +269,21 @@ def main(path, prod):
         pg.wait_for_timeout(300)
 
         print('Ajustes')
+        secs = ev(SECTIONS)
+        check('sus apartados, con Soporte al final y sin Información', [x[0] for x in secs] == ['Cuenta', 'Apariencia', 'Entreno', 'Datos', 'App', 'Ajustes avanzados', 'Soporte'], str([x[0] for x in secs]))
+        check('Soporte: informar de un fallo, los fallos y sugerencias y el diagnóstico, que salen de App',
+              [r[:2] for r in secs[-1][1]] == [['openReport', 'Informar de un fallo'], ['openMyReports', 'Fallos y sugerencias'], ['openDiagnostics', 'Diagnóstico']]
+              and not {'openReport', 'openDiagnostics'} & {r[0] for x in secs[:-1] for r in x[1]}, str(secs))
+        check('y sin «Cerrar sesión»', not any(r[0] == 'signOut' for x in secs for r in x[1]) and not ev("!!document.querySelector('#ajs [data-a=signOut]')"), str(secs))
+        for act, title in [('openReport', 'Informar de un fallo'), ('openMyReports', 'Fallos y sugerencias'), ('openDiagnostics', 'Diagnóstico')]:
+            pg.click('#sh [data-a=%s]' % act)
+            got = wait(pg, "%s=='%s'" % (TITLE, title))
+            pg.wait_for_timeout(400)
+            back(pg)
+            check('%s: se abre, y su «←» vuelve a Ajustes' % title, got and ev(TITLE) == 'Ajustes', ev(TITLE))
+        ev("A.openSettingsPage(0,{dataset:{v:'cuenta'}})")
+        pg.wait_for_timeout(500)
+        check('Cuenta, sin «Cerrar sesión» y con «Eliminar cuenta»', ev("[!!document.querySelector('#ajs [data-a=signOut]'),!!document.querySelector('#ajs [data-a=openDeleteAccount]')]") == [False, True], '')
         rows = ev(SETTINGS)
         ids = [r[0] for r in rows]
         check('«Exportar datos (CSV)», junto a la copia de seguridad', 'openCsvExport' in ids and ids.index('openCsvExport') == ids.index('openBackup') + 1, str(rows))
@@ -264,7 +304,7 @@ def main(path, prod):
         ev("A.closeSheet()")
         pg.wait_for_timeout(400)
         s7 = ev(PROFILE)
-        check('con Clásico, Perfil también cabe en una pantalla', s7['scroll'] <= 0 and s7['folds'] == 0, str(s7['scroll']))
+        check('con Clásico, Perfil es igual', s7['folds'] == 0 and s7['settings'][:4] == ['Ajustes', '', 44, 44] and len(s7['end']) == 4, str(s7))
         check('sin errores de página', not errs, str(errs[:5]))
         pg.context.close()
 
@@ -273,8 +313,9 @@ def main(path, prod):
         pg = nv.page(b, path, nv.Library(), errs2, lang='en')
         ev = pg.evaluate
         s = profile(pg)
-        check('Perfil, traducido', s['h1'] == 'Profile' and s['settings'] == 'Settings' and s['line'] == '42 workouts since October 2025' and s['figures'][0] == '34years' and s['body'] == 'Body data and measurements'
-              and [r[1] for r in s['rows']] == ['Achievements', 'Monthly analysis', 'Bugs and suggestions'] and s['rows'][0][2] == '9 of 25', str(s))
+        check('Perfil, traducido', s['h1'] == 'Profile' and s['settings'][:2] == ['Settings', ''] and s['line'] == '42 workouts since October 2025' and s['figures'][0] == '34years' and s['body'] == 'Body data and measurements'
+              and [r[1] for r in s['rows']] == ['Achievements', 'Monthly analysis'] and s['rows'][0][2] == '9 of 25'
+              and s['end'][:3] == ['# Information', 'openLegal:privacy Privacy | openLegal:terms Legal notice', 'signOut Sign out'], str(s))
         ev("A.openBody()")
         pg.wait_for_timeout(400)
         i = ev(BODY)
@@ -284,11 +325,16 @@ def main(path, prod):
         rows = ev(SETTINGS)
         row = next((r for r in rows if r[0] == 'openSettingsPage:tema'), ['', '', ''])
         check('Ajustes: «Style» y «Export data (CSV)»', row[1] == 'Style' and row[2] in ('Glass', 'Classic') and any(r[0] == 'openCsvExport' and 'CSV' in r[1] and 'Export' in r[1] for r in rows), str(rows))
+        secs = ev(SECTIONS)
+        check('y Soporte', secs[-1][0] == 'Support' and [r[1] for r in secs[-1][1]] == ['Report a bug', 'Bugs and suggestions', 'Diagnostics'], str(secs[-1]))
+        ev("A.openReport()")
+        pg.wait_for_timeout(400)
+        check('y dónde se ve la respuesta', 'in Settings → Bugs and suggestions' in ev("document.getElementById('rpp').textContent"), ev("document.getElementById('rpp').textContent")[:300])
         ev("S.biometrics={};S.logs=[];S.measures=[];S.noProgram=1;S.tab=3;A.closeSheet();R()")
         pg.wait_for_timeout(400)
         s = ev(PROFILE)
         check('y la cuenta nueva', s['line'] == 'No workouts yet' and s['body'] == 'Complete your body data' and s['rows'][1][1] == 'Monthly analysisAfter your first month of use', str(s))
-        miss = ev("[...(window.__i18nMiss||[])].filter(s=>/biométric|Edad|años|Gasto|Metabolismo|Medidas|última|Estilo|entreno|programa|Desde|Tras|foto/.test(s))")
+        miss = ev("[...(window.__i18nMiss||[])].filter(s=>/biométric|Edad|años|Gasto|Metabolismo|Medidas|última|Estilo|entreno|programa|Desde|Tras|foto|Ajustes|Soporte|Información|Fallos|sesión/.test(s)&&!/Navegador:/.test(s))")
         check('sin frases sin traducir', not miss and not errs2, str([miss, errs2[:3]]))
         pg.context.close()
         b.close()
