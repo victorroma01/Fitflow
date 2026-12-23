@@ -253,12 +253,51 @@ animación de entrada. No se ha probado en un iPhone de verdad: los números sir
 
 ## El estilo Cristal de la versión de pruebas, el 23-12-2026
 
-Antes es la versión de pruebas con la huella dbbd57d187; ahora, después de rehacerlo ([qué cambia](../../src/js/profile/cristal/README.md)).
-Todo, en el nivel Medio.
+Se rehízo dos veces ese día ([cómo es ahora](../../src/js/profile/cristal/README.md)). Por la mañana, con el vidrio en lo que flota: la barra,
+las ventanas, los avisos y el botón de volver. Por la noche, solo en la barra. Todo está medido en el nivel Medio.
 
-### En el navegador
+### Por la noche: el vidrio, solo en la barra
 
-En el ordenador de desarrollo, con `PERF_ROUNDS=2 python3 tests/perf_cristal.py ANTES DESPUÉS`, en 402 × 844. El porcentaje es lo que
+Antes es la versión de pruebas de esa tarde (huella 8ecf74562a). La segunda y la tercera columna son lo que ocupan de la pantalla todas las capas
+con desenfoque, sumadas; la cuarta y la quinta, lo que cuesta juntar las capas durante 90 fotogramas seguidos de desplazamiento
+(`PERF_ROUNDS=2 python3 tests/perf_cristal.py ANTES DESPUÉS`, en Chromium y sin tarjeta gráfica: vale la proporción, no el número).
+
+| Pantalla | Desenfocado, antes | Ahora | Juntar las capas, antes | Ahora |
+| --- | ---: | ---: | ---: | ---: |
+| Workout | 7 % | 7 % | 256 ms | 210 ms |
+| Nutrición | 21 % | 7 % | 472 ms | 221 ms |
+| Dashboard | 7 % | 7 % | 264 ms | 212 ms |
+| Entreno en marcha | 7 % | 7 % | 263 ms | 205 ms |
+| Programas | 1 % | nada | 167 ms | 116 ms |
+| Librería, un grupo | 1 % | nada | 164 ms | 118 ms |
+| Ventana de abajo | 79 % | 7 % | | |
+| Aviso | 22 % | 7 % | | |
+| Añadir comida | 21 % | 7 % | | |
+| Menú ☰ (el mismo) | 191 % | 191 % | | |
+
+En el simulador del iPhone 17 Pro con iOS 26.2, en un Mac con chip de Apple de GitHub y con datos inventados: fotogramas por segundo (60 es el
+máximo), la mediana de entre 8 y 12 vueltas. Esta vez tocó una máquina más rápida que por la mañana: vale comparar las columnas, no las dos tablas.
+
+| Qué | App publicada | Antes | Ahora |
+| --- | ---: | ---: | ---: |
+| Bajar por Workout, por el Dashboard o por el entreno en marcha | 60 | 60 | 60 |
+| Bajar por Nutrición | 57 | 59 | 60 |
+| Bajar por la lista de añadir comida | 49 | 60 | 60 |
+| Abrir una ventana de abajo | 6 | 54 | 56 |
+| Cerrarla | 47 | 55 | 57 |
+| Abrir un aviso | 60 | 60 | 60 |
+| Cambiar de pestaña con un toque | 57 | 52 | 48 |
+| Arrastrar por la barra | 60 | 60 | 60 |
+
+Al cambiar de pestaña se pierden unos fotogramas mientras se pinta la nueva. La gota espera a que acabe y viaja después, para que se note menos.
+Mandarla dibujar le cuesta al procesador menos de una décima de milisegundo por fotograma. El primer dibujo, que tarda más, se hace al abrir la
+app, sin que se vea: en este ordenador, sin tarjeta gráfica, el del primer toque baja de unos 23 ms a unos 8, como los demás.
+
+### Por la mañana: el vidrio, en lo que flota
+
+Antes es la versión de pruebas con la huella dbbd57d187.
+
+**En el navegador.** En el ordenador de desarrollo, con `PERF_ROUNDS=2 python3 tests/perf_cristal.py ANTES DESPUÉS`, en 402 × 844. El porcentaje es lo que
 ocupan de la pantalla todas las capas con desenfoque, sumadas. Los milisegundos, lo que cuesta juntar las capas durante 90 fotogramas
 seguidos de desplazamiento; aquí no hay tarjeta gráfica, así que vale la proporción, no el número.
 
@@ -275,9 +314,7 @@ seguidos de desplazamiento; aquí no hay tarjeta gráfica, así que vale la prop
 | Aviso | 3, 124 % | 2, 22 % | | |
 | Añadir comida | 4, 208 % | 2, 21 % | | |
 
-### En el simulador del iPhone
-
-El navegador de aquí es Chromium, y el del iPhone, WebKit, que junta las capas a su manera. Por eso se ha medido también en el simulador del
+**En el simulador del iPhone.** El navegador de aquí es Chromium, y el del iPhone, WebKit, que junta las capas a su manera. Por eso se ha medido también en el simulador del
 iPhone 17 Pro con iOS 26.2, en un Mac con chip de Apple de GitHub, con la app a pantalla completa y datos inventados. Son fotogramas por
 segundo (60 es el máximo), la mediana de entre 3 y 12 vueltas.
 
@@ -294,7 +331,8 @@ segundo (60 es el máximo), la mediana de entre 3 y 12 vueltas.
 | Volver de una página | 54 | 50 | 55 |
 | Cambiar de pestaña | 51 | 14 | 48 |
 
-En Workout y en el Dashboard se pierden unos pocos mientras la barra se encoge o vuelve a crecer; el resto del tiempo va a 60.
+En Workout y en el Dashboard se perdían unos pocos mientras la barra se encogía o volvía a crecer, que ya no lo hace; el resto del tiempo iba
+a 60.
 
 **La sombra, en su capa.** La primera versión del Cristal nuevo iba más lenta que la de antes al bajar por las pestañas, aunque en Chromium
 fuera al revés. Quitando cosas de una en una en el simulador (un Mac sin tarjeta gráfica, que lo exagera), salió la causa: la sombra de la

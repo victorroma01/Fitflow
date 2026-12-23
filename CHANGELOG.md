@@ -43,6 +43,14 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   escribiéndolos, y la cuenta atrás se elige con un toque.
 
 ### Interno
+- Versión de pruebas (23-12-2026), sin cambios en la app publicada: la barra de pestañas, como la del iPhone, a partir de una grabación que
+  mandó el propietario. Con el estilo Cristal, el vidrio queda solo en ella y en la de los mandos del entreno: las ventanas, los avisos, los
+  menús, el botón de volver y la tarjeta fija de Nutrición van lisos, para que la app vaya más fluida. La barra casi no desenfoca, así que se
+  intuye lo que pasa por debajo, y ya no se encoge al bajar. Al tocarla, la marca de la pestaña abierta se vuelve una gota de vidrio que va con
+  el dedo, o viaja a la pestaña elegida, agranda y colorea lo que tiene dentro y dobla la luz en su canto. Se dibuja con la tarjeta gráfica, y
+  solo mientras se toca (`src/js/profile/cristal`, catorce parches; lo comprueban `tests/cristal.py` y `tests/gota.py`).
+- La prueba de la app abierta dos veces (`tests/storage.py`) espera a lo que la ventana recién recargada guarda sola al arrancar: según lo que
+  tardara cada ordenador, fallaba a veces en Firefox. La app no cambia.
 - Versión de pruebas (23-12-2026), sin cambios en la app publicada: el Aviso legal (1.0.3) y la Política de privacidad (1.0.4) dicen que el
   contacto está en Ajustes → Fallos y sugerencias, que es donde está ahora, con permiso del propietario. No hay que volver a aceptarlos:
   haber aceptado las condiciones 1.0.2 sigue valiendo. Siguen siendo borradores (`pruebas/parches/11-perfil.json`; lo comprueban

@@ -1,76 +1,75 @@
-/* ═══ css/pruebas/cristal ═══ Versión de pruebas: el estilo Cristal, más cerca del Liquid Glass del iPhone (src/js/profile/cristal, README.md).
-   - El vidrio es de lo que flota sobre lo que se lee: la barra de pestañas, el botón de volver, las ventanas, los menús, los avisos y
-     los mandos del entreno. Las tarjetas, las filas y las páginas van lisas: se leen mejor y el móvil trabaja menos.
-   - Cada pieza de vidrio lleva lo mismo: su relleno (--vf; --vh en las ventanas), lo de detrás desenfocado y oscurecido (--vg; --vw en las
-     ventanas), la luz del borde (--vi) y su sombra (--vd). Los tres niveles de Ajustes → Estilo solo cambian los números.
-   - Se lee con cualquier cosa detrás, y lo que se toca responde. Las reglas, y de dónde salen, en su README.md.
-   - Lo que pasa por debajo de una barra se funde con el fondo antes de llegar al borde de la pantalla.
-   - Nada a pantalla completa lleva desenfoque, y lo que se mueve, se mueve con transform y opacity.
+/* ═══ css/pruebas/cristal ═══ Versión de pruebas: el estilo Cristal, como el Liquid Glass del iPhone (src/js/profile/cristal, README.md).
+   - El vidrio es solo de la barra: la de pestañas y, en el entreno, la de sus mandos, que está en el mismo sitio. Todo lo demás va liso: las
+     tarjetas, las páginas, las ventanas, los avisos, los menús y el botón de volver. Desenfocar es lo que más trabajo da al móvil. El
+     menú ☰ se queda como era, con su velo (lo decidió el propietario).
+   - La barra casi no desenfoca: así se ve pasar lo que hay debajo. Lo oscurece, para que lo de encima se lea con cualquier cosa detrás. Los
+     tres niveles de Ajustes → Estilo solo cambian esos números.
+   - Al tocarla, la marca de la pestaña abierta es una gota de vidrio (profile/cristal/gota).
+   - Lo que se mueve, se mueve con transform y opacity.
    Todo cuelga de html.glass: con Clásico no cambia nada, salvo la muestra de Cristal en Ajustes → Estilo */
 .cr-title {
   display:none;
 }
-/* la muestra, en Ajustes → Estilo: una pieza de vidrio con algo de color detrás */
+/* la muestra, en Ajustes → Estilo: una barra de vidrio con algo de color que pasa por debajo */
 .glass-preview.crystal {
   border-color:transparent;
-  background:radial-gradient(60% 95% at 20% 24%,color-mix(in srgb,var(--a2) 90%,#000),transparent 74%),radial-gradient(52% 90% at 84% 80%,#6a6a77,transparent 74%),#0e0e11;
+  background:radial-gradient(circle at 24% 40%,var(--a2) 0 15px,transparent 16px),radial-gradient(circle at 72% 68%,#8d8d99 0 11px,transparent 12px),#0e0e11;
 }
 .glass-preview.crystal::after {
   inset:13px 14px;
   border:0;
   border-radius:99px;
-  background:rgba(34,34,40,.5);
-  -webkit-backdrop-filter:blur(7px) saturate(1.8);
-  backdrop-filter:blur(7px) saturate(1.8);
-  box-shadow:0 4px 12px rgba(0,0,0,.35),inset 3px 3px 1px -3px rgba(255,255,255,.9),inset -3px -3px 1px -3px rgba(255,255,255,.55),inset 0 1px .5px -.4px rgba(255,255,255,.3),inset 0 0 0 .5px rgba(255,255,255,.14);
+  background:rgba(38,38,44,.5);
+  -webkit-backdrop-filter:blur(2.5px) saturate(1.6) brightness(.8);
+  backdrop-filter:blur(2.5px) saturate(1.6) brightness(.8);
+  box-shadow:0 4px 12px rgba(0,0,0,.35),inset 0 1px .6px -.4px rgba(255,255,255,.4),inset 0 -1px .6px -.4px rgba(255,255,255,.3),inset 0 0 0 .6px rgba(255,255,255,.16);
 }
-/* los tres niveles: el relleno de una barra (--vf), el de una ventana (--vh) y el de una tarjeta (--vc); de lo de detrás, cuánto se desenfoca
-   (--vb), cuánto se avivan sus colores (--vs) y cuánto se oscurece (--vn); y cuánta luz lleva el borde (--vl) */
+/* los tres niveles: el relleno de la barra (--vf) y el de una tarjeta (--vc); de lo que pasa por debajo de la barra, cuánto se desenfoca
+   (--vb), cuánto se avivan sus colores (--vs) y cuánto se oscurece (--vn); el color de las pestañas que no están abiertas (--vk), más claro
+   cuanto más se ve lo de debajo; y cuánta luz lleva el borde (--vl) */
 html.glass[data-gm="1"] {
-  --vf:rgba(30,30,34,.92);
-  --vh:rgba(25,25,29,.96);
-  --vb:12px;
-  --vs:1.3;
-  --vn:.75;
+  --vf:rgba(28,28,32,.92);
+  --vb:6px;
+  --vs:1.1;
+  --vn:.6;
   --vc:rgba(255,255,255,.075);
-  --vl:.65;
+  --vk:#a6a6ae;
+  --vl:.75;
 }
 html.glass[data-gm="2"] {
-  --vf:rgba(34,34,40,.6);
-  --vh:rgba(25,25,30,.76);
-  --vb:18px;
-  --vs:2;
-  --vn:.68;
+  --vf:rgba(44,44,50,.5);
+  --vb:3px;
+  --vs:1.2;
+  --vn:.5;
   --vc:rgba(255,255,255,.08);
+  --vk:#cdcdd4;
   --vl:1;
 }
 html.glass[data-gm="3"] {
-  --vf:rgba(38,38,45,.42);
-  --vh:rgba(28,28,34,.64);
-  --vb:14px;
-  --vs:2.4;
-  --vn:.6;
+  --vf:rgba(44,44,50,.42);
+  --vb:2.5px;
+  --vs:1.2;
+  --vn:.59;
   --vc:rgba(255,255,255,.1);
-  --vl:1.2;
+  --vk:#ebebef;
+  --vl:1.15;
 }
 html.glass {
-  /* lo de detrás: desenfocado, con sus colores más vivos y más oscuro, para que lo de encima se lea aunque pase algo blanco. En una barra y en
-     una ventana, que es más grande */
+  /* lo que pasa por debajo de la barra: apenas desenfocado, con sus colores algo más vivos y más oscuro */
   --vg:blur(var(--vb)) saturate(var(--vs)) brightness(var(--vn));
-  --vw:blur(20px) saturate(var(--vs)) brightness(var(--vn));
-  /* la luz del borde: viva en la esquina de arriba a la izquierda y en la de abajo a la derecha, y casi nada en lo recto */
-  --vi:inset 3px 3px 1.2px -3px rgba(255,255,255,calc(.85*var(--vl))),inset -3px -3px 1.2px -3px rgba(255,255,255,calc(.5*var(--vl))),inset 0 1px .5px -.4px rgba(255,255,255,calc(.3*var(--vl))),inset 0 -1px .5px -.4px rgba(255,255,255,calc(.12*var(--vl))),inset 0 0 0 .5px rgba(255,255,255,calc(.13*var(--vl)));
-  /* por fuera, un filo oscuro de medio píxel, que la separa de lo claro que tenga detrás, y su sombra */
-  --ve:0 0 0 .5px rgba(0,0,0,.55);
-  --vd:var(--ve),0 6px 20px rgba(0,0,0,.42),0 1px 4px rgba(0,0,0,.24);
-  /* la luz del botón principal, que no es de vidrio pero va con él */
+  /* el borde de la barra: un trazo de luz de menos de un píxel, algo más vivo arriba; y por fuera, un filo oscuro, que la separa de lo claro
+     que tenga detrás, y su sombra */
+  --vi:inset 0 1px .6px -.4px rgba(255,255,255,calc(.22*var(--vl))),inset 0 -1px .6px -.4px rgba(255,255,255,calc(.17*var(--vl))),inset 0 0 0 .6px rgba(255,255,255,calc(.1*var(--vl)));
+  --vd:0 0 0 .5px rgba(0,0,0,.5),0 6px 20px rgba(0,0,0,.4),0 1px 4px rgba(0,0,0,.24);
+  /* la luz del botón principal */
   --vp:inset 3px 3px 1px -3px rgba(255,255,255,.75),inset -3px -3px 1px -3px rgba(255,255,255,.38),inset 0 1px .5px -.4px rgba(255,255,255,.4),inset 0 0 0 .5px rgba(255,255,255,.12);
-  /* una tarjeta: lisa, con el mismo filo casi apagado */
+  /* una tarjeta: lisa, con un filo casi apagado */
   --vt:inset 0 .6px 0 rgba(255,255,255,.12),inset 0 0 0 .5px rgba(255,255,255,.05);
+  /* lo que se pone encima de lo demás (una ventana, un aviso, un menú, el botón de volver): también liso, un punto más claro que el fondo */
+  --vm:#17171b;
+  --vu:#1d1d22;
   /* los campos y los botones, sin contorno: se ven por su relleno */
   --gb:transparent;
-  /* el color de una ventana de vidrio mientras sigue al dedo, que va sin desenfoque (I-20) */
-  --vm:#17171b;
   /* la barra de pestañas: a qué distancia del borde de abajo va y lo que mide */
   --nb:max(8px,calc(env(safe-area-inset-bottom,0px) - 10px));
   --nh:62px;
@@ -131,13 +130,11 @@ html.glass nav {
   -webkit-backdrop-filter:var(--vg);
   backdrop-filter:var(--vg);
   box-shadow:none;
-  transform-origin:50% 100%;
-  transition:transform .42s var(--glide);
+  transition:transform .34s var(--glide);
 }
-/* la sombra y la luz del borde de lo que está siempre a la vista mientras la pantalla se desplaza (la barra, los mandos del entreno y la tarjeta
-   de Nutrición) van en una capa suya, encima. En la misma que el desenfoque costaban más de un cuarto de los fotogramas al bajar (medido
-   en el simulador del iPhone: docs/tecnica/rendimiento.md) */
-html.glass nav::after,html.glass .player-bar::after,html.glass .card.pos-sticky::after {
+/* la sombra y la luz del borde de una barra van en una capa suya, encima. En la misma que el desenfoque costaban más de un cuarto de los
+   fotogramas al bajar (medido en el simulador del iPhone: docs/tecnica/rendimiento.md) */
+html.glass nav::after,html.glass .player-bar::after {
   content:"";
   position:absolute;
   inset:0;
@@ -148,25 +145,25 @@ html.glass nav::after,html.glass .player-bar::after,html.glass .card.pos-sticky:
   will-change:transform;
 }
 html.glass nav button {
-  padding:6px 2px 5px;
+  padding:5px 2px 6px;
   border-radius:27px;
+  color:var(--vk);
   font-size:11px;
+  font-weight:600;
   line-height:13px;
 }
+/* (el nombre, cerca del icono y lejos del borde: dentro de la gota, que lo agranda, cabe sin llegar al canto) */
 html.glass nav button>span {
-  padding-bottom:3px!important;
-  transition:transform .42s var(--glide);
+  padding-bottom:0!important;
 }
-.tab-name {
-  transition:opacity .22s;
-}
+/* la marca de la pestaña abierta: gris, y densa, para que su nombre se lea aunque pase algo blanco por debajo */
 html.glass .nav-bubble {
   top:4px;
   bottom:4px;
 }
 html.glass .nav-bubble::before {
   border-radius:27px;
-  background:rgba(255,255,255,.13);
+  background:rgba(60,60,67,.7);
   box-shadow:none;
   transition:transform .4s var(--spring),background-color .25s,box-shadow .25s;
 }
@@ -175,60 +172,77 @@ html.glass nav.bubble-on .nav-bubble {
 }
 html.glass nav button.on {
   color:var(--at);
-  background:rgba(255,255,255,.13);
+  background:rgba(60,60,67,.7);
   box-shadow:none;
 }
 /* (y en la muestra de Ajustes → Color de acento) */
 html.glass .accent-preview-nav span.on {
   color:var(--at);
-  background:rgba(255,255,255,.13);
+  background:rgba(60,60,67,.7);
 }
-/* al cogerla, la burbuja se despega: una gota de vidrio más grande que la barra, con más luz en el borde */
+html.glass nav button:active {
+  transform:none;
+}
+/* la gota de vidrio (profile/cristal/gota): su lienzo, encima de la barra, y solo mientras se toca. Los iconos, los nombres y la marca los
+   dibuja él, y la barra crece un poco, como la del iPhone */
+.cr-gota {
+  display:none;
+  position:absolute;
+  left:-18px;
+  top:-18px;
+  z-index:3;
+  width:calc(100% + 36px);
+  height:calc(100% + 36px);
+  pointer-events:none;
+}
+nav.go-on .cr-gota {
+  display:block;
+}
+/* (al salir y al irse están un fotograma los dos, el lienzo y los iconos de siempre: a medias, que las letras no engorden) */
+nav.go-on:not(.go-solo) .cr-gota {
+  opacity:.5;
+}
+html.glass nav.go-solo button {
+  color:transparent;
+}
+html.glass nav.go-solo .nav-bubble {
+  opacity:0;
+  transition:none;
+}
+html.glass nav.go-press {
+  transform:scale(1.045);
+  transition-duration:.16s;
+}
+/* sin ella (un navegador sin WebGL), la burbuja, al cogerla, se despega: más grande que la barra y con luz en el borde */
 html.glass nav.drag .nav-bubble::before {
   transform:scale(1.14,1.24);
   background:rgba(255,255,255,.09);
-  box-shadow:inset 3.4px 3.4px 1.6px -3px rgba(255,255,255,.95),inset -3.4px -3.4px 1.6px -3px rgba(255,255,255,.7),inset 0 0 0 .5px rgba(255,255,255,.28),inset 0 0 14px rgba(255,255,255,.12),0 8px 22px rgba(0,0,0,.36);
+  box-shadow:inset 0 1px .8px -.4px rgba(255,255,255,.6),inset 0 -1px .8px -.4px rgba(255,255,255,.5),inset 0 0 0 .6px rgba(255,255,255,.28),0 8px 22px rgba(0,0,0,.36);
 }
 html.glass nav.drag button.on:not(.hover) {
-  color:var(--tx);
+  color:var(--vk);
 }
 html.glass nav.drag button.hover {
   color:var(--at);
 }
-/* al bajar por la pestaña, la barra se encoge y deja solo los iconos; al subir, o al tocarla, vuelve a su tamaño (cristal: minTabs) */
-html.glass.cr-min nav {
-  transform:scale(.8);
+html.glass nav.go-solo.drag button.on:not(.hover),html.glass nav.go-solo.drag button.hover {
+  color:transparent;
 }
-html.glass.cr-min nav button>span {
-  transform:translateY(8px) scale(1.14);
-}
-html.glass.cr-min .tab-name {
-  opacity:0;
-}
-/* lo de abajo del todo se funde con el fondo, desde donde empieza la barra: así ella se lee sobre cualquier cosa y lo de encima no pierde
-   contraste */
-html.glass body::after,html.glass #sh.full:has(>.sticky-btn)::after,html.glass .pt-gone.full:has(>.sticky-btn)::after,html.glass #app:has(>.sticky-btn)::after {
+/* en una página con un botón fijo abajo, lo que pasa por detrás de él se funde con el fondo */
+html.glass #sh.full:has(>.sticky-btn)::after,html.glass .pt-gone.full:has(>.sticky-btn)::after,html.glass #app:has(>.sticky-btn)::after {
   content:"";
   position:fixed;
   inset:auto 0 0;
-  z-index:4;
-  height:calc(var(--nb) + var(--nh));
-  background:linear-gradient(transparent,color-mix(in srgb,var(--bg) 38%,transparent) 34%,color-mix(in srgb,var(--bg) 88%,transparent) 84%);
-  pointer-events:none;
-}
-html.glass #sh.full:has(>.sticky-btn)::after,html.glass .pt-gone.full:has(>.sticky-btn)::after,html.glass #app:has(>.sticky-btn)::after {
   z-index:9;
   height:calc(max(14px,env(safe-area-inset-bottom,0px)) + 84px);
   background:linear-gradient(transparent,color-mix(in srgb,var(--bg) 70%,transparent) 36%,var(--bg) 78%);
+  pointer-events:none;
 }
 /* (en Overview, debajo de su botón, que va a la altura 6) */
 html.glass #app:has(>.sticky-btn)::after {
   z-index:4;
 }
-html.glass body:has(#lgw)::after {
-  display:none;
-}
-/* ── volver: un círculo de vidrio que se queda arriba, y lo que pasa por detrás se funde ── */
+/* ── volver: un círculo que se queda arriba, y lo que pasa por detrás se funde ── */
 html.glass .cr-top {
   min-height:44px;
 }
@@ -241,7 +255,7 @@ html.glass .cr-top>.p-6-10 {
   display:grid;
   place-content:center;
   font-size:0!important;
-  background:var(--vf)!important;
+  background:var(--vu)!important;
 }
 /* la «‹», dibujada con dos bordes: una imagen, aunque vaya dentro del CSS, en el iPhone aparecía un instante después que el círculo */
 html.glass .cr-top>.p-6-10::before {
@@ -258,13 +272,10 @@ html.glass .cr-top>[data-a="overviewBack"],html.glass .cr-top>[data-a="overviewE
   min-height:44px;
   padding:0 18px;
   border:0;
-  background:var(--vf);
+  background:var(--vu);
 }
 html.glass .cr-top>.p-6-10,html.glass .cr-top>[data-a="overviewBack"],html.glass .cr-top>[data-a="overviewEdit"],html.glass .cr-top>[data-a="weightBack"] {
-  -webkit-backdrop-filter:var(--vg);
-  backdrop-filter:var(--vg);
-  /* (sin la sombra grande, que caía sobre el título) */
-  box-shadow:var(--ve),0 1px 5px rgba(0,0,0,.3),var(--vi);
+  box-shadow:0 1px 5px rgba(0,0,0,.3),var(--vt);
 }
 /* (dentro de una página se cuenta desde su margen de dentro, de 16 px: con 0 se queda donde estaba) */
 html.glass #sh.full .cr-top,html.glass .pt-gone.full .cr-top,html.glass #app .cr-top,html.glass .pt-view .cr-top {
@@ -363,7 +374,7 @@ html.glass button.r-16 {
   transform:scale(.965);
   transition-duration:.09s;
 }
-/* los de vidrio crecen y se encienden al tocarlos */
+/* el de volver y los de su fila crecen y se encienden al tocarlos */
 html.glass .cr-top>button:not(.primary):active {
   transform:scale(1.1);
   filter:brightness(1.35);
@@ -482,22 +493,23 @@ html.glass:not(.sliding) #sh.full~nav {
   -webkit-backdrop-filter:none;
   backdrop-filter:none;
 }
-/* ── las ventanas de abajo: separadas del borde y con las esquinas como las del móvil ── */
-html.glass .backdrop,html.glass .backdrop.n5-backdrop,html.glass .dialog-backdrop {
-  background:rgba(0,0,0,.5);
+/* ── lo que se pone encima de lo demás, sin desenfocar nada: liso, y detrás, solo más oscuro ── */
+html.glass .sheet,html.glass .dialog-box,html.glass .toast,html.glass .level-menu,html.glass .filter-panel,html.glass .session-head,html.glass .card.pos-sticky,html.glass .backdrop,html.glass .backdrop.n5-backdrop,html.glass .dialog-backdrop,html.glass #upd .update-backdrop {
   -webkit-backdrop-filter:none;
   backdrop-filter:none;
 }
+html.glass .backdrop,html.glass .backdrop.n5-backdrop,html.glass .dialog-backdrop {
+  background:rgba(0,0,0,.55);
+}
+/* ── las ventanas de abajo: separadas del borde y con las esquinas como las del móvil ── */
 html.glass #sh:not(.full) .sheet,html.glass .pt-gone:not(.full) .sheet {
   left:8px;
   right:8px;
   bottom:8px;
   border:0;
   border-radius:40px;
-  background:var(--vh);
-  -webkit-backdrop-filter:var(--vw);
-  backdrop-filter:var(--vw);
-  box-shadow:var(--ve),0 18px 60px rgba(0,0,0,.5),var(--vi);
+  background:var(--vm);
+  box-shadow:0 18px 60px rgba(0,0,0,.5),var(--vt);
 }
 html.glass #sh:not(.full) .sheet:not(.n5-sheet),html.glass .pt-gone:not(.full) .sheet:not(.n5-sheet) {
   padding:16px 16px max(16px,calc(env(safe-area-inset-bottom,0px) - 8px));
@@ -511,13 +523,6 @@ html.glass #sh:not(.full) .sheet {
 }
 html.glass.pt-same #sh .sheet,html.glass #sh .sheet.n5-still {
   animation:none;
-}
-/* mientras sigue al dedo o se cierra, opaca y sin desenfoque. La de añadir comida, siempre: ocupa casi toda la pantalla, el vidrio no enseñaría
-   nada y su lista iría peor (en el iPhone, una ventana también se vuelve opaca al crecer) */
-html.glass.sliding #sh:not(.full) .sheet,html.glass .pt-gone:not(.full) .sheet,html.glass #sh:not(.full) .n5-sheet {
-  background:var(--vm);
-  -webkit-backdrop-filter:none;
-  backdrop-filter:none;
 }
 @keyframes cr-up {
   from {
@@ -535,10 +540,8 @@ html.glass .dialog-box {
   padding:22px 15px 15px;
   border:0;
   border-radius:40px;
-  background:var(--vh);
-  -webkit-backdrop-filter:var(--vw);
-  backdrop-filter:var(--vw);
-  box-shadow:var(--ve),0 24px 70px rgba(0,0,0,.55),var(--vi);
+  background:var(--vu);
+  box-shadow:0 24px 70px rgba(0,0,0,.55),var(--vt);
   animation:cr-pop .34s var(--glide);
 }
 html.glass .dialog-box h3,html.glass .dialog-box p {
@@ -556,19 +559,15 @@ html.glass .dialog-box .grid-2 button {
 html.glass .toast {
   border:0;
   border-radius:24px;
-  background:var(--vh);
-  -webkit-backdrop-filter:var(--vg);
-  backdrop-filter:var(--vg);
-  box-shadow:var(--vd),var(--vi);
+  background:var(--vu);
+  box-shadow:0 6px 20px rgba(0,0,0,.42),0 1px 4px rgba(0,0,0,.24),var(--vt);
 }
-/* ── el menú de nivel y los filtros, en una ventana de vidrio que sale de su botón. El menú ☰ se queda como era: a toda la altura, con su
-   velo (lo decidió el propietario, el 23-12-2026) ── */
+/* ── el menú de nivel y los filtros, en una ventana que sale de su botón. El menú ☰ se queda como era: a toda la altura, con su velo (lo
+   decidió el propietario, el 23-12-2026) ── */
 html.glass .level-menu,html.glass .filter-panel {
   border:0;
-  background:var(--vh);
-  -webkit-backdrop-filter:var(--vw);
-  backdrop-filter:var(--vw);
-  box-shadow:var(--ve),0 20px 60px rgba(0,0,0,.5),var(--vi);
+  background:var(--vu);
+  box-shadow:0 20px 60px rgba(0,0,0,.5),var(--vt);
 }
 html.glass .level-menu {
   border-radius:30px;
@@ -592,8 +591,6 @@ html.glass .level-option:not(.on):active {
 html.glass .session-head {
   padding-bottom:14px;
   background:linear-gradient(var(--bg) 78%,color-mix(in srgb,var(--bg) 60%,transparent) 90%,transparent);
-  -webkit-backdrop-filter:none;
-  backdrop-filter:none;
   box-shadow:none;
 }
 html.glass .session-head::after {
@@ -603,7 +600,7 @@ html.glass .session-now {
   padding-block:8px;
   border-radius:99px;
   background:color-mix(in srgb,var(--a2) 30%,#141419);
-  box-shadow:var(--vi);
+  box-shadow:var(--vt);
 }
 html.glass .player-bar {
   left:16px;
@@ -622,12 +619,10 @@ html.glass .player-bar button:active {
   transform:scale(1.1);
   background:rgba(255,255,255,.14);
 }
-/* la tarjeta fija de Nutrición: vidrio, que las comidas pasan por debajo */
+/* la tarjeta fija de Nutrición: lisa y opaca, que las comidas pasan por debajo */
 html.glass .card.pos-sticky {
-  background:var(--vh);
-  -webkit-backdrop-filter:var(--vg);
-  backdrop-filter:var(--vg);
-  box-shadow:none;
+  background:var(--vm);
+  box-shadow:0 6px 20px rgba(0,0,0,.42),var(--vt);
 }
 /* «Añadir alimento» y los «?» traían contorno, y la ventana, su propio azul: aquí van como lo demás */
 html.glass .n5-tabs button,html.glass .help-wrap .help-btn {
@@ -653,32 +648,24 @@ html.glass .n5-card,html.glass .n5-plate {
   background:var(--vc);
   box-shadow:var(--vt);
 }
-/* el + de Nutrición, a la misma distancia de la barra que antes, y baja con ella cuando se encoge */
+/* el + de Nutrición, a la misma distancia de la barra que antes */
 html.glass .n5-fab {
   bottom:calc(var(--nb) + var(--nh) + 16px);
 }
-html.glass .n5-fab:not(.n5-fab-x) {
-  transition:background .28s,color .28s,translate .42s var(--glide);
-}
 html.glass .n5-fab-act {
   bottom:calc(var(--nb) + var(--nh) + 17px);
-}
-html.glass.cr-min .n5-fab:not(.n5-fab-x) {
-  translate:0 12px;
 }
 /* ── menos transparencia, más contraste o menos movimiento, si lo pide el móvil; y sin desenfoque donde no lo hay ── */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
   html.glass[data-gm] {
     --vf:#1e1e22;
-    --vh:#19191d;
   }
 }
 @media(prefers-reduced-transparency:reduce) {
   html.glass[data-gm] {
     --vf:#1e1e22;
-    --vh:#19191d;
   }
-  html.glass nav,html.glass .player-bar,html.glass .card.pos-sticky,html.glass .cr-top>button,html.glass #sh:not(.full) .sheet,html.glass .dialog-box,html.glass .toast,html.glass .level-menu,html.glass .filter-panel {
+  html.glass nav,html.glass .player-bar {
     -webkit-backdrop-filter:none;
     backdrop-filter:none;
   }

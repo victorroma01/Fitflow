@@ -1,18 +1,17 @@
-"""Versión de pruebas (23-12-2026): el estilo Cristal, más cerca del Liquid Glass del iPhone (src/js/profile/cristal, README.md; su
-aspecto, en src/css/pruebas/cristal.css, y lo que cambia en módulos de la app, en pruebas/parches/16-cristal.json). En el navegador, con
-la cuenta sintética.
-- La app publicada, igual: ni la barra se encoge ni las páginas llevan su título arriba.
-- El vidrio, solo en lo que flota: en cada pantalla, qué lleva desenfoque y cuánto ocupa; nada a pantalla completa, ni las páginas, ni
-  el fondo oscuro de las ventanas, ni la de añadir comida. Debajo de una página, la barra, que no se ve, no trabaja. La sombra de lo que
-  está siempre a la vista va en una capa suya, que es lo que cuesta menos en el iPhone.
-- La barra de pestañas se encoge al bajar con el dedo y vuelve al subir, al llegar arriba y al cambiar de pestaña; no con un temblor ni
-  cuando es la app la que se mueve. Encogida, un toque abre su pestaña, y al arrastrar por ella la burbuja va bajo el dedo.
+"""Versión de pruebas (23-12-2026): el estilo Cristal, como el Liquid Glass del iPhone (src/js/profile/cristal, README.md; su aspecto, en
+src/css/pruebas/cristal.css, y lo que cambia en módulos de la app, en pruebas/parches/16-cristal.json). En el navegador, con la cuenta
+sintética. Lo que hace la barra al tocarla, en tests/gota.py.
+- La app publicada, igual: ni su barra ni sus páginas cambian.
+- El vidrio, solo en la barra de pestañas y, en el entreno, en la de sus mandos. Todo lo demás, liso y opaco, y sin desenfocar nada
+  detrás: las páginas, las ventanas, los avisos, los menús, el botón de volver y la tarjeta fija de Nutrición. Debajo de una página, la
+  barra, que no se ve, no trabaja. La sombra de una barra va en una capa suya, que es lo que cuesta menos en el iPhone.
+- La barra no cambia de tamaño ni de sitio al desplazarse, y lo de debajo pasa por detrás sin fundirse.
 - El botón de volver se queda arriba, redondo y de 44 px, con el título de la página al lado en cuanto pasa el grande; también después de
   cambiar un ajuste y al volver a la página. En Overview, «Atrás» y «Editar».
-- Las ventanas de abajo, separadas del borde; mientras siguen al dedo o se cierran, sin desenfoque. El menú ☰, igual que en la app
-  publicada (lo decidió el propietario): su velo, sus letras y su sitio.
-- Se lee con cualquier cosa detrás: con todo blanco por debajo, en los tres niveles, el texto de cada pieza de vidrio tiene 4,5 de
-  contraste o más y los iconos, 3 (WCAG 1.4.3 y 1.4.11).
+- Las ventanas de abajo, separadas del borde. El menú ☰, igual que en la app publicada (lo decidió el propietario): su velo, sus letras y
+  su sitio.
+- Se lee con cualquier cosa detrás: con todo blanco por debajo, en los tres niveles, el texto de la barra tiene 4,5 de contraste o más y
+  los iconos, 3 (WCAG 1.4.3 y 1.4.11); y lo que va liso, también.
 - Las casillas de Ajustes, como interruptores que se tocan enteros y dicen si están puestos. Lo que se toca responde mientras se toca.
 - Las esquinas van a la par: la de dentro es la de fuera menos lo que las separa.
 - Con Clásico, nada de esto. Sin animaciones, si se quitan; sin transparencia, si el móvil lo pide. En inglés, traducido. En 320 px, todo
@@ -39,19 +38,16 @@ TOOLS = """(()=>{const q=s=>document.querySelector(s),cs=(e,k)=>getComputedStyle
 const f=e=>{const c=cs(e),v=c.backdropFilter||c.webkitBackdropFilter;return v&&v!='none'?v:''};
 const box=e=>{const r=e.getBoundingClientRect();return {x:Math.round(r.left),y:Math.round(r.top),w:Math.round(r.width),h:Math.round(r.height),r:Math.round(innerWidth-r.right),b:Math.round(innerHeight-r.bottom)}};
 window.__blur=()=>[...document.querySelectorAll('body *')].filter(e=>{const c=cs(e),r=e.getBoundingClientRect();return f(e)&&c.display!='none'&&c.visibility!='hidden'&&r.width*r.height>1&&r.top<innerHeight&&r.bottom>0}).map(e=>{const r=box(e);return [e.id||e.dataset.a||(e.nodeName=='NAV'?'nav':(e.getAttribute('class')||'').split(' ').slice(0,2).join('.')),Math.round(r.w*r.h/innerWidth/innerHeight*100)]});
-window.__bar=()=>{const n=q('nav'),b=box(n),g=box(n.querySelector('.nav-bubble')),t=n.querySelector('.tab-name');return {min:document.documentElement.classList.contains('cr-min'),...b,name:t?+cs(t).opacity:null,on:[...n.querySelectorAll('button')].findIndex(x=>x.classList.contains('on')),hover:[...n.querySelectorAll('button')].findIndex(x=>x.classList.contains('hover')),bubble:g.x+g.w/2,blur:f(n)}};
+window.__bar=()=>{const n=q('nav'),b=box(n),g=box(n.querySelector('.nav-bubble'));return {...b,on:[...n.querySelectorAll('button')].findIndex(x=>x.classList.contains('on')),bubble:g.x+g.w/2,blur:f(n)}};
 window.__top=()=>{const p=q('#sh.full .sheet')||q('#app'),r=p.querySelector('.cr-top');if(!r)return null;const b=r.querySelector('button'),t=r.querySelector('.cr-title'),h=p.querySelector('h1,h2');return {b:box(b),t:t?t.textContent:'',seen:t?+cs(t).opacity:0,show:t?cs(t).display:'',hidden:t?t.getAttribute('aria-hidden'):'',h1:h?h.textContent:'',name:b.getAttribute('aria-label')||b.textContent.trim(),under:+cs(r,'::before').opacity,hit:document.elementFromPoint(box(b).x+8,box(b).y+20)===b,bg:cs(p).backgroundColor,page:f(p)}};
 window.__drag=async(dy,el)=>{const n=Math.max(1,Math.round(Math.abs(dy)/14));for(let i=0;i<n;i++){document.dispatchEvent(new Event('wheel'));(el?q(el):window).scrollBy({top:dy/n,behavior:'instant'});await new Promise(r=>requestAnimationFrame(r))}await new Promise(r=>setTimeout(r,600));return scrollY};
-window.__pe=(t,x,y)=>{const n=q('nav');(t=='pointerdown'?document.elementFromPoint(x,y):n).dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:5,isPrimary:true,button:0,buttons:t=='pointerup'?0:1,clientX:x,clientY:y,movementX:t=='pointermove'?6:0,pointerType:'touch'}))};
 window.__menu=()=>JSON.stringify(['.menu-backdrop','.menu-panel','.menu-blur','.menu-shade','.menu-items','.menu-close','.menu-title','.menu-item','.menu-item span','.menu-item svg'].map(s=>{const e=q('#mn '+s),c=cs(e);return [s,Object.values(box(e)).join(),...['display','flexDirection','alignItems','gap','padding','margin','color','opacity','fontSize','fontWeight','letterSpacing','textTransform','textShadow','borderRadius','borderWidth','boxShadow','backgroundColor','backgroundImage','backdropFilter','maskImage','animationName','animationDuration'].map(k=>c[k])]}));
-/* lo peor que se lee una pieza de vidrio: con blanco puro detrás, a través de su desenfoque (que lo oscurece) y de su relleno, el menor
-   contraste de sus textos y de sus iconos, en los niveles 1, 2 y 3. Debajo de la barra de pestañas está además el fundido de abajo
-   (body::after), que a la altura de cada cosa oscurece lo que diga su degradado */
+/* lo peor que se lee una pieza: con blanco puro detrás, a través de su vidrio, que lo oscurece (brightness), y de su relleno,
+   el menor contraste de sus textos y de sus iconos, en los niveles 1, 2 y 3 */
 const num=s=>(s.match(/[\\d.]+/g)||[]).map(Number),rgba=s=>{const n=num(s),k=s.startsWith('color(srgb')?255:1;return [n[0]*k||0,n[1]*k||0,n[2]*k||0,n[3]??1]},over=(a,b)=>[0,1,2].map(i=>a[i]*a[3]+b[i]*(1-a[3]));
 const lum=c=>c.map(v=>(v/=255)<=.03928?v/12.92:((v+.055)/1.055)**2.4).reduce((t,v,i)=>t+v*[.2126,.7152,.0722][i],0),ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
-window.__white=s=>[1,2,3].map(l=>{const R=document.documentElement,was=R.dataset.gm;R.dataset.gm=l;const g=q(s),n=+(/brightness\\(([\\d.]+)/.exec(f(g))||[0,1])[1]*255,worst={t:[99,''],i:[99,'']};
-  const a=cs(document.body,'::after'),H=parseFloat(a.height),stops=[[0,0],...[...a.backgroundImage.matchAll(/\\/ ([\\d.]+)\\) ([\\d.]+)%/g)].map(m=>[+m[2]/100,+m[1]])],fade=y=>{if(g.nodeName!='NAV')return 0;const t=Math.min(stops[stops.length-1][0],Math.max(0,(y-innerHeight+H)/H)),i=stops.findIndex(x=>x[0]>=t),[u,v]=[stops[Math.max(0,i-1)],stops[i]];return u===v?v[1]:u[1]+(v[1]-u[1])*(t-u[0])/(v[0]-u[0])};
-  const see=(e,k,name)=>{const w=e.getBoundingClientRect(),z=n*(1-fade(w.top+w.height/2));let b=over(rgba(cs(g).backgroundColor),[z,z,z]);const up=[];for(let x=e;x&&x!==g;x=x.parentElement)up.unshift(x);for(const x of up)b=over(rgba(cs(x).backgroundColor),b);const on=e.closest('nav button.on');if(on&&!rgba(cs(on).backgroundColor)[3])b=over(rgba(cs(q('.nav-bubble'),'::before').backgroundColor),b);
+window.__white=s=>[1,2,3].map(l=>{const R=document.documentElement,was=R.dataset.gm;R.dataset.gm=l;const g=q(s),z=+(/brightness\\(([\\d.]+)/.exec(f(g))||[0,1])[1]*255,worst={t:[99,''],i:[99,'']};
+  const see=(e,k,name)=>{let b=over(rgba(cs(g).backgroundColor),[z,z,z]);const up=[];for(let x=e;x&&x!==g;x=x.parentElement)up.unshift(x);for(const x of up)b=over(rgba(cs(x).backgroundColor),b);const on=e.closest('nav button.on');if(on&&!rgba(cs(on).backgroundColor)[3])b=over(rgba(cs(q('.nav-bubble'),'::before').backgroundColor),b);
     const r=ratio(over(rgba(cs(e).color),b),b);if(r<worst[k][0])worst[k]=[+r.toFixed(2),name]};
   const w=document.createTreeWalker(g,NodeFilter.SHOW_TEXT);while(w.nextNode()){const t=w.currentNode.textContent.trim(),e=w.currentNode.parentElement;if(t&&e.getClientRects().length&&!e.closest('svg'))see(e,/^\\W$/.test(t)||!parseFloat(cs(e).fontSize)?'i':'t',t.slice(0,24))}
   g.querySelectorAll('svg').forEach(v=>v.getClientRects().length&&see(v,'i','icono'));R.dataset.gm=was;return [worst.t,worst.i]});
@@ -84,7 +80,7 @@ def main(path, prod):
         ev("A.selectTab(2)")
         ev("__drag(300)")
         g = ev("__bar()")
-        check('la barra no se encoge al bajar', not g['min'] and g['name'] is None and g['w'] == 370, g)
+        check('la barra, la suya', g['x'] == 10 and g['w'] == 370 and 'blur(3px)' not in g['blur'], g)
         ev("A.openPrograms()")
         check('y una página lleva su fila de siempre, sin título', not ev("!!document.querySelector('.cr-top,.cr-title')"))
         # su menú ☰, en oscuro, para compararlo con el de la versión de pruebas
@@ -100,78 +96,46 @@ def main(path, prod):
         ev("A.selectTab(2)")
         pg.wait_for_timeout(700)
         full = ev("__bar()")
-        check('es una cápsula de vidrio, separada de los bordes, con la pestaña abierta en su burbuja', full['x'] == 16 and full['r'] == 16 and full['h'] == 62 and full['b'] == 8 and 'blur(18px)' in full['blur'] and full['on'] == 2
+        check('es una cápsula de vidrio, separada de los bordes, con la pestaña abierta en su marca', full['x'] == 16 and full['r'] == 16 and full['h'] == 62 and full['b'] == 8 and 'blur(3px)' in full['blur'] and full['on'] == 2
               and abs(full['bubble'] - (full['x'] + full['w'] * 2.5 / 4)) < 3, full)
-        check('la burbuja va lisa y la pestaña abierta se dice con el color de acento', ev("getComputedStyle(document.querySelector('.nav-bubble'),'::before').boxShadow") == 'none' and ev("__css('nav button.on','color')!=__css('nav button:not(.on)','color')"))
-        ev("__drag(15)")
-        check('un temblor del dedo no la mueve', not ev("__bar()")['min'])
+        check('la marca va lisa; la pestaña abierta, del color de acento, y las demás, grises', ev("getComputedStyle(document.querySelector('.nav-bubble'),'::before').boxShadow") == 'none' and ev("__css('nav button.on','color')!=__css('nav button:not(.on)','color')")
+              and ev("__css('nav button:not(.on)','color')") == 'rgb(205, 205, 212)', ev("__css('nav button:not(.on)','color')"))
         ev("__drag(260)")
         g = ev("__bar()")
-        check('al bajar se encoge, sin moverse de abajo, y se quedan los iconos', g['min'] and g['w'] < full['w'] * .85 and 44 <= g['h'] < full['h'] and g['b'] == full['b'] and g['name'] == 0 and abs(g['x'] - g['r']) <= 1, g)
-        ev("__drag(-15)")
-        check('subir un poco no la cambia', ev("__bar()")['min'])
-        ev("__drag(-60)")
-        g = ev("__bar()")
-        check('subir un poco más, sí: vuelve entera, con sus nombres', not g['min'] and g['w'] == full['w'] and g['name'] == 1 and ev('scrollY') > 40, g)
-        ev("__drag(200)")
-        check('(otra vez encogida)', ev("__bar()")['min'])
-        ev("__drag(-2000)")
-        check('arriba del todo, entera', not ev("__bar()")['min'] and ev('scrollY') == 0)
-        ev("scrollTo({top:300,behavior:'instant'})")
-        pg.wait_for_timeout(500)
-        check('si es la app la que se desplaza, se queda como está', not ev("__bar()")['min'] and ev('scrollY') == 300)
-        ev("__drag(120)")
-        c = ev("(r=>[r.left+r.width/2,r.top+r.height/2])(document.querySelectorAll('nav button')[1].getBoundingClientRect())")
-        check('(encogida)', ev("__bar()")['min'])
-        pg.mouse.click(*c)
-        pg.wait_for_timeout(700)
-        g = ev("__bar()")
-        check('un toque en una pestaña con la barra encogida la abre, y la barra vuelve a su tamaño', ev('S.tab') == 1 and not g['min'] and g['w'] == full['w'] and g['on'] == 1 and ev('scrollY') == 0, [ev('S.tab'), g])
-        ev("__drag(260)")
-        m = ev("__bar()")
-        x0 = m['x'] + m['w'] * 1.5 / 4
-        y0 = m['y'] + m['h'] / 2
-        ev("__pe('pointerdown',%f,%f)" % (x0, y0))
-        pg.wait_for_timeout(60)
-        a = ev("__bar()")['min']
-        pg.wait_for_timeout(800)
-        g = ev("__bar()")
-        check('al mantenerla pulsada vuelve a su tamaño (no en el acto) y la burbuja se queda bajo el dedo', m['min'] and a and not g['min'] and g['w'] == full['w'] and g['hover'] == 1 and abs(g['bubble'] - x0) < 4, [m, a, g, x0])
-        x1 = full['x'] + full['w'] * 3.4 / 4
-        for i in range(1, 7):
-            ev("__pe('pointermove',%f,%f)" % (x0 + (x1 - x0) * i / 6, y0))
-        pg.wait_for_timeout(400)
-        g = ev("__bar()")
-        check('y al arrastrar va con él hasta la pestaña de debajo', g['hover'] == 3 and abs(g['bubble'] - x1) < 4, [g, x1])
-        lens = ev("getComputedStyle(document.querySelector('.nav-bubble'),'::before').transform")
-        check('cogida, la burbuja es una gota más grande que la barra', lens.startswith('matrix(1.14, 0, 0, 1.24'), lens)
-        ev("__pe('pointerup',%f,%f)" % (x1, y0))
-        pg.wait_for_timeout(700)
-        check('al soltarla, se abre', ev('S.tab') == 3 and ev("__bar()")['on'] == 3)
+        check('al desplazarse no cambia de tamaño ni de sitio', ev('scrollY') > 40 and g == full, [full, g])
+        check('y lo que pasa por debajo no se funde: se ve a través de ella', ev("getComputedStyle(document.body,'::after').content") in ('none', 'normal') and ev("__css('nav','backgroundColor')") == 'rgba(44, 44, 50, 0.5)')
 
-        print('El vidrio, solo en lo que flota')
-        ev("A.selectTab(0)")
-        pg.wait_for_timeout(600)
-        g = ev("__blur()")
-        check('en Workout, solo la barra', [x[0] for x in g] == ['nav'] and g[0][1] <= 8, g)
+        print('El vidrio, solo en la barra')
+        solid = "(s=>{const n=(getComputedStyle(document.querySelector(s)).backgroundColor.match(/[\\d.]+/g)||[]).map(Number);return n.length==3||n[3]===1})"
+        g = {}
+        for i, name in enumerate(('Workout', 'Nutrición', 'Dashboard', 'Perfil')):
+            ev("A.selectTab(%d)" % i)
+            pg.wait_for_timeout(600)
+            g[name] = ev("__blur()")
+        check('en las cuatro pestañas, solo ella', all([x[0] for x in v] == ['nav'] and v[0][1] <= 8 for v in g.values()), g)
         own = "(s=>{const e=document.querySelector(s),a=getComputedStyle(e,'::after');return [getComputedStyle(e).boxShadow,a.boxShadow.split('px').length>20,a.willChange,a.pointerEvents]})"
         layer = ['none', True, 'transform', 'none']
         rim = {'nav': ev(own + "('nav')")}
         ev("A.selectTab(1)")
         pg.wait_for_timeout(700)
-        rim['tarjeta fija'] = ev(own + "('.card.pos-sticky')")
+        check('la tarjeta fija de Nutrición, lisa y opaca', ev(solid + "('.card.pos-sticky')") and not ev("__f('.card.pos-sticky')"))
         ev("A.n5FabAdd()")
         pg.wait_for_timeout(900)
         g = ev("__blur()")
-        check('la ventana de añadir comida, que ocupa casi toda la pantalla, opaca y sin desenfoque', '.n5-sheet' not in str(g) and sum(x[1] for x in g) < 25 and ev("__css('#sh .sheet','backgroundColor')") == 'rgb(23, 23, 27)' and not ev("__f('#sh .sheet')"), g)
+        check('una ventana, lisa y opaca; y detrás, solo más oscuro', [x[0] for x in g] == ['nav'] and ev(solid + "('#sh .sheet')"), g)
         ev("A.closeSheet();A.selectTab(0)")
         pg.wait_for_timeout(700)
         ev("A.openPrograms()")
         pg.wait_for_timeout(900)
         g = ev("__blur()")
-        check('en una página, solo el botón de volver: la barra de debajo, que no se ve, no trabaja', [x[0] for x in g] == ['closeSheet'] and g[0][1] <= 1, g)
+        check('en una página, nada: ni el botón de volver ni la barra de debajo, que no se ve', g == [] and ev(solid + "('#sh .cr-top>button')"), g)
         ev("A.closeSheet()")
         pg.wait_for_timeout(600)
+        ev("A.levelMenuToggle()")
+        pg.wait_for_timeout(500)
+        g = ev("__blur()")
+        check('el menú del nivel, liso', [x[0] for x in g] == ['nav'] and ev(solid + "('.level-menu')"), g)
+        ev("A.levelMenuClose()")
         ev("A.openMenu()")
         pg.wait_for_timeout(700)
         g = ev("__blur()")
@@ -179,7 +143,7 @@ def main(path, prod):
         ev("A.closeMenu();confirmDialog('¿Seguro?','Una pregunta.','doNothing','Sí')")
         pg.wait_for_timeout(600)
         g = ev("__blur()")
-        check('con un aviso, el suyo', sorted(x[0] for x in g) == ['dialog-box', 'nav'] and sum(x[1] for x in g) < 35, g)
+        check('un aviso, liso', [x[0] for x in g] == ['nav'] and ev(solid + "('.dialog-box')"), g)
         ev("A.dialogAnswer(0,{dataset:{v:'doNothing'}});A.startWorkout()")
         pg.wait_for_timeout(700)
         ev("__drag(240)")
@@ -188,7 +152,7 @@ def main(path, prod):
         n = ev("__box('.player-bar')")
         check('y los mandos van en una barra como la de las pestañas', n['x'] == 16 and n['r'] == 16 and n['h'] == 62 and n['b'] == 8, n)
         rim['mandos'] = ev(own + "('.player-bar')")
-        check('la sombra y la luz de lo que está siempre a la vista, en una capa suya: en la del desenfoque, el iPhone iba más lento', all(v == layer for v in rim.values()), rim)
+        check('la sombra y la luz de las dos barras, en una capa suya: en la del desenfoque, el iPhone iba más lento', len(rim) == 2 and all(v == layer for v in rim.values()), rim)
         pg.context.close()
         clean('la barra y el vidrio', errs)
 
@@ -198,7 +162,7 @@ def main(path, prod):
         ev("A.selectTab(3);A.openSettings()")
         pg.wait_for_timeout(900)
         t = ev("__top()")
-        check('el botón de volver: un círculo de vidrio de 44 px, con su nombre y donde estaba', t['b']['w'] == 44 and t['b']['h'] == 44 and t['b']['x'] == 14 and t['b']['y'] == 16 and t['name'] == 'Volver' and t['hit'], t)
+        check('el botón de volver: un círculo de 44 px, con su nombre y donde estaba', t['b']['w'] == 44 and t['b']['h'] == 44 and t['b']['x'] == 14 and t['b']['y'] == 16 and t['name'] == 'Volver' and t['hit'], t)
         check('arriba, solo el título grande, sin nada fundido', t['seen'] == 0 and t['under'] == 0 and t['h1'] == t['t'] == 'Ajustes' and t['hidden'] == 'true', t)
         check('la página, lisa', t['bg'] == 'rgb(0, 0, 0)' and not t['page'], t)
         ev("__drag(24,'#sh .sheet')")
@@ -259,15 +223,16 @@ def main(path, prod):
         ev("A.exerciseHowTo(0,{dataset:{n:'Press banca'}})")
         pg.wait_for_timeout(900)
         s = ev("__box('#sh .sheet')")
-        check('una ventana de abajo, separada 8 px de los bordes, con vidrio y sin desenfocar toda la pantalla', s['x'] == s['r'] == s['b'] == 8 and 'blur(20px)' in ev("__f('#sh .sheet')") and not ev("__f('#sh .backdrop')")
-              and ev("__css('#sh .sheet','borderRadius')") == '40px', [s, ev("__f('#sh .sheet')")])
+        look = "[__f('#sh .sheet'),__css('#sh .sheet','backgroundColor')]"
+        check('una ventana de abajo, separada 8 px de los bordes, y sin desenfocar lo de detrás', s['x'] == s['r'] == s['b'] == 8 and not ev("__f('#sh .backdrop')") and ev(look) == ['', 'rgb(23, 23, 27)']
+              and ev("__css('#sh .sheet','borderRadius')") == '40px', [s, ev(look)])
         ev("document.documentElement.classList.add('sliding')")
-        check('mientras sigue al dedo, sin desenfoque y opaca', not ev("__f('#sh .sheet')") and ev("__css('#sh .sheet','backgroundColor')") == 'rgb(23, 23, 27)')
+        check('mientras sigue al dedo, igual', ev(look) == ['', 'rgb(23, 23, 27)'], ev(look))
         ev("document.documentElement.classList.remove('sliding')")
         ev("A.closeSheet()")
         g = ev("(e=>e?[...__blur().map(x=>x[0])]:null)(document.querySelector('.pt-gone .sheet'))")
         s2 = ev("__box('.pt-gone .sheet')")
-        check('al cerrarse se va la misma, sin desenfoque', g == ['nav'] and s2 and s2['x'] == 8 and s2['w'] == s['w'] and s2['h'] == s['h'], [g, s2])
+        check('al cerrarse se va la misma', g == ['nav'] and s2 and s2['x'] == 8 and s2['w'] == s['w'] and s2['h'] == s['h'], [g, s2])
         pg.wait_for_timeout(600)
         ev("A.openMenu()")
         pg.wait_for_timeout(700)
@@ -366,15 +331,20 @@ def main(path, prod):
         print('Lo que se elige')
         pg, errs = open_page(path)
         ev = pg.evaluate
-        for lv, blur in ((1, 'blur(12px)'), (3, 'blur(14px)')):
+        for lv, blur in ((1, 'blur(6px)'), (3, 'blur(2.5px)')):
             ev("S.glassLevel=%d;R()" % lv)
             pg.wait_for_timeout(200)
-            check('nivel %d: el mismo vidrio, con lo suyo' % lv, blur in ev("__bar()")['blur'] and ev("__bar()")['h'] == 62, ev("__bar()"))
+            check('nivel %d: la misma barra, con lo suyo' % lv, blur in ev("__bar()")['blur'] and ev("__bar()")['h'] == 62, ev("__bar()"))
+        ev("A.selectTab(3);A.openSettings();A.openSettingsPage(0,{dataset:{v:'tema'}})")
+        pg.wait_for_timeout(700)
+        t = ev("document.querySelector('#ajs').innerText")
+        check('y Ajustes → Estilo lo cuenta', 'Con la barra de cristal' in t and 'Se ve bien lo que pasa por debajo de la barra. Lo demás va liso' in t and 'desenfoque' not in t, t[:300])
+        ev("A.closeSheet()")
         ev("S.glassLevel=0;R();A.selectTab(2)")
         pg.wait_for_timeout(600)
         ev("__drag(300)")
         g = ev("__bar()")
-        check('con Clásico, la barra de siempre, que no se encoge', not g['min'] and g['x'] == 10 and g['name'] == 1 and g['h'] > 62, g)
+        check('con Clásico, la barra de siempre', g['x'] == 10 and g['h'] > 62 and g['w'] == 370, g)
         ev("A.openPrograms()")
         pg.wait_for_timeout(700)
         ev("__drag(300,'#sh .sheet')")
