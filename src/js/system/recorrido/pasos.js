@@ -61,7 +61,7 @@ export const RC_STEPS = [
   { ch: 3, tab: 2, el: () => rcQ('#app [data-a=openWeight]'), t: 'Tu peso', p: 'Apunta tu peso y mira cómo cambia con el tiempo.' },
   /* Perfil */
   { ch: 4, tab: 3, el: () => rcQ('#app .pf-who'), t: 'Tu perfil', p: 'Tu foto y tu nombre. Toca la foto para ponerla: se guarda en tu cuenta y solo la ves tú.' },
-  { ch: 4, tab: 3, el: () => rcQ('#app .pf-body'), t: 'Datos biométricos', p: 'Tu edad, altura, peso, actividad y objetivo: con ellos se calculan tu gasto diario y tus objetivos de nutrición. Dentro están tus medidas y cómo cambian.' },
+  { ch: 4, tab: 3, el: () => rcQ('#app .pf-card [data-a=openBody]'), t: 'Datos biométricos', p: 'Tu edad, altura, peso, actividad y objetivo: con ellos se calculan tu gasto diario y tus objetivos de nutrición. Debajo, en Medidas, lo que mide cada parte de tu cuerpo y cómo cambia.' },
   { ch: 4, tab: 3, el: () => rcQ('#app .pf-rows'), t: 'Logros y análisis', p: 'Tus logros y el análisis de cada mes (tras el primero).' },
   { ch: 4, tab: 3, el: () => rcCardWith('#app [data-a=openLegal][data-v=privacy]', '.setting-group'), t: 'Tu privacidad', p: 'Cómo tratamos tus datos. En Privacidad puedes retirar tu consentimiento para los datos de salud cuando quieras.' },
   /* Ajustes */

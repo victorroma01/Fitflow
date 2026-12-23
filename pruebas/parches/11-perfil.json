@@ -72,12 +72,6 @@
       ]
     },
     {
-      "archivo": "extras/measures.js",
-      "para": "Perfil nuevo (22-12): Medidas vuelve a Datos biométricos con su «←»",
-      "busca": "${pgHead('Medidas')}",
-      "pon": "${pgHead('Medidas', ffP.measuresBack || '')}"
-    },
-    {
       "archivo": "system/report.js",
       "para": "Perfil (23-12): lo que dejan los módulos de pruebas (profile/perfil)",
       "busca": "import { html, raw } from '../core/html.js';",
@@ -139,6 +133,16 @@
       "para": "Perfil (23-12): la sesión se cierra en Perfil, y no en Ajustes (movedTexts)",
       "busca": "out('Esa cuenta ya no es la de este móvil. Cierra la sesión en Ajustes y vuelve a entrar.');",
       "pon": "out(ffP.movedTexts ? ffP.movedTexts.relogin : 'Esa cuenta ya no es la de este móvil. Cierra la sesión en Ajustes y vuelve a entrar.');"
+    },
+    {
+      "archivo": "extras/measures.js",
+      "para": "Medidas (23-12): la página nueva (profile/perfil/medidas, measuresPage)",
+      "busca": "function measuresPage() {",
+      "pon": [
+        "function measuresPage() {",
+        "  if (ffP.measuresPage)",
+        "    return ffP.measuresPage();"
+      ]
     }
   ]
 }

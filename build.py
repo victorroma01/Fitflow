@@ -270,15 +270,18 @@ def media():
     return {'files': files, 'day': day, 'dayF': day_f, 'dayMore': more, 'dayMoreF': more_f, 'equip': equip, 'cat': cat}
 
 
-def nutri_media(m):
-    """m (media()) con lo que solo lleva la versión de pruebas: los iconos de las categorías de la Librería de Nutrición V5
-    (src/img/nutrition/<id>.webp, en MEDIA.nutri). La app publicada no los lleva."""
-    out, nutri, files = dict(m), {}, list(m['files'])
-    for f in sorted(os.listdir(NUTRI_IMG)) if os.path.isdir(NUTRI_IMG) else []:
-        if f.endswith('.webp'):
-            nutri[f[:-5]] = 'img/nutrition/' + f
-            files.append((nutri[f[:-5]], os.path.join(NUTRI_IMG, f)))
-    out['files'], out['nutri'] = files, nutri
+def pruebas_media(m):
+    """m (media()) con lo que solo lleva la versión de pruebas (PRUEBAS_IMG): los iconos de las categorías de la Librería de
+    Nutrición V5 (src/img/nutrition/<id>.webp, en MEDIA.nutri) y el modelo de Medidas (src/img/cuerpo/<vista>.webp, en
+    MEDIA.cuerpo). La app publicada no los lleva."""
+    out = dict(m, files=list(m['files']))
+    for key, name in PRUEBAS_IMG:
+        folder = os.path.join(IMG, name)
+        out[key] = {}
+        for f in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+            if f.endswith('.webp'):
+                out[key][f[:-5]] = 'img/%s/%s' % (name, f)
+                out['files'].append((out[key][f[:-5]], os.path.join(folder, f)))
     return out
 
 
@@ -300,9 +303,10 @@ def media_js(m, inline):
         'equip': {k: url(rel, src[rel]) for k, rel in m['equip'].items()},
         'cat': {k: url(rel, src[rel]) for k, rel in m['cat'].items()},
     }
-    # los iconos de la Librería de Nutrición V5: solo en la versión de pruebas (nutri_media)
-    if 'nutri' in m:
-        obj['nutri'] = {k: url(rel, src[rel]) for k, rel in m['nutri'].items()}
+    # lo que solo lleva la versión de pruebas (pruebas_media)
+    for key, _ in PRUEBAS_IMG:
+        if key in m:
+            obj[key] = {k: url(rel, src[rel]) for k, rel in m[key].items()}
     return 'export const MEDIA = ' + json.dumps(obj, ensure_ascii=False, separators=(',', ':')) + ';'
 
 
@@ -820,9 +824,9 @@ PRUEBAS_CONNECT = 'https://geczdfrycywzziphetfk.supabase.co'
 # el nombre de la <meta> con la huella de la versión de pruebas (la lee src/js/system/supabase/version.js)
 PRUEBAS_ID = 'ff-pruebas'
 # lo que solo lleva la versión de pruebas además de pruebas/: los estilos de src/css/pruebas (compile_css no entra en
-# subcarpetas) y los iconos de las categorías de la Librería de Nutrición V5 (src/img/nutrition, en MEDIA.nutri)
+# subcarpetas) y sus fotos, por el nombre que tienen en MEDIA y su carpeta de src/img (pruebas_media)
 PRUEBAS_CSS = os.path.join(SRC, 'css', 'pruebas')
-NUTRI_IMG = os.path.join(IMG, 'nutrition')
+PRUEBAS_IMG = [('nutri', 'nutrition'), ('cuerpo', 'cuerpo')]
 # los cambios que la versión de pruebas lleva en módulos de la app publicada (pruebas_parches)
 PRUEBAS_PARCHES = os.path.join(PRUEBAS_DIR, 'parches')
 # la configuración de prueba de «--appcheck» (no existe en Firebase: reCAPTCHA y App Check van simulados en tests/cloud.py)
@@ -980,7 +984,7 @@ def main():
     if a.pruebas:
         # las fotos y los iconos, aparte (img/…, al lado de la página), como en el paquete: incrustados, la página pesaba el
         # doble (3,8 MB; 2 MB comprimida) y se descargaba entera cada vez, también las fotos que no se ven
-        mp = nutri_media(m)
+        mp = pruebas_media(m)
         st = stage({MEDIA_MODULE: media_js(mp, inline=False), RELEASE_MODULE: rel_js, FIG3D_MODULE: m3}, deploy=False, pruebas=True)
         try:
             js = bundle_single(st)

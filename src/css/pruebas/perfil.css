@@ -21,34 +21,48 @@
   border-radius:50%;
   background:var(--ac);
 }
-/* la ficha: quién eres y, debajo, tus cifras, que abren Datos biométricos */
+/* la ficha: la foto, quién eres y tus cifras; debajo, dos filas, las de tus datos */
 .pf-card {
-  padding:16px 16px 4px;
+  padding:14px 14px 4px;
 }
 .pf-who {
   display:flex;
-  align-items:center;
-  gap:14px;
+  gap:16px;
+  padding-bottom:14px;
 }
 .pf-who .pf-photo,html.glass .pf-who .pf-photo {
   flex:none;
-  width:68px;
-  height:68px;
+  width:112px;
+  height:112px;
   margin:0;
-  border-radius:50%;
+  border-radius:26px;
+  align-content:center;
+  gap:7px;
+}
+/* (más claro que el gris de siempre, que sobre este fondo no llegaba al contraste con Clásico) */
+.pf-photo small {
+  display:block;
+  color:color-mix(in srgb,var(--tx) 66%,transparent);
+  font-size:12.5px;
+  font-weight:500;
 }
 .pf-name {
+  flex:1;
   min-width:0;
+  display:flex;
+  flex-direction:column;
 }
-.pf-name b {
-  display:block;
-  font-size:22px;
-  line-height:1.2;
-  letter-spacing:-.02em;
+.pf-name:not(:has(.pf-figures)) {
+  justify-content:center;
+}
+.pf-name>b {
+  margin-top:2px;
+  font-size:23px;
+  line-height:1.15;
+  letter-spacing:-.025em;
   overflow-wrap:anywhere;
 }
-.pf-name small {
-  display:block;
+.pf-name>small {
   margin-top:3px;
   font-size:14px;
 }
@@ -56,53 +70,44 @@
   font-weight:600;
   color:var(--at);
 }
-.pf-body,html.glass .pf-body {
-  display:block;
-  width:100%;
-  margin:16px 0 0;
-  padding:0;
-  background:none;
-  border:0;
-  border-radius:0;
-  box-shadow:none;
-  color:var(--tx);
-  font-weight:400;
-}
 .pf-figures {
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:4px;
+  display:flex;
+  gap:18px;
+  margin-top:auto;
+  padding-top:10px;
 }
 .pf-figures b {
-  display:block;
-  font-size:23px;
-  line-height:1.2;
+  font-size:21px;
   letter-spacing:-.02em;
   font-variant-numeric:tabular-nums;
 }
 .pf-figures small {
-  display:block;
-  margin-top:2px;
+  margin-left:3px;
   font-size:13px;
 }
-.pf-open {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  min-height:48px;
-  margin-top:14px;
+.pf-card .setting-row {
   border-top:1px solid var(--ln);
-  font-size:15px;
-  text-align:left;
 }
-.pf-open svg {
-  flex:none;
-  color:var(--mu);
-}
-.pf-open.pf-todo {
-  color:var(--at);
-  font-weight:600;
+/* en los móviles más estrechos, la foto y las cifras, más pequeñas */
+@media(max-width:359px) {
+  .pf-who {
+    gap:12px;
+  }
+  .pf-who .pf-photo,html.glass .pf-who .pf-photo {
+    width:92px;
+    height:92px;
+    border-radius:22px;
+  }
+  .pf-figures {
+    gap:10px;
+  }
+  .pf-figures b {
+    font-size:18px;
+  }
+  .pf-figures small {
+    margin-left:2px;
+    font-size:12px;
+  }
 }
 /* las filas, a la misma distancia que las demás tarjetas; el aviso de cada una, debajo de su nombre */
 .pf-rows,.pf-signout {
@@ -111,6 +116,10 @@
 .setting-label.pf-label {
   flex:1 1 auto;
   min-width:0;
+  white-space:normal;
+}
+.pf-label+.setting-value {
+  flex:none;
 }
 .pf-label small {
   display:block;
@@ -127,187 +136,51 @@
   justify-content:center;
 }
 /* ─── Datos biométricos, en su página ─── */
-.bio-body {
-  display:grid;
-  gap:16px;
-}
-/* el nombre de cada dato, con el gris y el tamaño de las etiquetas de los campos */
-.bio-pick-name,.bio-num-name {
-  display:block;
-  font-size:13px;
+/* lo que gastas: el total, en grande, y una barra con el metabolismo basal (el color de acento) y lo que suma la actividad */
+.bio-energy-name {
+  font-size:14px;
   color:var(--mu);
-  margin:0 0 6px;
-}
-.bio-sex .segmented {
-  margin-top:0;
-}
-/* edad, altura y peso, en una fila; la caja es la del campo, con el número y su unidad dentro */
-.bio-nums {
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:10px;
-}
-.bio-nums .bio-num {
-  margin:0;
-  font-size:inherit;
-  color:inherit;
-}
-.bio-num-box {
-  display:flex;
-  align-items:center;
-  gap:4px;
-  padding-right:11px;
-  background:var(--ib);
-  border:1px solid var(--ln);
-  border-radius:12px;
-}
-.bio-num-box:focus-within {
-  border-color:var(--ac);
-  box-shadow:0 0 0 3px color-mix(in srgb,var(--a2) 20%,transparent);
-}
-html.glass .bio-num-box {
-  background:color-mix(in srgb,var(--tx) 6%,transparent);
-  border-color:var(--gb);
-  border-radius:17px;
-}
-.bio-nums .bio-num-box input,html.glass .bio-nums .bio-num-box input {
-  flex:1;
-  min-width:0;
-  padding:11px 0 11px 12px;
-  background:none;
-  border:0;
-  box-shadow:none;
-  font-size:17px;
-  font-variant-numeric:tabular-nums;
-  /* sin las flechas del navegador en el ordenador, que ocupan el sitio de la unidad */
-  -moz-appearance:textfield;
-  appearance:textfield;
-}
-.bio-num-box input::-webkit-inner-spin-button,.bio-num-box input::-webkit-outer-spin-button {
-  -webkit-appearance:none;
-  margin:0;
-}
-.bio-num-box i {
-  flex:none;
-  font-style:normal;
-  font-size:13px;
-  color:var(--mu);
-}
-/* en los móviles más estrechos, lo justo para que quepan un peso con decimales y su unidad */
-@media (max-width:350px) {
-  .bio-nums {
-    gap:6px;
-  }
-  .bio-num-box {
-    gap:2px;
-    padding-right:8px;
-  }
-  .bio-nums .bio-num-box input,html.glass .bio-nums .bio-num-box input {
-    padding-left:9px;
-    font-size:16px;
-  }
-  .bio-num-box i {
-    font-size:11px;
-  }
-}
-/* actividad y objetivo: la cara dice la elegida (y lo que significa); la lista del sistema va encima, transparente. En un móvil
-   estrecho, el texto de su opción es más ancho que ella y en Safari cuenta como contenido que se sale: ensanchaba la página. Se
-   recorta a lo ancho, como en los desplegables del entreno (css/74-workout-controls, .chip-select); por eso la luz del foco va en
-   la caja y no en la cara, que la perdería por los lados */
-.bio-pick-box {
-  position:relative;
-  display:block;
-  overflow-x:clip;
-  border-radius:12px;
-}
-html.glass .bio-pick-box {
-  border-radius:17px;
-}
-.bio-pick-face {
-  display:flex;
-  align-items:center;
-  gap:10px;
-  min-height:48px;
-  padding:9px 12px;
-  background:var(--ib);
-  border:1px solid var(--ln);
-  border-radius:12px;
-}
-.bio-pick-face>span {
-  flex:1;
-  min-width:0;
-}
-.bio-pick-face b {
-  display:block;
-  font-weight:600;
-}
-.bio-pick-face small {
-  display:block;
-  margin-top:2px;
-  font-size:13px;
-  color:var(--mu);
-  text-wrap:balance;
-}
-.bio-pick-face svg {
-  flex:none;
-  color:var(--mu);
-}
-.bio-pick-box select {
-  position:absolute;
-  inset:0;
-  width:100%;
-  height:100%;
-  font-size:16px;
-  opacity:0;
-  cursor:pointer;
-}
-.bio-pick-box:focus-within {
-  box-shadow:0 0 0 3px color-mix(in srgb,var(--a2) 20%,transparent);
-}
-.bio-pick-box:focus-within .bio-pick-face {
-  border-color:var(--ac);
-}
-html.glass .bio-pick-face {
-  background:color-mix(in srgb,var(--tx) 6%,transparent);
-  border-color:var(--gb);
-  border-radius:17px;
-}
-/* el gasto diario: el total y una barra con el metabolismo basal (el color de acento) y lo que suma la actividad (más claro) */
-.bio-energy-total {
-  display:flex;
-  justify-content:space-between;
-  align-items:baseline;
-  gap:10px;
 }
 .bio-energy-total b {
-  font-size:22px;
-  font-variant-numeric:tabular-nums;
-  white-space:nowrap;
+  font-size:46px;
+  line-height:1.1;
+  letter-spacing:-.04em;
+}
+.bio-energy-total i {
+  margin-left:6px;
+  font-size:18px;
+  font-style:normal;
+  font-weight:500;
+  letter-spacing:0;
+  color:var(--mu);
 }
 .bio-energy-bar {
   height:10px;
-  margin:12px 0 10px;
+  margin:12px 0 12px;
   border-radius:99px;
-  background:color-mix(in srgb,var(--a2) 45%,transparent);
+  background:color-mix(in srgb,var(--a2) 38%,transparent);
   overflow:hidden;
 }
 .bio-energy-bar i {
   display:block;
   height:100%;
-  border-radius:99px;
-  background:var(--ag);
+  border-radius:99px 2px 2px 99px;
+  background:var(--a2);
+  border-right:2px solid var(--bg);
 }
 .bio-energy-parts {
   display:flex;
-  flex-wrap:wrap;
-  gap:4px 16px;
+  justify-content:space-between;
   font-size:13px;
   color:var(--mu);
 }
+.bio-energy-parts span:last-child {
+  text-align:right;
+}
 .bio-energy-parts b {
+  display:block;
+  font-size:17px;
   color:var(--tx);
-  font-weight:600;
-  font-variant-numeric:tabular-nums;
 }
 .bio-dot {
   display:inline-block;
@@ -318,18 +191,135 @@ html.glass .bio-pick-face {
   background:var(--a2);
 }
 .bio-dot-act {
-  background:color-mix(in srgb,var(--a2) 45%,transparent);
-}
-.bio-energy-how {
-  display:block;
-  margin-top:8px;
-  font-size:12px;
-  color:var(--mu);
+  background:color-mix(in srgb,var(--a2) 38%,transparent);
 }
 .bio-energy-empty {
   margin:0;
   font-size:14px;
   color:var(--mu);
+}
+.bio-why {
+  margin:10px 2px 14px;
+}
+/* quién eres: una fila por dato, con el número a la derecha */
+.bio-sex .segmented {
+  flex:none;
+  width:190px;
+  margin:0;
+}
+.bio-num {
+  margin:0;
+  gap:6px;
+  font-size:16.5px;
+  cursor:text;
+}
+.bio-num input,html.glass .bio-num input {
+  width:78px;
+  min-height:44px;
+  padding:0 2px;
+  background:none;
+  border:0;
+  border-radius:8px;
+  text-align:right;
+  font-size:20px;
+  font-weight:600;
+  font-variant-numeric:tabular-nums;
+}
+.bio-num i {
+  width:34px;
+  font-size:15px;
+  font-style:normal;
+  color:var(--mu);
+}
+/* cómo es tu día: cinco barras, de menos a más */
+.bio-act {
+  text-align:center;
+}
+.bio-steps {
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:8px;
+  align-items:end;
+  margin-bottom:10px;
+}
+.bio-steps button,html.glass .bio-steps button {
+  display:flex;
+  align-items:flex-end;
+  height:58px;
+  padding:0;
+  background:none;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+}
+.bio-steps i {
+  display:block;
+  width:100%;
+  height:30%;
+  border-radius:9px;
+  background:color-mix(in srgb,var(--tx) 13%,transparent);
+  transition:background-color .2s;
+}
+.bio-steps button:nth-child(2) i {
+  height:46%;
+}
+.bio-steps button:nth-child(3) i {
+  height:63%;
+}
+.bio-steps button:nth-child(4) i {
+  height:81%;
+}
+.bio-steps button:nth-child(5) i {
+  height:100%;
+}
+.bio-steps .on i {
+  background:var(--a2);
+}
+.bio-act b {
+  display:block;
+  font-size:17px;
+}
+.bio-act small {
+  display:block;
+  margin-top:2px;
+  font-size:14px;
+}
+/* qué buscas: los cuatro objetivos, a la vista */
+.bio-goals {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+}
+.bio-goals button,html.glass .bio-goals button {
+  margin:0;
+  padding:13px 14px;
+  text-align:left;
+  color:var(--tx);
+}
+.bio-goals b {
+  display:block;
+  font-size:16px;
+  font-weight:600;
+}
+.bio-goals small {
+  display:block;
+  margin-top:2px;
+  font-size:13px;
+}
+.bio-goals .on,html.glass .sheet .bio-goals .card.on:not(.hero) {
+  border-color:var(--a2);
+  background:color-mix(in srgb,var(--a2) 22%,transparent);
+  box-shadow:inset 0 0 0 1px var(--a2);
+}
+.bio-goals .on small {
+  color:var(--tx);
+}
+/* el rótulo, a la altura de los que llevan debajo una tarjeta (css/pruebas/cristal) */
+html.glass .section-label:has(+.bio-goals) {
+  margin-inline:6px;
+}
+.bio-more {
+  margin-top:20px;
 }
 /* Medidas: una fila como las de Ajustes, con su línea debajo del nombre */
 .bio-measures-text {

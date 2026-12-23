@@ -1,0 +1,331 @@
+/* ═══ css/pruebas/medidas ═══ Versión de pruebas: Medidas (src/js/profile/perfil/medidas.js): la figura con sus cintas, la página de
+   cada parte y el registro. Las filas son las de Ajustes (.setting-row) */
+.ms-map {
+  padding:10px 14px 14px;
+}
+/* en una pantalla ancha la figura no crece sin fin */
+.ms-in {
+  position:relative;
+  max-width:400px;
+  margin:0 auto;
+}
+.ms-in svg {
+  display:block;
+  width:100%;
+  height:auto;
+}
+/* la cinta: una banda lisa, con su sombra debajo. Blanca siempre: no sigue al color de acento (lo decidió el propietario, el 23-12-2026).
+   Sus extremos los corta la silueta del modelo */
+.ms-mask {
+  mask-type:alpha;
+}
+.ms-tape path {
+  fill:none;
+}
+.ms-shade {
+  stroke:rgba(0,0,0,.3);
+}
+.ms-band {
+  stroke:#fff;
+}
+/* sin medida todavía, apagada */
+.ms-off .ms-band {
+  stroke:rgba(255,255,255,.4);
+}
+/* la línea de cada etiqueta hasta su cinta, con un borde oscuro para que se vea también sobre el brazo */
+.ms-lead path {
+  fill:none;
+  stroke:color-mix(in srgb,var(--tx) 62%,transparent);
+  stroke-width:1;
+}
+.ms-lead path:first-child {
+  stroke:rgba(0,0,0,.45);
+  stroke-width:2.6;
+}
+/* el punto del que sale, del color de acento (así lo quiso el propietario, el 23-12-2026); sin medida todavía, apagado como su cinta */
+.ms-lead circle {
+  fill:var(--a2);
+  stroke:rgba(0,0,0,.55);
+  stroke-width:1.2;
+}
+.ms-lead.ms-off circle {
+  fill:color-mix(in srgb,var(--a2) 48%,#26262b);
+}
+/* las etiquetas: el nombre, lo que ha cambiado y la medida, encima de su línea */
+.ms-tag,html.glass .ms-tag {
+  position:absolute;
+  min-width:27%;
+  min-height:46px;
+  padding:0 0 4px;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  background:none;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  color:var(--tx);
+  font-weight:400;
+  line-height:1.15;
+  white-space:nowrap;
+}
+.ms-l {
+  left:0;
+  align-items:flex-start;
+  text-align:left;
+}
+.ms-r {
+  right:0;
+  align-items:flex-end;
+  text-align:right;
+}
+.ms-tag span {
+  font-size:13.5px;
+  color:var(--mu);
+}
+.ms-tag small {
+  margin-left:5px;
+  font-size:12px;
+  font-variant-numeric:tabular-nums;
+  color:var(--mu);
+}
+.ms-tag b {
+  font-size:20px;
+  letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;
+}
+.ms-tag b i {
+  margin-left:3px;
+  font-size:12px;
+  font-style:normal;
+  font-weight:500;
+  letter-spacing:0;
+  color:var(--mu);
+}
+.ms-none b {
+  font-size:15px;
+  letter-spacing:0;
+  color:var(--at);
+}
+.ms-left {
+  margin:10px 2px 0;
+}
+/* la página de una parte: la medida de ahora, en grande, y cuánto ha cambiado */
+.ms-now {
+  margin:-4px 0 16px;
+}
+.ms-now b {
+  display:block;
+  font-size:52px;
+  line-height:1.05;
+  letter-spacing:-.04em;
+}
+.ms-now b i {
+  margin-left:6px;
+  font-size:20px;
+  font-style:normal;
+  font-weight:500;
+  letter-spacing:0;
+  color:var(--mu);
+}
+.ms-now p {
+  margin:8px 0 0;
+  font-size:15px;
+  color:var(--mu);
+}
+.ms-chart-card {
+  padding:12px 8px 8px;
+}
+.ms-chart {
+  display:block;
+  width:100%;
+  height:auto;
+}
+.ms-chart text {
+  font-size:11.5px;
+  fill:var(--mu);
+  font-variant-numeric:tabular-nums;
+}
+.ms-grid {
+  stroke:color-mix(in srgb,var(--tx) 10%,transparent);
+  stroke-width:1;
+}
+.ms-line {
+  fill:none;
+  stroke:var(--a2);
+  stroke-width:2;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.ms-area {
+  fill:color-mix(in srgb,var(--a2) 12%,transparent);
+}
+/* cada punto; el elegido, con su medida y su día arriba, y una línea que baja hasta él */
+.ms-pt circle {
+  fill:var(--a2);
+  stroke:var(--bg);
+  stroke-width:2;
+}
+.ms-pt path {
+  stroke:color-mix(in srgb,var(--tx) 34%,transparent);
+  stroke-width:1;
+}
+.ms-pt path,.ms-pt text {
+  opacity:0;
+}
+.ms-pt.on path,.ms-pt.on text {
+  opacity:1;
+}
+.ms-pt.on circle {
+  r:5.5px;
+}
+.ms-pt tspan:first-child {
+  font-size:14px;
+  font-weight:700;
+  fill:var(--tx);
+}
+.ms-one {
+  margin:4px 6px 8px;
+}
+.ms-row b {
+  min-width:52px;
+  text-align:right;
+  font-size:17px;
+  font-variant-numeric:tabular-nums;
+}
+.ms-row small {
+  font-variant-numeric:tabular-nums;
+}
+/* dónde va la cinta: el modelo de cerca, por sus tres lados */
+.ms-how {
+  padding:12px 12px 14px;
+}
+.ms-views {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+}
+.ms-views figure {
+  margin:0;
+}
+.ms-views svg {
+  display:block;
+  width:100%;
+  height:auto;
+  border-radius:16px;
+  background:#0a0a0b;
+}
+.ms-views figcaption {
+  margin-top:6px;
+  text-align:center;
+  font-size:12.5px;
+  color:var(--mu);
+}
+.ms-how p {
+  margin:12px 4px 0;
+  font-size:15px;
+  line-height:1.4;
+}
+.ms-how p+p {
+  margin-top:6px;
+  font-size:13px;
+}
+/* el registro: una fila por parte, con lo que se escribe a la derecha; al tocar una, dónde se mide */
+.ms-fields {
+  margin-top:12px;
+}
+.ms-field {
+  margin:0;
+  font-size:16.5px;
+  cursor:text;
+}
+.ms-field .pf-label {
+  white-space:normal;
+}
+.ms-thumb {
+  flex:none;
+  width:52px;
+  height:52px;
+  border-radius:14px;
+  overflow:hidden;
+  background:#0a0a0b;
+}
+.ms-thumb svg {
+  display:block;
+  width:100%;
+  height:100%;
+}
+.ms-fields .ms-field {
+  flex-wrap:wrap;
+}
+.ms-field .ms-tip {
+  display:none;
+  flex:0 0 100%;
+  padding-bottom:6px;
+  font-size:14px;
+  line-height:1.4;
+  color:var(--tx);
+}
+.ms-field:focus-within .ms-tip {
+  display:block;
+}
+.ms-box {
+  flex:none;
+  display:flex;
+  align-items:baseline;
+  gap:5px;
+}
+.ms-box i {
+  font-size:14px;
+  font-style:normal;
+  color:var(--mu);
+}
+.ms-field input,html.glass .ms-field input {
+  width:86px;
+  min-height:44px;
+  margin:0;
+  padding:0 10px;
+  border:1px solid var(--ln);
+  border-radius:12px;
+  background:var(--ib);
+  text-align:right;
+  font-size:19px;
+  font-weight:600;
+  font-variant-numeric:tabular-nums;
+}
+html.glass .ms-field input {
+  background:color-mix(in srgb,var(--tx) 6%,transparent);
+  border-color:var(--gb);
+}
+.ms-field input[type=date],html.glass .ms-field input[type=date] {
+  width:auto;
+  font-size:16px;
+  font-weight:500;
+}
+/* en los móviles más estrechos, todo un poco más pequeño */
+@media(max-width:359px) {
+  .ms-tag span {
+    font-size:12px;
+  }
+  .ms-tag small {
+    margin-left:3px;
+    font-size:11px;
+  }
+  .ms-tag b {
+    font-size:17px;
+  }
+  .ms-tag b i {
+    margin-left:2px;
+    font-size:11px;
+  }
+  .ms-none b {
+    font-size:14px;
+  }
+  .ms-thumb {
+    width:44px;
+    height:44px;
+  }
+  .ms-field input,html.glass .ms-field input {
+    width:74px;
+  }
+}

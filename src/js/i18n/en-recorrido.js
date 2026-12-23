@@ -54,7 +54,7 @@ addEnglish({
   "Tu peso": "Your weight",
   "Apunta tu peso y mira cómo cambia con el tiempo.": "Log your weight and see how it changes over time.",
   "Tu foto y tu nombre. Toca la foto para ponerla: se guarda en tu cuenta y solo la ves tú.": "Your photo and your name. Tap the photo to add one: it's saved to your account and only you can see it.",
-  "Tu edad, altura, peso, actividad y objetivo: con ellos se calculan tu gasto diario y tus objetivos de nutrición. Dentro están tus medidas y cómo cambian.": "Your age, height, weight, activity, and goal: they're used to calculate your daily expenditure and nutrition goals. Inside are your measurements and how they change.",
+  "Tu edad, altura, peso, actividad y objetivo: con ellos se calculan tu gasto diario y tus objetivos de nutrición. Debajo, en Medidas, lo que mide cada parte de tu cuerpo y cómo cambia.": "Your age, height, weight, activity, and goal: they're used to calculate your daily expenditure and your nutrition goals. Below, in Measurements, the size of each part of your body and how it changes.",
   "Logros y análisis": "Achievements and analysis",
   "Tus logros y el análisis de cada mes (tras el primero).": "Your achievements and each month's analysis (after your first).",
   "Ajustes se abre con la rueda de arriba, en Perfil. Aquí están tu usuario, tu correo y tu contraseña, y la sincronización: tus datos se guardan en el móvil y en tu cuenta.": "Settings opens with the gear at the top of Profile. Here you'll find your username, your email, and your password, plus syncing: your data is saved on your phone and in your account.",
