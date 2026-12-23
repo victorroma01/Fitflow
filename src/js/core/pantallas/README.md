@@ -47,8 +47,11 @@ no se entera: `#app`, `#sh`, «atrás» y el foco están ya como van a quedar.
 - Solo se mueven `transform` y `opacity` de capas ya pintadas, con la API de animaciones del navegador: no se coloca ni se pinta nada en
   cada fotograma, y duran lo mismo a 60 fotogramas por segundo que a 30 (el modo de bajo consumo del iPhone).
 - Una página se mueve entera. Antes, cada tarjeta tenía su animación: abrir Registros eran más de 800 pintados.
-- Sin desenfoques mientras algo se mueve: en el iPhone, mover una capa con `backdrop-filter` puede dejarla en negro (I-20). Con Cristal,
-  la página va lisa y recupera su transparencia al llegar.
+- Sin desenfoques mientras algo se mueve: en el iPhone, mover una capa con `backdrop-filter` puede dejarla en negro (I-20).
+
+**Con Cristal, una página tapa la pestaña de la que sale**, como las del iPhone: su fondo es liso. Hasta el 23-12-2026 dejaba ver un
+14 % de la pestaña, desenfocada, y al deslizarse iba lisa. En el iPhone del propietario, al llegar no volvía el desenfoque y Perfil se
+leía detrás de Datos biométricos. El vidrio queda para lo que flota: la barra, las ventanas de abajo, los avisos.
 
 **`ptNow`** es el cambio en curso, y solo hay uno. `ptSettle` lo acaba ya; `fresh` dice que aún no se ha pintado su primer fotograma, y
 `whole`, que lo que se va tapa la pantalla. Sirven para un caso: cerrar una página y cambiar de pestaña en el mismo toque (el recorrido
@@ -97,7 +100,8 @@ punto) y al acabar:
 - Overview y Evolución del peso, las pestañas, las páginas, las subpáginas, los grupos de la Librería, las ventanas de abajo y el
   entreno: de dónde viene cada cosa, dónde se queda la de antes y que al acabar no queda nada de ella;
 - la lista de la Librería, muy abajo y con un alto aproximado que no acierta, no salta al abrir una ficha, al volver ni al irse;
-- mientras una página se mueve, ni desenfoque ni tarjetas animándose una a una; al llegar, su cristal; su botón fijo, con ella;
+- mientras una página se mueve, ni desenfoque ni tarjetas animándose una a una; con Cristal, tapa la pestaña también al llegar; su botón
+  fijo, con ella;
 - el menú ☰, quieto debajo de la página que abre o cerrándose como con su ✕, y un aviso contestado, que se apaga;
 - toques seguidos, doce rondas al azar de seis: siempre acaba en la pantalla del último y sin restos;
 - en una pantalla de 1180 px, las páginas y Overview, con un fundido y sin moverse;

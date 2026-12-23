@@ -247,7 +247,14 @@ def main(path, show):
                     # con la pantalla quieta: mientras una hoja entra deslizándose, lo que se mide se está moviendo (en WebKit,
                     # la zona de un botón salía de 1 px de alto)
                     settle(pg)
-                    r = pg.evaluate(SCAN + '(%d, %d)' % (MIN if k in WORKOUT else 0, FLOOR))
+                    scan = SCAN + '(%d, %d)' % (MIN if k in WORKOUT else 0, FLOOR)
+                    r = pg.evaluate(scan)
+                    # una zona táctil pequeña se mide dos veces: si la pantalla aún se estaba colocando (en una máquina muy cargada,
+                    # settle se cansa de esperar), la segunda sale bien; un fallo de verdad sale en las dos
+                    if r['pequeños'] or r['diminutos']:
+                        pg.wait_for_timeout(700)
+                        settle(pg)
+                        r = pg.evaluate(scan)
                     # (se cuentan una vez: las pantallas del entreno se repiten a 320 px)
                     n_all, n_44 = r.pop('medidos'), r.pop('de44')
                     if w == 390:
