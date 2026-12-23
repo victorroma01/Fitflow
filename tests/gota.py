@@ -84,9 +84,15 @@ def main(path):
                 out += run(pg, 1)
             return out
 
+        def still(pg):
+            """Hasta que acaben las transiciones de la barra (crecer al tocarla, el color de los iconos), que van con el reloj de verdad."""
+            pg.wait_for_timeout(60)
+            nv.until(pg, "document.querySelector('nav').getAnimations({subtree:true}).every(a=>a.playState!='running')", 5000)
+            pg.wait_for_timeout(60)
+
         def settled(pg, f):
-            """El último fotograma, con la barra otra vez a su tamaño: vuelve con una transición, que va con el reloj de verdad."""
-            pg.wait_for_timeout(260)
+            """El último fotograma, con la barra otra vez a su tamaño."""
+            still(pg)
             f.append(pg.evaluate('__see()'))
             return f[-1]
 
@@ -105,8 +111,9 @@ def main(path):
             check('sale el lienzo y, con él, los iconos y la marca de la barra dejan de verse', f[0]['canvas'] and f[0]['icons'] == 'rgba(0, 0, 0, 0)' and f[0]['mark'] == 0, f[0])
             f += run(pg, 8)
             check('la marca se hace gota donde está, en la pestaña abierta', f[-1]['L'] > .8 and all(abs(x['x'] - at[0]) < .5 for x in f) and f[-1]['tab'] == 0, [f[-1], at])
-            pg.wait_for_timeout(260)
-            check('y la barra crece un poco', abs(ev("document.querySelector('nav').getBoundingClientRect().width/document.querySelector('nav').offsetWidth") - 1.045) < .002)
+            still(pg)
+            g = ev("(n=>n.getBoundingClientRect().width/n.offsetWidth)(document.querySelector('nav'))")
+            check('y la barra crece un poco', abs(g - 1.045) < .002, g)
             ev("__pe('pointerup',%f,0,1)" % at[1])
             f = rest(pg)
             n = len(f) + 9
@@ -158,7 +165,7 @@ def main(path):
                 """Una captura de la barra, con lo que diga `js`. En WebKit, cada captura deja un aviso en la consola, que no es de la
                 app (docs/tecnica/pruebas.md)."""
                 ev(js)
-                pg.wait_for_timeout(300)
+                still(pg)
                 n = len(errs)
                 png = pg.screenshot(clip=clip, caret='initial')
                 pg.wait_for_timeout(80)
@@ -205,13 +212,13 @@ def main(path):
             ev("__pe('pointerdown',%f)" % at[2])
             run(pg, 6)
             ev("window.__lose=document.querySelector('.cr-gota').getContext('webgl').getExtension('WEBGL_lose_context');__lose.loseContext()")
-            pg.wait_for_timeout(200)
+            nv.until(pg, '!gota.state()', 5000)
             g = run(pg, 2)[-1]
             check('a medias, vuelve la barra de siempre', g['s'] is None and not g['canvas'] and g['icons'] != 'rgba(0, 0, 0, 0)' and g['mark'] == 1, g)
             ev("__pe('pointerup',%f,0,1)" % at[2])
             check('y el toque abre su pestaña', run(pg, 4)[-1]['tab'] == 2)
             ev("__lose.restoreContext()")
-            pg.wait_for_timeout(200)
+            nv.until(pg, "!document.querySelector('.cr-gota').getContext('webgl').isContextLost()", 5000)
             ev("__pe('pointerdown',%f)" % at[0])
             g = run(pg, 9)[-1]
             check('después, la gota otra vez', g['canvas'] and g['L'] > .8, g)
@@ -233,19 +240,23 @@ def main(path):
         print('Sin WebGL')
         pg, errs = open_page("(()=>{const g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t){return /webgl/.test(t)?null:g.apply(this,arguments)}})()", stop=False)
         ev = pg.evaluate
+
+        def under(i):
+            """La burbuja, cuando llega a la pestaña i: se acerca al dedo con el reloj de verdad."""
+            nv.until(pg, '(s=>s.hover==%d&&Math.abs(s.bubble-%f)<4)(__see())' % (i, at[i]), 5000)
+            still(pg)
+            return ev('__see()')
+
         ev("__pe('pointerdown',%f)" % at[1])
-        pg.wait_for_timeout(900)
-        g = ev('__see()')
+        g = under(1)
         big = ev("getComputedStyle(document.querySelector('.nav-bubble'),'::before').transform")
         check('al cogerla, la burbuja se despega, más grande que la barra, bajo el dedo', g['s'] is None and g['mark'] == 1 and big.startswith('matrix(1.14, 0, 0, 1.24') and abs(g['bubble'] - at[1]) < 4 and g['hover'] == 1, [g, big])
         for i in range(1, 7):
             ev("__pe('pointermove',%f)" % (at[1] + (at[3] - at[1]) * i / 6))
-        pg.wait_for_timeout(400)
-        g = ev('__see()')
+        g = under(3)
         check('va con él', g['hover'] == 3 and abs(g['bubble'] - at[3]) < 4, g)
         ev("__pe('pointerup',%f)" % at[3])
-        pg.wait_for_timeout(700)
-        check('y al soltarla se abre', ev('S.tab') == 3)
+        check('y al soltarla se abre', nv.until(pg, 'S.tab==3', 5000))
         check('sin errores de página (sin WebGL)', not errs, errs[:3])
         pg.context.close()
         b.close()
