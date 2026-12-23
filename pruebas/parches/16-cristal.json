@@ -1,5 +1,5 @@
 {
-  "qué es": "El estilo Cristal, más cerca del Liquid Glass del iPhone: el botón de volver se queda arriba con el título de la página, y la barra de pestañas se encoge al bajar.",
+  "qué es": "El estilo Cristal, como el Liquid Glass del iPhone: la barra de pestañas, de vidrio, con una gota que va con el dedo; lo demás, liso; y el botón de volver, que se queda arriba con el título de la página.",
   "código": "src/js/profile/cristal",
   "parches": [
     {
@@ -64,15 +64,27 @@
     },
     {
       "archivo": "core/tabbar.js",
-      "para": "Cristal (23-12): el nombre de cada pestaña, en su elemento, para que se apague al encogerse la barra (profile/cristal, tabName)",
-      "busca": "${icon(t[0], 28)}</span>${raw(t[1])}</button>",
-      "pon": "${icon(t[0], 28)}</span>${ffP.tabName ? ffP.tabName(t[1]) : raw(t[1])}</button>"
+      "para": "Cristal (23-12): dónde empieza la barra, sin contar que al tocarla crece un poco",
+      "busca": "  const r = n.getBoundingClientRect();\n  d.left = r.left + n.clientLeft;",
+      "pon": "  d.left = n.offsetLeft + n.clientLeft;"
     },
     {
       "archivo": "core/tabbar.js",
-      "para": "Cristal (23-12): dónde empieza la barra, sin contar lo encogida que esté: al cogerla vuelve a su tamaño",
-      "busca": "  const r = n.getBoundingClientRect();\n  d.left = r.left + n.clientLeft;",
-      "pon": "  d.left = n.offsetLeft + n.clientLeft;"
+      "para": "Cristal (23-12): dónde está la marca de la pestaña abierta, y si va con el dedo, para la gota de vidrio (profile/cristal/gota)",
+      "busca": "const placeBubble = (x, w) => {\n  const b = $('nav .nav-bubble');",
+      "pon": "const placeBubble = (x, w) => {\n  if (ffP.bubble)\n    ffP.bubble(x + w / 2, !!(tabDrag && tabDrag.on));\n  const b = $('nav .nav-bubble');"
+    },
+    {
+      "archivo": "profile/appearance.js",
+      "para": "Cristal (23-12): en Ajustes → Estilo, qué es ahora el estilo Cristal (profile/cristal, glassWhat)",
+      "busca": "<small>Translúcido y con brillos</small>",
+      "pon": "<small>${ffP.glassWhat ? ffP.glassWhat() : 'Translúcido y con brillos'}</small>"
+    },
+    {
+      "archivo": "profile/appearance.js",
+      "para": "Cristal (23-12): en Ajustes → Estilo, lo que hace cada nivel (profile/cristal, glassNote)",
+      "busca": "${raw(GLASS_INFO[m])}${m > 1 ? ' Si notas lentitud, elige Mínimo o Clásico.' : ''}",
+      "pon": "${ffP.glassNote ? ffP.glassNote(m) : html`${raw(GLASS_INFO[m])}${m > 1 ? ' Si notas lentitud, elige Mínimo o Clásico.' : ''}`}"
     }
   ]
 }

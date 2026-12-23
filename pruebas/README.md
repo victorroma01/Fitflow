@@ -38,7 +38,7 @@ cómo volver atrás y qué hay que hacer para llevarla a la app publicada.
 | **Entrenos a la carta**, con las tarjetas como las de Programas, y la foto encuadrada, también en Entreno rápido | 17-12-2026 | `carta.js` | [routines/carta](../src/js/routines/carta/README.md) | `13-carta` | `carta.py` |
 | **El token de App Check, guardado**: al volver a abrir la app no se carga reCAPTCHA otra vez | 22-12-2026 | `appcheck.js` | [cloud/appcheck-guardado](../src/js/cloud/appcheck-guardado/README.md) | `14-appcheck` | `appcheck_guardado.py` |
 | **La fluidez entre pantallas**: las pestañas se funden, y las páginas entran y se van deslizándose | 22-12-2026 | `pantallas.js` | [core/pantallas](../src/js/core/pantallas/README.md) | `15-pantallas` | `pantallas.py` |
-| **El estilo Cristal**, más cerca del Liquid Glass del iPhone: el vidrio, solo en lo que flota, y la barra de pestañas que se encoge al bajar | 23-12-2026 | `cristal.js` | [profile/cristal](../src/js/profile/cristal/README.md) | `16-cristal` | `cristal.py` |
+| **El estilo Cristal**, como el Liquid Glass del iPhone: el vidrio, solo en la barra de abajo, con una gota que va con el dedo | 23-12-2026 | `cristal.js` | [profile/cristal](../src/js/profile/cristal/README.md) | `16-cristal` | `cristal.py`, `gota.py` |
 
 Quien abre la dirección ve la app de siempre con lo nuevo y una cinta, «Versión de pruebas», sobre la barra de pestañas. Entra con la
 **misma cuenta** que en la app publicada, y lo que haga aquí se ve también allí: los datos son los mismos. Lo de la Librería sale con sus
@@ -144,9 +144,9 @@ Desde el 16-12-2026, medido con `tests/perf.py` y, con la CPU cuatro veces más 
   ([cloud/appcheck-guardado](../src/js/cloud/appcheck-guardado/README.md)).
 - **Al cambiar de pantalla y en el recorrido** (22-12-2026): se mueven capas ya pintadas en lugar de cada tarjeta, y un paso del recorrido
   tarda la mitad ([core/pantallas](../src/js/core/pantallas/README.md); se mide con `tests/perf_pantallas.py`).
-- **El estilo Cristal** (23-12-2026): salvo el menú ☰, nada a pantalla completa lleva desenfoque, y lo que no se ve no trabaja. Con un
-  aviso abierto, los desenfoques ocupan un 22 % de la pantalla y antes, un 124 % ([profile/cristal](../src/js/profile/cristal/README.md); se mide con
-  `tests/perf_cristal.py`).
+- **El estilo Cristal** (23-12-2026): solo desenfocan la barra de abajo y, abierto, el menú ☰. Con un aviso, los desenfoques ocupan un 7 % de
+  la pantalla, y en la app publicada, un 124 % ([profile/cristal](../src/js/profile/cristal/README.md); se mide con `tests/perf_cristal.py`). La gota
+  de la barra solo trabaja mientras se toca.
 
 ## Cómo quitarla
 

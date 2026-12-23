@@ -1,73 +1,100 @@
-# El estilo Cristal, más cerca del Liquid Glass del iPhone (versión de pruebas)
+# El estilo Cristal, como el Liquid Glass del iPhone (versión de pruebas)
 
 Solo en la versión de pruebas (<https://victorroma01.github.io/Fitflow/pruebas/>), desde el 23-12-2026. El propietario pidió revisar el
-estilo Cristal: más integrado, «como el Liquid Glass de iOS», más fluido y optimizado para la app. Después pidió investigar cómo lo hacen
-Apple y las demás apps y aplicarlo a lo que ya había. La app publicada no cambia, ni el estilo Clásico de la de pruebas.
+estilo Cristal: más integrado, «como el Liquid Glass de iOS», más fluido y optimizado para la app. Esa noche mandó una grabación de una app
+de entrenamiento del iPhone para que se estudiara su barra de menú y se aplicara aquí. En ella casi nada lleva vidrio, y le pareció buena
+estrategia para que la app vaya más fluida. La app publicada no cambia, ni el estilo Clásico de la de pruebas.
 
 ## Qué se ve
 
-**El vidrio es de lo que flota** sobre lo que se lee, no de lo que se lee. Antes lo llevaba casi todo, con brillos y sombras en cada
-tarjeta.
+- **El vidrio, solo en la barra**: la de pestañas y, durante el entreno, la de sus mandos, que está en el mismo sitio.
+- **Casi no desenfoca.** Lo que pasa por debajo se intuye, algo más oscuro: así se nota que es vidrio y lo de encima se lee. Va quieta: ni
+  se encoge al bajar ni se funde nada debajo de ella. (La primera versión de ese día se encogía; la de la grabación, no, y así trabaja menos.)
+- **Al tocarla, la marca de la pestaña abierta se vuelve una gota de vidrio** ([más abajo](#la-gota)).
+- **Todo lo demás, liso**: las tarjetas, las filas, las páginas, las ventanas de abajo, los avisos, el menú del nivel, los filtros, el botón de
+  volver y la tarjeta fija de Nutrición. Detrás de una ventana o de un aviso, solo más oscuro. **El menú ☰ se queda como era**, con su velo a
+  toda la altura (lo decidió el propietario).
+- **El botón de volver** es un círculo que se queda arriba. Cuando el título grande de la página pasa por debajo, sale en pequeño al lado. En
+  Overview, «Atrás» y «Editar», igual. Lo que sube se funde con el fondo antes de llegar a él.
+- **Las ventanas de abajo** van separadas del borde, con las esquinas como las del móvil.
+- **Las casillas de Ajustes**, como los interruptores del iPhone. **Lo que se toca, responde**: crece, se enciende o se estira. En un mando
+  partido («Bajo, Medio, Alto»), lo elegido es una pieza clara.
+- **Los tres niveles** (Ajustes → Estilo) cambian la barra: de Mínimo, casi opaca, a Máximo, la más transparente.
 
-- **La barra de pestañas** es una cápsula separada de los bordes. La pestaña abierta va en una burbuja neutra, con su icono y su nombre
-  del color de acento. Al cogerla con el dedo se despega: una gota de vidrio más grande que la barra. **Al bajar por la pantalla, la
-  barra se encoge** y deja solo los iconos; al subir, al llegar arriba y al tocarla vuelve entera.
-- **El botón de volver** de una página es un círculo de vidrio que se queda arriba. Cuando el título grande pasa por debajo, sale en
-  pequeño al lado. En Overview, «Atrás» y «Editar», igual.
-- **Lo que pasa por debajo de una barra se funde con el fondo**, arriba y abajo, en lugar de cortarse o de leerse detrás.
-- **Las ventanas de abajo** van separadas del borde, con las esquinas como las del móvil. La de añadir comida, que ocupa casi toda la
-  pantalla, va opaca.
-- **El menú del nivel y los filtros de la Librería** son ventanas de vidrio que salen de su botón. **El menú ☰ se queda como era**, con su
-  velo a toda la altura. Se probó en una ventana como esas y el propietario prefirió el de antes.
-- **Los avisos** (los que preguntan y los breves), con el mismo vidrio.
-- **El entreno**: sus mandos, en una barra como la de las pestañas; la cabecera, fundida con el fondo.
-- **Las tarjetas, las filas y las páginas**, lisas. Los campos y los botones se ven por su relleno, sin contorno. En un mando partido
-  («Bajo, Medio, Alto»), lo elegido es una pieza clara; el color de acento queda para lo que importa: el día, el botón principal.
-- **Las casillas de Ajustes**, como los interruptores del iPhone, a la derecha de su fila.
-- **Lo que se toca, responde**: el botón de volver y los mandos del entreno crecen y se encienden, la pieza de un interruptor se estira,
-  y lo elegido en un mando partido se aclara.
-- **Los tres niveles** (Ajustes → Estilo) siguen: de Mínimo, casi opaco, a Máximo, el más transparente.
+## La gota
+
+Es lo que hace la barra del iPhone, visto fotograma a fotograma en la grabación (60 por segundo):
+
+1. **Al poner el dedo**, la marca gris se apaga y en su sitio aparece una gota de vidrio, más ancha que la pestaña y más alta que la barra. La
+   barra crece un poco y se aclara alrededor del dedo.
+2. **Al soltarlo en otra pestaña**, primero se pinta la pantalla nueva y después la gota viaja hasta allí. Al correr se alarga y se aplana.
+3. **Lo que tiene dentro** sale más grande y del color de la pestaña abierta. En el canto, la luz se dobla y se separa en colores; y el borde de
+   la barra, visto a través de ella, se mete hacia dentro.
+4. **Al llegar**, se encoge y vuelve la marca gris.
+
+Si el dedo no se levanta, la gota va con él, y se abre la pestaña en la que se suelta.
+
+| | En la grabación | Aquí |
+| --- | --- | --- |
+| La barra | 62 puntos de alto, a 16 de abajo | 62 px; en un iPhone, a 24, por encima de la raya de inicio |
+| Lo que desenfoca | 2,5 puntos | 3 px en Medio (6 y 2,5 en los otros) |
+| Lo blanco que pasa por debajo | se queda en un 40 % | en un 30 %, para que los nombres se lean siempre |
+| Lo que crece al tocarla | un 4,5 % | lo mismo |
+| La gota | un 27 % más ancha y un 38 % más alta que la marca | lo mismo |
+| Lo que amplía | un 21 % | lo mismo |
+| El viaje a la pestaña de al lado | 0,2 s; a los 0,07, por la mitad | lo mismo |
+| De tocar a posarse | medio segundo | lo mismo |
+| La pestaña abierta | blanca | del color de acento, que en esta app lo elige cada uno |
+
+**Dónde llega y dónde no.** Una web no puede doblar lo que tiene detrás: haría falta `backdrop-filter:url(#…)`, que Safari no pinta (error
+245510 de WebKit). Lo que sí es de la app son los iconos, los nombres y el borde de la barra, y es lo que se ve deformarse dentro de la gota.
+Lo que hay debajo de la barra se ve a través de ella, pero sin doblarse.
+
+**Cómo se dibuja.** Con la tarjeta gráfica (WebGL): un lienzo del tamaño de la barra y un programa de unas 60 líneas que, para cada punto,
+calcula a qué distancia está del borde de la gota y de dónde coge el color. **Solo trabaja mientras se toca la barra**: quieta, el lienzo no se
+ve y no hay nada que se mueva. Los iconos y los nombres los saca de la propia barra, con sus trazos, su letra, su idioma y sus colores. Mientras
+dura, los pone el lienzo; al salir y al irse están un fotograma los dos, para que no haya ninguno sin ellos.
+
+**Cómo se mueve.** Con muelles (posición, tamaño y estiramiento), en pasos de 4 ms. Un fotograma largo, mientras la app pinta la pestaña nueva,
+no la hace saltar: sigue desde donde iba.
+
+**Cuándo no sale.** Con Clásico, con Reducir animaciones, si el móvil pide menos movimiento o menos transparencia, o sin WebGL (por ejemplo, con
+el modo de aislamiento del iPhone). Entonces la marca es la burbuja de siempre (`core/tabbar`), que se desliza, y al cogerla crece.
 
 ## Las reglas, y de dónde salen
 
 | Regla | Quién lo dice | Aquí |
 | --- | --- | --- |
-| El vidrio, solo en los controles y la navegación, que flotan. En lo que se lee, no, ni un vidrio encima de otro. | Apple: [HIG, Materials](https://developer.apple.com/design/human-interface-guidelines/materials) | La lista de arriba. |
-| Se tiene que leer con cualquier cosa detrás. | Es lo que Apple ha ido corrigiendo: «Tintado» en [iOS 26.1](https://support.apple.com/en-us/123075) y, en iOS 27, [un regulador](https://www.gearpatrol.com/tech/iphone-ios-27-liquid-glass-slider/) de muy transparente a tintado del todo | El vidrio oscurece lo que deja pasar. Con todo blanco por debajo, y en los tres niveles, el texto conserva un contraste de 4,5 y los iconos, de 3. |
-| Lo que se desplaza se funde antes de llegar al borde. | [WWDC25, 219](https://developer.apple.com/videos/play/wwdc2025/219/) | Un degradado bajo la barra, la fila de volver y la banda de arriba. |
+| El vidrio, solo en los controles y la navegación, que flotan. En lo que se lee, no, ni un vidrio encima de otro. | Apple: [HIG, Materials](https://developer.apple.com/design/human-interface-guidelines/materials) | Solo en la barra. Apple lo pone también en ventanas y menús; la app de la grabación, no, y aquí tampoco. |
+| Se tiene que leer con cualquier cosa detrás. | Es lo que Apple ha ido corrigiendo: «Tintado» en [iOS 26.1](https://support.apple.com/en-us/123075) y, en iOS 27, [un regulador](https://www.gearpatrol.com/tech/iphone-ios-27-liquid-glass-slider/) de muy transparente a tintado del todo | Con todo blanco por debajo, y en los tres niveles, los nombres conservan un contraste de 4,5 y los iconos, de 3. |
+| Lo que se desplaza se funde antes de llegar arriba. | [WWDC25, 219](https://developer.apple.com/videos/play/wwdc2025/219/) | Un degradado bajo la fila de volver y bajo la banda de arriba. |
 | Las esquinas van a la par: la de dentro es la de fuera menos lo que las separa. | [WWDC25, 219](https://developer.apple.com/videos/play/wwdc2025/219/) | Las ventanas y los avisos, de 40 px; sus botones, a 14 y 15 px del borde, de 26 y 25. |
-| Al tocarlo se enciende y se flexiona, y un menú sale de su botón. | [WWDC25, 219](https://developer.apple.com/videos/play/wwdc2025/219/) | «Lo que se toca, responde», y el menú del nivel. |
-| La barra de pestañas se encoge al bajar y vuelve al subir o al tocarla. | [WWDC25, 284](https://developer.apple.com/videos/play/wwdc2025/284/) | Igual, con una diferencia a propósito: en el iPhone queda solo la pestaña abierta; aquí siguen los cuatro iconos, para cambiar con un toque. |
-| Una ventana que crece se vuelve opaca. | [Adopting Liquid Glass](https://developer.apple.com/documentation/TechnologyOverviews/adopting-liquid-glass) | La de añadir comida y todas las páginas. |
-
-**El vidrio no dobla lo de detrás** como el de Apple. En una web haría falta `backdrop-filter:url(#…)`, que Safari no pinta (error 245510 de
-WebKit), y simularlo con más capas iría en contra de la fluidez.
+| Al tocarlo se enciende y se flexiona, y un menú sale de su botón. | [WWDC25, 219](https://developer.apple.com/videos/play/wwdc2025/219/) | La gota, «Lo que se toca, responde» y el menú del nivel. |
 
 ## La fluidez
 
-Un desenfoque de fondo es lo que más trabajo da al móvil: se calcula en cada fotograma mientras algo se mueve detrás. Así va en el simulador
-del iPhone, en fotogramas por segundo (60 es el máximo), y lo que ocupan de la pantalla las capas que lo llevan (se suma cada una: dos a
-pantalla completa son un 200 %). El detalle y cómo se mide, en
+Un desenfoque de fondo es lo que más trabajo da al móvil: se calcula en cada fotograma mientras algo se mueve detrás. Con el vidrio solo en la
+barra, en ninguna pantalla pasa de un 7 % de lo que se ve, salvo con el menú ☰ abierto. El detalle y cómo se mide, en
 [Rendimiento](../../../../docs/tecnica/rendimiento.md#el-estilo-cristal-de-la-versión-de-pruebas-el-23-12-2026).
 
-| | Antes | Ahora | Desenfocado, antes | Ahora |
-| --- | ---: | ---: | ---: | ---: |
-| Bajar por Workout | 60 | 57 | 9 % | 7 % |
-| Bajar por el entreno en marcha | 34 | 52 | 18 % | 7 % |
-| Bajar por una página | 59 | 61 | 9 % | 1 % |
-| Abrir una ventana de abajo | 26 | 41 | 180 % | 79 % |
-| Cambiar de pestaña | 14 | 48 | 9 % | 7 % |
-| Un aviso | | | 124 % | 22 % |
-| Añadir comida | | | 208 % | 21 % |
+| | Desenfocado, antes | Ahora | Juntar las capas | Fotogramas por segundo, antes | Ahora |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Bajar por Workout | 7 % | 7 % | −18 % | 60 | 60 |
+| Bajar por Nutrición | 21 % | 7 % | −53 % | 59 | 60 |
+| Bajar por el entreno en marcha | 7 % | 7 % | −22 % | 60 | 60 |
+| Bajar por una página | 1 % | nada | −30 % | | |
+| Abrir una ventana de abajo | 79 % | 7 % | | 54 | 56 |
+| Un aviso | 22 % | 7 % | | 60 | 60 |
+| Cambiar de pestaña, con la gota | 7 % | 7 % | | 52 | 48 |
+
+«Antes» es la versión de pruebas de esa misma tarde. Los fotogramas son del simulador del iPhone (60 es el máximo). Al cambiar de pestaña se
+pierden algunos mientras se pinta la nueva, con la gota esperando; dibujarla no llega a una décima de milisegundo.
+
 
 - **La sombra y el desenfoque, en capas distintas.** Una sombra en el mismo elemento que el `backdrop-filter` costaba, en el simulador del
   iPhone, más de un cuarto de los fotogramas al bajar. En Chromium no se nota.
-- **Nada a pantalla completa lleva desenfoque**, salvo el velo del menú ☰. El fondo oscuro de las ventanas y los avisos oscurece, sin más.
 - **Lo que no se ve no trabaja**: debajo de una página, la barra de pestañas no desenfoca.
-- **Lo que se mueve, se mueve con `transform` y `opacity`**, que el navegador anima sin volver a colocar ni pintar. La barra encogida es la
-  misma, a escala: así va fluida aunque la pantalla esté cargada.
-- **Lo que sigue al dedo o entra y sale con una página va sin desenfoque**, como ya se hacía: en el iPhone, mover una capa que lo lleva
-  puede dejarla en negro (I-20).
+- **Lo que se mueve, se mueve con `transform` y `opacity`**, que el navegador anima sin volver a colocar ni pintar; y la gota, en su lienzo.
 - **Cada tarjeta se pinta con dos filos** de menos de un píxel; antes, con cuatro sombras, dos de ellas muy difuminadas.
 
 ## Cómo funciona por dentro
@@ -75,70 +102,67 @@ pantalla completa son un 200 %). El detalle y cómo se mide, en
 | Archivo | Qué |
 | --- | --- |
 | `src/css/pruebas/cristal.css` | Todo el aspecto. Cuelga de `html.glass` y va detrás de `css/90-glass` y `css/93-glass-shapes`, que siguen poniendo los colores del texto y las esquinas. |
-| `index.js` | Lo que depende de por dónde va la pantalla: encoger la barra (`minTabs`) y saber qué ha pasado por debajo de lo de arriba (`tabScrolled`, `pageScrolled`). |
+| `gota.js` | Cómo se mueve la gota: el dedo, los muelles y cuándo empieza y acaba. |
+| `lienzo.js` | Cómo se pinta: la tarjeta gráfica, lo que mide la barra y el dibujo. No sabe nada del gesto. |
+| `index.js` | Lo que depende de por dónde va la pantalla: saber qué ha pasado por debajo de lo de arriba (`pageScrolled`). Y los textos de Ajustes → Estilo. |
+| `src/js/i18n/en-cristal.js` | El inglés de esos textos. |
 | `pruebas/cristal.js` | La entrada de la versión de pruebas. |
 
-**Una sola receta.** Cada pieza de vidrio lleva los mismos valores:
+**La receta de la barra:**
 
 | Valor | Qué es |
 | --- | --- |
-| `--vf`; en las ventanas, `--vh` | El relleno |
-| `--vg`; en las ventanas, `--vw` | Lo de detrás: desenfocado (`--vb`), con sus colores más vivos (`--vs`) y más oscuro (`--vn`) |
-| `--vi` | La luz del borde |
-| `--ve` y `--vd` | Por fuera, un filo oscuro de medio píxel, que la separa de lo claro, y la sombra |
+| `--vf` | El relleno |
+| `--vg` | Lo que pasa por debajo: desenfocado (`--vb`), con sus colores más vivos (`--vs`) y más oscuro (`--vn`) |
+| `--vk` | El color de las pestañas que no están abiertas: más claro cuanto más se ve lo de debajo |
+| `--vi` y `--vd` | La luz del borde; y por fuera, un filo oscuro de medio píxel, que la separa de lo claro, y la sombra |
 
-Los niveles solo cambian los números: cuánto relleno, cuánto desenfoque, cuánto se oscurece lo de detrás y cuánta luz lleva el borde.
+Los niveles solo cambian los números. **`--vg` lleva dos `brightness` seguidos a propósito**: el primero aclara, y lo que ya era claro llega al
+blanco y no pasa de ahí; el segundo lo oscurece todo. Así lo oscuro y lo de en medio se ven tan bien como en la grabación, y lo blanco no
+molesta para leer. La marca es gris y densa por lo mismo: con un blanco translúcido, el nombre de la pestaña abierta no se leería sobre algo claro.
 
-**La luz del borde** son sombras interiores, sin imágenes ni capas. Una sombra corrida 3 px y encogida otros 3 no se ve en lo recto y
-asoma en la esquina: así queda viva arriba a la izquierda y abajo a la derecha, como en el iPhone.
+**La luz y la sombra de una barra** van en su `::after`, que es una capa aparte (`will-change:transform`). No es un capricho: ver «La fluidez».
 
-**La sombra y la luz de lo que está siempre a la vista** (la barra, los mandos del entreno y la tarjeta fija de Nutrición) van en su
-`::after`, que es una capa aparte (`will-change:transform`). No es un capricho: ver «La fluidez».
+**Quién dice dónde está la marca**: `core/tabbar`, que ya la movía. Un parche avisa a `gota.js` cada vez que la pone en un sitio (`bubble`), con el
+dedo o sin él. Lo demás (mantener pulsado, abrir la pestaña de debajo, vibrar en Android) sigue siendo suyo.
 
-**Encoger la barra.** Un solo aviso de desplazamiento, pasivo, que pone o quita la clase `cr-min` de `<html>` cuando se han recorrido 22 px
-seguidos hacia el mismo lado. Solo cuenta lo que mueve el usuario (el dedo, su inercia o la rueda): al cambiar de pestaña o volver de
-Overview, la app se desplaza sola y la barra no se toca. Con un toque corto espera a que acabe para crecer; si no, un toque en el borde de
-una pestaña caería en la de al lado. Al arrastrar la burbuja, `core/tabbar` cuenta desde dónde empieza la barra entera, y no la encogida.
+**El título en pequeño** lo pone `core/ui` en la fila de volver (`rowTitle`), ya en el idioma de la app, y los lectores de pantalla no lo leen dos
+veces. Sale con la clase `cr-titled` de la página, que se pone al desplazarla. La clase va en la página y no en la fila porque un ajuste que
+cambia vuelve a pintar la fila.
 
-**El título en pequeño** lo pone `core/ui` en la fila de volver (`rowTitle`), ya en el idioma de la app, y los lectores de pantalla no lo
-leen dos veces. Sale con la clase `cr-titled` de la página, que se pone al desplazarla. La clase va en la página y no en la fila porque un
-ajuste que cambia vuelve a pintar la fila.
-
-**La banda de arriba del iPhone** (`#edge`, css/77-experience) sigue lisa y de lado a lado, que es lo que evita el difuminado del sistema.
-El fundido va debajo de ella, en su `::after`.
+**La banda de arriba del iPhone** (`#edge`, css/77-experience) sigue lisa y de lado a lado, que es lo que evita el difuminado del sistema. El
+fundido va debajo de ella, en su `::after`.
 
 Los parches (`pruebas/parches/16-cristal.json`; `node tools/parches.js` los lista): la fila de volver en `core/ui`, `library/browse`,
-`library/custom` y `library/howto`; su título en `nutrition/goals` y `routines/builder`; la cabecera de `workout/overview` y
-`dashboard/weight`; y el nombre de cada pestaña y dónde empieza la barra, en `core/tabbar`.
+`library/custom` y `library/howto`; su título en `nutrition/goals` y `routines/builder`; la cabecera de `workout/overview` y `dashboard/weight`;
+dónde está la marca y dónde empieza la barra, en `core/tabbar`; y los textos de Estilo, en `profile/appearance`.
 
 ## Quien pide otra cosa
 
-- **Menos transparencia** (en los ajustes del móvil): las piezas de vidrio van opacas y sin desenfoque.
+- **Menos transparencia** (en los ajustes del móvil): la barra, opaca y sin desenfoque, y sin gota.
 - **Más contraste**: con un contorno marcado.
-- **Menos movimiento**, o Ajustes → Reducir animaciones: todo cambia de golpe, también la barra.
-- **Un navegador sin desenfoque**: opacas.
+- **Menos movimiento**, o Ajustes → Reducir animaciones: todo cambia de golpe, también la marca.
+- **Un navegador sin desenfoque**: la barra, opaca.
 
 ## Pruebas
 
-`tests/cristal.py`, en el navegador y con datos sintéticos:
-
-- la app publicada, igual;
-- qué lleva desenfoque en cada pantalla y cuánto ocupa;
-- la barra: cuándo se encoge y cuándo no, el toque y el arrastre con ella encogida;
-- las páginas: el botón de volver, el título, y que siguen bien tras pintarse otra vez y al volver a ellas;
-- las ventanas, al abrirse, con el dedo y al cerrarse; el menú ☰, igual que en la app publicada; los interruptores;
-- que todo el vidrio se lee con blanco puro detrás, en los tres niveles; lo que hace al tocarlo; y las esquinas, a la par;
-- los tres niveles, Clásico, sin animaciones y con menos transparencia; en inglés y en 320 px.
-
-El contraste, las zonas táctiles y los tamaños, en `tests/contrast.py`, `tests/a11y.py` y `tests/layout.py`, que recorren todas las pantallas.
+- `tests/cristal.py`, en el navegador y con datos sintéticos: la app publicada, igual; qué lleva vidrio en cada pantalla, y que lo demás es opaco;
+  la barra, que no se mueve al desplazarse; las páginas, el botón de volver y su título; las ventanas y el menú ☰; que todo se lee con blanco
+  puro detrás, en los tres niveles; lo que hace al tocarlo; las esquinas; los niveles, Clásico, sin animaciones y con menos transparencia; en
+  inglés y en 320 px.
+- `tests/gota.py`, con el reloj de la página parado y movido fotograma a fotograma: el toque, el arrastre y el gesto que se cancela; que la
+  pestaña se pinta antes del viaje; un fotograma largo; lo que dibuja, comparado con la barra; sin WebGL; y si el móvil se queda sin memoria
+  gráfica a medias.
+- El contraste, las zonas táctiles y los tamaños, en `tests/contrast.py`, `tests/a11y.py` y `tests/layout.py`, que recorren todas las pantallas.
 
 ## Cómo volver atrás
 
-Borrar esta carpeta, `src/css/pruebas/cristal.css`, `pruebas/cristal.js`, `pruebas/parches/16-cristal.json` y `tests/cristal.py`. Vuelve el
-Cristal de la app publicada. No hay datos guardados que cambien.
+Borrar esta carpeta, `src/js/i18n/en-cristal.js`, `src/css/pruebas/cristal.css`, `pruebas/cristal.js`, `pruebas/parches/16-cristal.json`,
+`tests/cristal.py` y `tests/gota.py`. Vuelve el Cristal de la app publicada. No hay datos guardados que cambien. Para quitar solo la gota, basta
+con no cargar `gota.js` en `index.js`: queda la burbuja.
 
 ## Para llevarlo a la app publicada
 
-Con autorización: los parches, en sus módulos, con `import` en lugar de `ffP`; `index.js`, a `profile/`; y los estilos, en `css/90-glass` y
-`css/93-glass-shapes`, en lugar de los que sustituyen. Antes hay que decidir el tema claro: aquí solo hay oscuro
+Con autorización: los parches, en sus módulos, con `import` en lugar de `ffP`; `index.js`, `gota.js` y `lienzo.js`, a `profile/`; y los estilos,
+en `css/90-glass` y `css/93-glass-shapes`, en lugar de los que sustituyen. Antes hay que decidir el tema claro: aquí solo hay oscuro
 ([profile/tema](../tema/README.md)), y estos valores están pensados para él.
