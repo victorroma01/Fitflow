@@ -152,6 +152,21 @@ Antes de integrarlas se comprobó que cada ficha se llama igual en la entrega y 
 fotogramas, las pausas quietas y el bucle sin salto; pesan de 139 a 238 KB (124 KB de media, contando todas). Una ficha sustituida
 pierde los retoques de sus archivos de antes, y la entrega queda apuntada con cómo se hizo su portada (`portadas`).
 
+## La corrección del 23-12
+
+| Ficha | Entrega | Qué |
+| --- | --- | --- |
+| L02-04 | `StrataFit_L02-04_Remo_Banco_45_Fundido_Symmetry_Claude.zip` | El remo con mancuerna, en otra variante: de pie, con los dos pies en el suelo y la mano libre en lo alto del respaldo del banco, a 45° (antes, con la rodilla en un banco plano). |
+
+La integró `--sustituir`, por su ID y sin crear ninguna ficha: solo cambian sus tres archivos. El vídeo se copia tal cual (188 KB,
+2,8 s, 168 fotogramas, el bucle sin salto) y su portada sale de su primer fotograma. La entrega trae las dos posturas y su
+portada, que no se usan.
+
+- **Un manifiesto más corto.** El de esta entrega es de una sola ficha, suelta y con otros nombres (`video`, `loop_seconds`…).
+  `tools/animaciones.py` lo lee igual (`delivery_rows`) y lo comprueba como los demás.
+- **Lo que dice la ficha.** El consejo y cómo se hace cuentan ahora la variante de pie, con el texto de la entrega, en español y
+  en inglés ([library/nombres](../../library/nombres/README.md), `LOT_HOWTO`).
+
 ## Cómo funciona por dentro
 
 | Archivo | Qué |
@@ -206,7 +221,7 @@ Medido en Chromium, sirviendo la página en local:
   - cada archivo es el del JSON (SHA-256), con su huella en el nombre, y no sobra ni se repite ninguno;
   - las 101 fichas, vinculadas a 101 ejercicios distintos (90 por su nombre exacto y las 11 que confirmó el propietario,
     cada una con el suyo), y ninguna sin vincular;
-  - las 16 sustituidas el 16-12, con su entrega y su vídeo, y L10-02 con los de L09-10;
+  - las 22 sustituidas (16 el 16-12, 5 el 17-12 y 1 el 23-12), con su entrega y su vídeo, y L10-02 con los de L09-10;
   - L05-01B y L10-02 → L09-10; las duraciones;
   - `indice.js` es el que sale del JSON, y la app publicada no lleva nada.
 - `tests/animaciones.py`, en el navegador:

@@ -38,6 +38,12 @@ La app publicada no cambia.
 - **El cruce de poleas de siempre**, el de las poleas altas, sigue con su consejo y cómo se hace, que ya hablaban de las poleas
   altas, y ahora con la animación de L08-04.
 
+- **El remo con mancuerna se cuenta como se ve.** Su animación (L02-04, corregida el 23-12-2026) lo enseña de pie, con los dos
+  pies en el suelo y la mano libre en lo alto del respaldo del banco, a 45°. La librería cuenta otra variante, con la rodilla
+  en un banco plano, que es la de la figura de la app publicada. Aquí, su consejo y cómo se hace son los de la suya
+  (`LOT_HOWTO`): el texto es el de la entrega del propietario. El ejercicio es el mismo, con su nombre, sus músculos y su
+  historial.
+
 ## Por qué no cambia el nombre de siempre
 
 En StrataFit, el nombre de un ejercicio es lo que lo identifica: en el plan, el historial, los récords, las rutinas propias, los
@@ -55,8 +61,8 @@ app publicada, que comparte la cuenta, no lo reconocería. Por eso solo cambia *
 
 | Archivo | Qué |
 | --- | --- |
-| `datos.js` | Solo datos: `LOT_NAMES` (nombre de siempre → el de su lote) y `LOT_EXERCISES` (el ejercicio nuevo: sus datos, su figura, otros nombres para buscarlo, su consejo y cómo se hace). Los leen también `tools/animaciones.py` y `tools/pruebas_figuras.js`. |
-| `index.js` | Añade el nuevo a la librería al cargar (`EXERCISES`, `EX_ALIASES` y `FIG_POSES`), los nombres de los lotes a lo que se busca (`EX_ALIASES`), y deja en `globalThis.ffPruebas` `exShown` y `lotExInfo` (el consejo y cómo se hace del nuevo). |
+| `datos.js` | Solo datos: `LOT_NAMES` (nombre de siempre → el de su lote), `LOT_EXERCISES` (el ejercicio nuevo: sus datos, su figura, otros nombres para buscarlo, su consejo y cómo se hace) y `LOT_HOWTO` (el consejo y cómo se hace de los que se cuentan como en su animación). Los leen también `tools/animaciones.py` y `tools/pruebas_figuras.js`. |
+| `index.js` | Añade el nuevo a la librería al cargar (`EXERCISES`, `EX_ALIASES` y `FIG_POSES`), los nombres de los lotes a lo que se busca (`EX_ALIASES`), y deja en `globalThis.ffPruebas` `exShown` y `lotExInfo` (el consejo y cómo se hace del nuevo y de los de `LOT_HOWTO`). |
 | `src/js/i18n/en-nombres.js` | El inglés del nuevo (su nombre, su consejo y cómo se hace) y de los nombres de los lotes. |
 | `pruebas/nombres.js` | La entrada de la versión de pruebas. |
 
@@ -70,7 +76,8 @@ cambia el nombre de los once allí donde se enseña y nada más:
   `raw()`. Lo que va en un `value`, un `data-…` o una clase no cambia: ahí van las claves con las que trabaja la app.
 - `i18n/en-library` (cinco parches): en inglés, el nombre de siempre de cinco de ellos dice lo mismo que el de su lote
   («Bench press» → «Barbell bench press»…); los otros seis ya lo decían.
-- `library/howto` (uno): el consejo y cómo se hace del nuevo (`lotExInfo`), detrás de los del Híbrido ondulante.
+- `library/howto` (uno): el consejo y cómo se hace del nuevo y de los de `LOT_HOWTO` (`lotExInfo`), detrás de los del Híbrido
+  ondulante y en lugar de los de la librería.
 
 **Un nombre que es de dos.** «Cruce de poleas» es el nombre de siempre del de las poleas altas y el que se ve del nuevo. Para que
 el del nuevo no se convierta en «Cruce de poleas alto» si algo lo vuelve a pasar por `tr`, lleva un espacio duro antes de

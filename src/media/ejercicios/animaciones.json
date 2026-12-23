@@ -94,6 +94,17 @@
     "L04-06"
    ],
    "portadas": "primer fotograma del vídeo (960 × 540, WebP calidad 80)"
+  },
+  {
+   "archivo": "StrataFit_L02-04_Remo_Banco_45_Fundido_Symmetry_Claude.zip",
+   "sha256": "e6bfb3c872b5cc11f21ce47e267103f334fec3f47b0b8c3c6664890989e272a2",
+   "sexo": "m",
+   "version": null,
+   "manifiesto": "manifest.json",
+   "sustituye": [
+    "L02-04"
+   ],
+   "portadas": "primer fotograma del vídeo (960 × 540, WebP calidad 80)"
   }
  ],
  "m": [
@@ -423,19 +434,17 @@
    "fotogramas": 168,
    "fps": 60,
    "vestuario": "Original conservado",
-   "mp4_entrega": "Lote_02/videos/L02-04_remo_mancuerna_fundido_60fps.mp4",
-   "sha256": "cf4a8494b88e7faa82cdbd79654bcb0553121cedce38a0c758f1370e4cc9746f",
-   "portada_entrega": "Lote_02/portadas/L02-04.webp",
-   "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
+   "mp4_entrega": "StrataFit_L02-04_Remo_Banco_45_Fundido_Symmetry.mp4",
+   "sha256": "59fecd260346bc8533d12626516632a3402f5f0771e22eaceba1bc8c5743e1e5",
+   "portada_entrega": "L02-04_portada.webp",
+   "entrega": "StrataFit_L02-04_Remo_Banco_45_Fundido_Symmetry_Claude.zip",
    "vinculo": "confirmado por el propietario",
-   "mp4": "L02-04.cf4a8494.mp4",
-   "portada": "L02-04-portada.60ecf49d.webp",
-   "mini": "L02-04-mini.bb667743.webp",
-   "sha256_portada": "60ecf49d074269782a0c6276ef1827d86817ca609f4ab482304c659bf816217e",
-   "sha256_mini": "bb667743d6d848bd8175cebc8ebe3d7d9555f4c7c5f667058dbe2b1b2cd87e6e",
-   "retoques": [
-    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
-   ]
+   "mp4": "L02-04.59fecd26.mp4",
+   "portada": "L02-04-portada.f473acda.webp",
+   "mini": "L02-04-mini.1376b697.webp",
+   "sha256_portada": "f473acda24a7366fa790cf174d6fa2981b4268c3a0c2e64435ce360614132129",
+   "sha256_mini": "1376b697abb162709a6036fb1115f7c35b97aed398a0837b38621cac8f4a662e",
+   "version": null
   },
   {
    "id": "L02-05",

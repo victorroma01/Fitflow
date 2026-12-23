@@ -23,7 +23,7 @@ export const ANIM = {
     'Dominadas': 'L02-01:9fd86278:bb871cd9:5511d0c7:2.8',
     'Jalón al pecho': 'L02-02:de72ce2b:5b1c3ab1:8d39c1c8:2.8',
     'Remo con barra': 'L02-03:811b32ee:56425d3a:d6c9e118:2.8',
-    'Remo mancuerna': 'L02-04:cf4a8494:60ecf49d:bb667743:2.8',
+    'Remo mancuerna': 'L02-04:59fecd26:f473acda:1376b697:2.8',
     'Remo en polea baja': 'L02-05:c772b9a3:2fc6a53e:199b5e88:2.8',
     'Remo en máquina': 'L02-06:8a9650b8:3630de3b:9557e7c4:2.8',
     'Remo T': 'L02-07:d59c947b:20926e74:8660668c:2.8',

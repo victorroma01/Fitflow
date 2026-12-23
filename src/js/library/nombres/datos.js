@@ -12,7 +12,11 @@
      data/library), músculos principales y secundarios (los códigos de MUSCLES), material, su puesto en la lista (k: junto a
      los otros cruces), su figura (como en data/figposes), otros nombres con los que se encuentra al buscarlo (data/aliases) y
      su consejo y cómo se hace (como en data/exinfo). En inglés, en i18n/en-nombres.
-   Define: LOT_NAMES, LOT_EXERCISES
+   - LOT_HOWTO: los ejercicios de siempre cuya animación enseña otra variante que la que cuenta la librería, con su consejo y
+     cómo se hace (el texto, el de la entrega del propietario). El remo con mancuerna (L02-04, corregida el 23-12-2026): de pie,
+     con la mano en el respaldo del banco a 45°, y no con la rodilla en un banco plano, que es lo que sigue diciendo (y
+     enseñando) la app publicada.
+   Define: LOT_NAMES, LOT_EXERCISES, LOT_HOWTO
 */
 /** nombre de siempre → el nombre de su lote, con el que se enseña en español */
 export const LOT_NAMES = {
@@ -37,3 +41,8 @@ export const LOT_EXERCISES = [
       'Con las poleas a la altura de los hombros, coge un agarre en cada mano y da un paso al frente con una pierna adelantada. Desde los brazos abiertos en cruz, con los codos algo flexionados, ciérralos en arco hasta que las manos se toquen delante del pecho, a su misma altura, y ábrelos despacio hasta notar el estiramiento.']
   }
 ];
+/** nombre de siempre → [consejo, cómo se hace] de la variante que enseña su animación */
+export const LOT_HOWTO = {
+  'Remo mancuerna': ['Apoya la mano libre en lo alto del respaldo y tira del codo hacia la cadera, como si arrancaras un cortacésped.',
+    'Coloca ambos pies en el suelo, flexiona ligeramente las rodillas e inclina el tronco desde la cadera. Apoya la mano libre en el extremo superior del respaldo del banco ajustado a 45°. Deja colgar la mancuerna debajo del hombro con agarre neutro y la muñeca recta. Lleva el codo hacia la cadera para subir la mancuerna hacia las costillas bajas, sin girar el tronco. Baja con control.']
+};

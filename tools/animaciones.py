@@ -32,7 +32,7 @@ en el repositorio, sin tocar sus archivos:
   viene cada una) y, a partir de él, src/js/extras/animaciones/indice.js, lo que lee la app. Lo que ya había de otras entregas
   se conserva.
 Con --sustituir, una entrega de corrección (un lote o parte de él, con su manifest.json, que no tiene por qué ser el
-maestro): cambia los archivos de las fichas de --ids, que ya tienen animación, por los de la entrega, comprobados igual, sin
+maestro; o una sola ficha, con el suyo): cambia los archivos de las fichas de --ids, que ya tienen animación, por los de la entrega, comprobados igual, sin
 crear ninguna ficha ni cambiar su ejercicio. Lo que reutiliza los archivos de una de ellas (L10-02, los de L09-10) pasa a
 los nuevos, y los archivos viejos que ya no usa nadie se borran.
 Con --portadas-del-video, sin entrega: rehace la portada (y su miniatura) de las fichas de --ids, o de todas, con el primer
@@ -417,6 +417,19 @@ def finish(d, sx, rep, informe, msg):
         die('lo copiado no cuadra:\n  ' + '\n  '.join(bad))
 
 
+def delivery_rows(m):
+    """Las fichas del manifiesto de una corrección. Las entregas de una sola ficha pueden traerla suelta y con otros nombres
+    ({id, name, video, portada, sha256, loop_seconds}: L02-04, del 23-12-2026); se lee igual. Sin los fotogramas, salen de sus
+    segundos: todas van a 60 por segundo, y check_video lo comprueba."""
+    if 'ejercicios' in m:
+        return m['ejercicios']
+    lost = [k for k in ('id', 'video', 'portada', 'sha256', 'loop_seconds') if not m.get(k)]
+    if lost:
+        die('el manifiesto no trae ni «ejercicios» ni una ficha suelta (le falta %s)' % ', '.join(lost))
+    return [{'id': m['id'], 'nombre': m.get('name'), 'mp4': m['video'], 'portada': m['portada'], 'sha256': m['sha256'], 'duracion_s': m['loop_seconds'],
+             'fotogramas': round(m['loop_seconds'] * 60), 'fps': 60}]
+
+
 def replace(a, d):
     """--sustituir: los archivos de las fichas `a.ids`, que ya tienen animación, por los de la entrega (su manifest.json en
     `a.sustituir`). No crea fichas ni cambia su ejercicio; lo que reutiliza sus archivos pasa a los nuevos. Si la entrega
@@ -433,7 +446,7 @@ def replace(a, d):
             die('la entrega no trae %s' % a.sustituir)
         base, rel = os.path.dirname(mpath), os.path.dirname(a.sustituir)
         m = json.load(open(mpath, encoding='utf-8'))
-        by_id = {e['id']: e for e in m['ejercicios']}
+        by_id = {e['id']: e for e in delivery_rows(m)}
         rows = {r['id']: r for r in d[a.sexo]}
         # 1. todo se comprueba antes de copiar nada
         bad = []
