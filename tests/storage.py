@@ -218,6 +218,12 @@ def two_windows(b, path, url):
     reload_by(a, "document.querySelector('#dg [data-v=staleReload]').click()")
 
     # ── el entreno en curso lo lleva una sola: quien lo empieza o lo reanuda ──
+    # (antes, que la recién recargada termine lo que guarda sola al arrancar: lo que el arranque completa en los entrenos
+    # apuntados aquí a mano, al segundo, y los logros, a los 2,5 s. Si lo guarda con la otra ya recargada, la otra se queda
+    # atrás antes de reanudar el entreno, que es lo previsto, pero aquí no es lo que se prueba. Dependía de lo que tardara
+    # cada ordenador en abrir la segunda ventana: en GitHub, con Firefox, fallaba a veces)
+    a.wait_for_timeout(3200)
+    a.evaluate('savesDone()')
     q = window()
     a.evaluate("S.selectedDay=S.plan.findIndex(d=>d.ex.length);A.startWorkout();W.sets[0][0].w=50;R()")
     wip = "(z=>z&&z.W?(z.W.x||[[{}]])[0][0].w:null)(JSON.parse(localStorage.getItem('ffw')||'null'))"
