@@ -2,8 +2,8 @@
 
 Cómo se mide el rendimiento de StrataFit y lo medido en la V1.0.2 (T-26, dentro de I-17), frente a la V1.0.1, y en las
 siguientes, cada una frente a la anterior (la última, la V1.0.4.2, y la revisión técnica del 29-11-2026, publicada sin cambiar
-de versión); y la versión de pruebas, antes y después de su revisión del 16-12-2026 y de optimizar la fluidez entre pantallas y
-la del recorrido, el 22-12-2026.
+de versión); y la versión de pruebas, antes y después de su revisión del 16-12-2026, de optimizar la fluidez entre pantallas y
+la del recorrido, el 22-12-2026, y de rehacer el estilo Cristal, el 23-12-2026.
 
 ## Cómo se mide
 
@@ -250,6 +250,63 @@ pantalla nueva se puede tocar igual de pronto que antes.
 **Dónde se iba el tiempo.** En el recorrido, el foco perseguía a lo iluminado un 20 % en cada fotograma, después de cambiar el texto y de
 desplazarse la página, y su capa oscura era una sombra enorme que se repintaba entera cada vez. En las páginas, cada tarjeta tenía su
 animación de entrada. No se ha probado en un iPhone de verdad: los números sirven para comparar las dos versiones en el mismo ordenador.
+
+## El estilo Cristal de la versión de pruebas, el 23-12-2026
+
+Antes es la versión de pruebas con la huella dbbd57d187; ahora, después de rehacerlo ([qué cambia](../../src/js/profile/cristal/README.md)).
+Todo, en el nivel Medio.
+
+### En el navegador
+
+En el ordenador de desarrollo, con `PERF_ROUNDS=2 python3 tests/perf_cristal.py ANTES DESPUÉS`, en 402 × 844. El porcentaje es lo que
+ocupan de la pantalla todas las capas con desenfoque, sumadas. Los milisegundos, lo que cuesta juntar las capas durante 90 fotogramas
+seguidos de desplazamiento; aquí no hay tarjeta gráfica, así que vale la proporción, no el número.
+
+| Pantalla | Capas y pantalla, antes | Ahora | Juntar las capas, antes | Ahora |
+| --- | ---: | ---: | ---: | ---: |
+| Workout | 1, 9 % | 1, 7 % | 138 ms | 113 ms |
+| Nutrición | 2, 23 % | 2, 21 % | 273 ms | 226 ms |
+| Dashboard | 1, 9 % | 1, 7 % | 145 ms | 117 ms |
+| Entreno en marcha | 2, 18 % | 1, 7 % | 219 ms | 120 ms |
+| Programas | 1, 9 % | 1, 1 % | 193 ms | 69 ms |
+| Librería, un grupo | 1, 9 % | 1, 1 % | 190 ms | 69 ms |
+| Ventana de abajo | 3, 180 % | 2, 79 % | | |
+| Menú ☰ (el mismo) | 3, 193 % | 3, 191 % | | |
+| Aviso | 3, 124 % | 2, 22 % | | |
+| Añadir comida | 4, 208 % | 2, 21 % | | |
+
+### En el simulador del iPhone
+
+El navegador de aquí es Chromium, y el del iPhone, WebKit, que junta las capas a su manera. Por eso se ha medido también en el simulador del
+iPhone 17 Pro con iOS 26.2, en un Mac con chip de Apple de GitHub, con la app a pantalla completa y datos inventados. Son fotogramas por
+segundo (60 es el máximo), la mediana de entre 3 y 12 vueltas.
+
+| Qué | App publicada | Antes | Ahora |
+| --- | ---: | ---: | ---: |
+| Bajar por Workout | 60 | 60 | 57 |
+| Bajar por el Dashboard | 60 | 59 | 55 |
+| Bajar por Nutrición | 34 | 28 | 34 |
+| Bajar por el entreno en marcha | 30 | 34 | 52 |
+| Bajar por la lista de añadir comida | 33 | 60 | 60 |
+| Bajar por una página (Programas) | 61 | 59 | 61 |
+| Abrir una ventana de abajo | 3 | 26 | 41 |
+| Cerrarla | 36 | 40 | 49 |
+| Volver de una página | 54 | 50 | 55 |
+| Cambiar de pestaña | 51 | 14 | 48 |
+
+En Workout y en el Dashboard se pierden unos pocos mientras la barra se encoge o vuelve a crecer; el resto del tiempo va a 60.
+
+**La sombra, en su capa.** La primera versión del Cristal nuevo iba más lenta que la de antes al bajar por las pestañas, aunque en Chromium
+fuera al revés. Quitando cosas de una en una en el simulador (un Mac sin tarjeta gráfica, que lo exagera), salió la causa: la sombra de la
+barra estaba en el mismo elemento que su desenfoque. Con la sombra y la luz del borde en una capa suya (su `::after`), se ve igual:
+
+| Fotogramas por segundo al bajar | Workout | Dashboard | Entreno |
+| --- | ---: | ---: | ---: |
+| La sombra, con el desenfoque | 34 | 31 | 24 |
+| En una capa suya | 46 | 46 | 33 |
+| Sin sombra | 49 | 48 | 35 |
+
+No se ha probado en un iPhone de verdad. El simulador sirve para comparar versiones entre sí.
 
 ## Qué se hizo
 
