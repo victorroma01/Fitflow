@@ -203,8 +203,9 @@ def main(path, prod):
         n, m, e, clean = go(pg, "A.startWorkout()", 90)
         check('empezar un entreno, con un fundido, sin moverse y sin quitarle el cristal a sus mandos', ev("!!W") and n['old'] and n['old']['nav'] and 0 < m['op'] < 1 and m['app'] == 0 and 'blur' in m['bar_blur'] and clean, str([n, m, clean]))
         ev("scrollTo({top:240,behavior:'instant'})")
+        low = ev("Math.round(innerHeight-document.querySelector('#app .player-bar').getBoundingClientRect().bottom)")
         n, m, e, clean = go(pg, "A.discardWorkout()", 90)
-        check('y al salir de él, vuelve la pestaña con su barra, y sus mandos se van donde estaban, abajo', not ev("!!W") and e['nav'] and n['old']['y'] == 240 and n['old']['low'] == [0] and clean, str([n, clean]))
+        check('y al salir de él, vuelve la pestaña con su barra, y sus mandos se van donde estaban, abajo', not ev("!!W") and e['nav'] and n['old']['y'] == 240 and 0 <= low < 20 and n['old']['low'] == [low] and clean, str([n, low, clean]))
 
         print('El menú ☰ y los avisos')
         ev("A.openMenu()")

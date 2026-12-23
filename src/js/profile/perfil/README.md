@@ -1,7 +1,8 @@
-# Perfil, más simple (versión de pruebas)
+# Perfil, Datos biométricos y Medidas (versión de pruebas)
 
 Solo en la versión de pruebas (<https://victorroma01.github.io/Fitflow/pruebas/>), desde el 22-12-2026. El propietario pidió un
-Perfil «más simplificado e intuitivo». La app publicada no cambia.
+Perfil «más simplificado e intuitivo» y, el 23-12, rehacer la ficha, los datos biométricos y las medidas. Dio el visto bueno a cada
+cosa sobre capturas. La app publicada no cambia.
 
 ## Qué se ve
 
@@ -10,9 +11,9 @@ un toque. De arriba abajo:
 
 - **Ajustes**, a la derecha del título: solo su icono, una rueda dentada, sin la palabra (lo pidió el propietario el 23-12-2026). El
   lector de pantalla sí dice «Ajustes». Lleva un punto si hay una respuesta nueva en Fallos y sugerencias.
-- **La ficha**: la foto, el usuario, cuántos entrenos lleva y desde cuándo («42 entrenos desde octubre») y, si es el admin, que lo
-  es. Debajo, la edad, la altura y el peso, que llevan a **Datos biométricos y medidas**. Si falta alguno, lo dice: «Completa
-  tus datos biométricos».
+- **La ficha**: la foto, el usuario, cuántos entrenos lleva y desde cuándo («42 entrenos desde octubre»), si es el admin y su edad, su
+  altura y su peso. Debajo, dos filas: **Datos biométricos**, con lo que gasta al día (o «Complétalos», si falta algo para calcularlo), y
+  **Medidas**, con la fecha de la última.
   - Al tocar **la foto**: sin ella, el consentimiento de siempre (la primera vez) y el selector del móvil; con ella, se pregunta
     si cambiarla o quitarla.
 - **Logros** («9 de 25»), **Análisis mensual** (hasta que pasa el primer mes, dice desde cuándo se verá) y, solo para el admin,
@@ -38,22 +39,42 @@ como las otras dos opciones.
 **Pendiente: los textos legales.** El Aviso legal y la Política de privacidad dicen «Perfil → Fallos y sugerencias» como contacto. El
 enlace sigue abriendo el formulario, pero el camino que nombran ha cambiado. No se tocan sin decírselo antes al propietario.
 
-### Datos biométricos, en su página
+### Datos biométricos
 
-Hasta el 22-12-2026 era una tarjeta desplegable de Perfil. Lleva dentro **Medidas**, como pidió el propietario el 17-12-2026:
+Hasta el 22-12-2026 era una tarjeta desplegable de Perfil. Ahora es una página, de lo que resulta a lo que se cambia:
 
-- el **sexo**, en dos botones; la **edad, la altura y el peso**, en una fila, cada uno con su unidad dentro del campo;
-- la **actividad diaria** y el **objetivo físico**: el campo dice la elegida y, en la actividad, lo que significa («Moderada» y
-  debajo «8.000-10.000 pasos o 3-5 entrenos»), sin cortarse. Al tocarlo se abre el selector del móvil, con cada opción completa;
 - el **gasto diario estimado**: el total y una barra con lo que es metabolismo basal y lo que suma la actividad. Lo calcula la app
   como siempre (fórmula Mifflin-St Jeor, `tdee`). Sin edad, altura y peso, dice que hacen falta;
-- **Medidas**, con la fecha de la última. Abre la página de siempre, y su «←» vuelve aquí.
+- el **sexo**, en dos botones, y la **edad, la altura y el peso**, una fila cada uno, con su unidad al lado;
+- la **actividad diaria**, en cinco barras de menos a más; debajo, cómo se llama la elegida y qué significa («Moderada», «8.000-10.000
+  pasos o 3-5 entrenos»);
+- el **objetivo físico**, los cuatro a la vista, con lo que busca cada uno;
+- **Medidas**, al final, porque el propietario las quiso también aquí (17-12-2026).
+
+### Medidas
+
+Al entrar ya salen **las ocho partes del cuerpo sobre el modelo**: la cinta donde se mide cada una, su última medida y lo que ha cambiado
+desde la anterior. La que no tiene ninguna está apagada y dice «Añadir». Debajo, los registros, del último al primero.
+
+- **Al tocar una parte**: la medida de ahora, cuánto ha cambiado desde la anterior y desde la primera, su gráfica (al tocarla, el punto
+  más cercano dice su medida y su día), dónde va la cinta (el modelo de frente, de lado y de espaldas), cómo se mide, cuánto puede variar
+  de una vez a otra sin que haya cambiado nada, y sus registros.
+- **«Nuevo registro»**: todas las partes en una lista, con su foto y lo que medía antes. En la que se toca sale cómo se mide. Se guarda
+  solo lo que se rellena, con coma o con punto, en la fecha que se diga. Los campos empiezan vacíos aunque ese día ya tenga algo («Ese
+  día, 84,5»), porque, si se cambiara la fecha, lo de un día acabaría en otro.
+- **Un registro de antes** se abre para cambiarlo, llevarlo a otro día o borrarlo, preguntando.
+- Sus «←» vuelven por donde se vino: a la parte, a Medidas y, de ahí, a Perfil o a Datos biométricos.
+
+**El modelo** es del propietario, y de momento el mismo para hombres y mujeres (lo decidió el 23-12-2026). Dio a elegir entre una sola
+figura y la de tres lados: se usan las dos cosas, la de frente en la página, donde caben las ocho partes, y las tres al entrar en cada
+una. **La cinta es blanca, siempre.** El color de acento lo llevan los puntos de los que sale cada línea.
 
 ## Lo guardado no cambia
 
 Los datos son los de siempre (`S.biometrics`, `S.measures`, `S.profile`) y se guardan como siempre. Cada campo lo recoge `C.bioField`
 (`profile/home`), que comprueba que el valor es posible y pone al día el plan de nutrición cuando cambia el objetivo; la foto,
-`C.photoFile` y su consentimiento, los de `profile/home`. La app publicada lo ve igual.
+`C.photoFile` y su consentimiento, los de `profile/home`. Las medidas son `{ d, v: { clave: cm } }`, con las claves de siempre
+(`extras/measures`, `MEASURES`). La app publicada lo ve igual.
 
 ## Cómo funciona por dentro
 
@@ -61,22 +82,40 @@ Los datos son los de siempre (`S.biometrics`, `S.measures`, `S.profile`) y se gu
 | --- | --- |
 | `index.js` | La pestaña (`profilePage`, en `globalThis.ffPruebas`), Soporte de Ajustes (`supportCard`), las frases con el sitio nuevo (`movedTexts`) y la foto (`A.profilePhoto`, `A.profilePhotoPick`). |
 | `biometricos.js` | La página Datos biométricos (`A.openBody`), que se pone al día al cambiar un dato sin perder el foco ni el sitio. |
+| `medidas.js` | Medidas: la página de todas las partes (`measuresPage`), la de cada una (`A.msPart`) y el registro (`A.msNew`, `A.msEdit`). |
+| `src/img/cuerpo/` | El modelo, por sus tres lados (`frente`, `lado` y `espalda`, 91 KB los tres). Solo viaja en la versión de pruebas (`build.py`, `PRUEBAS_IMG`; en la app, `MEDIA.cuerpo`). |
 | `src/js/i18n/en-perfil.js` | El inglés de lo nuevo. Lo demás ya estaba traducido. |
-| `src/css/pruebas/perfil.css` | Su aspecto. Las filas son las de Ajustes (`.setting-row`). |
+| `src/css/pruebas/perfil.css` y `medidas.css` | Su aspecto. Las filas son las de Ajustes (`.setting-row`). |
 | `pruebas/perfil.js` | La entrada de la versión de pruebas. |
 
 Los parches (`pruebas/parches/11-perfil.json`; `node tools/parches.js` los lista):
 
 - `profile/home`: la pestaña, la de `profilePage` si la hay;
 - `profile/settings`: la fila «Exportar datos (CSV)», en Ajustes → Datos; y Soporte, en lugar de Información y «Cerrar sesión»;
-- `extras/csv` y `extras/measures`: la «←» de Exportar datos vuelve a Ajustes y la de Medidas, a Datos biométricos;
+- `extras/csv`: la «←» de Exportar datos vuelve a Ajustes;
+- `extras/measures`: la página de Medidas, la de `measuresPage` si la hay;
 - `system/report`: la «←» de Fallos y sugerencias vuelve a Ajustes, las frases con el sitio nuevo y, al ver una respuesta, el punto
   de Ajustes se quita en el momento;
 - `account/privacy` y `account/login`: sus frases con el sitio nuevo;
 - `core/icons`: el icono de Ajustes. El de la app parece un sol: al lado de la palabra se entendía, solo no.
 
-**La actividad y el objetivo** usan una lista del sistema (`select`) transparente encima de la cara que se ve. Así el móvil abre
-su selector de siempre y el campo enseña la elegida en dos líneas en lugar de cortarla.
+### Las partes y sus cintas
+
+Todo lo de una parte está en una línea de `BODY_PARTS` (`medidas.js`): su nombre, dónde va su etiqueta, la cinta en cada foto, el recorte
+de cerca, lo que varía de una vez a otra y cómo se mide. Las cintas van **en píxeles de la foto**, `[x1, y1, x2, y2, curva]`, así que la
+misma línea vale para la figura entera, para el detalle y para la miniatura.
+
+- **La cinta la corta la silueta.** Cada extremo que da al aire se alarga un poco, y una máscara con la propia foto lo recorta: acaba justo
+  donde acaba el cuerpo, como si le diera la vuelta. El que queda contra otra parte (la axila) acaba ahí (`inner`).
+- **De lado, el brazo tapa** un trozo de algunas: ese trozo de la foto se pinta otra vez por encima (`hide`).
+- **Su grosor es siempre el mismo** en pantalla, sea cual sea el tamaño del dibujo.
+
+**Para añadir una parte**, su línea en `BODY_PARTS`; si es nueva en la app, también su clave en `MEASURES`.
+
+**Para cambiar el modelo o añadir uno de mujer**: tres fotos (de frente, de lado y de espaldas) sin fondo, **a la misma escala y con los
+pies a la misma altura**, de 938 px de alto, en WebP de calidad 86. Con otra postura u otras proporciones hay que volver a poner las
+cintas; `tests/medidas.py` comprueba que cada una acaba en el borde del cuerpo, en las tres fotos. Las de ahora se recortaron de la imagen
+de tres lados del propietario: fuera el fondo y su sombra entre los dedos, y el borde con su transparencia, para que no quede un halo.
 
 ## Estilo, en Ajustes
 
@@ -86,7 +125,7 @@ tema oscuro (`profile/settings`, dos, y `profile/appearance`, uno).
 
 ## Pruebas
 
-`tests/perfil.py`, en el navegador y con datos sintéticos:
+`tests/perfil.py` y `tests/medidas.py`, en el navegador y con datos sintéticos. El primero:
 
 - la app publicada, igual: Perfil con sus filas y sus dos desplegables, y «Tema y estilo»;
 - Perfil, sin desplegables y sin el plan, con Cristal y con Clásico; lo que dicen la ficha y las filas, también en una cuenta nueva y
@@ -94,23 +133,31 @@ tema oscuro (`profile/settings`, dos, y `profile/appearance`, uno).
 - Ajustes, solo con su icono, con su nombre para el lector de pantalla y con el punto de las respuestas nuevas, que se quita al verlas;
 - la foto: el consentimiento, elegirla, cambiarla y quitarla;
 - Datos biométricos: lo que dice, que se guarda como siempre, que un valor imposible se avisa y no se guarda, que cada «←»
-  vuelve a la página anterior y que en 320 px los números caben;
+  vuelve a la página anterior y que en 320 px todo cabe;
 - dentro de Ajustes: sus apartados, con Soporte al final y sin Información ni «Cerrar sesión» (tampoco en Cuenta), y adónde vuelve cada
   página; exportar los datos y «Estilo»;
 - en inglés, todo traducido; sin errores de página.
+
+Y el de Medidas:
+
+- la app publicada, con su página de siempre, y lee lo que se guarda aquí;
+- las ocho partes, con su medida y su cambio; las etiquetas, que caben, no se pisan y se tocan en 44 px;
+- las cintas: blancas con cualquier color de acento, que es el de los puntos, y en su sitio en las tres fotos;
+- la gráfica y su punto; guardar, juntar, cambiar de día y borrar un registro; lo vacío y lo imposible;
+- adónde vuelve cada «←»; en inglés y en 320 px.
 
 Los tamaños de pantalla, la accesibilidad y el contraste, en `tests/layout.py`, `tests/a11y.py` y `tests/contrast.py`, que recorren
 también las pantallas de la versión de pruebas.
 
 ## Cómo volver atrás
 
-Borrar esta carpeta, `src/js/i18n/en-perfil.js`, `src/css/pruebas/perfil.css`, `pruebas/perfil.js` y
-`pruebas/parches/11-perfil.json`, y devolver a `system/recorrido/pasos.js` los pasos de Perfil de antes. Vuelve el Perfil de la app
-publicada, con los mismos datos.
+Borrar esta carpeta, `src/js/i18n/en-perfil.js`, `src/css/pruebas/perfil.css` y `medidas.css`, `src/img/cuerpo`, `pruebas/perfil.js` y
+`pruebas/parches/11-perfil.json`; quitar `cuerpo` de `PRUEBAS_IMG` (`build.py`), y devolver a `system/recorrido/pasos.js` los pasos de
+Perfil de antes. Vuelve el Perfil de la app publicada, con los mismos datos.
 
 ## Para llevarlo a la app publicada
 
-Con autorización: `profilePage` en lugar de `profileTab` (`profile/home`) y Datos biométricos, a un módulo de `profile/`; los
-parches de Ajustes, Medidas, Exportar datos y los avisos, en sus módulos (y el camino a Fallos y sugerencias, en los textos legales);
-los estilos, con los de Perfil (`css/99-profile`), y el inglés, con el
-de la app (`i18n/en-ui`). Si se lleva también solo el tema oscuro, «Estilo» en Ajustes.
+Con autorización: `profilePage` en lugar de `profileTab` (`profile/home`), Datos biométricos, a un módulo de `profile/`, y `medidas.js`, en
+lugar de la página de `extras/measures`; los parches de Ajustes, Exportar datos y los avisos, en sus módulos (y el camino a Fallos y
+sugerencias, en los textos legales); el modelo, con las fotos de la app (`media()`, en `build.py`); los estilos, con los de Perfil
+(`css/99-profile`), y el inglés, con el de la app (`i18n/en-ui`). Si se lleva también solo el tema oscuro, «Estilo» en Ajustes.

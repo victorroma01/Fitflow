@@ -1,17 +1,17 @@
-"""Versión de pruebas (22-12-2026): Perfil, más simple e intuitivo, y Datos biométricos en su página, con las medidas dentro
-(src/js/profile/perfil/README.md; pruebas/parches/11-perfil.json). También Ajustes → Estilo (src/js/profile/tema). En el
-navegador, con datos sintéticos.
+"""Versión de pruebas (22-12-2026; la ficha y Datos biométricos, rehechos el 23-12-2026): Perfil, más simple e intuitivo, y Datos
+biométricos en su página (src/js/profile/perfil/README.md; pruebas/parches/11-perfil.json). Medidas, en tests/medidas.py. También
+Ajustes → Estilo (src/js/profile/tema). En el navegador, con datos sintéticos.
 - La app publicada, igual: Perfil con sus filas y sus tarjetas desplegables; Ajustes, «Tema y estilo» y sin exportar los datos.
-- Perfil, sin nada que desplegar. La ficha dice el usuario, sus entrenos y desde cuándo, y la edad, la altura y el peso (sin
-  alguno, qué falta); las filas, sus cifras y sus avisos. Todo lleva a su sitio, también lo del admin, que solo ve él. El plan no
+- Perfil, sin nada que desplegar. La ficha dice el usuario, sus entrenos y desde cuándo, y la edad, la altura y el peso; debajo, Datos
+  biométricos, con el gasto diario (o que faltan datos), y Medidas, con la fecha de la última; las filas, sus cifras y sus avisos. Todo lleva a su sitio, también lo del admin, que solo ve él. El plan no
   sale, ni con programa ni sin él: se ve y se cambia en Workout.
 - Desde el 23-12-2026: Ajustes, solo con su icono (y su nombre para quien no lo ve), con un punto si hay una respuesta nueva;
   abajo del todo, Información (Privacidad y Aviso legal, que al cerrarse vuelven a Perfil) y, al final, «Cerrar sesión», que
   pregunta antes. En Ajustes, Soporte, con «Informar de un fallo», «Fallos y sugerencias» y «Diagnóstico», cuyas «←» vuelven a
   Ajustes, y ni Información ni «Cerrar sesión», tampoco en Cuenta.
 - La foto: sin ella, el consentimiento de siempre y el selector del móvil; con ella, se pregunta si cambiarla o quitarla.
-- Datos biométricos: los datos, con su unidad y lo que significa la actividad elegida; el gasto diario, con la barra en
-  proporción, y Medidas. Se guardan como siempre (C.bioField), la página se pone al día sin moverse, un valor imposible se avisa
+- Datos biométricos: el gasto diario, con la barra en proporción; los datos, con su unidad; la actividad, en cinco barras, con lo que
+  significa la elegida; el objetivo, los cuatro a la vista; y Medidas. Se guardan como siempre (C.bioField), la página se pone al día sin moverse, un valor imposible se avisa
   y no se guarda, y la «←» de cada página vuelve a la anterior. En 320 px, los números caben y nada se sale por los lados.
 - Ajustes: «Exportar datos (CSV)», que vuelve a Ajustes; y «Estilo», con «Cristal» o «Clásico» según el elegido y sin el tema.
 - En inglés, todo traducido. Sin errores de página.
@@ -40,21 +40,22 @@ SEED = """(()=>{S.biometrics={sex:'F',age:'34',h:'178',w:'79.5',act:'2',goal:'1'
 PROFILE = """(()=>{const a=document.getElementById('app');const t=(s,r)=>{const e=(r||a).querySelector(s);return e?e.textContent.replace(/\\s+/g,' ').trim():''};
   return {h1:t('.page-head h1'),folds:a.querySelectorAll('details').length,scroll:document.documentElement.scrollHeight-innerHeight,
     settings:[...a.querySelectorAll('.page-head [data-a=openSettings]')].map(b=>[b.getAttribute('aria-label'),b.textContent.trim(),Math.round(b.offsetWidth),Math.round(b.offsetHeight),!!b.querySelector('.pf-dot')])[0],name:t('.pf-name b'),line:t('.pf-name small'),role:t('.pf-role'),photo:!!a.querySelector('.pf-photo img'),
-    figures:[...a.querySelectorAll('.pf-figures>span')].map(f=>f.textContent.trim()),body:t('.pf-open'),todo:!!a.querySelector('.pf-todo'),
+    figures:[...a.querySelectorAll('.pf-figures>span')].map(f=>f.textContent.trim()),
+    card:[...a.querySelectorAll('.pf-card .setting-row')].map(r=>[r.dataset.a,t('.setting-label',r),t('.setting-value',r)]),
     plan:a.querySelectorAll('[data-a=openPrograms],.hero').length,
     rows:[...a.querySelectorAll('.pf-rows .setting-row')].map(r=>[r.dataset.a,t('.setting-label',r),t('.setting-value',r)]),brand:t('.brand'),
     end:[...a.querySelectorAll('.pf-rows ~ *')].map(e=>e.matches('.section-label')?'# '+e.textContent.trim():[...e.querySelectorAll('.setting-row')].map(r=>r.dataset.a+(r.dataset.v?':'+r.dataset.v:'')+' '+t('.setting-label',r)).join(' | ')||t(':scope > span',e))}})()"""
 # la página Datos biométricos
-BODY = """(()=>{const p=document.getElementById('bodyp');if(!p)return null;const t=s=>(p.querySelector(s)||{}).textContent;
-  const faces=[...p.querySelectorAll('.bio-pick-face')].map(f=>[...f.querySelectorAll('b,small')].map(x=>x.textContent.trim()).join(' · '));
-  const sel=[...p.querySelectorAll('.bio-pick-box select')].map(s=>{const a=s.getBoundingClientRect(),b=s.parentNode.querySelector('.bio-pick-face').getBoundingClientRect();
-    return {i:s.dataset.i,op:getComputedStyle(s).opacity,cover:Math.abs(a.width-b.width)<1&&Math.abs(a.height-b.height)<1,n:s.options.length,v:s.value}});
-  const bar=p.querySelector('.bio-energy-bar i');
+BODY = """(()=>{const p=document.getElementById('bodyp');if(!p)return null;const t=s=>((p.querySelector(s)||{}).textContent||'').replace(/\\s+/g,' ').trim();
+  const bar=p.querySelector('.bio-energy-bar i'),n=x=>+x.replace(/\\D/g,'');
   return {sex:[...p.querySelectorAll('.segmented button')].map(b=>[b.dataset.v,b.classList.contains('on')]),
     nums:[...p.querySelectorAll('.bio-num')].map(l=>[l.querySelector('input').dataset.i,l.querySelector('input').value,l.querySelector('i').textContent.trim()]),
     cut:[...p.querySelectorAll('.bio-num input')].filter(i=>i.scrollWidth>i.clientWidth).map(i=>i.value),
-    faces,sel,total:t('.bio-energy-total b')||'',parts:[...p.querySelectorAll('.bio-energy-parts b')].map(b=>b.textContent.trim()),
-    bar:bar?parseFloat(bar.style.width):-1,empty:t('.bio-energy-empty')||'',measures:t('[data-a=openMeasures] small')||''}})()"""
+    act:[...p.querySelectorAll('.bio-steps button')].map(b=>[b.getAttribute('aria-checked')=='true',b.classList.contains('on')]),actText:[t('.bio-act b'),t('.bio-act small')],
+    actNames:[...p.querySelectorAll('.bio-steps button')].map(b=>b.getAttribute('aria-label')),tall:[...p.querySelectorAll('.bio-steps button')].map(b=>Math.round(b.getBoundingClientRect().height)),
+    goal:[...p.querySelectorAll('.bio-goals button')].map(b=>[b.querySelector('b').textContent.trim(),b.querySelector('small').textContent.trim(),b.getAttribute('aria-checked')=='true']),
+    total:n(t('.bio-energy-total b')),parts:[...p.querySelectorAll('.bio-energy-parts b')].map(b=>n(b.textContent)),
+    bar:bar?parseFloat(bar.style.width):-1,empty:t('.bio-energy-empty'),measures:t('[data-a=openMeasures] small')}})()"""
 TITLE = "(document.querySelector('#sh h1')||{textContent:''}).textContent.trim()"
 DIALOG = "(()=>{const d=document.querySelector('#dg [role=dialog]');return d?[d.querySelector('h3').textContent.trim(),...[...d.querySelectorAll('button')].map(b=>b.textContent.trim())]:[]})()"
 SETTINGS = """(A.openSettings(),new Promise(r=>setTimeout(()=>r([...document.querySelectorAll('#sh .setting-row')].map(b=>
@@ -124,14 +125,16 @@ def main(path, prod):
         check('sin nada que desplegar', s['h1'] == 'Perfil' and s['folds'] == 0, str(s))
         check('Ajustes, solo con su icono, en un botón de 44 px con su nombre para quien no lo ve', s['settings'] == ['Ajustes', '', 44, 44, False], str(s['settings']))
         check('la ficha: el usuario, sus entrenos y desde cuándo', s['name'] == 'Prueba' and s['line'] == '42 entrenos desde octubre de 2025' and s['role'] == '', str(s))
-        check('y la edad, la altura y el peso, que llevan a los datos', s['figures'] == ['34años', '178cm', '79.5kg'] and s['body'] == 'Datos biométricos y medidas' and not s['todo'], str(s))
+        spend = ev("Math.round(tdee().td).toLocaleString('es-ES',{useGrouping:true})") + ' kcal'
+        check('y la edad, la altura y el peso', s['figures'] == ['34años', '178cm', '79,5kg'], str(s['figures']))
+        check('debajo, Datos biométricos, con el gasto diario, y Medidas, con la fecha de la última', s['card'] == [['openBody', 'Datos biométricos', spend], ['openMeasures', 'Medidas', '15 dic']], str([s['card'], spend]))
         name = ev("PROGRAM_NAMES[S.program]")
         check('sin el plan, que se ve y se cambia en Workout', s['plan'] == 0 and name and name not in ev("document.getElementById('app').textContent"), str([s['plan'], name]))
         check('las filas: los logros y el análisis, sin Administración', s['rows'] == [['openAchievements', 'Logros', '9 de 25'], ['openAnalysis', 'Análisis mensual', '']], str(s['rows']))
         check('abajo del todo, Información y, al final, «Cerrar sesión»; debajo, solo la marca',
               s['end'][:3] == ['# Información', 'openLegal:privacy Privacidad | openLegal:terms Aviso legal', 'signOut Cerrar sesión'] and s['end'][3:] == ['STRATAFIT'], str(s['end']))
         for sel, title in [('.page-head [data-a=openSettings]', 'Ajustes'), ('.pf-rows [data-a=openAchievements]', 'Logros'),
-                           ('.pf-rows [data-a=openAnalysis]', 'Análisis mensual'), ('.pf-body', 'Datos biométricos'),
+                           ('.pf-rows [data-a=openAnalysis]', 'Análisis mensual'), ('.pf-card [data-a=openBody]', 'Datos biométricos'), ('.pf-card [data-a=openMeasures]', 'Medidas'),
                            ('[data-a=openLegal][data-v=privacy]', 'Política de privacidad de StrataFit'), ('[data-a=openLegal][data-v=terms]', 'Aviso legal')]:
             pg.click('#app ' + sel)
             got = wait(pg, TITLE)
@@ -162,8 +165,10 @@ def main(path, prod):
         new = ev(PROFILE)
         check('con un entreno, en singular; de este año, sin el año', one == '1 entreno, en octubre de 2025' and now['line'].startswith('1 entreno, en ') and '20' not in now['line'], str([one, now['line']]))
         check('recién empezado, el análisis dice desde cuándo se verá', now['rows'][1][1].startswith('Análisis mensualDesde el '), str(now['rows']))
-        check('sin entrenos y sin algún dato: lo dice, y qué falta', new['line'] == 'Aún sin entrenos' and new['figures'] == ['34años', '—cm', '79.5kg'] and new['todo']
-              and new['body'] == 'Completa tus datos biométricos', str(new))
+        check('sin entrenos y sin algún dato: lo dice, y qué falta', new['line'] == 'Aún sin entrenos' and new['figures'] == ['34años', '—cm', '79,5kg']
+              and new['card'] == [['openBody', 'Datos biométricosComplétalos', ''], ['openMeasures', 'Medidas', 'Sin registros']], str(new))
+        ev("S.biometrics={sex:'F'};R()")
+        check('sin ninguno, sin cifras', ev(PROFILE)['figures'] == [], str(ev(PROFILE)['figures']))
         check('sin programa, tampoco lo pide; y el análisis, tras el primer mes', new['plan'] == 0 and new['rows'][1][1] == 'Análisis mensualTras tu primer mes de uso', str(new))
         ev("delete S.noProgram;R()")
         ev(ADMIN)
@@ -209,19 +214,17 @@ def main(path, prod):
         check('«Quitar» lo confirma y la quita', ask and ask[0] == '¿Quitar la foto?' and ev("!S.profile.img&&!document.querySelector('#app .pf-photo img')"), str(ask))
 
         print('Datos biométricos, en su página')
-        pg.click('#app .pf-body')
+        pg.click('#app .pf-card [data-a=openBody]')
         wait(pg, BODY)
         pg.wait_for_timeout(400)
         i = ev(BODY)
         check('el sexo, en dos botones, con el elegido marcado', i['sex'] == [['M', False], ['F', True]], str(i['sex']))
-        check('la edad, la altura y el peso, con su unidad', i['nums'] == [['age', '34', 'años'], ['h', '178', 'cm'], ['w', '79.5', 'kg']], str(i['nums']))
-        check('la actividad y el objetivo dicen la elegida (la actividad, con lo que significa)',
-              i['faces'] == ['Moderada · 8.000-10.000 pasos o 3-5 entrenos', 'Mantenimiento'], str(i['faces']))
-        check('y la lista del sistema va encima, transparente y del mismo tamaño, con todas las opciones',
-              [(x['i'], x['op'], x['cover'], x['n'], x['v']) for x in i['sel']] == [('act', '0', True, 5, '2'), ('goal', '0', True, 4, '1')], str(i['sel']))
-        bm, td = [int(x.split()[0]) for x in i['parts']][0], int(i['total'].split()[0])
-        act = int(i['parts'][1].split()[0])
-        check('el gasto diario: el total, el metabolismo basal y la actividad, que suman el total', td > bm > 0 and act == td - bm and i['parts'][0].endswith('kcal'), str(i))
+        check('la edad, la altura y el peso, con su unidad', i['nums'] == [['age', '34', 'años'], ['h', '178', 'cm'], ['w', '79,5', 'kg']], str(i['nums']))
+        check('la actividad, en cinco barras de 44 px o más: llenas hasta la elegida, que dice qué significa', i['act'] == [[False, True], [False, True], [True, True], [False, False], [False, False]]
+              and i['actText'] == ['Moderada', '8.000-10.000 pasos o 3-5 entrenos'] and i['actNames'][4].startswith('Muy alta: ') and min(i['tall']) >= 44, str([i['act'], i['actText'], i['actNames'], i['tall']]))
+        check('el objetivo, los cuatro a la vista, con el elegido marcado', [x[0] for x in i['goal']] == ['Definir', 'Mantenimiento', 'Volumen', 'Recomposición'] and [x[2] for x in i['goal']] == [False, True, False, False], str(i['goal']))
+        bm, td = i['parts'][0], i['total']
+        check('el gasto diario: el total, el metabolismo basal y la actividad, que suman el total', td > bm > 0 and i['parts'][1] == td - bm, str(i))
         check('la barra, en proporción: lo que es metabolismo basal', abs(i['bar'] - 100 * bm / td) < 0.2, str([i['bar'], bm, td]))
         check('Medidas, con la fecha de la última', i['measures'] == 'La última, el 15 de diciembre', i['measures'])
 
@@ -230,30 +233,37 @@ def main(path, prod):
         pg.press('#bodyp input[data-i=age]', 'Tab')
         pg.wait_for_timeout(300)
         i2 = ev(BODY)
-        check('la edad se guarda, la página sigue abierta y el gasto se pone al día', ev("S.biometrics.age") == '35' and i2 and i2['nums'][0][1] == '35' and int(i2['total'].split()[0]) != td, str(i2))
+        check('la edad se guarda, la página sigue abierta y el gasto se pone al día', ev("S.biometrics.age") == '35' and i2 and i2['nums'][0][1] == '35' and i2['total'] != td, str(i2))
         check('y el foco sigue en su sitio (el campo siguiente)', ev("document.activeElement.dataset.i") == 'h', ev("document.activeElement.outerHTML.slice(0,120)"))
         pg.click('#bodyp .segmented button[data-v=M]')
         pg.wait_for_timeout(300)
         i3 = ev(BODY)
         check('el sexo, con un toque', ev("S.biometrics.sex") == 'M' and i3['sex'] == [['M', True], ['F', False]], str(i3['sex']))
-        pg.select_option('#bodyp select[data-i=act]', '4')
+        pg.click('#bodyp .bio-steps button:nth-child(5)')
         pg.wait_for_timeout(300)
         i4 = ev(BODY)
-        check('la actividad: se guarda y la cara dice la nueva, con el gasto al día', ev("S.biometrics.act") == '4' and i4['faces'][0].startswith('Muy alta')
-              and int(i4['total'].split()[0]) > int(i3['total'].split()[0]), str([i4['faces'], i4['total'], i3['total']]))
+        check('la actividad: se guarda, dice la nueva y pone el gasto al día', ev("S.biometrics.act") == '4' and i4['actText'][0] == 'Muy alta' and all(x[1] for x in i4['act']) and i4['total'] > i3['total'], str([i4['act'], i4['actText'], i4['total'], i3['total']]))
+        pg.click('#bodyp .bio-goals button:nth-child(3)')
+        pg.wait_for_timeout(300)
+        i4 = ev(BODY)
+        check('el objetivo: se guarda y queda marcado solo ese', ev("S.biometrics.goal") == '2' and [x[2] for x in i4['goal']] == [False, False, True, False], str(i4['goal']))
+        pg.fill('#bodyp input[data-i=w]', '80,25')
+        pg.press('#bodyp input[data-i=w]', 'Tab')
+        pg.wait_for_timeout(300)
+        check('el peso, con coma', +ev("+S.biometrics.w") == 80.25 and ev(BODY)['nums'][2][1] == '80,25', str([ev("S.biometrics.w"), ev(BODY)['nums']]))
         pg.fill('#bodyp input[data-i=age]', '5')
         pg.press('#bodyp input[data-i=age]', 'Tab')
         wait(pg, "!!document.querySelector('.toast')")
         toast = ev("(document.querySelector('.toast')||{}).textContent||''")
         check('un valor imposible se avisa y no se guarda', ev("S.biometrics.age") == '35' and 'Escribe un valor entre' in toast and ev(BODY)['nums'][0][1] == '35', str([ev("S.biometrics.age"), toast]))
         pg.click('#bodyp [data-a=openMeasures]')
-        check('Medidas abre su página', wait(pg, TITLE) and wait(pg, "!!document.getElementById('f2ms')"), ev(TITLE))
+        check('Medidas abre su página', wait(pg, TITLE) and wait(pg, "!!document.getElementById('msp')"), ev(TITLE))
         pg.wait_for_timeout(400)
         back(pg)
         check('y su «←» vuelve a Datos biométricos', ev(TITLE) == 'Datos biométricos', ev(TITLE))
         back(pg)
         s6 = ev(PROFILE)
-        check('la de Datos biométricos, a Perfil, con lo nuevo en la ficha', not ev("!!document.querySelector('#sh .sheet')") and s6['figures'] == ['35años', '178cm', '79.5kg'], str(s6))
+        check('la de Datos biométricos, a Perfil, con lo nuevo en la ficha', not ev("!!document.querySelector('#sh .sheet')") and s6['figures'] == ['35años', '178cm', '80,25kg'], str(s6))
         ev("S.biometrics={};S.measures=[];R();A.openBody()")
         pg.wait_for_timeout(400)
         i5 = ev(BODY)
@@ -313,15 +323,15 @@ def main(path, prod):
         pg = nv.page(b, path, nv.Library(), errs2, lang='en')
         ev = pg.evaluate
         s = profile(pg)
-        check('Perfil, traducido', s['h1'] == 'Profile' and s['settings'][:2] == ['Settings', ''] and s['line'] == '42 workouts since October 2025' and s['figures'][0] == '34years' and s['body'] == 'Body data and measurements'
+        check('Perfil, traducido', s['h1'] == 'Profile' and s['settings'][:2] == ['Settings', ''] and s['line'] == '42 workouts since October 2025' and s['figures'] == ['34years', '178cm', '79.5kg'] and [r[1:] for r in s['card']][1] == ['Measurements', 'Dec 15'] and s['card'][0][1] == 'Body data' and ',' in s['card'][0][2]
               and [r[1] for r in s['rows']] == ['Achievements', 'Monthly analysis'] and s['rows'][0][2] == '9 of 25'
               and s['end'][:3] == ['# Information', 'openLegal:privacy Privacy | openLegal:terms Legal notice', 'signOut Sign out'], str(s))
         ev("A.openBody()")
         pg.wait_for_timeout(400)
         i = ev(BODY)
-        check('Datos biométricos, traducido', ev(TITLE) == 'Body data' and i['nums'][0][2] == 'years' and i['faces'][0].startswith('Moderate') and i['measures'] == 'Latest: December 15', str([i['nums'], i['faces'], i['measures']]))
+        check('Datos biométricos, traducido', ev(TITLE) == 'Body data' and i['nums'][0][2] == 'years' and i['nums'][2][1] == '79.5' and i['actText'][0] == 'Moderate' and i['goal'][1][1] == 'Stay as you are' and i['measures'] == 'Latest: December 15', str([i['nums'], i['actText'], i['goal'], i['measures']]))
         txt = ev("document.getElementById('bodyp').textContent.replace(/\\s+/g,' ')")
-        check('y su gasto diario', all(x in txt for x in ['calculate your daily expenditure', 'Estimated daily expenditure', 'Basal metabolic rate', 'Using the Mifflin-St Jeor formula']), txt[-400:])
+        check('y su gasto diario', all(x in txt for x in ['Estimated daily expenditure', 'Basal metabolic rate', 'Calculated with the Mifflin-St Jeor formula']), txt[-400:])
         rows = ev(SETTINGS)
         row = next((r for r in rows if r[0] == 'openSettingsPage:tema'), ['', '', ''])
         check('Ajustes: «Style» y «Export data (CSV)»', row[1] == 'Style' and row[2] in ('Glass', 'Classic') and any(r[0] == 'openCsvExport' and 'CSV' in r[1] and 'Export' in r[1] for r in rows), str(rows))
@@ -333,7 +343,7 @@ def main(path, prod):
         ev("S.biometrics={};S.logs=[];S.measures=[];S.noProgram=1;S.tab=3;A.closeSheet();R()")
         pg.wait_for_timeout(400)
         s = ev(PROFILE)
-        check('y la cuenta nueva', s['line'] == 'No workouts yet' and s['body'] == 'Complete your body data' and s['rows'][1][1] == 'Monthly analysisAfter your first month of use', str(s))
+        check('y la cuenta nueva', s['line'] == 'No workouts yet' and s['card'] == [['openBody', 'Body dataFill them in', ''], ['openMeasures', 'Measurements', 'No entries']] and s['rows'][1][1] == 'Monthly analysisAfter your first month of use', str(s))
         miss = ev("[...(window.__i18nMiss||[])].filter(s=>/biométric|Edad|años|Gasto|Metabolismo|Medidas|última|Estilo|entreno|programa|Desde|Tras|foto|Ajustes|Soporte|Información|Fallos|sesión/.test(s)&&!/Navegador:/.test(s))")
         check('sin frases sin traducir', not miss and not errs2, str([miss, errs2[:3]]))
         pg.context.close()

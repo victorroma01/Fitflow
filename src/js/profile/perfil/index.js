@@ -2,8 +2,8 @@
    Versión de pruebas (pedido el 22-12-2026): Perfil, más simple. Cada cosa se abre con un toque, sin desplegables. Lo cuenta su
    README.md.
    - Arriba, junto al título, el icono de Ajustes, con un punto si hay una respuesta nueva en Fallos y sugerencias.
-   - La ficha: la foto, el usuario y sus entrenos; y la edad, la altura y el peso, que llevan a Datos biométricos (biometricos.js),
-     con las medidas dentro.
+   - La ficha: la foto, el usuario, sus entrenos y su edad, altura y peso; debajo, Datos biométricos (biometricos.js), con el gasto
+     diario, y Medidas (medidas.js), con la fecha de la última (23-12-2026).
    - El plan no está: se ve y se cambia en Workout, y aquí se repetía (lo quitó el propietario al verlo).
    - Logros, Análisis mensual y, para el admin, Administración. «Exportar datos (CSV)» pasa a Ajustes → Datos, junto a la copia de
      seguridad.
@@ -21,12 +21,15 @@ import { icon } from '../../core/icons.js';
 import { A } from '../../core/registry.js';
 import { S } from '../../core/state.js';
 import { dialog } from '../../core/ui.js';
-import { APPV, dayKey, fmtDateShort, safeImage } from '../../core/util.js';
+import { APPV, LOCALE, dayKey, fmtDateShort, roundInt, safeImage } from '../../core/util.js';
 import { acctName, isAdmin } from '../../cloud/session.js';
 import { ACHIEVEMENTS } from '../../extras/achievements.js';
 import { reportsUnseen } from '../../system/report.js';
 import { analysisFrom } from '../home.js';
-import './biometricos.js';
+import { tdee } from '../../nutrition/diet.js';
+import { measureList } from '../../extras/measures.js';
+import { bioText } from './biometricos.js';
+import { askBodyPhoto } from './medidas.js';
 import '../../i18n/en-perfil.js';
 const profileHooks = globalThis.ffPruebas || (globalThis.ffPruebas = {});
 /** Un icono propio, con el trazo de los de la app (core/icons). @param {string[]} paths */
@@ -56,7 +59,7 @@ const photoButton = () => {
   const img = safeImage(S.profile.img);
   return html`
     <button class="avatar pf-photo fs-0 p-0" data-a="profilePhoto" aria-label="Foto de perfil">
-      ${img ? html`<img src="${img}" alt="" class="w-full h-full of-cover d-block">` : icon('camera', 30)}
+      ${img ? html`<img src="${img}" alt="" class="w-full h-full of-cover d-block">` : html`${icon('camera', 30)}<small>Añadir foto</small>`}
     </button>
     <input type="file" accept="image/*" data-c="photoFile" hidden id="avf">`;
 };
@@ -71,11 +74,13 @@ const trainedLine = () => {
 /** Las cifras de la ficha: [valor o '', unidad]. */
 const bodyFigures = () => {
   const bio = S.biometrics || {};
-  return [['age', 'años'], ['h', 'cm'], ['w', 'kg']].map(([k, unit]) => [+bio[k] > 0 ? bio[k] : '', unit]);
+  return [['age', 'años'], ['h', 'cm'], ['w', 'kg']].map(([k, unit]) => [bioText(bio[k]), unit]);
 };
 const personCard = () => {
   const figures = bodyFigures();
-  const empty = figures.some(f => f[0] === '');
+  const spend = tdee();
+  const list = measureList();
+  const last = list[list.length - 1];
   return html`
     <div class="card pf-card">
       <div class="pf-who">
@@ -84,15 +89,12 @@ const personCard = () => {
           <b>${acctName()}</b>
           <small>${trainedLine()}</small>
           ${isAdmin() ? html`<small class="pf-role">Administrador</small>` : ''}
+          ${figures.every(f => !f[0]) ? '' : html`
+            <span class="pf-figures">${figures.map(f => html`<span><b>${f[0] || '—'}</b><small>${f[1]}</small></span>`)}</span>`}
         </div>
       </div>
-      <button class="pf-body" data-a="openBody">
-        <span class="pf-figures">${figures.map(f => html`<span><b>${f[0] === '' ? '—' : f[0]}</b><small>${f[1]}</small></span>`)}</span>
-        <span class="pf-open${empty ? ' pf-todo' : ''}">
-          <span>${empty ? 'Completa tus datos biométricos' : 'Datos biométricos y medidas'}</span>
-          ${icon('chr', 18)}
-        </span>
-      </button>
+      ${profileRow(icon('scale', 20), 'Datos biométricos', 'openBody', spend ? { value: html`${roundInt(spend.td).toLocaleString(LOCALE, { useGrouping: true })} kcal` } : { note: 'Complétalos', news: true })}
+      ${profileRow(icon('ruler', 20), 'Medidas', 'openMeasures', { value: last ? fmtDateShort(last.d, { day: 'numeric', month: 'short' }) : 'Sin registros' })}
     </div>`;
 };
 /** Una fila: su icono, su nombre y a dónde lleva (`v`, su data-v). Si los hay, una cifra a la derecha (`value`) y un aviso debajo
@@ -131,16 +133,19 @@ const legalRows = () => html`
     ${profileRow(icon('doc', 20), 'Aviso legal', 'openLegal', { v: 'terms' })}
   </div>`;
 /** La pestaña Perfil (profile/home la pide aquí en lugar de la suya). */
-profileHooks.profilePage = () => html`
-  <div class="page-head"><h1>Perfil</h1>${settingsButton()}</div>
-  ${personCard()}
-  ${profileRows()}
-  ${legalRows()}
-  <div class="card setting-group pf-signout">${profileRow(icon('out', 20), 'Cerrar sesión', 'signOut', { red: true })}</div>
-  <div class="brand" aria-label="${say `StrataFit, versión ${APPV}`}">
-    <span class="brand-word">STRATAFIT</span>
-    <span class="brand-version">V${raw(APPV)}</span>
-  </div>`;
+profileHooks.profilePage = () => {
+  setTimeout(askBodyPhoto, 0);
+  return html`
+    <div class="page-head"><h1>Perfil</h1>${settingsButton()}</div>
+    ${personCard()}
+    ${profileRows()}
+    ${legalRows()}
+    <div class="card setting-group pf-signout">${profileRow(icon('out', 20), 'Cerrar sesión', 'signOut', { red: true })}</div>
+    <div class="brand" aria-label="${say `StrataFit, versión ${APPV}`}">
+      <span class="brand-word">STRATAFIT</span>
+      <span class="brand-version">V${raw(APPV)}</span>
+    </div>`;
+};
 /** Ajustes → Soporte (profile/settings lo pide aquí). */
 profileHooks.supportCard = () => {
   const errors = errorLog().length;

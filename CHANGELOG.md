@@ -43,6 +43,19 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   escribiéndolos, y la cuenta atrás se elige con un toque.
 
 ### Interno
+- Versión de pruebas (23-12-2026), sin cambios en la app publicada: Medidas, rehecha con el modelo del propietario y con su visto bueno
+  sobre capturas. Al entrar salen ya las ocho partes del cuerpo, cada una con su cinta, su última medida y lo que ha cambiado. Al tocar
+  una, su gráfica, dónde va la cinta por los tres lados, cómo se mide y sus registros; «Nuevo registro» las pide todas, con lo que medían
+  antes al lado. También la ficha de Perfil, con Datos biométricos y Medidas en dos filas, y Datos biométricos: primero el gasto diario y,
+  debajo, cada dato en su fila, con la actividad y el objetivo a la vista. Los datos, los de siempre (`src/js/profile/perfil`; las fotos,
+  en `src/img/cuerpo`, solo en la versión de pruebas; lo comprueban `tests/medidas.py` y `tests/perfil.py`).
+- Versión de pruebas (23-12-2026), sin cambios en la app publicada: el estilo Cristal, más cerca del Liquid Glass del iPhone, como pidió el
+  propietario, y con lo que recomienda Apple. El vidrio queda para lo que flota (la barra de pestañas, el botón de volver, las ventanas,
+  los avisos y los mandos del entreno), con una sola receta; las tarjetas, las páginas y la ventana de añadir comida, lisas. Se lee con
+  cualquier cosa detrás: con todo blanco por debajo, el texto conserva un contraste de 4,5 en los tres niveles. Lo que se toca se enciende,
+  y las esquinas van a la par. La barra se encoge al bajar; el botón de volver se queda arriba con el título de la página; y las casillas
+  de Ajustes son interruptores. El menú ☰ se queda como era. Con un aviso abierto, los desenfoques ocupan un 22 % de la pantalla y antes,
+  un 124 % (`src/js/profile/cristal`, doce parches; lo comprueba `tests/cristal.py` y lo mide `tests/perf_cristal.py`).
 - Versión de pruebas (23-12-2026), sin cambios en la app publicada: Perfil y Ajustes, con otro reparto, como pidió el propietario.
   Al final de Perfil, Información (Privacidad y Aviso legal) y «Cerrar sesión», que salen de Ajustes. Ajustes se abre con su icono,
   sin la palabra; el icono es una rueda dentada, porque el de antes parecía un sol, y lleva un punto si hay una respuesta nueva. En
