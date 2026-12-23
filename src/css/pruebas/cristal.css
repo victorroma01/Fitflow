@@ -25,12 +25,12 @@
   box-shadow:0 4px 12px rgba(0,0,0,.35),inset 0 1px .6px -.4px rgba(255,255,255,.4),inset 0 -1px .6px -.4px rgba(255,255,255,.3),inset 0 0 0 .6px rgba(255,255,255,.16);
 }
 /* los tres niveles: el relleno de la barra (--vf) y el de una tarjeta (--vc); de lo que pasa por debajo de la barra, cuánto se desenfoca
-   (--vb), cuánto se avivan sus colores (--vs) y, como mucho, lo claro que puede verse (--vn); el color de las pestañas que no están abiertas (--vk), más claro
+   (--vb), cuánto se avivan sus colores (--vs) y cuánto se oscurece (--vn); el color de las pestañas que no están abiertas (--vk), más claro
    cuanto más se ve lo de debajo; y cuánta luz lleva el borde (--vl) */
 html.glass[data-gm="1"] {
   --vf:rgba(28,28,32,.92);
   --vb:6px;
-  --vs:1.3;
+  --vs:1.1;
   --vn:.6;
   --vc:rgba(255,255,255,.075);
   --vk:#a6a6ae;
@@ -39,26 +39,24 @@ html.glass[data-gm="1"] {
 html.glass[data-gm="2"] {
   --vf:rgba(44,44,50,.5);
   --vb:3px;
-  --vs:1.5;
-  --vn:.42;
+  --vs:1.2;
+  --vn:.5;
   --vc:rgba(255,255,255,.08);
-  --vk:#bcbcc4;
+  --vk:#cdcdd4;
   --vl:1;
 }
 html.glass[data-gm="3"] {
   --vf:rgba(44,44,50,.42);
   --vb:2.5px;
-  --vs:1.6;
-  --vn:.5;
+  --vs:1.2;
+  --vn:.59;
   --vc:rgba(255,255,255,.1);
-  --vk:#d8d8de;
+  --vk:#ebebef;
   --vl:1.15;
 }
 html.glass {
-  /* lo que pasa por debajo de la barra: apenas desenfocado y con sus colores más vivos. Los dos últimos pasos van juntos: el primero lo
-     aclara, y lo que ya era claro llega al blanco y no pasa de ahí; el segundo lo oscurece todo. Así lo oscuro y lo de en medio se ven bien
-     y lo blanco no molesta para leer lo de encima */
-  --vg:blur(var(--vb)) saturate(var(--vs)) brightness(1.7) brightness(var(--vn));
+  /* lo que pasa por debajo de la barra: apenas desenfocado, con sus colores algo más vivos y más oscuro */
+  --vg:blur(var(--vb)) saturate(var(--vs)) brightness(var(--vn));
   /* el borde de la barra: un trazo de luz de menos de un píxel, algo más vivo arriba; y por fuera, un filo oscuro, que la separa de lo claro
      que tenga detrás, y su sombra */
   --vi:inset 0 1px .6px -.4px rgba(255,255,255,calc(.22*var(--vl))),inset 0 -1px .6px -.4px rgba(255,255,255,calc(.17*var(--vl))),inset 0 0 0 .6px rgba(255,255,255,calc(.1*var(--vl)));
@@ -165,7 +163,7 @@ html.glass .nav-bubble {
 }
 html.glass .nav-bubble::before {
   border-radius:27px;
-  background:rgba(66,66,73,.6);
+  background:rgba(60,60,67,.7);
   box-shadow:none;
   transition:transform .4s var(--spring),background-color .25s,box-shadow .25s;
 }
@@ -174,13 +172,13 @@ html.glass nav.bubble-on .nav-bubble {
 }
 html.glass nav button.on {
   color:var(--at);
-  background:rgba(66,66,73,.6);
+  background:rgba(60,60,67,.7);
   box-shadow:none;
 }
 /* (y en la muestra de Ajustes → Color de acento) */
 html.glass .accent-preview-nav span.on {
   color:var(--at);
-  background:rgba(66,66,73,.6);
+  background:rgba(60,60,67,.7);
 }
 html.glass nav button:active {
   transform:none;

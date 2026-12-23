@@ -289,8 +289,9 @@ máximo), la mediana de entre 8 y 12 vueltas. Esta vez tocó una máquina más r
 | Cambiar de pestaña con un toque | 57 | 52 | 48 |
 | Arrastrar por la barra | 60 | 60 | 60 |
 
-Al cambiar de pestaña se pierden unos fotogramas mientras se pinta la nueva. La gota espera a que acabe y viaja después, así que no se le nota.
-Mandarla dibujar le cuesta al procesador menos de una décima de milisegundo por fotograma.
+Al cambiar de pestaña se pierden unos fotogramas mientras se pinta la nueva. La gota espera a que acabe y viaja después, para que se note menos.
+Mandarla dibujar le cuesta al procesador menos de una décima de milisegundo por fotograma. El primer dibujo, que tarda más, se hace al abrir la
+app, sin que se vea: en este ordenador, sin tarjeta gráfica, el del primer toque baja de unos 23 ms a unos 8, como los demás.
 
 ### Por la mañana: el vidrio, en lo que flota
 

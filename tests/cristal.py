@@ -42,11 +42,11 @@ window.__bar=()=>{const n=q('nav'),b=box(n),g=box(n.querySelector('.nav-bubble')
 window.__top=()=>{const p=q('#sh.full .sheet')||q('#app'),r=p.querySelector('.cr-top');if(!r)return null;const b=r.querySelector('button'),t=r.querySelector('.cr-title'),h=p.querySelector('h1,h2');return {b:box(b),t:t?t.textContent:'',seen:t?+cs(t).opacity:0,show:t?cs(t).display:'',hidden:t?t.getAttribute('aria-hidden'):'',h1:h?h.textContent:'',name:b.getAttribute('aria-label')||b.textContent.trim(),under:+cs(r,'::before').opacity,hit:document.elementFromPoint(box(b).x+8,box(b).y+20)===b,bg:cs(p).backgroundColor,page:f(p)}};
 window.__drag=async(dy,el)=>{const n=Math.max(1,Math.round(Math.abs(dy)/14));for(let i=0;i<n;i++){document.dispatchEvent(new Event('wheel'));(el?q(el):window).scrollBy({top:dy/n,behavior:'instant'});await new Promise(r=>requestAnimationFrame(r))}await new Promise(r=>setTimeout(r,600));return scrollY};
 window.__menu=()=>JSON.stringify(['.menu-backdrop','.menu-panel','.menu-blur','.menu-shade','.menu-items','.menu-close','.menu-title','.menu-item','.menu-item span','.menu-item svg'].map(s=>{const e=q('#mn '+s),c=cs(e);return [s,Object.values(box(e)).join(),...['display','flexDirection','alignItems','gap','padding','margin','color','opacity','fontSize','fontWeight','letterSpacing','textTransform','textShadow','borderRadius','borderWidth','boxShadow','backgroundColor','backgroundImage','backdropFilter','maskImage','animationName','animationDuration'].map(k=>c[k])]}));
-/* lo peor que se lee una pieza: con blanco puro detrás, a través de su vidrio (cada brightness, uno tras otro y sin pasar del blanco) y de
-   su relleno, el menor contraste de sus textos y de sus iconos, en los niveles 1, 2 y 3 */
+/* lo peor que se lee una pieza: con blanco puro detrás, a través de su vidrio, que lo oscurece (brightness), y de su relleno,
+   el menor contraste de sus textos y de sus iconos, en los niveles 1, 2 y 3 */
 const num=s=>(s.match(/[\\d.]+/g)||[]).map(Number),rgba=s=>{const n=num(s),k=s.startsWith('color(srgb')?255:1;return [n[0]*k||0,n[1]*k||0,n[2]*k||0,n[3]??1]},over=(a,b)=>[0,1,2].map(i=>a[i]*a[3]+b[i]*(1-a[3]));
 const lum=c=>c.map(v=>(v/=255)<=.03928?v/12.92:((v+.055)/1.055)**2.4).reduce((t,v,i)=>t+v*[.2126,.7152,.0722][i],0),ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
-window.__white=s=>[1,2,3].map(l=>{const R=document.documentElement,was=R.dataset.gm;R.dataset.gm=l;const g=q(s),z=[...f(g).matchAll(/brightness\\(([\\d.]+)/g)].reduce((v,m)=>Math.min(255,v*m[1]),255),worst={t:[99,''],i:[99,'']};
+window.__white=s=>[1,2,3].map(l=>{const R=document.documentElement,was=R.dataset.gm;R.dataset.gm=l;const g=q(s),z=+(/brightness\\(([\\d.]+)/.exec(f(g))||[0,1])[1]*255,worst={t:[99,''],i:[99,'']};
   const see=(e,k,name)=>{let b=over(rgba(cs(g).backgroundColor),[z,z,z]);const up=[];for(let x=e;x&&x!==g;x=x.parentElement)up.unshift(x);for(const x of up)b=over(rgba(cs(x).backgroundColor),b);const on=e.closest('nav button.on');if(on&&!rgba(cs(on).backgroundColor)[3])b=over(rgba(cs(q('.nav-bubble'),'::before').backgroundColor),b);
     const r=ratio(over(rgba(cs(e).color),b),b);if(r<worst[k][0])worst[k]=[+r.toFixed(2),name]};
   const w=document.createTreeWalker(g,NodeFilter.SHOW_TEXT);while(w.nextNode()){const t=w.currentNode.textContent.trim(),e=w.currentNode.parentElement;if(t&&e.getClientRects().length&&!e.closest('svg'))see(e,/^\\W$/.test(t)||!parseFloat(cs(e).fontSize)?'i':'t',t.slice(0,24))}
@@ -99,7 +99,7 @@ def main(path, prod):
         check('es una cápsula de vidrio, separada de los bordes, con la pestaña abierta en su marca', full['x'] == 16 and full['r'] == 16 and full['h'] == 62 and full['b'] == 8 and 'blur(3px)' in full['blur'] and full['on'] == 2
               and abs(full['bubble'] - (full['x'] + full['w'] * 2.5 / 4)) < 3, full)
         check('la marca va lisa; la pestaña abierta, del color de acento, y las demás, grises', ev("getComputedStyle(document.querySelector('.nav-bubble'),'::before').boxShadow") == 'none' and ev("__css('nav button.on','color')!=__css('nav button:not(.on)','color')")
-              and ev("__css('nav button:not(.on)','color')") == 'rgb(188, 188, 196)', ev("__css('nav button:not(.on)','color')"))
+              and ev("__css('nav button:not(.on)','color')") == 'rgb(205, 205, 212)', ev("__css('nav button:not(.on)','color')"))
         ev("__drag(260)")
         g = ev("__bar()")
         check('al desplazarse no cambia de tamaño ni de sitio', ev('scrollY') > 40 and g == full, [full, g])

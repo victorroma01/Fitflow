@@ -37,8 +37,9 @@ Si el dedo no se levanta, la gota va con él, y se abre la pestaña en la que se
 | | En la grabación | Aquí |
 | --- | --- | --- |
 | La barra | 62 puntos de alto, a 16 de abajo | 62 px; en un iPhone, a 24, por encima de la raya de inicio |
-| Lo que desenfoca | 2,5 puntos | 3 px en Medio (6 y 2,5 en los otros) |
-| Lo blanco que pasa por debajo | se queda en un 40 % | en un 30 %, para que los nombres se lean siempre |
+| Lo que desenfoca | 2,5 puntos | 3 px en Medio; 2,5 en Máximo y 6 en Mínimo |
+| Cuánto se ve lo de debajo | un 34 % | un 25 % en Medio, para que los nombres puedan ser grises y leerse siempre; un 34 % en Máximo |
+| Los nombres de las demás pestañas | gris medio: sobre algo claro casi no se leen | gris claro |
 | Lo que crece al tocarla | un 4,5 % | lo mismo |
 | La gota | un 27 % más ancha y un 38 % más alta que la marca | lo mismo |
 | Lo que amplía | un 21 % | lo mismo |
@@ -53,7 +54,8 @@ Lo que hay debajo de la barra se ve a través de ella, pero sin doblarse.
 **Cómo se dibuja.** Con la tarjeta gráfica (WebGL): un lienzo del tamaño de la barra y un programa de unas 60 líneas que, para cada punto,
 calcula a qué distancia está del borde de la gota y de dónde coge el color. **Solo trabaja mientras se toca la barra**: quieta, el lienzo no se
 ve y no hay nada que se mueva. Los iconos y los nombres los saca de la propia barra, con sus trazos, su letra, su idioma y sus colores. Mientras
-dura, los pone el lienzo; al salir y al irse están un fotograma los dos, para que no haya ninguno sin ellos.
+dura, los pone el lienzo; al salir y al irse están un fotograma los dos, para que no haya ninguno sin ellos. El primer dibujo, que es el que más
+tarda, se hace al abrir la app, sin que se vea: así el primer toque va como los demás.
 
 **Cómo se mueve.** Con muelles (posición, tamaño y estiramiento), en pasos de 4 ms. Un fotograma largo, mientras la app pinta la pestaña nueva,
 no la hace saltar: sigue desde donde iba.
@@ -90,7 +92,6 @@ barra, en ninguna pantalla pasa de un 7 % de lo que se ve, salvo con el menú �
 «Antes» es la versión de pruebas de esa misma tarde. Los fotogramas son del simulador del iPhone (60 es el máximo). Al cambiar de pestaña se
 pierden algunos mientras se pinta la nueva, con la gota esperando; dibujarla no llega a una décima de milisegundo.
 
-
 - **La sombra y el desenfoque, en capas distintas.** Una sombra en el mismo elemento que el `backdrop-filter` costaba, en el simulador del
   iPhone, más de un cuarto de los fotogramas al bajar. En Chromium no se nota.
 - **Lo que no se ve no trabaja**: debajo de una página, la barra de pestañas no desenfoca.
@@ -117,9 +118,11 @@ pierden algunos mientras se pinta la nueva, con la gota esperando; dibujarla no 
 | `--vk` | El color de las pestañas que no están abiertas: más claro cuanto más se ve lo de debajo |
 | `--vi` y `--vd` | La luz del borde; y por fuera, un filo oscuro de medio píxel, que la separa de lo claro, y la sombra |
 
-Los niveles solo cambian los números. **`--vg` lleva dos `brightness` seguidos a propósito**: el primero aclara, y lo que ya era claro llega al
-blanco y no pasa de ahí; el segundo lo oscurece todo. Así lo oscuro y lo de en medio se ven tan bien como en la grabación, y lo blanco no
-molesta para leer. La marca es gris y densa por lo mismo: con un blanco translúcido, el nombre de la pestaña abierta no se leería sobre algo claro.
+Los niveles solo cambian los números, y van a la par: cuanto más se ve lo de debajo, más claros son los nombres, para que se lean aunque pase algo
+blanco. La marca es gris y densa por lo mismo: con un blanco translúcido, el nombre de la pestaña abierta no se leería sobre algo claro.
+
+**Lo que no sirve para poner un tope a lo claro**: dos `brightness` seguidos, uno que aclara y otro que oscurece. En Chromium, lo que pasa del
+blanco se pierde en el primero, y lo claro no molesta; el iPhone los junta en uno y no se pierde nada. Se vio en el simulador.
 
 **La luz y la sombra de una barra** van en su `::after`, que es una capa aparte (`will-change:transform`). No es un capricho: ver «La fluidez».
 

@@ -7,11 +7,13 @@ igual lo rápido que sea el ordenador. Lo que se ve y lo que no lleva vidrio, en
 - Al arrastrar va con el dedo, y al soltar se abre la pestaña de debajo. Si el gesto se cancela, vuelve a la suya.
 - Un fotograma largo (la app, pintando) no la hace saltar.
 - Lo que dibuja: quieta, lo mismo que la barra; hecha gota, los iconos de dentro, más grandes y del color de acento, y los de fuera, igual.
+  Se lee del propio lienzo en el momento en que lo pinta: las capturas del WebKit de Linux no sacan lo que pinta la tarjeta gráfica.
 - Sin WebGL, la burbuja de core/tabbar. Si el móvil se queda sin memoria gráfica a medias, la barra de siempre, y otra vez la gota después.
 - Con Clásico o sin animaciones, no sale. Sin errores de página.
 
   python3 build.py --pruebas && python3 tests/gota.py [dist/pruebas/index.html]
 """
+import base64
 import io
 import os
 import sys
@@ -22,7 +24,7 @@ from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import nutricion_v5 as nv  # noqa: E402  la página con la cuenta de prueba
-from browser import launch  # noqa: E402
+from browser import ENGINE, launch  # noqa: E402
 from cristal import SEED  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -82,6 +84,12 @@ def main(path):
                 out += run(pg, 1)
             return out
 
+        def settled(pg, f):
+            """El último fotograma, con la barra otra vez a su tamaño: vuelve con una transición, que va con el reloj de verdad."""
+            pg.wait_for_timeout(260)
+            f.append(pg.evaluate('__see()'))
+            return f[-1]
+
         pg, errs = open_page()
         ev = pg.evaluate
         at = [ev('__at(%d)' % i) for i in range(4)]
@@ -101,12 +109,14 @@ def main(path):
             check('y la barra crece un poco', abs(ev("document.querySelector('nav').getBoundingClientRect().width/document.querySelector('nav').offsetWidth") - 1.045) < .002)
             ev("__pe('pointerup',%f,0,1)" % at[1])
             f = rest(pg)
+            n = len(f) + 9
+            settled(pg, f)
             painted = next((i for i, x in enumerate(f) if x['fab']), 99)
             moved = next((i for i, x in enumerate(f) if x['x'] and x['x'] > at[0] + 1), -1)
             xs = [x['x'] for x in f if x['x']]
             check('la pestaña nueva se pinta antes de que la gota salga', f[-1]['tab'] == 1 and 0 <= painted < moved, [painted, moved])
             check('viaja sin volver atrás y sin pasarse', all(b >= a - .01 for a, b in zip(xs, xs[1:])) and max(xs) < at[1] + 1.2, [round(x) for x in xs])
-            check('y se posa: en total, menos de 0,8 s', f[-1]['s'] is None and (len(f) + 9) * FRAME < 800, len(f) + 9)
+            check('y se posa: en total, menos de 0,8 s', f[-1]['s'] is None and n * FRAME < 800, n)
             check('al acabar está la barra de siempre, con la marca en su sitio', not f[-1]['canvas'] and f[-1]['cls'] == '' and f[-1]['mark'] == 1 and f[-1]['on'] == 1 and abs(f[-1]['bubble'] - at[1]) < 1.5, f[-1])
             check('no hay ningún fotograma sin iconos', all(x['canvas'] or x['icons'] != 'rgba(0, 0, 0, 0)' for x in f))
             ev("__pe('pointerdown',%f);__pe('pointerup',%f,0,1)" % (at[1], at[1]))
@@ -123,8 +133,8 @@ def main(path):
             f = run(pg, 16)
             check('va con el dedo, y dice la pestaña de debajo', abs(f[-1]['x'] - x1) < 1.5 and f[-1]['hover'] == 3 and f[-1]['L'] > .95 and f[-1]['tab'] == 1, [f[-1], x1])
             ev("__pe('pointerup',%f)" % x1)
-            f = rest(pg)
-            check('al soltarla se abre esa, y se posa en su sitio', f[-1]['tab'] == 3 and f[-1]['s'] is None and abs(f[-1]['bubble'] - at[3]) < 1.5, f[-1])
+            g = settled(pg, rest(pg))
+            check('al soltarla se abre esa, y se posa en su sitio', g['tab'] == 3 and g['s'] is None and abs(g['bubble'] - at[3]) < 1.5, g)
             ev("__pe('pointerdown',%f)" % at[0])
             run(pg, 4)
             ev("__pe('pointermove',%f,-40);__pe('pointercancel',%f,-40)" % (at[0], at[0]))
@@ -137,24 +147,44 @@ def main(path):
             pg.clock.fast_forward(500)
             g = ev('__see()')
             check('un fotograma largo no la hace saltar', g['s'] and 0 < f[-1]['x'] - g['x'] < 110, [f[-1]['x'], g['x']])
-            f = rest(pg)
-            check('(y llega igual)', f[-1]['tab'] == 0 and f[-1]['s'] is None, f[-1])
+            g = settled(pg, rest(pg))
+            check('(y llega igual)', g['tab'] == 0 and g['s'] is None, g)
 
             print('Lo que dibuja')
-            box = ev("(r=>[r.left-18,r.top-18,r.width+36,r.height+36])(document.querySelector('nav').getBoundingClientRect())")
-            clip = {'x': box[0] + 18, 'y': box[1] + 18, 'width': box[2] - 36, 'height': box[3] - 36}
+            box = lambda s: ev("(r=>({x:r.left,y:r.top,width:r.width,height:r.height}))(document.querySelector('%s').getBoundingClientRect())" % s)
+            clip = box('nav')
 
-            def shot(draw=''):
-                ev(draw and "gota.draw(%s)" % draw or "gota.off()")
-                pg.wait_for_timeout(250)
-                return np.asarray(Image.open(io.BytesIO(pg.screenshot(clip=clip))).convert('RGB')).astype(int)
+            def shot(js):
+                """Una captura de la barra, con lo que diga `js`. En WebKit, cada captura deja un aviso en la consola, que no es de la
+                app (docs/tecnica/pruebas.md)."""
+                ev(js)
+                pg.wait_for_timeout(300)
+                n = len(errs)
+                png = pg.screenshot(clip=clip, caret='initial')
+                pg.wait_for_timeout(80)
+                errs[n:] = [e for e in errs[n:] if 'Refused to apply a stylesheet' not in e]
+                return np.asarray(Image.open(io.BytesIO(png)).convert('RGB')).astype(int)
+
+            # (sin nada detrás de la barra, que la captura es de ella) la barra; y la misma sin sus iconos ni su marca, que es donde pinta el lienzo
+            a = shot("document.querySelector('#app').style.visibility='hidden'")
+            bare = shot("document.querySelector('nav').classList.add('go-solo')")
+
+            def look(draw):
+                """La barra con la gota así: lo que acaba de pintar el lienzo, encima de la barra sin iconos."""
+                u = ev("(()=>{gota.draw(%s);return document.querySelector('.cr-gota').toDataURL()})()" % draw)
+                im = np.asarray(Image.open(io.BytesIO(base64.b64decode(u.split(',')[1]))).convert('RGBA')).astype(float)
+                im = im[36:36 + bare.shape[0], 36:36 + bare.shape[1]]
+                k = im[:, :, 3:] / 255
+                return (im[:, :, :3] * k + bare * (1 - k)).round().astype(int)
 
             tw = at[1] - at[0]
-            a = shot()
-            z = shot('{x:%f,L:0}' % (at[0] - 16))
+            z = look('{x:%f,L:0}' % (at[0] - 16))
+            o = box('.cr-gota')
+            check('el lienzo está donde la barra, y sobresale lo mismo por cada lado', all(abs(o[i] - clip[i] - j) < .1 for i, j in (('x', -18), ('y', -18), ('width', 36), ('height', 36))), [o, clip])
             d = np.abs(a - z).max(axis=2)
             check('quieta, lo mismo que la barra', d.mean() < 2.5 and (d > 60).mean() < .01, [round(float(d.mean()), 2), round(float((d > 60).mean()), 4)])
-            c = shot('{x:%f,L:1}' % (at[1] - 16))
+            drop = '{x:%f,L:1}' % (at[1] - 16)
+            c = look(drop)
             blue = lambda im: (im[:, :, 2] - im[:, :, 0] > 60)
             wide = lambda m: (lambda v: int(v[-1] - v[0] + 1) if len(v) else 0)(np.where(m.any(axis=0))[0])
             k = c.shape[1] / (tw * 4 + 8)
@@ -166,7 +196,10 @@ def main(path):
             ink = lambda im, i: wide((im.max(axis=2) > 120)[int(11 * k):top, int((4 + i * tw + 14) * k):int((4 + (i + 1) * tw - 14) * k)])
             check('y más grande', 1.08 < ink(c, 1) / max(1, ink(a, 1)) < 1.3, [ink(a, 1), ink(c, 1)])
             check('los de fuera, igual', np.abs(a[:, int((4 + 3 * tw) * k):] - c[:, int((4 + 3 * tw) * k):]).max(axis=2).mean() < 2.5)
-            ev("gota.off()")
+            if ENGINE != 'webkit':
+                d = np.abs(shot('gota.draw(%s)' % drop) - c).max(axis=2)
+                check('y así se ve en la pantalla', d.mean() < 1.5, round(float(d.mean()), 2))
+            ev("gota.off();document.querySelector('#app').style.visibility=''")
 
             print('Si el móvil se queda sin memoria gráfica')
             ev("__pe('pointerdown',%f)" % at[2])

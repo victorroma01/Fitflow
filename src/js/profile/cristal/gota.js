@@ -5,7 +5,7 @@
    Solo trabaja mientras dura el gesto, algo más de medio segundo por toque. Quieta, la barra es la de siempre: sin lienzo y sin nada que se
    mueva. Dónde está la marca lo dice core/tabbar (gancho bubble, pruebas/parches/16-cristal.json). Sin WebGL, con Clásico o sin animaciones,
    se queda la burbuja de core/tabbar.
-   Define: goHooks, goRoot, goBar, GO_HOLD, GO_NEAR, goCan, goSim, goRaf, goOff, goPull, goStep, goLoop, goDown
+   Define: goHooks, goRoot, goBar, GO_HOLD, GO_NEAR, goCan, goSim, goRaf, goOff, goPull, goStep, goLoop, goDown, goShow
 */
 import { $ } from '../../core/util.js';
 import { dropCanvas, dropDraw, dropMeasure, dropReady } from './lienzo.js';
@@ -108,16 +108,23 @@ for (const type of ['pointerup', 'pointercancel'])
 /* si la app se va a segundo plano, o el móvil se queda sin memoria gráfica, se acaba ahí */
 document.addEventListener('visibilitychange', goOff);
 dropCanvas.addEventListener('webglcontextlost', goOff);
-/* la tarjeta gráfica, preparada antes del primer toque, con la app ya pintada */
-setTimeout(() => goCan() && dropReady(), 900);
+/* la barra con la gota en un estado dado, sin que se mueva; false si no se puede */
+const goShow = (/** @type {any} */ s) => {
+  if (!dropReady() || !dropMeasure())
+    return false;
+  dropDraw({ x: 0, L: 1, st: 0, fx: 0, fg: 0, solo: 1, ...s });
+  return true;
+};
+/* la tarjeta gráfica, preparada con la app ya pintada; y un primer dibujo, sin que se vea, que es el que más tarda: así el primer toque va como
+   los demás */
+setTimeout(() => goCan() && !goSim && goShow({}), 900);
 /** Para las pruebas y las láminas, en window como lo de core/debug: la gota en un estado dado, quieta; y cómo está la que se mueve. */
 /** @type {any} */ (window).gota = {
   draw: (/** @type {any} */ s) => {
     goOff();
-    if (!dropReady() || !dropMeasure())
+    if (!goShow(s))
       return false;
     goBar.classList.add('go-on', 'go-solo');
-    dropDraw({ x: 0, L: 1, st: 0, fx: 0, fg: 0, solo: 1, ...s });
     return true;
   },
   off: goOff,
