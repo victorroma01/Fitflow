@@ -1,13 +1,13 @@
 /* ═══ extras/logros/medallas ═══
    Versión de pruebas (pedido el 24-12-2026): la imagen de cada logro. Son las del propietario («Elite Metal × Collector Edition»: 25 permanentes y 14
-   exclusivos), en src/assets/badges, con los identificadores de su catálogo (logros_stratafit.json); las saca de sus láminas tools/logros.py.
-   - Van en dos tamaños: mini/ (264 px), la de la cuadrícula, y la grande (640 px), para verla en su ventana. La grande sale encima de la pequeña, que
-     ya está descargada: así no hay un hueco mientras llega.
+   exclusivos), en src/assets/badges, con los identificadores de su catálogo; las saca de sus láminas tools/logros.py.
+   - Van en dos tamaños: mini/ (264 px), la de la cuadrícula, y la grande (640 px; las exclusivas, 800), para verla en su ventana. La grande sale encima
+     de la pequeña, que ya está descargada: así no hay un hueco mientras llega.
    - El año de una exclusiva no va en la imagen: su placa está vacía y lo escribe la app, porque cada año hay una medalla nueva.
    - Sin conseguir, la misma en gris y casi transparente (.medal.off, en css/pruebas/logros).
    - Si una imagen no llega (sin conexión y sin haberla visto antes), queda una medalla lisa.
    Cuánto mide lo dice el sitio en el que está (--m, en css/pruebas/logros).
-   Define: BADGES, SPECIAL_BADGES, BADGE_DIR, dayOf, badgeFile, badgeKind, medalArt, warmed, warmMedals
+   Define: BADGES, SPECIAL_BADGES, INKS, BADGE_DIR, dayOf, badgeFile, badgeKind, medalArt, warmed, warmMedals
 */
 import { html } from '../../core/html.js';
 /** logro (extras/achievements) → [su imagen, su categoría, su dificultad: el metal de la medalla]. @type {Record<string, [string, string, string]>} */
@@ -21,14 +21,15 @@ const BADGES = {
   n1: ['diario-comidas', 'Nutrición', 'Plata'], n2: ['mes-registro', 'Nutrición', 'Oro'],
   m1: ['primera-medicion', 'Progreso', 'Plata'], b1: ['peso-al-dia', 'Progreso', 'Plata'], k1: ['datos-a-salvo', 'Sistema', 'Oro']
 };
-/** día señalado (exclusivos.js) → [su imagen, a qué altura va el año en la placa (%), y su color]. El año del nombre es el de la primera edición: la
-    imagen vale para todas.
-    @type {Record<string, [string, number, string]>} */
+/** día señalado (exclusivos.js) → [su imagen, su metal]. El año del nombre es el de la primera edición: la imagen vale para todas.
+    @type {Record<string, [string, string]>} */
 const SPECIAL_BADGES = {
-  nbu: ['nochebuena-2026', 85.2, '#dfe3e8'], nav: ['navidad-2026', 85.2, '#f0d892'], nvi: ['nochevieja-2026', 88, '#f0d9a8'], ano: ['ano-nuevo-2027', 88, '#f4dd8e'], rey: ['reyes-2027', 88, '#eed28e'],
-  val: ['san-valentin-2027', 88, '#f0d2b0'], pri: ['primavera-2027', 88, '#eedd8c'], dep: ['dia-del-deporte-2027', 86.2, '#3d2b0b'], tra: ['dia-del-trabajo-2027', 88, '#d3bda3'], sjn: ['san-juan-2027', 88, '#f0cf8a'],
-  ver: ['pleno-verano-2027', 88, '#f1e09c'], hal: ['halloween-2027', 85.2, '#e2a877'], ani: ['tu-aniversario-2027', 88, '#f0d48c'], bis: ['dia-bisiesto-2028', 88, '#dfe9ee']
+  nbu: ['nochebuena-2026', 'silver'], nav: ['navidad-2026', 'gold'], nvi: ['nochevieja-2026', 'gold'], ano: ['ano-nuevo-2027', 'gold'], rey: ['reyes-2027', 'gold'],
+  val: ['san-valentin-2027', 'rose'], pri: ['primavera-2027', 'gold'], dep: ['dia-del-deporte-2027', 'gold'], tra: ['dia-del-trabajo-2027', 'steel'], sjn: ['san-juan-2027', 'bronze'],
+  ver: ['pleno-verano-2027', 'gold'], hal: ['halloween-2027', 'steel'], ani: ['tu-aniversario-2027', 'gold'], bis: ['dia-bisiesto-2028', 'silver']
 };
+/** El color del año, grabado en una placa de cada metal. En el acero oscuro, claro y en relieve. @type {Record<string, string>} */
+const INKS = { gold: '#38260a', silver: '#212428', bronze: '#2b1108', rose: '#3d1a13', steel: '#cfd1d4' };
 /* dónde están, al lado de la página (build.py: badges_media) */
 const BADGE_DIR = 'assets/badges/';
 /* el día señalado de un exclusivo con su año («nav26»), o '' */
@@ -40,12 +41,13 @@ export const badgeKind = id => (BADGES[id] || []).slice(1);
 /** La medalla de un logro (los de extras/achievements o, con su año, los de exclusivos.js: «nav26»). `on`: conseguida. `big`: en grande.
     @param {string} id @param {boolean} on @param {boolean} [big] */
 export const medalArt = (id, on, big) => {
-  const [, y, ink] = SPECIAL_BADGES[dayOf(id)] || [];
+  const metal = (SPECIAL_BADGES[dayOf(id)] || [])[1];
   return html`
     <span class="medal${on ? '' : ' off'}">
       <img src="${badgeFile(id)}" alt="" decoding="sync" draggable="false">
       ${big ? html`<img src="${badgeFile(id, true)}" alt="" draggable="false">` : ''}
-      ${y ? html`<span class="medal-year" data-style="top:${y}%;color:${ink}">20${id.slice(3)}</span>` : ''}
+      ${metal ? html`
+        <span class="medal-year${metal == 'steel' ? ' raised' : ''}" data-style="color:${INKS[metal]}">20${id.slice(3)}</span>` : ''}
     </span>`;
 };
 /* una imagen que no llega: la grande se quita, y queda la pequeña; sin la pequeña, una medalla lisa. (El aviso de error de una imagen no sube por la

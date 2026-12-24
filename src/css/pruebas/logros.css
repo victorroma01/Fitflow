@@ -14,17 +14,24 @@
   height:100%;
   -webkit-user-drag:none;
 }
+/* el año, grabado en la placa: el filo de abajo de cada cifra coge la luz */
 .medal-year {
   position:absolute;
+  top:80.8%;
   left:0;
   right:0;
   transform:translateY(-50%);
-  font-size:calc(var(--m)*.097);
-  font-weight:700;
+  font-size:calc(var(--m)*.108);
+  font-weight:800;
   line-height:1;
-  letter-spacing:.02em;
+  letter-spacing:.05em;
+  text-indent:.05em;
   text-align:center;
+  text-shadow:0 .05em .02em rgba(255,255,255,.42);
   font-variant-numeric:tabular-nums;
+}
+.medal-year.raised {
+  text-shadow:0 .05em .06em rgba(0,0,0,.8);
 }
 /* sin conseguir: en gris y casi transparente, que se siga viendo cuál es */
 .medal.off {

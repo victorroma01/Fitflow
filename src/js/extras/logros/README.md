@@ -54,27 +54,25 @@ tiene ya la medalla de ese año.
 
 ## Las medallas
 
-Son imágenes: `src/assets/badges/<id>.webp`, con los identificadores del catálogo del propietario (`logros_stratafit.json`), que `medallas.js` empareja
-con la clave de cada logro. **Las saca de sus láminas `tools/logros.py`**: las encuentra solas, les quita el fondo y las deja todas a la misma escala.
+Son imágenes: `src/assets/badges/<id>.webp`, con los identificadores del catálogo del propietario, que `medallas.js` empareja con la clave de cada logro.
+**Las saca de sus láminas `tools/logros.py`**: las encuentra solas, les quita el fondo y las deja todas a la misma escala.
 
 ```
-python3 tools/logros.py ruta/a/la/carpeta/del/paquete --laminas ruta/a/las/láminas/ampliadas --tandas ruta/a/las/tandas --muestra muestra.png
+python3 tools/logros.py ruta/a/la/carpeta/de/las/láminas --muestra muestra.png
 ```
 
-- **En dos tamaños**: `mini/` (264 px, unos 15 KB cada una) para la cuadrícula y el Dashboard, y la grande (640 px, unos 45 KB) solo al abrir una.
-- **Salen de dos sitios.** Las dos láminas del paquete miden 864 × 1152, y cada medalla, de 115 a 165 px: para verlas en grande se ampliaron cuatro
-  veces con Real-ESRGAN (`realesrgan-x4plus`, de licencia BSD) antes de recortarlas. Las que el propietario rehízo después vienen en tandas de cuatro,
-  a 750 px cada una, y sustituyen a las del paquete (`BATCHES`, en la herramienta): el 24-12-2026, quince.
-- **El año no va en la imagen.** Cada exclusiva venía con el de su próxima edición, pero hay una medalla nueva cada año, y quien entrenó en Halloween de
-  2026 tiene la de 2026. La herramienta borra el año de la placa y lo escribe la app encima (`.medal-year`): la misma imagen vale para siempre.
+- **Las 39 las ha hecho él** (24-12-2026), en láminas de cuatro, a unos 750 px cada una. Las láminas no están en el repositorio.
+- **En dos tamaños**: `mini/` (264 px, unos 18 KB cada una) para la cuadrícula y el Dashboard, y la grande (640 px; las exclusivas, 800) solo al abrir una.
+- **El metal es la dificultad** que tiene cada permanente en su catálogo (bronce, plata, oro, platino o leyenda), y la ventana la dice junto a la
+  categoría: «Volumen · Plata».
+- **El año no va en la imagen.** La placa de una exclusiva está vacía, y el año lo graba la app encima (`.medal-year`), del color que pide su metal
+  (`INKS`): hay una medalla nueva cada año, quien entrenó en Halloween de 2026 tiene la de 2026, y la misma imagen vale para siempre.
 - **Sin conseguir**, la misma con `filter: grayscale(1) opacity(.35)`, como pidió el propietario.
 - **Si una no llega** (sin conexión y sin haberla visto antes), queda una medalla lisa; si falta la grande, se ve la pequeña.
+- **Dos arreglos** de lo que venía en las láminas: la primera de 50 km no se usa, que su zapatilla llevaba tres bandas, como las de una marca; y de la
+  esfera de la báscula se borran los números, que no tenían sentido.
 
-El metal de cada una es su dificultad en el catálogo (bronce, plata, oro, platino o leyenda), y la ventana la dice junto a la categoría: «Volumen ·
-Plata». Al cambiar una imagen no hay que tocar nada más. **La de 50 km no es la de su tanda**: en esa, la zapatilla lleva tres bandas en el lateral, como
-las de una marca, y no puede ir en la app. Se queda la del paquete hasta que haya otra.
-
-Antes hubo unas dibujadas en SVG (#142, del mismo día): están en el historial del repositorio.
+Al cambiar una imagen no hay que tocar nada más. Antes hubo unas dibujadas en SVG (#142, del mismo día): están en el historial del repositorio.
 
 ## Cómo funciona por dentro
 

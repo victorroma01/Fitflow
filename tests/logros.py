@@ -175,7 +175,7 @@ def main(path, prod):
         pg.wait_for_timeout(400)
         check('se cierra, la página sigue debajo y el foco vuelve a su medalla', ev("!document.querySelector('#dg [role=dialog]')&&!!document.querySelector('#sh .medal-grid')&&(document.activeElement.dataset||{}).v=='e4'"), ev("document.activeElement.outerHTML.slice(0,120)"))
         w = window('.medal-cell[data-v=hal26]')
-        check('una conseguida: cuándo', w['h'] == 'Halloween 2026' and w['fact'] == 'Conseguido el 31 de octubre de 2026' and not w['bar'], str(w))
+        check('una conseguida: cuándo (y una exclusiva, a más tamaño, que se ve más grande)', w['img'] == [264, 800] and w['h'] == 'Halloween 2026' and w['fact'] == 'Conseguido el 31 de octubre de 2026' and not w['bar'], str(w))
         pg.go_back()
         pg.wait_for_timeout(500)
         check('«atrás» del sistema la cierra, y no la página', ev("!document.querySelector('#dg [role=dialog]')&&!!document.querySelector('#sh .medal-grid')"))

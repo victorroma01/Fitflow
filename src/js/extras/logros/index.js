@@ -115,7 +115,7 @@ medalHooks.medalsPage = () => {
   return html`
     ${pgHead('Logros')}
     <button class="card medals-next" data-a="openMedal" data-v="${next.id}">
-      ${medalArt(next.id, true)}
+      ${medalArt(next.id, true, true)}
       <span class="medals-name">
         <small class="medals-when">${whenText(next.day)}</small>
         <b>${raw(next.name)}</b>

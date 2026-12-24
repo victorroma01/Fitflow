@@ -147,9 +147,9 @@ un ejercicio están en `src/js/data/aliases.js`.
   están en `src/js/data/catalog.js` (con el tamaño de cada ilustración, que comprueban la herramienta y
   `tests/catalog.test.mjs`); `build.py` las mete en `data/media` (`MEDIA.cat`). Las tarjetas y las referencias del paquete,
   con texto impreso, no van a la app: son para comparar.
-- Medallas de los logros (solo la versión de pruebas, desde el 24-12-2026: `src/js/extras/logros`): `src/assets/badges/<id>.webp` (640 px) y
-  `mini/<id>.webp` (264 px), con los identificadores del catálogo del propietario. `python3 tools/logros.py carpeta-del-paquete` las recorta de sus
-  láminas (con `--tandas`, también de las que ha ido rehaciendo), les quita el fondo y les borra el año de la placa, que lo escribe la app. `build.py` las deja en `assets/badges/`, al lado de la página, y
+- Medallas de los logros (solo la versión de pruebas, desde el 24-12-2026: `src/js/extras/logros`): `src/assets/badges/<id>.webp` (640 px; las
+  exclusivas, 800) y `mini/<id>.webp` (264 px), con los identificadores del catálogo del propietario. `python3 tools/logros.py carpeta-de-las-láminas` las
+  recorta de sus láminas de cuatro y les quita el fondo; el año de las exclusivas lo escribe la app. `build.py` las deja en `assets/badges/`, al lado de la página, y
   `tests/logros.py` comprueba que están las 39 y que llegan.
 - Animaciones de los ejercicios (solo la versión de pruebas, desde el 16-12-2026: `src/js/extras/animaciones`): los vídeos MP4,
   las portadas y sus miniaturas, en `src/media/ejercicios/<sexo>/`. `python3 tools/animaciones.py entrega.zip` importa una
