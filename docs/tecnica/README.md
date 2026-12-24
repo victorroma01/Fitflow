@@ -1,7 +1,7 @@
 # Documentación técnica
 
-Cómo está hecha StrataFit y dónde está cada cosa en el código. **Si es la primera vez que abres el repositorio, empieza por
-[Empezar a programar en StrataFit](empezar.md).** Para saber qué hace la app desde el punto de vista de quien la usa, ver la
+Cómo está hecha STRATAFIT Training & Nutrition (StrataFit, para abreviar, en toda la documentación y en el código) y dónde está cada cosa.
+**Si es la primera vez que abres el repositorio, empieza por [Empezar a programar en StrataFit](empezar.md).** Para saber qué hace la app desde el punto de vista de quien la usa, ver la
 [documentación funcional](../funcional/README.md).
 
 | Documento | Qué cuenta |

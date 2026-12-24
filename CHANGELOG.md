@@ -1,7 +1,7 @@
 # Historial de cambios
 
-Todos los cambios importantes de StrataFit, de la versión más reciente a la más antigua. La serie de prueba anterior
-(1.19 – 1.24) está en [docs/tecnica/versiones-de-prueba.md](docs/tecnica/versiones-de-prueba.md).
+Todos los cambios importantes de STRATAFIT Training & Nutrition (StrataFit), de la versión más reciente a la más antigua. La serie de prueba
+anterior (1.19 – 1.24) está en [docs/tecnica/versiones-de-prueba.md](docs/tecnica/versiones-de-prueba.md).
 
 Cada versión se divide en **Novedades**, **Mejoras**, **Correcciones** e **Interno**. La app enseña los tres primeros apartados en el
 aviso de versión nueva y en Ajustes (por eso se escriben para el usuario, en frases cortas); **Interno** es solo para desarrollo.
@@ -43,6 +43,11 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   escribiéndolos, y la cuenta atrás se elige con un toque.
 
 ### Interno
+- La app se llama ahora STRATAFIT Training & Nutrition, por decisión del propietario (24-12-2026), y «StrataFit» queda como abreviatura. El
+  nombre completo va en el README, en la licencia y en la versión de pruebas: en los textos legales (Aviso legal 1.0.4, Política de privacidad
+  1.0.5 y consentimiento 1.0.2, en español y en inglés; solo cambia el nombre, así que lo aceptado sigue valiendo), en la bienvenida, en los
+  avisos de la cuenta y en lo que se comparte. El logo, donde sale la versión y lo que se lee debajo del icono siguen con StrataFit. La app
+  publicada no cambia (`src/js/system/nombre`, `pruebas/parches/17-nombre.json`; lo comprueba `tests/nombre.py`).
 - Las pruebas en el motor de Safari guardan de una ejecución para otra los paquetes del sistema que piden (140 MB): el 23-12-2026 la descarga pasó
   dos veces de media hora y el trabajo se quedó sin tiempo. La app no cambia.
 - Versión de pruebas (23-12-2026), sin cambios en la app publicada: la barra de pestañas, como la del iPhone, a partir de una grabación que

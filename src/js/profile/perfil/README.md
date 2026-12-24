@@ -39,7 +39,7 @@ como las otras dos opciones.
 **Los textos legales también dicen el sitio nuevo**, con permiso del propietario (23-12-2026): en el Aviso legal y en la Política de
 privacidad, el contacto está en «Ajustes → Fallos y sugerencias». Es lo único que cambia en ellos. Suben a las versiones 1.0.3 y 1.0.4,
 con fecha del 23-12-2026, y no hay que volver a aceptar nada: haber aceptado la 1.0.2 sigue valiendo (`cloud/consent`, `valid`). Siguen
-siendo borradores.
+siendo borradores. (Al día siguiente cambiaron otra vez, por [el nombre de la app](../../system/nombre/README.md#los-textos-legales).)
 
 ### Datos biométricos
 

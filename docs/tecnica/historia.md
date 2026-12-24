@@ -18,4 +18,10 @@ el [CHANGELOG](../../CHANGELOG.md). La serie de prueba anterior a la V1.0.0 est�
 | **V1.0.4.2 · Entreno rápido** | Un entreno a la medida del tiempo que tienes (de 10 a 90 min) y un temporizador WOD más claro. Publicado el 28-11-2026; esa noche el propietario exigió App Check ([cómo](backend.md#activar-app-check)). |
 | App móvil · Ideas futuras | Lo que necesita una app de tienda (vibración en iPhone, recordatorio directo al calendario y notificaciones) y las interfaces de entrenador y nutricionista. Sin fecha. |
 
+## El nombre
+
+Nació como FitFlow ([versiones de prueba](versiones-de-prueba.md)), y la dirección de la app y la del repositorio lo conservan. Desde la V1.0.0
+es StrataFit, y desde el 24-12-2026, por decisión del propietario, **STRATAFIT Training & Nutrition**, con «StrataFit» como abreviatura: en el
+logo y donde sale la versión. La app publicada aún no lo lleva: está en la [versión de pruebas](../../src/js/system/nombre/README.md).
+
 Lo que aún no está publicado se prueba antes en la [versión de pruebas](../../pruebas/README.md#qué-lleva-hoy).

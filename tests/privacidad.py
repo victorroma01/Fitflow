@@ -1,24 +1,25 @@
 """Versión de pruebas (16-12-2026): la protección de datos al día (src/js/account/privacidad, README.md; los textos, sus
 versiones y lo que cambia en la pantalla de la cuenta, en pruebas/parches/07-privacidad.json). Con el Firebase de prueba de tests/fakefb.py.
-Desde el 23-12-2026, las condiciones van por la 1.0.3 y la política, por la 1.0.4: solo cambia el camino al contacto (profile/perfil,
-tests/perfil.py), así que las condiciones 1.0.2 siguen valiendo.
+Las condiciones van por la 1.0.4, la política por la 1.0.5 y el consentimiento, por el 1.0.2: desde el 23-12-2026 solo han cambiado el
+camino al contacto (profile/perfil, tests/perfil.py) y el nombre de la app (system/nombre, tests/nombre.py), así que las condiciones 1.0.2 y
+el consentimiento 1.0.1 siguen valiendo.
 - La app publicada, igual: las casillas de siempre (16 años), el consentimiento informado 1.0 y la Política de privacidad 1.0,
   con sus tarjetas de siempre.
 - La versión de pruebas: la casilla del consentimiento explícito, sin marcar, que dice qué datos abarca, para qué y que se puede
-  retirar, y abre el consentimiento (sin marcarse); el consentimiento informado 1.0.1, con sus diez apartados (aparte de las
+  retirar, y abre el consentimiento (sin marcarse); el consentimiento informado 1.0.2, con sus diez apartados (aparte de las
   condiciones, qué datos son, para qué y para qué no, qué va a la Librería, cómo retirarlo, la AEPD); la Política de privacidad
-  1.0.4 (la Librería de alimentos en Supabase: qué se envía, los contadores y cuánto duran, que no se guarda lo que se busca;
+  1.0.5 (la Librería de alimentos en Supabase: qué se envía, los contadores y cuánto duran, que no se guarda lo que se busca;
   Supabase como encargado y sus transferencias; las animaciones guardadas en el dispositivo; las dos tarjetas nuevas; los
   menores: 18 años), con lo de antes (el correo) y sin lo que ya no dice.
 - La edad mínima, 18 años (decidida el 05-12-2026): la casilla de las condiciones, su aviso si falta y las condiciones de uso,
   que lo dicen desde la 1.0.2.
 - Se vuelven a pedir: una cuenta creada en la app publicada (condiciones y consentimiento 1.0) entra en la versión de pruebas y
   ve la pantalla de la aceptación con el aviso de que han cambiado las dos cosas y las dos casillas sin marcar. Al aceptar,
-  quedan las condiciones 1.0.3 y el consentimiento 1.0.1 en el dispositivo y en su perfil de la nube, «Tus datos» lo dice y ya
+  quedan las condiciones 1.0.4 y el consentimiento 1.0.2 en el dispositivo y en su perfil de la nube, «Tus datos» lo dice y ya
   no se piden; la app publicada los da por buenos. Con solo las condiciones de antes, o solo el consentimiento, el aviso dice
   lo que ha cambiado.
 - Sin nada aceptado, o con el consentimiento retirado, la pantalla dice lo de siempre (sin el aviso); con la sesión de las
-  pruebas (tests/init.js: las condiciones 1.0.2, que siguen valiendo, y el consentimiento 1.0.1), la versión de pruebas se abre sin
+  pruebas (tests/init.js: las condiciones 1.0.2 y el consentimiento 1.0.1, que siguen valiendo), la versión de pruebas se abre sin
   pedir nada.
 - En inglés, lo mismo, traducido (los textos legales, con sus mismos apartados), y sin errores de página.
 
@@ -41,16 +42,16 @@ LABEL = TEXT % "(e=>e&&e.closest('label'))(document.getElementById('lgc2'))"
 INTRO = TEXT % "document.querySelector('#lgw .login-card .muted')"
 BOXES = "[...document.querySelectorAll('#lgw .consent-check input')].map(i=>i.checked)"
 OLD_LABEL = 'Acepto el tratamiento de mis datos de salud por StrataFit según el Consentimiento informado.'
-NEW_LABEL = ('Doy mi consentimiento explícito para que StrataFit trate mis datos de salud (entrenamientos, alimentación, peso, '
+NEW_LABEL = ('Doy mi consentimiento explícito para que STRATAFIT Training & Nutrition trate mis datos de salud (entrenamientos, alimentación, peso, '
              'medidas y lo que se calcula con ellos) solo para mi seguimiento, según el Consentimiento informado. Puedo retirarlo '
              'cuando quiera.')
-EN_LABEL = ('I give my explicit consent for StrataFit to process my health data (workouts, nutrition, weight, measurements, and '
+EN_LABEL = ('I give my explicit consent for STRATAFIT Training & Nutrition to process my health data (workouts, nutrition, weight, measurements, and '
             'what is calculated from them) only for my own tracking, as described in the Informed consent. I can withdraw it at '
             'any time.')
 NOTE_BOTH = ('Hemos actualizado las condiciones de uso, que ahora piden 18 años o más, y ampliado el consentimiento para tratar tus '
              'datos de salud, que ahora detalla qué datos son, para qué los usamos y para qué no. Léelos y, si estás de acuerdo, vuelve '
              'a marcar las casillas. Hasta entonces, la app no usa ni sincroniza tus datos.')
-NOTE_TERMS = ('Hemos actualizado las condiciones de uso: ahora StrataFit es para personas de 18 años o más. Léelas y, si estás de '
+NOTE_TERMS = ('Hemos actualizado las condiciones de uso: ahora STRATAFIT Training & Nutrition es para personas de 18 años o más. Léelas y, si estás de '
               'acuerdo, vuelve a marcar las casillas. Hasta entonces, la app no usa ni sincroniza tus datos.')
 EN_NOTE_BOTH = ('We have updated the terms of use, which now require you to be 18 or older, and expanded the consent to process your '
                 'health data, which now details what data it covers, what we use it for, and what we do not. Read them and, if you '
@@ -62,7 +63,7 @@ LABEL1 = TEXT % "(e=>e&&e.closest('label'))(document.getElementById('lgc1'))"
 NOTE = ('Hemos ampliado el consentimiento para tratar tus datos de salud: ahora detalla qué datos son, para qué los usamos y '
         'para qué no. Léelo y, si estás de acuerdo, vuelve a marcar las casillas. Hasta entonces, la app no usa ni sincroniza '
         'tus datos.')
-USUAL = ('Para seguir usando StrataFit con tu cuenta, acepta las condiciones y da tu consentimiento para tratar los datos de '
+USUAL = ('Para seguir usando STRATAFIT Training & Nutrition con tu cuenta, acepta las condiciones y da tu consentimiento para tratar los datos de '
          'salud. Hasta entonces, la app no usa ni sincroniza tus datos.')
 GONE = 'Has retirado tu consentimiento y tus registros se han borrado.'
 SECTIONS = ['1. Qué consientes', '2. Qué datos son', '3. Para qué los usamos', '4. Para qué no los usamos', '5. Base jurídica',
@@ -202,13 +203,13 @@ def main(path, prod):
         wait(pg, "!!document.getElementById('lgl')")
         pg.wait_for_timeout(300)
         t = ev("document.getElementById('lgl').innerText.replace(/\\s+/g,' ')")
-        check('su enlace abre el consentimiento informado, en su versión 1.0.1 del 16-12', 'Consentimiento informado para el tratamiento de datos de salud' in t
-              and 'Versión 1.0.1' in t and '16 de diciembre de 2026' in t, t[:300])
+        check('su enlace abre el consentimiento informado, en su versión 1.0.2 del 24-12', 'Consentimiento informado para el tratamiento de datos de salud' in t
+              and 'Versión 1.0.2' in t and '24 de diciembre de 2026' in t, t[:300])
         ev("A.closeSheet && A.closeSheet()")
         pg.wait_for_timeout(300)
         check('y abrirlo no marca la casilla', ev("!document.getElementById('lgc2') || !document.getElementById('lgc2').checked"))
         t = legal(pg, 'consent')
-        check('el consentimiento 1.0.1: sus diez apartados', heads(pg) == SECTIONS, str(heads(pg)))
+        check('el consentimiento 1.0.2: sus diez apartados', heads(pg) == SECTIONS, str(heads(pg)))
         check('es aparte de las condiciones, para una sola finalidad, y otro uso pediría otro', 'Es un consentimiento aparte: aceptar las condiciones de uso o leer la Política de privacidad no equivale a darlo.' in t
               and 'con una sola finalidad' in t and 'te pediría un consentimiento aparte para ese uso concreto, y podrías negarte sin dejar de usar la aplicación' in t, t[:400])
         check('qué datos son, al detalle (programas, nivel, días de descanso, EMOM y AMRAP, fibra, sal, platos, plantilla, gráficas)',
@@ -225,7 +226,7 @@ def main(path, prod):
               and ev("!!document.querySelector('#lgl a[href=\"https://www.aepd.es/\"]')") and 'Agencia Española de Protección de Datos' in t, t[-600:])
         check('y ya no habla de la casilla de antes', 'Acepto el tratamiento de mis datos de salud por StrataFit' not in t)
         t = legal(pg, 'privacy')
-        check('la Política de privacidad 1.0.4, del 23-12, con lo del correo', 'Versión 1.0.4' in t and '23 de diciembre de 2026' in t
+        check('la Política de privacidad 1.0.5, del 24-12, con lo del correo', 'Versión 1.0.5' in t and '24 de diciembre de 2026' in t
               and 'Para registrarte necesitas un correo electrónico, un nombre de usuario y una contraseña.' in t, t[:300])
         check('2 y 4: los datos al detalle (también las confirmaciones y los elegidos de la Librería), y el consentimiento aparte y solo para el seguimiento',
               'tus programas y rutinas, el nivel elegido, los días de entreno y de descanso' in t and 'aparte de la aceptación de las condiciones de uso' in t
@@ -250,7 +251,7 @@ def main(path, prod):
         check('los menores: StrataFit es para personas de 18 años o más', 'StrataFit está dirigida a personas de 18 años o más' in t
               and 'una persona menor de 18 años' in t and '16 años' not in t, t[:200])
         t = legal(pg, 'terms')
-        check('las condiciones de uso 1.0.3, del 23-12: para crear una cuenta hay que tener 18 años o más', 'Versión 1.0.3' in t and '23 de diciembre de 2026' in t
+        check('las condiciones de uso 1.0.4, del 24-12: para crear una cuenta hay que tener 18 años o más', 'Versión 1.0.4' in t and '24 de diciembre de 2026' in t
               and 'Para crear una cuenta es necesario tener 18 años o más' in t and '16 años o más' not in t, t[:300])
         c.close()
 
@@ -276,12 +277,12 @@ def main(path, prod):
         pg.click('[data-a=consentAccept]')
         ok = opened(pg)
         cs = ev("account.cs")
-        cloud = cloud_cs(pg, uid, '1.0.1')
-        check('al aceptar, quedan las condiciones 1.0.3 y el consentimiento 1.0.1, en el dispositivo y en su perfil de la nube',
-              ok and cs['h']['v'] == '1.0.1' and cs['h']['st'] == 1 and cs['t']['v'] == '1.0.3' and cloud and cloud['h']['v'] == '1.0.1' and cloud['h']['st'] == 1
-              and cloud['t']['v'] == '1.0.3', str([cs, cloud]))
+        cloud = cloud_cs(pg, uid, '1.0.2')
+        check('al aceptar, quedan las condiciones 1.0.4 y el consentimiento 1.0.2, en el dispositivo y en su perfil de la nube',
+              ok and cs['h']['v'] == '1.0.2' and cs['h']['st'] == 1 and cs['t']['v'] == '1.0.4' and cloud and cloud['h']['v'] == '1.0.2' and cloud['h']['st'] == 1
+              and cloud['t']['v'] == '1.0.4', str([cs, cloud]))
         t = legal(pg, 'privacy')
-        check('«Tus datos» dice el consentimiento dado y su versión, la 1.0.1', 'Consentimiento para tratar tus datos de salud, dado el' in t and '(versión 1.0.1)' in t, t[:600])
+        check('«Tus datos» dice el consentimiento dado y su versión, la 1.0.2', 'Consentimiento para tratar tus datos de salud, dado el' in t and '(versión 1.0.2)' in t, t[:600])
         pg.reload()
         wait(pg, 'window.__ffok')
         pg.wait_for_timeout(800)
@@ -291,7 +292,7 @@ def main(path, prod):
         login(pg, 'ana', 'clave-ana-1')
         wait(pg, "!!document.querySelector('[data-a=consentAccept]') || (window.__ffok && !document.getElementById('lgw'))", 15000)
         pg.wait_for_timeout(800)
-        check('la app publicada da por buenos las condiciones 1.0.3 y el consentimiento 1.0.1: no los pide', not pg.evaluate("!!document.querySelector('[data-a=consentAccept]')")
+        check('la app publicada da por buenos las condiciones 1.0.4 y el consentimiento 1.0.2: no los pide', not pg.evaluate("!!document.querySelector('[data-a=consentAccept]')")
               and not pg.evaluate("!!document.getElementById('lgw')"))
         c.close()
 
@@ -315,7 +316,7 @@ def main(path, prod):
         c.close()
         c, pg = device(path, session='init')
         pg.wait_for_timeout(800)
-        check('con las condiciones 1.0.2 ya aceptadas, que siguen valiendo, y el consentimiento 1.0.1, la versión de pruebas se abre sin pedir nada', pg.evaluate("window.__ffok && !document.getElementById('lgw')"))
+        check('con las condiciones 1.0.2 y el consentimiento 1.0.1 ya aceptados, que siguen valiendo, la versión de pruebas se abre sin pedir nada', pg.evaluate("window.__ffok && !document.getElementById('lgw')"))
         c.close()
 
         print('En inglés')
@@ -325,18 +326,18 @@ def main(path, prod):
         check('el aviso de que han cambiado las condiciones y el consentimiento, y las casillas, traducidos', ev(INTRO) == EN_NOTE_BOTH and ev(LABEL) == EN_LABEL
               and ev(LABEL1).startswith('I am 18 or older and I accept the '), str([ev(INTRO), ev(LABEL), ev(LABEL1)]))
         t = legal(pg, 'consent')
-        check('el consentimiento 1.0.1 en inglés, con sus mismos diez apartados', heads(pg) == EN_SECTIONS and 'Version 1.0.1' in t
+        check('el consentimiento 1.0.2 en inglés, con sus mismos diez apartados', heads(pg) == EN_SECTIONS and 'Version 1.0.2' in t
               and 'This is a translation provided for convenience. If there is any discrepancy, the Spanish version prevails.' in t
               and 'It is a separate consent: accepting the terms of use or reading the Privacy policy does not amount to giving it.' in t
               and 'Only your queries go to the Food Library (Supabase)' in t and 'Spanish Data Protection Agency' in t, str(heads(pg)))
         t = legal(pg, 'privacy')
-        check('y la Política de privacidad 1.0.4, con sus tarjetas y los 18 años', 'Version 1.0.4' in t and 'StrataFit is intended for people aged 18 or older' in t
+        check('y la Política de privacidad 1.0.5, con sus tarjetas y los 18 años', 'Version 1.0.5' in t and 'StrataFit is intended for people aged 18 or older' in t
               and 'a person under 18' in t and "StrataFit's Food Library is an adapted copy of Open Food Facts" in t
               and 'StrataFit does not store what you search for or the codes it looks up.' in t and 'Supabase: hosting and querying of the Food Library, as a processor.' in t
               and 'The application also stores on your device the exercise animations you view' in t and cards(pg) == EN_CARDS
               and 'We use Open Food Facts, an external database' not in t, str(cards(pg)))
         t = legal(pg, 'terms')
-        check('y las condiciones de uso 1.0.3, con los 18 años', 'Version 1.0.3' in t and 'To create an account, you must be 18 or older' in t, t[:300])
+        check('y las condiciones de uso 1.0.4, con los 18 años', 'Version 1.0.4' in t and 'To create an account, you must be 18 or older' in t, t[:300])
         miss = ev("[...(window.__i18nMiss||[])].filter(x=>/consentimiento|Puedo retirarlo|Hemos ampliado|Hemos actualizado|18 años|Librería|Búsquedas|salud/.test(x))")
         check('sin nada por traducir', not miss, str(miss))
         c.close()

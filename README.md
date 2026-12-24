@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="static/icon-192.png" width="96" height="96" alt="Icono de StrataFit">
+<img src="static/icon-192.png" width="96" height="96" alt="Icono de STRATAFIT Training &amp; Nutrition">
 
-# StrataFit
+# STRATAFIT Training & Nutrition
 
 **Entrenamiento y nutrición en una sola app, que se instala desde el navegador del móvil y funciona sin conexión.**
 
@@ -27,6 +27,9 @@
 
 ## Estado
 
+- **Nombre:** desde el 24 de diciembre de 2026 la app se llama **STRATAFIT Training & Nutrition**. «StrataFit» es su abreviatura, y lo que
+  llevan el logo y el número de versión. La app publicada aún dice «StrataFit» en todas partes: el nombre nuevo está, por ahora, en la
+  versión de pruebas ([dónde sale cada uno](src/js/system/nombre/README.md)).
 - **Publicada:** la **V1.0.4.2**, del 28 de noviembre de 2026 ([novedades](CHANGELOG.md)). Solo cambia con la confirmación del
   propietario.
 - **En pruebas:** lo siguiente que llegará a ella (Nutrición V5 con su catálogo de alimentos, el correo personal en las cuentas, las
@@ -57,9 +60,9 @@ novedades.
 
 ## Para programadores
 
-StrataFit es una aplicación web instalable (PWA) en **JavaScript, sin frameworks ni dependencias** en tiempo de ejecución: módulos ES en
-`src/` que `build.py` compila con esbuild. Las cuentas y los datos en la nube van con Firebase (Authentication y Firestore), por su API
-REST. El catálogo de alimentos de la versión de pruebas está en Supabase.
+STRATAFIT Training & Nutrition (aquí y en el código, StrataFit) es una aplicación web instalable (PWA) en **JavaScript, sin frameworks ni
+dependencias** en tiempo de ejecución: módulos ES en `src/` que `build.py` compila con esbuild. Las cuentas y los datos en la nube van con
+Firebase (Authentication y Firestore), por su API REST. El catálogo de alimentos de la versión de pruebas está en Supabase.
 
 **¿Es tu primera vez aquí?** [Empezar a programar en StrataFit](docs/tecnica/empezar.md) lo cuenta en veinte minutos: cómo está organizado
 el código, qué pasa al tocar un botón y cómo se hace cada cambio.
@@ -100,7 +103,7 @@ build.py        la compilación
 
 ## Licencia
 
-© 2026 V. M. Rodriguez Mazuelas. Todos los derechos reservados.
+© 2026 V. M. Rodriguez Mazuelas — STRATAFIT Training & Nutrition. Todos los derechos reservados.
 
 Uso personal y gratuito durante la fase de pruebas, tal como se ofrece en su dirección oficial. Durante la fase de pruebas existe
 el riesgo de pérdida total o parcial de datos. No se permite copiar, modificar, redistribuir ni explotar comercialmente el código,
