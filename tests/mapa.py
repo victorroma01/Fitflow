@@ -67,7 +67,8 @@ def main(path, prod):
 
         def photo(pg, sel='#sh .anatomy-full'):
             r = pg.evaluate("s => (r => ({ x: r.left, y: r.top, width: r.width, height: r.height }))(document.querySelector(s).getBoundingClientRect())", sel)
-            return Image.open(io.BytesIO(pg.screenshot(clip=r))).convert('RGB')
+            # (caret: si no, en WebKit, Playwright pone un <style> para esconder el cursor, y la CSP lo rechaza)
+            return Image.open(io.BytesIO(pg.screenshot(clip=r, caret='initial'))).convert('RGB')
 
         def same(name, a, b, most=1.5):
             """¿Se ven igual? De media, menos de un tono de 256 de diferencia, y casi ningún punto distinto (el grano de un borde)."""
