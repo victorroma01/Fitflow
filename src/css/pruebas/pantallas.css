@@ -15,6 +15,44 @@
   transform:translate(0,0);
   opacity:.999;
 }
+/* la capa en la que se ve lo que se va (core/pantallas, ptStage) */
+.pt-stage {
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+}
+/* en el iPhone, ella y #sh, donde se abren las páginas y las ventanas, son dos capas que están siempre: no pintan nada suyo y no se tocan, solo lo
+   que llevan. Cuando una capa aparece o se quita, el iPhone pinta otra vez lo que hay justo debajo: así es una de estas, vacía, y no la pestaña
+   entera. (El `transform`, además de will-change: sin él, según lo que mida la pestaña, las cuenta como parte de ella. En Chrome no hace falta, y
+   el texto de las ventanas perdería nitidez.) */
+html.ios #sh,html.ios .pt-stage {
+  position:fixed;
+  inset:0;
+  transform:translate(0,0);
+  will-change:transform;
+  pointer-events:none;
+}
+html.ios #sh {
+  z-index:11;
+}
+/* sin nada dentro, no miden nada: core/swipe escucha en #sh el dedo que baja una ventana, y si ocupara la pantalla, el iPhone esperaría a la app cada
+   vez que se empieza a desplazar una pestaña */
+html.ios #sh:empty,html.ios .pt-stage:empty {
+  inset:0 auto auto 0;
+}
+:where(html.ios #sh)>* {
+  pointer-events:auto;
+}
+/* y cada cosa que llevan, en una capa suya: si no, el iPhone la pinta en la de ellas (el fondo oscuro de una ventana, la pantalla entera) */
+html.ios #sh>* {
+  will-change:transform;
+}
+/* el tamaño de una página, por sus bordes, y no en % (css/40-sheets-motion). Con un %, cada vez que se añade o se quita algo a su lado en #sh, como la
+   página de la que se viene, el iPhone da por hecho que ha cambiado y la pinta entera otra vez */
+#sh.full .sheet {
+  height:auto;
+  max-height:none;
+}
 /* una ventana de abajo que solo cambia lo de dentro no vuelve a subir ni a oscurecer el fondo */
 html.pt-same #sh .sheet,html.pt-same #sh .backdrop {
   animation:none;
@@ -67,54 +105,67 @@ html.glass .pt-screen *,html.glass .pt-gone .sheet,html.glass .pt-gone .sheet *,
   -webkit-backdrop-filter:none;
   backdrop-filter:none;
 }
-/* al volver de Overview o de Evolución del peso, por encima de la pestaña y de su barra */
+/* al volver de Overview o de Evolución del peso, van en .pt-stage, por encima de la pestaña y de su barra */
 .pt-screen.pt-over {
-  z-index:6;
+  z-index:0;
   box-shadow:-12px 0 32px rgba(0,0,0,.3);
 }
 /* al empezar o acabar un entreno, la pantalla nueva sale de lo oscuro: un color liso que se aclara, por encima también de la barra */
 .pt-veil {
   position:fixed;
   inset:0;
-  z-index:8;
   background:var(--bg);
-  pointer-events:none;
 }
-/* lo que se corre de lado no ensancha la página */
-html.pt-side,html.pt-side body,html.pt-in,html.pt-in body {
+/* Overview y Evolución del peso, al entrar por la derecha: no ensanchan la página y tapan la pestaña con su fondo, también si son cortas. (Al volver
+   no hace falta: la que se va está en una capa fija. Y cambiarle algo así a <html> o a <body> obliga al iPhone a pintar toda la página.) */
+html.pt-in,html.pt-in body {
   overflow-x:clip;
 }
-/* Overview y Evolución del peso, al entrar por la derecha: tapan la pestaña con su fondo, también si son cortas */
 html.pt-in #app {
   min-height:100vh;
   background:var(--bg);
   box-shadow:-12px 0 32px rgba(0,0,0,.3);
 }
-/* una página, o una ventana de abajo, que se cierra: la capa ocupa la pantalla y lleva lo mismo que #sh */
+/* la pestaña, debajo de ellas, pero no debajo de todo (z-index:-1, css/40-sheets-motion): si lo está, el iPhone tiene que pintar aparte <html> y <body>,
+   dos capas más, tan altas como toda la página */
+.pt-screen:not(.pt-over),html.sliding-page .screen-under {
+  z-index:0;
+}
+html.pt-in #app,html.sliding-page #app {
+  position:relative;
+  z-index:1;
+}
+/* el fundido de detrás de su botón va con ellas. El suyo es fijo, y dentro de algo que se mueve se iría al final de la página: mientras tanto lo hace
+   .pt-fade, en el mismo sitio (core/pantallas, pinFixed; se dibuja como los demás, en css/pruebas/cristal). Decirle con una variable a un ::after
+   dónde ponerse no vale: en Safari no hereda las que se registran para que no las herede todo lo demás */
+html.glass.pt-in #app:has(>.sticky-btn)::after,html.glass.sliding-page #app:has(>.sticky-btn)::after {
+  content:none;
+}
+.pt-fade,html.glass .pt-fade {
+  position:absolute;
+  bottom:auto;
+  z-index:4;
+  transform:translateY(-100%);
+}
+/* una página, o una ventana de abajo, que se cierra: ocupa la pantalla y lleva lo mismo que #sh */
 .pt-gone {
   position:fixed;
   inset:0;
-  z-index:9;
+  transform:translate(0,0);
   pointer-events:none;
 }
-.pt-gone.full {
-  z-index:6;
-}
-/* al pasar de una página a otra suya, la de antes sigue en #sh, tal como estaba (core/pantallas, pageApart): lo único que cambia es que ya no se
-   puede tocar. Sus botones van en una capa a su nivel */
-.sheet.pt-over,.sheet.pt-below {
-  pointer-events:none;
-}
-.sheet.pt-over *,.sheet.pt-over *::before,.sheet.pt-over *::after,.sheet.pt-below *,.sheet.pt-below *::before,.sheet.pt-below *::after {
-  animation:none!important;
+/* al pasar de una página a otra suya, la de antes sigue en #sh, tal como estaba (core/pantallas, pageApart), y nada cambia en ella. Encima y con ella
+   va una capa con sus botones, que se lleva los toques (oldPage) */
+.pt-gone.pt-over,.pt-gone.pt-below {
+  pointer-events:auto;
 }
 .pt-gone.full .backdrop,.pt-gone.full .sheet::before {
   display:none;
 }
 .pt-gone.full .sheet {
   top:0;
-  height:100%;
-  max-height:100%;
+  height:auto;
+  max-height:none;
   border-radius:0;
   box-shadow:-12px 0 32px rgba(0,0,0,.3);
 }

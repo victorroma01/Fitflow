@@ -16,8 +16,8 @@ un toque. De arriba abajo:
   **Medidas**, con la fecha de la última.
   - Al tocar **la foto**: sin ella, el consentimiento de siempre (la primera vez) y el selector del móvil; con ella, se pregunta
     si cambiarla o quitarla.
-- **Logros** («9 de 25»), **Análisis mensual** (hasta que pasa el primer mes, dice desde cuándo se verá) y, solo para el admin,
-  **Administración**.
+- **Análisis mensual** (hasta que pasa el primer mes, dice desde cuándo se verá) y, solo para el admin, **Administración**. Los
+  **logros** estaban también aquí: el 24-12-2026, el propietario los llevó al [Dashboard](../../extras/logros/README.md).
 - **Información**: Privacidad y Aviso legal. Su «←» vuelve a Perfil.
 - **Cerrar sesión**, al final, en un rojo vivo (#ff3b30, desde el 24-12-2026; antes tiraba a rosa). Pregunta antes, como siempre.
 

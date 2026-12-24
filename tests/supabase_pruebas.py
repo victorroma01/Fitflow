@@ -2,7 +2,7 @@
 
 Con un Supabase de prueba (page.route) que guarda lo que le llega y contesta como el de verdad, y la renovación del token de
 Firebase (securetoken.googleapis.com) también de prueba:
-- Sin sesión, la cinta solo dice «Versión de pruebas», y ni la página ni las pruebas se abren aunque se pidan.
+- Sin sesión, la cinta solo dice «Versión de prueba», y ni la página ni las pruebas se abren aunque se pidan.
 - Con una cuenta normal, la cinta es el botón; «Hacer las 7 pruebas» llama a las siete funciones, en orden, por POST a
   /rest/v1/rpc/, con las cabeceras apikey, Authorization (Bearer y el token de la sesión; la 7.ª, sin ella), Content-Type y
   Content-Profile y los parámetros de cada una. Cada tarjeta dice el estado HTTP, el tiempo, cuántos resultados y el error.
@@ -289,7 +289,7 @@ def main(path):
         supa = Supabase()
         pg = page(b, path, None, errs, logs, supa, Google())
         ev = pg.evaluate
-        check('la cinta dice «Versión de pruebas» y no es un botón', ev("(e=>!!e&&e.textContent.trim()=='Versión de pruebas'&&!e.querySelector('button'))(document.getElementById('pruebas'))"))
+        check('la cinta dice «Versión de prueba» y no es un botón', ev("(e=>!!e&&e.textContent.trim()=='Versión de prueba'&&!e.querySelector('button'))(document.getElementById('pruebas'))"))
         ev("A.openSupabaseDiag()")
         pg.wait_for_timeout(300)
         ev("A.supaRun()")
@@ -650,11 +650,11 @@ def main(path):
         opened()
         check('es la publicada: el panel lo dice («la última»), sin aviso, y la cinta no lleva «Versión nueva»',
               until(pg, "/· la última$/.test((document.querySelector('#supa-version b')||{}).textContent||'')", 5000) and vrow() == pid + ' · la última'
-              and not ev("!!document.getElementById('supa-nueva')") and pills() == ['Pruebas · Supabase'], vrow() + ' ' + str(pills()))
+              and not ev("!!document.getElementById('supa-nueva')") and pills() == ['Versión de prueba'], vrow() + ' ' + str(pills()))
         pg.context.route(vjson, published(other))
         reload(pg, "location.reload()")
         check('con otra publicada: la cinta, «Versión nueva · recargar», que recarga',
-              until(pg, "document.querySelectorAll('#pruebas button').length==2", 5000) and pills() == ['Pruebas · Supabase', 'Versión nueva · recargar']
+              until(pg, "document.querySelectorAll('#pruebas button').length==2", 5000) and pills() == ['Versión de prueba', 'Versión nueva · recargar']
               and ev("document.querySelectorAll('#pruebas button')[1].dataset.a") == 'supaReload', str(pills()))
         opened()
         box = ev("(e=>e?e.innerText.replace(/\\s+/g,' ').trim():'')(document.getElementById('supa-nueva'))")
@@ -680,7 +680,7 @@ def main(path):
         reload(pg, "location.reload()")
         opened()
         check('ya publicada la que se ve: sin aviso, y «la última»',
-              until(pg, "/· la última$/.test((document.querySelector('#supa-version b')||{}).textContent||'')", 5000) and pills() == ['Pruebas · Supabase'] and not ev("!!document.getElementById('supa-nueva')"), vrow() + ' ' + str(pills()))
+              until(pg, "/· la última$/.test((document.querySelector('#supa-version b')||{}).textContent||'')", 5000) and pills() == ['Versión de prueba'] and not ev("!!document.getElementById('supa-nueva')"), vrow() + ' ' + str(pills()))
         # se publica otra mientras la carga espera su hora: se vuelve a mirar al pulsar, y no llega a empezar
         pg.context.route(vjson, published(other))
         n0 = len(supa.calls)
@@ -695,7 +695,7 @@ def main(path):
         pg.context.route(vjson, lambda r: r.abort())
         reload(pg, "location.reload()")
         opened()
-        check('sin saber cuál es la publicada: «sin comprobar», sin aviso', until(pg, "/· sin comprobar$/.test((document.querySelector('#supa-version b')||{}).textContent||'')", 5000) and pills() == ['Pruebas · Supabase'] and not ev("!!document.getElementById('supa-nueva')"), vrow())
+        check('sin saber cuál es la publicada: «sin comprobar», sin aviso', until(pg, "/· sin comprobar$/.test((document.querySelector('#supa-version b')||{}).textContent||'')", 5000) and pills() == ['Versión de prueba'] and not ev("!!document.getElementById('supa-nueva')"), vrow())
         ev("window.__supaLoadIn=8000;window.__supaLoadSlot=15")
         ev("document.querySelector('[data-a=supaLoad]').click()")
         pg.wait_for_timeout(500)

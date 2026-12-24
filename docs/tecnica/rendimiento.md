@@ -353,46 +353,52 @@ chip de Apple de GitHub y con datos inventados, porque el iPhone usa WebKit y ta
 día anterior (huella 6bd5adaa3b).
 
 Lo que cuenta la tabla es **el tiempo que la pantalla se queda parada** en cada cambio: lo que se retrasa, sumado, cada fotograma que tarda más de 25 ms
-(lo normal son 16,7). Es la mediana de cuatro vueltas de cada versión, por turnos y en la misma máquina.
+(lo normal son 16,7). Es la mediana de las vueltas de cada versión, por turnos: ocho en cada uno de dos Mac. Se hizo en dos partes; estos son los
+números después de la segunda, que quitó [lo que se pintaba de más](#lo-que-se-pintaba-de-más).
 
 | Cambio | Antes | Ahora |
 | --- | ---: | ---: |
-| Cambiar a Nutrición | 217 ms | 26 ms |
-| Cambiar a Dashboard | 198 ms | 32 ms |
-| Cambiar a Perfil | 138 ms | 12 ms |
-| Cambiar a Workout | 139 ms | 23 ms |
-| Empezar un entreno | 219 ms | 126 ms |
-| Marcar una serie | 30 ms | 39 ms |
-| Marcar otra | 16 ms | 18 ms |
-| Acabarlo | 138 ms | 59 ms |
-| Abrir Overview | 130 ms | 140 ms |
-| Volver de Overview | 68 ms | 56 ms |
-| Evolución del peso | 92 ms | 56 ms |
-| Volver de ella | 149 ms | 88 ms |
-| Abrir Programas | 100 ms | 36 ms |
-| Abrir uno de ellos | 206 ms | 118 ms |
-| Volver a la lista | 168 ms | 108 ms |
-| Cerrar Programas | 80 ms | 54 ms |
-| Abrir la Librería | 97 ms | 40 ms |
-| Abrir un grupo | 184 ms | 112 ms |
-| Abrir la ficha de un ejercicio | 359 ms | 144 ms |
-| Volver al grupo | 298 ms | 132 ms |
-| Volver a los grupos | 298 ms | 118 ms |
-| Cerrar la Librería | 78 ms | 53 ms |
-| La ventana «Cómo se hace» | 186 ms | 126 ms |
-| Cerrarla | 70 ms | 45 ms |
-| Abrir el menú ☰ | 347 ms | 200 ms |
-| Abrir Ajustes | 66 ms | 17 ms |
-| Ajustes → Estilo | 150 ms | 58 ms |
-| Estilo → Ajustes | 86 ms | 44 ms |
-| Cerrar Ajustes | 42 ms | 40 ms |
-| Abrir «Añadir alimento» | 784 ms | 48 ms |
-| Cerrarla | 114 ms | 52 ms |
-| **Todos juntos** | **5 267 ms** | **2 220 ms** |
+| Cambiar a Nutrición | 293 ms | 54 ms |
+| Cambiar a Dashboard | 284 ms | 65 ms |
+| Cambiar a Perfil | 206 ms | 44 ms |
+| Cambiar a Workout | 262 ms | 46 ms |
+| Empezar un entreno | 268 ms | 98 ms |
+| Marcar una serie | 38 ms | 56 ms |
+| Marcar otra | 26 ms | 36 ms |
+| Acabarlo | 260 ms | 74 ms |
+| Abrir Overview | 142 ms | 134 ms |
+| Moverlo con el dedo | 466 ms | 90 ms |
+| Volver de Overview | 106 ms | 86 ms |
+| Evolución del peso | 106 ms | 94 ms |
+| Volver de ella | 171 ms | 78 ms |
+| Abrir Programas | 114 ms | 68 ms |
+| Abrir uno de ellos | 154 ms | 64 ms |
+| Volver a la lista | 146 ms | 56 ms |
+| Cerrar Programas | 62 ms | 36 ms |
+| Abrir la Librería | 90 ms | 50 ms |
+| Abrir un grupo | 220 ms | 72 ms |
+| Abrir la ficha de un ejercicio | 434 ms | 84 ms |
+| Volver al grupo | 294 ms | 40 ms |
+| Volver a los grupos | 189 ms | 52 ms |
+| Cerrar la Librería | 66 ms | 53 ms |
+| La ventana «Cómo se hace» | 136 ms | 127 ms |
+| Cerrarla | 53 ms | 40 ms |
+| Abrir el menú ☰ | 266 ms | 307 ms |
+| Abrir Ajustes | 69 ms | 32 ms |
+| Ajustes → Estilo | 114 ms | 36 ms |
+| Estilo → Ajustes | 71 ms | 36 ms |
+| Cerrar Ajustes | 41 ms | 25 ms |
+| Abrir «Añadir alimento» | 690 ms | 70 ms |
+| Cerrarla | 78 ms | 66 ms |
+| **Todos juntos** | **5 931 ms** | **2 280 ms** |
 
 **No es un iPhone de verdad.** Es un simulador en una máquina virtual, que no dibuja como la tarjeta gráfica de un móvil, y de una vuelta a otra una
-misma versión cambia hasta un 30 %. Los números sirven para comparar las dos columnas, no para saber cuánto tarda un iPhone. Marcar una serie y abrir
-Overview tardan lo mismo que antes: ahí la diferencia es solo lo que varía la máquina.
+misma versión cambia hasta un 30 %. Los números sirven para comparar las dos columnas, no para saber cuánto tarda un iPhone. Abrir Overview y el menú ☰
+tardan lo mismo que antes: ahí la diferencia es solo lo que varía la máquina.
+
+**Marcar una serie tarda más: uno o dos fotogramas, también al repetirlo.** Se pinta lo mismo que antes. Probado por partes, solo desaparece si las
+flechas de la serie en curso vuelven a pintar la página sin parar, como hacían; quitarlas del todo no lo cambia. Lo más probable es que sea lo que le
+cuesta a la máquina volver a dibujar cuando estaba parada. A cambio, el entreno en marcha no gasta mientras no pasa nada, así que se queda así.
 
 ### Dónde se iba el tiempo
 
@@ -401,8 +407,8 @@ En WebKit, casi todo es **pintar**, y se pintaba lo mismo dos y tres veces:
 - **Al fundir dos pantallas**, cada una se pinta en una capa suya y la nueva, otra vez al acabar, cuando la capa se quita. Las pestañas ya no se
   funden y el entreno sale de un velo de color liso ([core/pantallas](../../src/js/core/pantallas/README.md)).
 - **Al mover los nodos de una página a otro elemento**, la página se pinta entera otra vez. Ahora la que se deja se queda en el suyo y la nueva va en
-  otro. También se pinta entera si a su elemento le cambian el nivel (`z-index`), la sombra o `inert`, aunque no se note: solo se le cambia
-  `pointer-events`.
+  otro. También se pinta entera si a su elemento le cambian el nivel (`z-index`), la sombra o `inert`, aunque no se note: no se le cambia nada, y lo que
+  evita que se toque es una capa transparente puesta encima.
 - **Al empezar a moverse algo sin `transform`, y al pararse**: si un elemento pasa de no tener ninguno a tenerlo, o al revés, también se pinta entero.
   Las páginas, las ventanas y las piezas del menú ☰ llevan ahora siempre uno que no las mueve. Al abrir Programas o «Añadir alimento», eso solo quita,
   de media, más de un tercio de lo que se perdía.
@@ -414,6 +420,26 @@ En WebKit, casi todo es **pintar**, y se pintaba lo mismo dos y tres veces:
 - **El entreno en marcha** pintaba la página entera unas cincuenta veces por segundo mientras no pasaba nada, por las flechas de la serie en curso, que
   cambiaban de color y de sombra. Ahora se enciende una copia, solo con su opacidad (`css/pruebas/entreno`). En Chromium, de 168 ms de trabajo por
   segundo a 4.
+
+### Lo que se pintaba de más
+
+Con lo anterior ya publicado, pasar de una página a otra seguía pintando entre cuatro y seis pantallas enteras, y solo hace falta una. `lldb`, el depurador de
+Apple, para el programa cada vez que WebKit va a pintar un trozo grande y dice quién lo ha pedido. En pantallas de móvil pintadas en cada cambio:
+
+| Cambio | Antes | Ahora |
+| --- | ---: | ---: |
+| Abrir un grupo de la Librería | 4,5 | 2,8 |
+| Abrir la ficha de un ejercicio | 6,3 | 2,8 |
+| Volver al grupo | 6,4 | 2,8 |
+| Cerrar la Librería | 4,4 | 3,6 |
+| Cerrar Programas | 6,0 | 3,9 |
+| La ventana «Cómo se hace» | 2,1 | 2,1 |
+| Cerrarla | 3,9 | 1,6 |
+
+Lo que quedaba por encima de una era siempre lo mismo pintado otra vez, y casi nunca por algo que se viera cambiar: una altura en %, una capa que aparece, una
+página recién puesta que se coloca encima de otra, un `z-index` negativo o un estilo heredado. Cada causa y lo que se hizo, en
+[core/pantallas](../../src/js/core/pantallas/README.md#lo-que-el-iphone-pinta-de-más). Deslizar para volver de Overview, que recolocaba la página en cada
+movimiento del dedo, va ahora como las demás.
 
 ### Qué hace el iPhone mientras tanto
 
@@ -436,6 +462,9 @@ la versión nueva sin estos dos cambios.
 - **No colocar lo que no se ve** (`content-visibility`) en la lista de alimentos y en las tarjetas de Programas: la primera iba peor; la segunda, igual.
 - **Quitar trabajo al cambiar de página** (lo que miden las filas, la capa de los botones, las clases de `<html>`, el paralaje de la de debajo): cada
   cosa por su lado, y juntas, cambian menos que la máquina de una vuelta a otra.
+- **La sombra del borde de Overview**, en una tira de degradado en lugar de `box-shadow`; **recortar la pestaña de debajo**, y **pasar de golpe a la
+  página nueva, sin deslizarla**: alternadas en la misma página, tardan lo mismo. La animación no cuesta nada; lo que cuesta es pintar.
+- **Overview sin su copia de la barra de abajo**: abriría unos 30 ms antes, pero la barra desaparecería de golpe.
 - **Partir el código en archivos**, como en la app publicada, que arranca antes porque el navegador guarda el código ya leído. En la versión de pruebas,
   no: su dirección está dentro de la que atiende el service worker de la publicada, que buscaría esos archivos en otra carpeta y serviría copias
   viejas. Cuando lo nuevo pase a la app publicada, lo tendrá.

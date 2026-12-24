@@ -5,8 +5,8 @@
    - La ficha: la foto, el usuario, sus entrenos y su edad, altura y peso; debajo, Datos biométricos (biometricos.js), con el gasto
      diario, y Medidas (medidas.js), con la fecha de la última (23-12-2026).
    - El plan no está: se ve y se cambia en Workout, y aquí se repetía (lo quitó el propietario al verlo).
-   - Logros, Análisis mensual y, para el admin, Administración. «Exportar datos (CSV)» pasa a Ajustes → Datos, junto a la copia de
-     seguridad.
+   - Análisis mensual y, para el admin, Administración. Los logros están en el Dashboard desde el 24-12-2026 (dashboard/logros), y
+     «Exportar datos (CSV)», en Ajustes → Datos, junto a la copia de seguridad.
    - Abajo del todo, Información (Privacidad y Aviso legal) y, al final, «Cerrar sesión»: los dos salen de Ajustes (23-12-2026).
    Ajustes tiene, en su lugar, Soporte (supportCard): «Informar de un fallo», «Fallos y sugerencias» y «Diagnóstico». Lo que otras
    pantallas dicen de dónde están estas cosas, en movedTexts.
@@ -23,7 +23,6 @@ import { S } from '../../core/state.js';
 import { dialog } from '../../core/ui.js';
 import { APPV, LOCALE, dayKey, fmtDateShort, roundInt, safeImage } from '../../core/util.js';
 import { acctName, isAdmin } from '../../cloud/session.js';
-import { ACHIEVEMENTS } from '../../extras/achievements.js';
 import { reportsUnseen } from '../../system/report.js';
 import { analysisFrom } from '../home.js';
 import { tdee } from '../../nutrition/diet.js';
@@ -116,15 +115,11 @@ const analysisNote = () => {
   const from = analysisFrom()[1];
   return !from ? 'Tras tu primer mes de uso' : from > dayKey(new Date()) ? say `Desde el ${fmtDateShort(from, { day: 'numeric', month: 'long' })}` : '';
 };
-const profileRows = () => {
-  const won = S.achievements || {};
-  return html`
-    <div class="card setting-group pf-rows">
-      ${profileRow(icon('trf', 20), 'Logros', 'openAchievements', { value: say `${ACHIEVEMENTS.filter(x => won[x[0]]).length} de ${ACHIEVEMENTS.length}` })}
-      ${profileRow(trendIcon, 'Análisis mensual', 'openAnalysis', { note: analysisNote() })}
-      ${isAdmin() ? profileRow(icon('adm', 20), 'Administración', 'openAdmin') : ''}
-    </div>`;
-};
+const profileRows = () => html`
+  <div class="card setting-group pf-rows">
+    ${profileRow(trendIcon, 'Análisis mensual', 'openAnalysis', { note: analysisNote() })}
+    ${isAdmin() ? profileRow(icon('adm', 20), 'Administración', 'openAdmin') : ''}
+  </div>`;
 /** Información: las dos páginas legales (profile/legal), que al cerrarse vuelven aquí. */
 const legalRows = () => html`
   <div class="section-label">Información</div>
