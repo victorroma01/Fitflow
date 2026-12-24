@@ -656,6 +656,18 @@ def anim_media():
     return out
 
 
+def badges_media():
+    """Las medallas de los logros (solo la versión de pruebas: src/js/extras/logros), que saca de las láminas del propietario tools/logros.py:
+    src/assets/badges/<id>.webp y, a menor tamaño, mini/<id>.webp, que van al lado de la página, en assets/badges/. [(ruta en la web, ruta en el
+    disco)]"""
+    out = []
+    for sub in ('', 'mini'):
+        d = os.path.join(ROOT, 'src', 'assets', 'badges', sub)
+        if os.path.isdir(d):
+            out += [('/'.join(x for x in ('assets/badges', sub, f) if x), os.path.join(d, f)) for f in sorted(os.listdir(d)) if f.endswith('.webp')]
+    return out
+
+
 def pruebas_parches(st):
     """Los parches de la versión de pruebas (pruebas/parches/, un archivo por cosa): lo que cambia en módulos de la app publicada,
     que solo lleva la versión de pruebas. Se aplican a la copia que compila (dist/.stage, con las plantillas ya en una línea:
@@ -1007,7 +1019,8 @@ def main():
         # su huella (PRUEBAS_ID): las 10 primeras cifras del SHA-256 de la página, la misma si no cambia nada. Va en la página y
         # en version.json, que GitHub Pages publica a su lado: si no coinciden, la que se ve es una copia vieja (la que guarda el
         # service worker de la app publicada, o el navegador) y el panel lo avisa (src/js/system/supabase/version.js)
-        # (y de sus fotos y sus animaciones: una que cambie también es una versión nueva)
+        # (y de sus fotos, sus medallas y sus animaciones: una que cambie también es una versión nueva)
+        mp['files'] += badges_media()
         anim = anim_media()
         hid = hashlib.sha256(html.encode('utf-8'))
         for rel, p in sorted(mp['files'] + anim):
@@ -1033,7 +1046,7 @@ def main():
                 asize += os.path.getsize(p)
             else:
                 size += os.path.getsize(p)
-        print('  dist/pruebas/index.html  %d bytes (versión de pruebas: el código, con lo de pruebas/) + %d fotos en img/ (%d KB) + %d archivos de las animaciones en media/ (%d KB); GitHub Pages la publica en /pruebas/' % (
+        print('  dist/pruebas/index.html  %d bytes (versión de pruebas: el código, con lo de pruebas/) + %d fotos en img/ y assets/ (%d KB) + %d archivos de las animaciones en media/ (%d KB); GitHub Pages la publica en /pruebas/' % (
             len(html.encode('utf-8')), len(mp['files']), size // 1024, len(anim), asize // 1024))
         print('  dist/pruebas/version.json  (su huella: %s)' % pid)
         return

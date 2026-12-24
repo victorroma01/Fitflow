@@ -15,6 +15,9 @@ if(!window.__sfNoSession)try{if(!localStorage.getItem('ffacct')){localStorage.se
 // con el recorrido de la primera vez (system/tour) ya visto, para que no tape las pantallas de las pruebas: tests/experience.py
 // lo prueba quitándolo (delete S.tourSeen) y tests/cloud.py, con cuentas nuevas de verdad
 if(!window.__sfNoSession)try{if(!localStorage.getItem('ff'))localStorage.setItem('ff',JSON.stringify({_parts:1,tour:1}))}catch(e){}
+// sin la celebración de las medallas exclusivas (versión de pruebas: extras/logros/celebracion): un día señalado, se abriría encima de lo que se está
+// probando. tests/logros.py la pide con window.__party
+if(!window.__party)window.ffPruebas=Object.defineProperty({},'celebrate',{get:function(){return null},set:function(){}});
 // y sin red hacia Firebase: la sincronización ve «sin conexión», sin errores en la consola (tests/cloud.py pone su servidor
 // de prueba con window.__sfNet)
 if(!window.__sfNet){const f=window.fetch;window.fetch=function(u){if(/googleapis\.com/.test(String(u&&u.url||u)))return Promise.reject(new TypeError('Failed to fetch'));return f.apply(this,arguments)}}

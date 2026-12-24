@@ -15,7 +15,7 @@
    Lo llaman los parches (pruebas/parches/15-pantallas.json) de core/render (paintScreen), core/ui (sheetWill, pageOpen, pageWill, pageNew,
    pageReady, pageAtTop, pageIn, pageBack, pageStep) y core/swipe (settle, screenGrab, byFinger). El menú y los avisos, sin parches: aquí se
    amplían A.menuItem y A.dialogAnswer, que son de core/ui.
-   Define: ptHooks, ptRoot, PT_EASE, PT_PAGE, PT_BACK, PT_FADE, PT_MENU, PT_ASK, RIGHT, LEFT, HERE, ptNow, ptFinger, ptTour, ptWide, ptStill, ptSettle, ptRun, ptLayer, ptStage, ptShow, AWAY, offStage, listRows, rowSizes, keepRows, dropUnseen, screenLayer, ptTab, ptHow, seenAt, barAt, scrollNow, pinFixed, screenMoves, screenVeil, pageBtns, PAGE_Z, PAGE_Z_TOP, pageZ, setZ, ptOld, ptFresh, ptWas, pageRows, hasStep, STEP_HTML, dropPage, pageApart, oldPage, ptSlideIn, ptSlideOut, ptCopy, ptWrap
+   Define: ptHooks, ptRoot, PT_EASE, PT_PAGE, PT_BACK, PT_FADE, PT_MENU, PT_ASK, RIGHT, LEFT, HERE, ptNow, ptFinger, ptTour, ptWide, ptStill, ptSettle, ptRun, ptLayer, ptStage, ptShow, AWAY, offStage, listRows, rowSizes, keepRows, screenLayer, ptTab, ptHow, seenAt, barAt, scrollNow, pinFixed, screenMoves, screenVeil, pageBtns, PAGE_Z, PAGE_Z_TOP, pageZ, setZ, ptOld, ptFresh, ptWas, pageRows, hasStep, STEP_HTML, dropPage, pageApart, oldPage, ptSlideIn, ptSlideOut, ptCopy, ptWrap
 */
 import { $ } from '../util.js';
 import { A } from '../registry.js';
@@ -113,16 +113,6 @@ const keepRows = (/** @type {Element} */ p, /** @type {number[]} */ sizes) => {
   const rows = listRows(p);
   if (rows.length == sizes.length)
     rows.forEach((e, i) => e.style.minHeight = sizes[i] + 'px');
-};
-/** Los dibujos (svg) de lo que se cierra que quedan fuera de la pantalla se vacían antes de pasarlo a su capa: al cambiar de sitio, el navegador
-    tiene que colocar otra vez cada trazo, y en la página de los logros son más de mil. Lo que ocupa cada dibujo no cambia. (No se miran los de las
-    listas largas, que están sin colocar, y se dejan los que no ocupan nada, que guardan colores para otros.) @param {Element} p */
-const dropUnseen = p => {
-  const all = [...p.querySelectorAll('svg')].filter(e => !e.closest('.item-split')).map(e => ({ e, r: e.getBoundingClientRect() }));
-  all.forEach(({ e, r }) => {
-    if (r.height && (r.bottom < 0 || r.top > innerHeight))
-      e.replaceChildren();
-  });
 };
 /** Lo que hay en #app pasa a una capa fija, colocado igual y en el mismo punto, `y` (como la de core/swipe, showScreenBelow), con la
     barra de pestañas si se veía y la pantalla nueva no la lleva. Lo que iba fijo (el botón de Overview, los mandos del entreno) sale de
@@ -376,10 +366,7 @@ ptHooks.sheetWill = (s, p, h) => {
   const full = s.className == 'full';
   const y = p.scrollTop;
   const u = ptLayer('pt-gone' + (full ? ' full' : ''));
-  /* (primero se mira todo y después se cambia: al revés, habría que colocar la página otra vez para mirarla) */
-  const sizes = rowSizes(p);
-  dropUnseen(p);
-  keepRows(p, sizes);
+  keepRows(p, rowSizes(p));
   u.append(...s.childNodes);
   /* (una página, por encima de la barra y por debajo de la banda de arriba, #edge; una ventana, por encima de todo) */
   ptShow(u, full ? 6 : 9);
@@ -497,7 +484,8 @@ ptWrap('dialogAnswer', (o, ...a) => {
   const u = ptCopy('#dg', 'pt-dialog');
   o(...a);
   const e = u.firstElementChild;
-  if (!e)
+  /* (la celebración de una medalla se apaga ella: lo que hay en su lienzo no se copia) */
+  if (!e || e.classList.contains('live'))
     return;
   document.body.append(u);
   const off = () => u.remove();

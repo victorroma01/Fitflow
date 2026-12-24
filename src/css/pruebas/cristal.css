@@ -53,7 +53,7 @@ html.glass {
   --glide:cubic-bezier(.32,.72,0,1);
 }
 /* ── lo que se lee: liso ── */
-html.glass .card:not(.hero),html.glass .create-option,html.glass .create-routine,html.glass .hub-tile,html.glass .glass-option,html.glass .tag,html.glass .filter-btn,html.glass .analysis-kpi,html.glass .summary-compare>div,html.glass .accent-preview {
+html.glass .card:not(.hero),html.glass .create-option,html.glass .create-routine,html.glass .hub-tile,html.glass .glass-option,html.glass .tag,html.glass .filter-btn,html.glass .analysis-kpi,html.glass .delta-chip,html.glass .accent-preview {
   background:var(--vc);
   border-color:transparent;
   box-shadow:var(--vt);

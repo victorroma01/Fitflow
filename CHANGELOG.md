@@ -44,12 +44,15 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
 
 ### Interno
 - Versión de pruebas (24-12-2026), sin cambios en la app publicada: los logros, en el Dashboard y ya no en Perfil, como pidió el propietario. Debajo de
-  las cuatro cifras, la última medalla, con su día y cuántas se llevan, y «Ver todos», que abre su página. Las 25 medallas, redibujadas: la forma y el
-  color siguen diciendo de qué son, y ahora el adorno crece con el nivel (puntos, laurel, estrella, corona). La página las enseña en grande, de tres
-  en tres, con lo que falta para cada una, y al tocar una se abre en su ventana. Y hay catorce logros exclusivos, uno por cada día señalado (Navidad,
-  Año Nuevo, Reyes, el aniversario del primer entreno…): solo se consiguen entrenando ese día, y cada año trae el suyo. Se dan por la fecha de los
-  entrenos y se guardan con los demás; la app publicada no los conoce y no les hace caso. El recorrido, con un paso más: 31
-  (`src/js/extras/logros`, `pruebas/parches/19-logros.json`; lo comprueba `tests/logros.py`).
+  las cuatro cifras, la última medalla, con su día y cuántas se llevan, y «Ver todos», que abre su página. Hay catorce logros exclusivos, uno por cada
+  día señalado (Navidad, Año Nuevo, Reyes, el aniversario del primer entreno…): solo se consiguen entrenando ese día, y cada año trae el suyo. Se dan
+  por la fecha de los entrenos y se guardan con los demás; la app publicada no los conoce y no les hace caso. Las 39 medallas son las que mandó el
+  propietario, recortadas de sus láminas (`tools/logros.py`, `src/assets/badges`), y el metal de cada una es su dificultad. La página tiene dos partes:
+  los 25 permanentes, con lo que falta para cada uno, y los 14 exclusivos, con su año. Al ganar una, se abre en grande y se celebra: la medalla,
+  en tres dimensiones, que se puede girar con el dedo, y el confeti de su día o de su metal (`celebracion.js`, `escena.js` y `confeti.js`). El recorrido, con un paso más: 31 (`src/js/extras/logros`,
+  `pruebas/parches/19-logros.json`; lo comprueba `tests/logros.py`).
+- Versión de pruebas (24-12-2026), sin cambios en la app publicada: en el resumen de un entreno, con Cristal, detrás de «+5 % volumen» y los demás datos
+  de «Frente al entreno anterior» salía un recuadro gris (`src/css/pruebas/cristal.css`).
 - Versión de pruebas (24-12-2026), sin cambios en la app publicada: la cinta de abajo a la izquierda dice «Versión de prueba»; antes, con la sesión
   iniciada, «Pruebas · Supabase». Sigue abriendo el diagnóstico.
 - Versión de pruebas (24-12-2026), sin cambios en la app publicada: optimizada al máximo, como pidió el propietario, midiendo cada cambio de

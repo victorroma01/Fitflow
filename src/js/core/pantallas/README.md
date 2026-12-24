@@ -94,8 +94,6 @@ Y dos cosas que valen en cualquier navegador:
 
 - **Preguntar lo que mide algo, o ponerle `scrollTop`, obliga a colocar la página en ese momento.** Lo que mide la que se deja se mira antes de tocar nada
   (`pageWill`), y a una recién puesta no se le pide que suba: ya está arriba (`pageAtTop`).
-- **Lo que cambia de sitio se coloca otra vez entero**, se vea o no. Una página que se cierra pasa a su capa, y la de los logros lleva unos 1.800 trazos: antes
-  se vacían los dibujos (SVG) que quedan fuera de la pantalla, que no cambian lo que ocupan (`dropUnseen`).
 - **Una regla como `.clase *`, o algo que se hereda como `pointer-events`**, hace calcular otra vez los estilos de todo lo que lleva la página. En el
   iPhone, además, pinta otra vez cada cosa que tenga una foto de fondo, como las tarjetas de Programas. A la que se deja no se le cambia nada, y a la
   que se ve otra vez se le pone `still` antes de que se calcule nada (`pageReady`).
