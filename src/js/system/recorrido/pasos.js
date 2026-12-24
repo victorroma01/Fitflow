@@ -1,5 +1,5 @@
 /* ═══ system/recorrido/pasos ═══
-   Versión de pruebas: qué enseña el recorrido (system/recorrido), en seis apartados y treinta pasos.
+   Versión de pruebas: qué enseña el recorrido (system/recorrido), en seis apartados y treinta y un pasos.
    - RC_CHAPTERS: los apartados, en su orden, con su icono.
    - RC_STEPS: cada paso: su apartado (ch), la pestaña que abre (tab; -1, la que esté), la página que abre (page: una de
      RC_PAGES), qué ilumina (el: un elemento o varios; si no hay ninguno, la tarjeta sale sin foco), su título y su texto (p,
@@ -52,6 +52,7 @@ export const RC_STEPS = [
       const c = rcQ('#app .card.m-0');
       return c && c.parentElement;
     }, t: 'Tus números', p: 'Tus entrenos totales, los de los últimos 7 días, el volumen que has levantado y las calorías de hoy.' },
+  { ch: 3, tab: 2, el: () => [rcQ('#app .medals-head'), rcQ('#app .medals-card')], t: 'Tus logros', p: 'Tu última medalla y cuántas llevas. En «Ver todos» están las demás, y las exclusivas: solo se consiguen entrenando en un día señalado, como Navidad o Año Nuevo.' },
   { ch: 3, tab: 2, el: () => rcQ('#app .week-card'), t: 'Tus rachas', p: 'Los entrenos de esta semana y tus rachas: las semanas seguidas en las que llegas a tus entrenos.' },
   { ch: 3, tab: 2, el: () => {
       const w = rcQ('#app .week-card');
@@ -62,7 +63,7 @@ export const RC_STEPS = [
   /* Perfil */
   { ch: 4, tab: 3, el: () => rcQ('#app .pf-who'), t: 'Tu perfil', p: 'Tu foto y tu nombre. Toca la foto para ponerla: se guarda en tu cuenta y solo la ves tú.' },
   { ch: 4, tab: 3, el: () => rcQ('#app .pf-card [data-a=openBody]'), t: 'Datos biométricos', p: 'Tu edad, altura, peso, actividad y objetivo: con ellos se calculan tu gasto diario y tus objetivos de nutrición. Debajo, en Medidas, lo que mide cada parte de tu cuerpo y cómo cambia.' },
-  { ch: 4, tab: 3, el: () => rcQ('#app .pf-rows'), t: 'Logros y análisis', p: 'Tus logros y el análisis de cada mes (tras el primero).' },
+  { ch: 4, tab: 3, el: () => rcQ('#app .pf-rows'), t: 'Análisis mensual', p: 'Un resumen de cada mes, con tus entrenos, tu nutrición y tu peso. El primero sale cuando termina tu primer mes.' },
   { ch: 4, tab: 3, el: () => rcCardWith('#app [data-a=openLegal][data-v=privacy]', '.setting-group'), t: 'Tu privacidad', p: 'Cómo tratamos tus datos. En Privacidad puedes retirar tu consentimiento para los datos de salud cuando quieras.' },
   /* Ajustes */
   { ch: 5, tab: -1, page: 'settings', el: () => rcQ('#sh .setting-group'), t: 'Tu cuenta', p: 'Ajustes se abre con la rueda de arriba, en Perfil. Aquí están tu usuario, tu correo y tu contraseña, y la sincronización: tus datos se guardan en el móvil y en tu cuenta.' },

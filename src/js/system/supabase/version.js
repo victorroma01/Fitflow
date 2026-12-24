@@ -1,5 +1,5 @@
 /* ═══ system/supabase/version ═══
-   La cinta «Versión de pruebas», sobre la barra de pestañas (con la sesión iniciada, el botón que abre el diagnóstico de Supabase),
+   La cinta «Versión de prueba», sobre la barra de pestañas (con la sesión iniciada, el botón que abre el diagnóstico de Supabase),
    y si esta página es la última publicada (desde el 04-12-2026).
    La página que se ve puede ser una copia vieja: el service worker de la app publicada (su alcance, /Fitflow/, incluye /pruebas/)
    la guarda y la enseña al momento mientras descarga la nueva, sin avisar, y el navegador también la guarda (GitHub Pages deja 10
@@ -92,7 +92,7 @@ A.supaReload = async (i, b) => {
   }
   location.reload();
 };
-/** La cinta «Versión de pruebas» (abajo, sobre la barra de pestañas); con la sesión iniciada, es el botón del diagnóstico. Si
+/** La cinta «Versión de prueba» (abajo, sobre la barra de pestañas); con la sesión iniciada, es el botón del diagnóstico. Si
     la página es una copia vieja, a su lado, «Versión nueva · recargar». Se rehace al pintarse la app (al entrar o salir de la
     cuenta) y al saberse si hay una versión nueva. */
 const testRibbon = () => {
@@ -109,8 +109,8 @@ const testRibbon = () => {
   el.dataset.on = on;
   el.innerHTML = html`
     ${signedIn()
-      ? html`<button data-a="openSupabaseDiag" aria-label="Diagnóstico de Supabase (versión de pruebas)">Pruebas · Supabase</button>`
-      : html`<span>Versión de pruebas</span>`}
+      ? html`<button data-a="openSupabaseDiag" aria-label="Versión de prueba: diagnóstico de Supabase">Versión de prueba</button>`
+      : html`<span>Versión de prueba</span>`}
     ${pageStale() ? html`<button class="pruebas-nueva" data-a="supaReload">Versión nueva · recargar</button>` : ''}`;
 };
 const startRibbon = () => {

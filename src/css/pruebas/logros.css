@@ -1,0 +1,207 @@
+/* ═══ css/pruebas/logros ═══ Versión de pruebas: los logros (src/js/extras/logros), en el Dashboard y en su página */
+/* — en el Dashboard: el título de la sección y, a su derecha, «Ver todos» — */
+.medals-head {
+  margin:18px 2px 2px;
+}
+.medals-head h2 {
+  margin:0;
+  font-size:21px;
+  letter-spacing:-.02em;
+}
+.medals-head button,html.glass .medals-head button {
+  display:flex;
+  align-items:center;
+  gap:5px;
+  min-height:44px;
+  padding:0 0 0 14px;
+  border:0;
+  background:none;
+  box-shadow:none;
+  color:var(--tx);
+  font-size:15.5px;
+  font-weight:600;
+}
+/* la última medalla: su dibujo, su nombre y cuándo; y a la derecha, cuántas. Debajo, si toca, la exclusiva de hoy o de mañana */
+.medals-card {
+  margin:0 0 12px;
+  padding:0;
+}
+.medals-card button,html.glass .medals-card button {
+  display:flex;
+  align-items:center;
+  gap:14px;
+  width:100%;
+  padding:14px 16px;
+  border:0;
+  border-radius:0;
+  background:none;
+  box-shadow:none;
+  text-align:left;
+  font-weight:400;
+}
+.medals-card svg,.medals-next svg {
+  flex:none;
+}
+.medals-name {
+  flex:1;
+  min-width:0;
+}
+.medals-name b {
+  display:block;
+  font-size:17px;
+  letter-spacing:-.01em;
+}
+.medals-name small {
+  display:block;
+  margin-top:3px;
+  font-size:14px;
+  line-height:1.35;
+}
+.medals-count {
+  flex:none;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  font-size:19px;
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+}
+.medals-card .medals-soon,html.glass .medals-card .medals-soon {
+  padding:10px 16px 10px 30px;
+  border-top:1px solid var(--ln);
+}
+.medals-soon .medals-name b {
+  font-size:15px;
+}
+.medals-soon .medals-name small {
+  margin-top:1px;
+  font-size:13px;
+}
+/* — la página: cuántas y la que más cerca está — */
+.medals-sum {
+  padding:16px;
+}
+.medals-sum .row b {
+  font-size:27px;
+  letter-spacing:-.02em;
+}
+.medals-sum small {
+  font-size:14px;
+}
+.medals-sum .bar {
+  margin:10px 0 9px;
+}
+/* la próxima exclusiva, en grande */
+.medals-next {
+  display:flex;
+  align-items:center;
+  gap:16px;
+  width:100%;
+  padding:14px 16px;
+  text-align:left;
+  font-weight:400;
+}
+.medals-next .medals-name b {
+  font-size:20px;
+  letter-spacing:-.02em;
+}
+.medals-next .medals-when {
+  margin:0 0 2px;
+  color:var(--at);
+  font-weight:700;
+}
+.medals-about {
+  margin:2px 6px 30px;
+  color:var(--mu);
+  font-size:14px;
+  line-height:1.45;
+}
+/* las medallas, de tres en tres */
+.medal-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:4px 0;
+  padding:14px 6px 8px;
+}
+.medal-cell,html.glass .medal-cell {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  min-width:0;
+  padding:6px 4px 12px;
+  border:0;
+  border-radius:18px;
+  background:none;
+  box-shadow:none;
+  text-align:center;
+  font-weight:400;
+}
+/* el sitio de una que aún no se ha dibujado */
+.medal-slot {
+  display:block;
+  width:88px;
+  height:88px;
+}
+.medal-cell b {
+  margin-top:7px;
+  font-size:13.5px;
+  line-height:1.2;
+  letter-spacing:-.01em;
+}
+.medal-cell small {
+  margin-top:3px;
+  font-size:12.5px;
+}
+.medal-cell .bar {
+  width:64px;
+  height:5px;
+  margin:6px 0 0;
+}
+/* una medalla en grande, en su ventana */
+.medal-box {
+  text-align:center;
+}
+.medal-box .medal {
+  margin:2px auto 16px;
+  animation:medal-in .62s cubic-bezier(.2,.9,.25,1);
+}
+.medal-box h3 {
+  font-size:21px;
+}
+.medal-fact::first-letter {
+  text-transform:uppercase;
+}
+.medal-fact {
+  display:block;
+  margin-top:10px;
+  color:var(--tx);
+  font-weight:600;
+}
+.medal-box .bar {
+  display:block;
+  width:150px;
+  margin:9px auto 0;
+}
+/* gira hasta quedar de frente, como una medalla que se posa */
+@keyframes medal-in {
+  from {
+    opacity:0;
+    transform:perspective(620px) rotateY(-105deg) scale(.7);
+  }
+  45% {
+    opacity:1;
+  }
+}
+/* en una pantalla estrecha, las medallas y los textos, algo menores */
+@media(max-width:345px) {
+  .medal-grid {
+    padding:12px 2px 6px;
+  }
+  .medal-cell svg,.medal-slot {
+    width:76px;
+    height:76px;
+  }
+  .medal-cell b {
+    font-size:12.5px;
+  }
+}

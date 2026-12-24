@@ -4,8 +4,8 @@ Solo en la versión de pruebas (<https://victorroma01.github.io/Fitflow/pruebas/
 propietario: comprueba que las cuentas de Firebase Authentication pueden usar la **Librería** de alimentos, que está en Supabase, y
 mide cuánto tarda. No sustituye al buscador de alimentos de la app y la app publicada no la lleva. Está solo en español.
 
-- **Dónde está:** en la cinta «Versión de pruebas», sobre la barra de pestañas. Con la sesión iniciada es el botón «Pruebas ·
-  Supabase», que abre la página del diagnóstico. Lleva también el aviso de que hay [una página más nueva](#la-versión-del-panel).
+- **Dónde está:** en la cinta «Versión de prueba», abajo a la izquierda, sobre la barra de pestañas. Con la sesión iniciada es un
+  botón, que abre la página del diagnóstico (hasta el 24-12-2026 decía «Pruebas · Supabase»). Lleva también el aviso de que hay [una página más nueva](#la-versión-del-panel).
 - **Quién puede abrirlo:** cualquier cuenta, para validar también una normal (hasta el 29-11-2026, solo la de admin). No da
   permisos de admin a nadie, no abre nada más de la app y no cambia los claims de ninguna cuenta.
 - **Qué hace:** [rondas](#las-rondas-la-api-v1) de siete llamadas a la API v1, [tandas](#las-tandas-la-api-v2) de la v2, y una
@@ -170,7 +170,7 @@ service worker, el navegador también puede tenerla guardada: GitHub Pages le de
 
 En la misma pestaña de principio a fin (las rondas se guardan en ella):
 
-1. Entrar con la cuenta normal de pruebas, tocar «Pruebas · Supabase» y «Hacer las 7 pruebas»: la ronda en frío.
+1. Entrar con la cuenta normal de pruebas, tocar la cinta «Versión de prueba» y «Hacer las 7 pruebas»: la ronda en frío.
 2. «Medir en caliente: 5 rondas seguidas».
 3. «Renovar el token y repetir».
 4. Cerrar la sesión (Perfil → Ajustes → «Cerrar sesión», al final), volver a entrar y hacer otra ronda.
@@ -181,7 +181,7 @@ En la misma pestaña de principio a fin (las rondas se guardan en ella):
 
 En la misma pestaña (las tandas se guardan en ella), con cada una de las dos cuentas:
 
-1. Entrar, tocar «Pruebas · Supabase» y hacer las tres tandas, de una en una: «Búsqueda v2 y fichas», «Las 16 categorías» y
+1. Entrar, tocar la cinta «Versión de prueba» y hacer las tres tandas, de una en una: «Búsqueda v2 y fichas», «Las 16 categorías» y
    «Página 2, idioma y cursor incompleto» (la primera, en frío).
 2. Repetir «Búsqueda v2 y fichas» una o dos veces (en caliente).
 3. «Renovar el token y repetir» (la de la v1) y otra vez «Búsqueda v2 y fichas»; después, cerrar la sesión, volver a entrar y
@@ -192,7 +192,7 @@ En la misma pestaña (las tandas se guardan en ella), con cada una de las dos cu
 ### La concurrencia, con 2 a 5 cuentas
 
 1. Reunir de 2 a 5 móviles o navegadores, cada uno con una **cuenta distinta**, la sesión iniciada en
-   <https://victorroma01.github.io/Fitflow/pruebas/> y «Pruebas · Supabase» abierto. Mejor si no están todos en la misma
+   <https://victorroma01.github.io/Fitflow/pruebas/> y el diagnóstico abierto. Mejor si no están todos en la misma
    wifi (alguno, con los datos del móvil). Si la cinta o el panel dicen «Versión nueva», «Recargar» antes de seguir; en el
    panel, «Versión del panel» tiene que decir «la última».
 2. **Cada móvil, en una sola red**, desde un minuto antes: el que va con wifi, con los datos móviles apagados; el que va
@@ -218,5 +218,5 @@ que contestan como los de verdad, y también que la app publicada no lleva nada 
 
 Cuando ya no haga falta: borrar esta carpeta, `pruebas/supabase.js`, `src/css/pruebas/supabase.css` y `tests/supabase_pruebas.py`, con
 su línea en `tests/run.sh`; en `tools/check.js`, los tres módulos de esta carpeta en la tabla de la frontera con el sistema; y en
-`tools/i18n.js`, `SPANISH_ONLY`. La cinta «Versión de pruebas» va aquí: si la versión de pruebas sigue, `version.js` se queda (sin el
+`tools/i18n.js`, `SPANISH_ONLY`. La cinta «Versión de prueba» va aquí: si la versión de pruebas sigue, `version.js` se queda (sin el
 botón del diagnóstico).

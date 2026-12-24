@@ -21,7 +21,7 @@ cómo volver atrás y qué hay que hacer para llevarla a la app publicada.
 | Qué | Desde | Entrada | Código | Parches | Prueba |
 | --- | --- | --- | --- | --- | --- |
 | **Nutrición V5**: el botón +, «Añadir alimento» en cuatro pestañas y la Librería de alimentos de Supabase | 29-11-2026 | `nutricion.js` | [nutrition/v5](../src/js/nutrition/v5/README.md) | — | `nutricion_v5.py`, `v5_codigos.py`, `v5_fluidez.py`, `v5_plantilla.py` |
-| **El diagnóstico de Supabase**, y la cinta «Versión de pruebas» con su aviso de página nueva | 29-11-2026 | `supabase.js` | [system/supabase](../src/js/system/supabase/README.md) | — | `supabase_pruebas.py` |
+| **El diagnóstico de Supabase**, y la cinta «Versión de prueba» con su aviso de página nueva | 29-11-2026 | `supabase.js` | [system/supabase](../src/js/system/supabase/README.md) | — | `supabase_pruebas.py` |
 | **Dos cosas retiradas**: «+ Convertir en día de entreno» y el tipo de día de Nutrición | 09-12-2026 | — | [solo estilos](#lo-que-se-hace-solo-con-estilos) | — | `v5_fluidez.py` |
 | **Los programas fijos**: uno predefinido solo cambia un ejercicio por otro y el orden | 14-12-2026 | `programas.js` | [programs/fijos](../src/js/programs/fijos/README.md) | `01-fijos` | `programas_fijos.py` |
 | **El correo personal en las cuentas** y la página «Cuenta» | 14-12-2026 | `cuenta.js` | [account/correo](../src/js/account/correo/README.md) | `02-correo` | `cuenta_correo.py` |
@@ -34,7 +34,8 @@ cómo volver atrás y qué hay que hacer para llevarla a la app publicada.
 | **Solo el tema oscuro** | 16-12-2026 | `tema.js` | [profile/tema](../src/js/profile/tema/README.md) | `09-tema` | `tema.py` |
 | **Abrir siempre en Workout** | 17-12-2026 | `inicio.js` | [profile/inicio](../src/js/profile/inicio/README.md) | `10-inicio` | `inicio.py` |
 | **Perfil, más simple**, con Información y «Cerrar sesión» al final, y Soporte en Ajustes; **Datos biométricos**, en su página; y **Medidas**, sobre el modelo del propietario | 22-12-2026 (los datos, 17-12; Soporte y Medidas, 23-12) | `perfil.js` | [profile/perfil](../src/js/profile/perfil/README.md) | `11-perfil` | `perfil.py`, `medidas.py` |
-| **El recorrido nuevo**, de 30 pasos | 17-12-2026 | `recorrido.js` | [system/recorrido](../src/js/system/recorrido/README.md) | `12-recorrido` | `recorrido.py` |
+| **Los logros en el Dashboard**, con las medallas redibujadas, y los exclusivos de los días señalados | 24-12-2026 | `logros.js` | [extras/logros](../src/js/extras/logros/README.md) | `19-logros` | `logros.py` |
+| **El recorrido nuevo**, de 31 pasos | 17-12-2026 | `recorrido.js` | [system/recorrido](../src/js/system/recorrido/README.md) | `12-recorrido` | `recorrido.py` |
 | **Entrenos a la carta**, con las tarjetas como las de Programas, y la foto encuadrada, también en Entreno rápido | 17-12-2026 | `carta.js` | [routines/carta](../src/js/routines/carta/README.md) | `13-carta` | `carta.py` |
 | **El token de App Check, guardado**: al volver a abrir la app no se carga reCAPTCHA otra vez | 22-12-2026 | `appcheck.js` | [cloud/appcheck-guardado](../src/js/cloud/appcheck-guardado/README.md) | `14-appcheck` | `appcheck_guardado.py` |
 | **La fluidez entre pantallas**: las pestañas cambian al momento, y las páginas entran y se van deslizándose | 22-12-2026 (al máximo, 24-12) | `pantallas.js` | [core/pantallas](../src/js/core/pantallas/README.md) | `15-pantallas` | `pantallas.py` |
@@ -42,7 +43,7 @@ cómo volver atrás y qué hay que hacer para llevarla a la app publicada.
 | **El nombre nuevo**, STRATAFIT Training & Nutrition: en los textos legales y donde la app se presenta | 24-12-2026 | `nombre.js` | [system/nombre](../src/js/system/nombre/README.md) | `17-nombre` | `nombre.py` |
 | **El estilo Cristal**, como el Liquid Glass del iPhone: el vidrio, solo en la barra de abajo, con una gota que va con el dedo; y sin niveles | 23-12-2026 (sin niveles, 24-12) | `cristal.js` | [profile/cristal](../src/js/profile/cristal/README.md) | `16-cristal` | `cristal.py`, `gota.py` |
 
-Quien abre la dirección ve la app de siempre con lo nuevo y una cinta, «Versión de pruebas», sobre la barra de pestañas. Entra con la
+Quien abre la dirección ve la app de siempre con lo nuevo y una cinta, «Versión de prueba», sobre la barra de pestañas. Entra con la
 **misma cuenta** que en la app publicada, y lo que haga aquí se ve también allí: los datos son los mismos. Lo de la Librería sale con sus
 valores; lo que no tiene dato, como 0, que es como la app cuenta siempre lo que falta. En el iPhone, Safari no comparte la sesión con
 la app instalada en la pantalla de inicio: hay que entrar otra vez.
@@ -148,8 +149,8 @@ Desde el 16-12-2026, medido con `tests/perf.py` y, con la CPU cuatro veces más 
   ([cloud/appcheck-guardado](../src/js/cloud/appcheck-guardado/README.md)).
 - **Al cambiar de pantalla y en el recorrido** (22-12-2026): se mueven capas ya pintadas en lugar de cada tarjeta, y un paso del recorrido
   tarda la mitad ([core/pantallas](../src/js/core/pantallas/README.md); se mide con `tests/perf_pantallas.py`).
-- **Al máximo** (24-12-2026): medida cada cosa en el simulador del iPhone, las pestañas cambian al momento, una página que deja su sitio a otra ya no
-  se vuelve a pintar, los mapas musculares no se dibujan enteros cada vez, las filas de una ventana no se animan una a una y el entreno en
+- **Al máximo** (24-12-2026): medida cada cosa en el simulador del iPhone, las pestañas cambian al momento, al pasar de una página a otra solo se pinta lo
+  que cambia, los mapas musculares no se dibujan enteros cada vez, las filas de una ventana no se animan una a una y el entreno en
   marcha no trabaja mientras no pasa nada ([los números](../docs/tecnica/rendimiento.md#la-versión-de-pruebas-al-máximo-el-24-12-2026)).
 - **El estilo Cristal** (23-12-2026): solo desenfocan la barra de abajo y, abierto, el menú ☰. Con un aviso, los desenfoques ocupan un 7 % de
   la pantalla, y en la app publicada, un 124 % ([profile/cristal](../src/js/profile/cristal/README.md); se mide con `tests/perf_cristal.py`). La gota

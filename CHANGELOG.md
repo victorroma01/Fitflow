@@ -43,6 +43,15 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   escribiéndolos, y la cuenta atrás se elige con un toque.
 
 ### Interno
+- Versión de pruebas (24-12-2026), sin cambios en la app publicada: los logros, en el Dashboard y ya no en Perfil, como pidió el propietario. Debajo de
+  las cuatro cifras, la última medalla, con su día y cuántas se llevan, y «Ver todos», que abre su página. Las 25 medallas, redibujadas: la forma y el
+  color siguen diciendo de qué son, y ahora el adorno crece con el nivel (puntos, laurel, estrella, corona). La página las enseña en grande, de tres
+  en tres, con lo que falta para cada una, y al tocar una se abre en su ventana. Y hay catorce logros exclusivos, uno por cada día señalado (Navidad,
+  Año Nuevo, Reyes, el aniversario del primer entreno…): solo se consiguen entrenando ese día, y cada año trae el suyo. Se dan por la fecha de los
+  entrenos y se guardan con los demás; la app publicada no los conoce y no les hace caso. El recorrido, con un paso más: 31
+  (`src/js/extras/logros`, `pruebas/parches/19-logros.json`; lo comprueba `tests/logros.py`).
+- Versión de pruebas (24-12-2026), sin cambios en la app publicada: la cinta de abajo a la izquierda dice «Versión de prueba»; antes, con la sesión
+  iniciada, «Pruebas · Supabase». Sigue abriendo el diagnóstico.
 - Versión de pruebas (24-12-2026), sin cambios en la app publicada: optimizada al máximo, como pidió el propietario, midiendo cada cambio de
   pantalla en el simulador del iPhone ([los números](docs/tecnica/rendimiento.md#la-versión-de-pruebas-al-máximo-el-24-12-2026)). El iPhone
   tarda sobre todo en pintar, y pintaba dos y tres veces lo mismo:
@@ -57,6 +66,9 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   - Con un entreno en marcha, las flechas de la serie en curso ya no obligan a pintar la página cincuenta veces por segundo; se ven igual
     (`css/pruebas/entreno`).
   - La barra crece al tocarla sin que haya que pintarla otra vez, y el lienzo de la gota no se crea en cada toque.
+  - Al pasar de una página a otra, el iPhone pinta solo lo que cambia: antes pintaba entre cuatro y seis pantallas enteras, y ahora, entre dos y
+    cuatro. La ficha de un ejercicio abre con cinco veces menos parón, y volver de ella, con siete ([las causas](docs/tecnica/rendimiento.md#lo-que-se-pintaba-de-más)).
+  - Overview y Evolución del peso van con el dedo como las demás páginas, sin recolocarse en cada movimiento.
 - Versión de pruebas (24-12-2026), sin cambios en la app publicada: el estilo Cristal, sin niveles. Es siempre el que era «Máximo», y en Ajustes →
   Estilo solo se elige entre Cristal y Clásico, como pidió el propietario. El nivel guardado en cada cuenta no cambia, porque la app publicada sí
   los lleva. Y «Cerrar sesión», en Perfil, en un rojo vivo.

@@ -14,7 +14,7 @@ import { cardioLogs } from './cardio.js';
 import { measureList } from './measures.js';
 import { medalSvg } from './medals.js';
 import { html, raw } from '../core/html.js';
-function achStats() {
+export function achStats() {
   const L = (S.logs || []).filter(l => l && typeof l.d == 'string');
   const cd = cardioLogs();
   let best = 0;
@@ -68,7 +68,7 @@ export function checkAchievements() {
     logError('comprobar logros', e);
   }
 }
-function achProgress(x, st) {
+export function achProgress(x, st) {
   const v = st[x[3]];
   const t = x[4];
   return x[3] == 'vol' ? roundInt(v / 1000) + ' / ' + roundInt(t / 1000) + ' t' : x[3] == 'km' ? say `${round1(v)} / ${t} km` : Math.min(roundInt(v), t) + ' / ' + t;

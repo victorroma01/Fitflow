@@ -136,10 +136,10 @@ def main(path, prod):
         check('debajo, Datos biométricos, con el gasto diario, y Medidas, con la fecha de la última', s['card'] == [['openBody', 'Datos biométricos', spend], ['openMeasures', 'Medidas', '15 dic']], str([s['card'], spend]))
         name = ev("PROGRAM_NAMES[S.program]")
         check('sin el plan, que se ve y se cambia en Workout', s['plan'] == 0 and name and name not in ev("document.getElementById('app').textContent"), str([s['plan'], name]))
-        check('las filas: los logros y el análisis, sin Administración', s['rows'] == [['openAchievements', 'Logros', '9 de 25'], ['openAnalysis', 'Análisis mensual', '']], str(s['rows']))
+        check('las filas: el análisis mensual, sin Administración; los logros ya no (están en el Dashboard)', s['rows'] == [['openAnalysis', 'Análisis mensual', '']], str(s['rows']))
         check('abajo del todo, Información y, al final, «Cerrar sesión»; debajo, solo la marca',
               s['end'][:3] == ['# Información', 'openLegal:privacy Privacidad | openLegal:terms Aviso legal', 'signOut Cerrar sesión'] and s['end'][3:] == ['STRATAFIT'], str(s['end']))
-        for sel, title in [('.page-head [data-a=openSettings]', 'Ajustes'), ('.pf-rows [data-a=openAchievements]', 'Logros'),
+        for sel, title in [('.page-head [data-a=openSettings]', 'Ajustes'),
                            ('.pf-rows [data-a=openAnalysis]', 'Análisis mensual'), ('.pf-card [data-a=openBody]', 'Datos biométricos'), ('.pf-card [data-a=openMeasures]', 'Medidas'),
                            ('[data-a=openLegal][data-v=privacy]', 'Política de privacidad de STRATAFIT Training & Nutrition'), ('[data-a=openLegal][data-v=terms]', 'Aviso legal')]:
             pg.click('#app ' + sel)
@@ -174,16 +174,16 @@ def main(path, prod):
         ev("S.logs=[];S.biometrics.h='';S.noProgram=1;R()")
         new = ev(PROFILE)
         check('con un entreno, en singular; de este año, sin el año', one == '1 entreno, en octubre de 2025' and now['line'].startswith('1 entreno, en ') and '20' not in now['line'], str([one, now['line']]))
-        check('recién empezado, el análisis dice desde cuándo se verá', now['rows'][1][1].startswith('Análisis mensualDesde el '), str(now['rows']))
+        check('recién empezado, el análisis dice desde cuándo se verá', now['rows'][0][1].startswith('Análisis mensualDesde el '), str(now['rows']))
         check('sin entrenos y sin algún dato: lo dice, y qué falta', new['line'] == 'Aún sin entrenos' and new['figures'] == ['34años', '—cm', '79,5kg']
               and new['card'] == [['openBody', 'Datos biométricosComplétalos', ''], ['openMeasures', 'Medidas', 'Sin registros']], str(new))
         ev("S.biometrics={sex:'F'};R()")
         check('sin ninguno, sin cifras', ev(PROFILE)['figures'] == [], str(ev(PROFILE)['figures']))
-        check('sin programa, tampoco lo pide; y el análisis, tras el primer mes', new['plan'] == 0 and new['rows'][1][1] == 'Análisis mensualTras tu primer mes de uso', str(new))
+        check('sin programa, tampoco lo pide; y el análisis, tras el primer mes', new['plan'] == 0 and new['rows'][0][1] == 'Análisis mensualTras tu primer mes de uso', str(new))
         ev("delete S.noProgram;R()")
         ev(ADMIN)
         adm = ev(PROFILE)
-        check('el admin: lo dice su ficha y tiene su fila', adm['role'] == 'Administrador' and adm['rows'][2][:2] == ['openAdmin', 'Administración'] and adm['folds'] == 0, str(adm))
+        check('el admin: lo dice su ficha y tiene su fila', adm['role'] == 'Administrador' and adm['rows'][1][:2] == ['openAdmin', 'Administración'] and adm['folds'] == 0, str(adm))
         check('una respuesta nueva se avisa con un punto en Ajustes, y su nombre lo dice', adm['settings'] == ['Ajustes, 1 respuesta nueva', '', 44, 44, True], str(adm['settings']))
         help_ = dict(ev(SECTIONS)).get('Soporte') or []
         check('y dentro, en Soporte, en su fila', [r[1] for r in help_] == ['Informar de un fallo', 'Fallos y sugerencias1 respuesta nueva', 'Diagnóstico'], str(help_))
@@ -334,7 +334,7 @@ def main(path, prod):
         ev = pg.evaluate
         s = profile(pg)
         check('Perfil, traducido', s['h1'] == 'Profile' and s['settings'][:2] == ['Settings', ''] and s['line'] == '42 workouts since October 2025' and s['figures'] == ['34years', '178cm', '79.5kg'] and [r[1:] for r in s['card']][1] == ['Measurements', 'Dec 15'] and s['card'][0][1] == 'Body data' and ',' in s['card'][0][2]
-              and [r[1] for r in s['rows']] == ['Achievements', 'Monthly analysis'] and s['rows'][0][2] == '9 of 25'
+              and [r[1] for r in s['rows']] == ['Monthly analysis']
               and s['end'][:3] == ['# Information', 'openLegal:privacy Privacy | openLegal:terms Legal notice', 'signOut Sign out'], str(s))
         ev("A.openBody()")
         pg.wait_for_timeout(400)
@@ -356,7 +356,7 @@ def main(path, prod):
         ev("S.biometrics={};S.logs=[];S.measures=[];S.noProgram=1;S.tab=3;A.closeSheet();R()")
         pg.wait_for_timeout(400)
         s = ev(PROFILE)
-        check('y la cuenta nueva', s['line'] == 'No workouts yet' and s['card'] == [['openBody', 'Body dataFill them in', ''], ['openMeasures', 'Measurements', 'No entries']] and s['rows'][1][1] == 'Monthly analysisAfter your first month of use', str(s))
+        check('y la cuenta nueva', s['line'] == 'No workouts yet' and s['card'] == [['openBody', 'Body dataFill them in', ''], ['openMeasures', 'Measurements', 'No entries']] and s['rows'][0][1] == 'Monthly analysisAfter your first month of use', str(s))
         miss = ev("[...(window.__i18nMiss||[])].filter(s=>/biométric|Edad|años|Gasto|Metabolismo|Medidas|última|Estilo|entreno|programa|Desde|Tras|foto|Ajustes|Soporte|Información|Fallos|sesión/.test(s)&&!/Navegador:/.test(s))")
         check('sin frases sin traducir', not miss and not errs2, str([miss, errs2[:3]]))
         pg.context.close()

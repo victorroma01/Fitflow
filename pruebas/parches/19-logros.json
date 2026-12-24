@@ -1,0 +1,75 @@
+{
+  "qué es": "Los logros, en el Dashboard y ya no en Perfil; su página, con las medallas redibujadas y en grande; y los exclusivos: uno por cada día señalado, que solo se consigue entrenando ese día.",
+  "código": "src/js/extras/logros",
+  "parches": [
+    {
+      "archivo": "dashboard/home.js",
+      "para": "los logros en el Dashboard (24-12): lo que deja el módulo de pruebas (extras/logros: medalCard)",
+      "busca": "import { html, raw } from '../core/html.js';",
+      "pon": [
+        "import { html, raw } from '../core/html.js';",
+        "const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});"
+      ]
+    },
+    {
+      "archivo": "dashboard/home.js",
+      "para": "los logros en el Dashboard (24-12): debajo de las cuatro cifras",
+      "busca": "${raw(weighBanner())}${stats}${volumeBars(lg)}",
+      "pon": "${raw(weighBanner())}${stats}${ffP.medalCard ? ffP.medalCard() : ''}${volumeBars(lg)}"
+    },
+    {
+      "archivo": "extras/achievements.js",
+      "para": "los logros (24-12): lo que deja el módulo de pruebas (extras/logros: medalsPage y wonSpecials)",
+      "busca": "import { html, raw } from '../core/html.js';",
+      "pon": [
+        "import { html, raw } from '../core/html.js';",
+        "const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});"
+      ]
+    },
+    {
+      "archivo": "extras/achievements.js",
+      "para": "los logros (24-12): su página, con las medallas en grande",
+      "busca": "function achievementsPage() {",
+      "pon": [
+        "function achievementsPage() {",
+        "  if (ffP.medalsPage)",
+        "    return ffP.medalsPage();"
+      ]
+    },
+    {
+      "archivo": "extras/achievements.js",
+      "para": "los logros exclusivos (24-12): se dan a la vez que los demás y con el mismo aviso",
+      "busca": "    if (first || nw.length) {",
+      "pon": [
+        "    if (ffP.wonSpecials)",
+        "      nw.push(...ffP.wonSpecials(a));",
+        "    if (first || nw.length) {"
+      ]
+    },
+    {
+      "archivo": "extras/medals.js",
+      "para": "los logros (24-12): lo que deja el módulo de pruebas (extras/logros: medalArt)",
+      "busca": "import { html, raw } from '../core/html.js';",
+      "pon": [
+        "import { html, raw } from '../core/html.js';",
+        "const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});"
+      ]
+    },
+    {
+      "archivo": "extras/medals.js",
+      "para": "los logros (24-12): las medallas, con su dibujo nuevo",
+      "busca": "export const medalSvg = (id, size, on) => {",
+      "pon": [
+        "export const medalSvg = (id, size, on) => {",
+        "  if (ffP.medalArt)",
+        "    return ffP.medalArt(id, size, !!on);"
+      ]
+    },
+    {
+      "archivo": "profile/analysis.js",
+      "para": "los logros exclusivos (24-12): entre los conseguidos en el mes (extras/logros: specialName; `ffP` lo pone ahí 17-nombre)",
+      "busca": "(ACHIEVEMENTS.find(x => x[0] == id) || [])[1])",
+      "pon": "(ACHIEVEMENTS.find(x => x[0] == id) || [])[1] || (ffP.specialName ? ffP.specialName(id) : ''))"
+    }
+  ]
+}
