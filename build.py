@@ -827,6 +827,9 @@ PRUEBAS_ID = 'ff-pruebas'
 # subcarpetas) y sus fotos, por el nombre que tienen en MEDIA y su carpeta de src/img (pruebas_media)
 PRUEBAS_CSS = os.path.join(SRC, 'css', 'pruebas')
 PRUEBAS_IMG = [('nutri', 'nutrition'), ('cuerpo', 'cuerpo')]
+# el nombre nuevo de la app (24-12-2026), por ahora solo en la versión de pruebas: en la página, su título y el aviso de que no ha podido
+# arrancar; en la app, pruebas/parches/17-nombre.json (src/js/system/nombre)
+PRUEBAS_NAME = 'STRATAFIT Training & Nutrition'
 # los cambios que la versión de pruebas lleva en módulos de la app publicada (pruebas_parches)
 PRUEBAS_PARCHES = os.path.join(PRUEBAS_DIR, 'parches')
 # la configuración de prueba de «--appcheck» (no existe en Firebase: reCAPTCHA y App Check van simulados en tests/cloud.py)
@@ -994,9 +997,13 @@ def main():
         pcss = css + (run_esbuild(['--loader=css', '--minify', '--log-level=warning'], extra).strip() if extra else '')
         if '</style' in pcss.lower():
             die('"</style" dentro del CSS de src/css/pruebas')
+        for t in (' no ha podido iniciarse', ' couldn’t start'):
+            if tpl.count("'StrataFit%s'" % t) != 1:
+                die('src/index.html debe tener una vez «StrataFit%s»' % t)
+            tpl = tpl.replace("'StrataFit%s'" % t, "'%s%s'" % (PRUEBAS_NAME, t))
         html = page(tpl, pcss, js, connect=PRUEBAS_CONNECT)
         # que no salga en los buscadores, y que se vea en la pestaña que es la de pruebas
-        html = html.replace('<title>StrataFit</title>', '<title>StrataFit · pruebas</title>\n<meta name="robots" content="noindex, nofollow">', 1)
+        html = html.replace('<title>StrataFit</title>', '<title>%s · pruebas</title>\n<meta name="robots" content="noindex, nofollow">' % PRUEBAS_NAME.replace('&', '&amp;'), 1)
         # su huella (PRUEBAS_ID): las 10 primeras cifras del SHA-256 de la página, la misma si no cambia nada. Va en la página y
         # en version.json, que GitHub Pages publica a su lado: si no coinciden, la que se ve es una copia vieja (la que guarda el
         # service worker de la app publicada, o el navegador) y el panel lo avisa (src/js/system/supabase/version.js)

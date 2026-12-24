@@ -10,9 +10,9 @@ Supabase (DPA), la revisión RGPD y las comprobaciones finales. La app publicada
 ## Qué cambia
 
 - **La casilla del consentimiento** (al crear la cuenta y en la pantalla de la aceptación) dice qué abarca y que se puede
-  retirar: «Doy mi consentimiento explícito para que StrataFit trate mis datos de salud (entrenamientos, alimentación, peso,
-  medidas y lo que se calcula con ellos) solo para mi seguimiento, según el Consentimiento informado. Puedo retirarlo cuando
-  quiera.» Sigue apareciendo sin marcar, aparte de la de las condiciones, y su enlace abre el consentimiento sin marcarla.
+  retirar: «Doy mi consentimiento explícito para que STRATAFIT Training & Nutrition trate mis datos de salud (entrenamientos,
+  alimentación, peso, medidas y lo que se calcula con ellos) solo para mi seguimiento, según el Consentimiento informado. Puedo
+  retirarlo cuando quiera.» Sigue apareciendo sin marcar, aparte de la de las condiciones, y su enlace abre el consentimiento sin marcarla.
 - **El consentimiento informado 1.0.1** (16-12-2026), con diez apartados en lugar de nueve. Lo nuevo:
   - es un consentimiento aparte: aceptar las condiciones o leer la política no equivale a darlo;
   - vale para una sola finalidad, y cualquier otro uso pediría otro consentimiento, que se podría negar;
@@ -24,7 +24,7 @@ Supabase (DPA), la revisión RGPD y las comprobaciones finales. La app publicada
     inteligencia artificial u otras apps, ni investigación, ni decisiones automatizadas;
   - qué va a la Librería de alimentos (solo las consultas) y que retirarlo es tan sencillo como darlo;
   - la reclamación ante la Agencia Española de Protección de Datos.
-- **Se vuelve a pedir.** Solo vale el 1.0.1 (`cloud/consent`, `valid`). Quien dio el 1.0 ve, al abrir la versión de pruebas,
+- **Se vuelve a pedir.** Vale desde el 1.0.1 (`cloud/consent`, `valid`). Quien dio el 1.0 ve, al abrir la versión de pruebas,
   la pantalla de la aceptación con el aviso de que se ha ampliado y las casillas sin marcar. Hasta que lo acepta, la app no usa
   ni sincroniza sus datos, como siempre que falta. Al aceptarlo, se anotan el 1.0.1 y las condiciones vigentes (1.0.1).
 - **La versión 1.0.1, y no 1.1, a propósito.** La app publicada da por bueno el 1.0.1 porque es posterior a su 1.0, así que
@@ -58,6 +58,9 @@ Supabase (DPA), la revisión RGPD y las comprobaciones finales. La app publicada
 - **Desde el 23-12-2026, las condiciones van por la 1.0.3 y la política, por la 1.0.4.** Solo cambia dónde dicen que está el contacto,
   con permiso del propietario: Ajustes → Fallos y sugerencias (`pruebas/parches/11-perfil.json`; [por qué](../../profile/perfil/README.md)).
   Haber aceptado las condiciones 1.0.2 sigue valiendo, así que no se piden otra vez.
+- **Desde el 24-12-2026, con el nombre nuevo de la app**, STRATAFIT Training & Nutrition: las condiciones van por la 1.0.4, la política, por
+  la 1.0.5, y el consentimiento, por el 1.0.2 (`pruebas/parches/17-nombre.json`; [qué cambia](../../system/nombre/README.md#los-textos-legales)).
+  Es lo único que cambia, así que las condiciones 1.0.2 y el consentimiento 1.0.1 siguen valiendo y no se pide nada otra vez.
 
 Lo que dicen los textos de la Librería se comprobó el 16-12-2026 en el código de la app (`nutrition/v5`: qué consultas hace y
 con qué) y en Supabase, solo con metadatos y sin leer datos de nadie: la región, qué guardan los contadores, cuándo los borra
@@ -76,8 +79,8 @@ que compila la versión de pruebas (veinticuatro de la protección de datos y oc
 
 - `data/legal` (doce) y `i18n/en-legal` (doce): el consentimiento entero; en la política, los apartados 2, 4, 8, 11, 12, 13, 15
   y 18; en las condiciones, la edad; y las dos tarjetas. Buscan el texto de la app publicada, que no toca ningún parche anterior;
-- `cloud/consent` (cuatro): la versión de la política (1.0.2 y, con la edad, 1.0.3), la del consentimiento (1.0.1, que es la
-  única que vale) y la de las condiciones (1.0.2, también la única que vale; la 1.0.3 la pone después `11-perfil`);
+- `cloud/consent` (cuatro): la versión de la política (1.0.2 y, con la edad, 1.0.3), la del consentimiento (1.0.1) y la de las
+  condiciones (1.0.2), y que las de antes no valen. Las siguientes las ponen después `11-perfil` y `17-nombre`;
 - `account/login` (cuatro): las dos casillas (`healthConsentLabel`, `termsLabel`), el aviso si falta la de las condiciones
   (`ageProblem`) y, en la pantalla de la aceptación, el de lo que ha cambiado (`consentNote`).
 
@@ -86,10 +89,10 @@ que compila la versión de pruebas (veinticuatro de la protección de datos y oc
 `tests/privacidad.py`, con el Firebase de prueba (`tests/fakefb.py`), comprueba:
 
 - la app publicada, igual;
-- aquí, las casillas (18 años), el consentimiento 1.0.1 (sus diez apartados y lo nuevo de cada uno), la Política de privacidad
-  1.0.4 (lo nuevo de cada apartado, lo que ya no dice, las tarjetas y los 18 años) y las condiciones 1.0.3 (los 18 años);
+- aquí, las casillas (18 años), el consentimiento 1.0.2 (sus diez apartados y lo nuevo de cada uno), la Política de privacidad
+  1.0.5 (lo nuevo de cada apartado, lo que ya no dice, las tarjetas y los 18 años) y las condiciones 1.0.4 (los 18 años);
 - que se vuelven a pedir, con una cuenta creada en la app publicada: el aviso y las casillas sin marcar, que sin cualquiera de
-  las dos no se entra (el aviso de la primera dice los 18 años), las condiciones 1.0.3 y el consentimiento 1.0.1 en el
+  las dos no se entra (el aviso de la primera dice los 18 años), las condiciones 1.0.4 y el consentimiento 1.0.2 en el
   dispositivo y en la nube, «Tus datos» y que la app publicada no los vuelve a pedir; y el aviso cuando solo han cambiado las
   condiciones o solo el consentimiento;
 - que sin nada aceptado, o con el consentimiento retirado, la pantalla dice lo de siempre, y que a quien aceptó las condiciones
@@ -97,8 +100,8 @@ que compila la versión de pruebas (veinticuatro de la protección de datos y oc
 - el inglés, sin nada por traducir, y sin errores de página.
 
 La sesión de las pruebas (`tests/init.js`) lleva las condiciones 1.0.2 y el consentimiento 1.0.1, que valen las dos apps; `tests/legal.test.mjs`
-comprueba que sus versiones son las vigentes o posteriores. `tests/cuenta_correo.py` espera la política 1.0.4, las
-condiciones 1.0.3 y el consentimiento 1.0.1. `tests/enganches.test.mjs` comprueba los dos enganches.
+comprueba que sus versiones son las vigentes o posteriores. `tests/cuenta_correo.py` espera la política 1.0.5, las
+condiciones 1.0.4 y el consentimiento 1.0.2. `tests/enganches.test.mjs` comprueba los dos enganches.
 
 ## Para llevarlo a la app publicada
 

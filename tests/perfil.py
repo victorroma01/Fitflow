@@ -9,7 +9,7 @@ Ajustes → Estilo (src/js/profile/tema). En el navegador, con datos sintéticos
   abajo del todo, Información (Privacidad y Aviso legal, que al cerrarse vuelven a Perfil) y, al final, «Cerrar sesión», que
   pregunta antes. En Ajustes, Soporte, con «Informar de un fallo», «Fallos y sugerencias» y «Diagnóstico», cuyas «←» vuelven a
   Ajustes, y ni Información ni «Cerrar sesión», tampoco en Cuenta.
-- El Aviso legal (1.0.3) y la Política de privacidad (1.0.4) dicen que el contacto está en Ajustes → Fallos y sugerencias, y su enlace
+- El Aviso legal (1.0.4) y la Política de privacidad (1.0.5) dicen que el contacto está en Ajustes → Fallos y sugerencias, y su enlace
   abre el aviso de «Privacidad y datos».
 - La foto: sin ella, el consentimiento de siempre y el selector del móvil; con ella, se pregunta si cambiarla o quitarla.
 - Datos biométricos: el gasto diario, con la barra en proporción; los datos, con su unidad; la actividad, en cinco barras, con lo que
@@ -141,7 +141,7 @@ def main(path, prod):
               s['end'][:3] == ['# Información', 'openLegal:privacy Privacidad | openLegal:terms Aviso legal', 'signOut Cerrar sesión'] and s['end'][3:] == ['STRATAFIT'], str(s['end']))
         for sel, title in [('.page-head [data-a=openSettings]', 'Ajustes'), ('.pf-rows [data-a=openAchievements]', 'Logros'),
                            ('.pf-rows [data-a=openAnalysis]', 'Análisis mensual'), ('.pf-card [data-a=openBody]', 'Datos biométricos'), ('.pf-card [data-a=openMeasures]', 'Medidas'),
-                           ('[data-a=openLegal][data-v=privacy]', 'Política de privacidad de StrataFit'), ('[data-a=openLegal][data-v=terms]', 'Aviso legal')]:
+                           ('[data-a=openLegal][data-v=privacy]', 'Política de privacidad de STRATAFIT Training & Nutrition'), ('[data-a=openLegal][data-v=terms]', 'Aviso legal')]:
             pg.click('#app ' + sel)
             got = wait(pg, TITLE)
             check('se toca y abre ' + title, got.startswith(title), got)
@@ -158,7 +158,7 @@ def main(path, prod):
         check('el aviso nuevo dice dónde se verá la respuesta', 'en Ajustes → Fallos y sugerencias' in ev("document.getElementById('rpp').textContent"), ev("document.getElementById('rpp').textContent")[:300])
         texts = [ev(CONTACT + "('%s')" % v) for v in ('terms', 'privacy')]
         check('el Aviso legal y la Política de privacidad, al día: el contacto, en Ajustes → Fallos y sugerencias, y su enlace abre el aviso de privacidad',
-              [x['v'] for x in texts] == ['23 de diciembre de 2026 · Versión 1.0.3', '23 de diciembre de 2026 · Versión 1.0.4']
+              [x['v'] for x in texts] == ['24 de diciembre de 2026 · Versión 1.0.4', '24 de diciembre de 2026 · Versión 1.0.5']
               and all(x['path'] == ['Ajustes → Fallos y sugerencias'] and not x['old'] and x['kind'] == 'Privacidad y datos' for x in texts), str(texts))
         off = ev("""[...document.querySelectorAll('.report-kinds .chip')].map(c=>{const g=document.createRange();g.selectNodeContents(c);
           const t=g.getBoundingClientRect(),r=c.getBoundingClientRect();return Math.round((t.left-r.left)-(r.right-t.right))})""")
@@ -351,7 +351,7 @@ def main(path, prod):
         pg.wait_for_timeout(400)
         check('y dónde se ve la respuesta', 'in Settings → Bugs and suggestions' in ev("document.getElementById('rpp').textContent"), ev("document.getElementById('rpp').textContent")[:300])
         texts = [ev(CONTACT + "('%s')" % v) for v in ('terms', 'privacy')]
-        check('y los textos legales, el contacto en Settings', [x['v'] for x in texts] == ['December 23, 2026 · Version 1.0.3', 'December 23, 2026 · Version 1.0.4']
+        check('y los textos legales, el contacto en Settings', [x['v'] for x in texts] == ['December 24, 2026 · Version 1.0.4', 'December 24, 2026 · Version 1.0.5']
               and all(x['path'] == ['Settings → Bugs and suggestions'] and not x['old'] and x['kind'] == 'Privacy and data' for x in texts), str(texts))
         ev("S.biometrics={};S.logs=[];S.measures=[];S.noProgram=1;S.tab=3;A.closeSheet();R()")
         pg.wait_for_timeout(400)

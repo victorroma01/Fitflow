@@ -1,0 +1,210 @@
+{
+  "qué es": "El nombre nuevo de la app, «STRATAFIT Training & Nutrition»: en los textos legales y donde la app se presenta. El logo y donde sale la versión siguen con «StrataFit».",
+  "código": "src/js/system/nombre",
+  "parches": [
+    {
+      "archivo": "data/legal.js",
+      "para": "nombre nuevo (24-12): Aviso legal 1.0.4, 1: el nombre completo y su abreviatura",
+      "busca": "StrataFit es una aplicación de entrenamiento, nutrición y seguimiento de la actividad física desarrollada",
+      "pon": "STRATAFIT Training & Nutrition (en adelante, «StrataFit») es una aplicación de entrenamiento, nutrición y seguimiento de la actividad física desarrollada"
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "nombre nuevo (24-12): Aviso legal 1.0.4, los derechos",
+      "busca": "sobre los contenidos y elementos propios de StrataFit.",
+      "pon": "sobre los contenidos y elementos propios de STRATAFIT Training & Nutrition."
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "nombre nuevo (24-12): Aviso legal 1.0.4, al final",
+      "busca": "© 2026 V. M. Rodriguez Mazuelas — StrataFit.",
+      "pon": "© 2026 V. M. Rodriguez Mazuelas — STRATAFIT Training & Nutrition."
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "nombre nuevo (24-12): Política de privacidad 1.0.5, el título",
+      "busca": "# Política de privacidad de StrataFit",
+      "pon": "# Política de privacidad de STRATAFIT Training & Nutrition"
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "nombre nuevo (24-12): Política de privacidad 1.0.5, al principio: el nombre completo y su abreviatura",
+      "busca": "En StrataFit consideramos que la privacidad",
+      "pon": "En STRATAFIT Training & Nutrition (en adelante, «StrataFit») consideramos que la privacidad"
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "nombre nuevo (24-12): Política de privacidad 1.0.5, 1: la aplicación",
+      "busca": "- Aplicación: StrataFit.",
+      "pon": "- Aplicación: STRATAFIT Training & Nutrition."
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "nombre nuevo (24-12): Política de privacidad 1.0.5, al final",
+      "busca": "StrataFit — Entrenamiento, nutrición y progreso personal.",
+      "pon": "STRATAFIT Training & Nutrition — Entrenamiento, nutrición y progreso personal."
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "nombre nuevo (24-12): consentimiento para los datos de salud 1.0.2, 1: a quién se le da",
+      "busca": "Consientes de forma expresa que StrataFit trate",
+      "pon": "Consientes de forma expresa que STRATAFIT Training & Nutrition (en adelante, «StrataFit») trate"
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "nombre nuevo (24-12): en inglés, Aviso legal 1.0.4, 1",
+      "busca": "StrataFit is a training, nutrition, and physical activity tracking application developed",
+      "pon": "STRATAFIT Training & Nutrition (hereinafter, “StrataFit”) is a training, nutrition, and physical activity tracking application developed"
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "nombre nuevo (24-12): en inglés, Aviso legal 1.0.4, los derechos",
+      "busca": "All rights reserved in StrataFit’s own content and elements.",
+      "pon": "All rights reserved in STRATAFIT Training & Nutrition’s own content and elements."
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "nombre nuevo (24-12): en inglés, Aviso legal 1.0.4, al final",
+      "busca": "© 2026 V. M. Rodriguez Mazuelas — StrataFit.",
+      "pon": "© 2026 V. M. Rodriguez Mazuelas — STRATAFIT Training & Nutrition."
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "nombre nuevo (24-12): en inglés, Política de privacidad 1.0.5, el título",
+      "busca": "# StrataFit privacy policy",
+      "pon": "# STRATAFIT Training & Nutrition privacy policy"
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "nombre nuevo (24-12): en inglés, Política de privacidad 1.0.5, al principio",
+      "busca": "At StrataFit, we consider",
+      "pon": "At STRATAFIT Training & Nutrition (hereinafter, “StrataFit”), we consider"
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "nombre nuevo (24-12): en inglés, Política de privacidad 1.0.5, 1",
+      "busca": "- Application: StrataFit.",
+      "pon": "- Application: STRATAFIT Training & Nutrition."
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "nombre nuevo (24-12): en inglés, Política de privacidad 1.0.5, al final",
+      "busca": "StrataFit — Training, nutrition, and personal progress.",
+      "pon": "STRATAFIT Training & Nutrition — Training, nutrition, and personal progress."
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "nombre nuevo (24-12): en inglés, consentimiento 1.0.2, 1",
+      "busca": "You expressly consent to StrataFit processing",
+      "pon": "You expressly consent to STRATAFIT Training & Nutrition (hereinafter, “StrataFit”) processing"
+    },
+    {
+      "archivo": "cloud/consent.js",
+      "para": "nombre nuevo (24-12): la versión y la fecha de los tres textos. Lo aceptado sigue valiendo: solo cambia el nombre",
+      "busca": "  terms: { v: '1.0.3', date: '2026-12-23', valid: ['1.0.2', '1.0.3'] },\n  privacy: { v: '1.0.4', date: '2026-12-23' },\n  health: { v: '1.0.1', date: '2026-12-16', valid: ['1.0.1'] }",
+      "pon": "  terms: { v: '1.0.4', date: '2026-12-24', valid: ['1.0.2', '1.0.3', '1.0.4'] },\n  privacy: { v: '1.0.5', date: '2026-12-24' },\n  health: { v: '1.0.2', date: '2026-12-24', valid: ['1.0.1', '1.0.2'] }"
+    },
+    {
+      "archivo": "profile/legal.js",
+      "para": "nombre nuevo (24-12): el enganche con lo de la versión de pruebas",
+      "busca": "import { html, raw } from '../core/html.js';",
+      "pon": "import { html, raw } from '../core/html.js';\nconst ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});"
+    },
+    {
+      "archivo": "system/welcome.js",
+      "para": "nombre nuevo (24-12): el enganche con lo de la versión de pruebas",
+      "busca": "import { html, raw } from '../core/html.js';",
+      "pon": "import { html, raw } from '../core/html.js';\nconst ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});"
+    },
+    {
+      "archivo": "extras/summary.js",
+      "para": "nombre nuevo (24-12): el enganche con lo de la versión de pruebas",
+      "busca": "import { saveBlob, shareFiles } from '../system/files.js';",
+      "pon": "import { saveBlob, shareFiles } from '../system/files.js';\nconst ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});"
+    },
+    {
+      "archivo": "programs/share.js",
+      "para": "nombre nuevo (24-12): el enganche con lo de la versión de pruebas",
+      "busca": "import { html } from '../core/html.js';",
+      "pon": "import { html } from '../core/html.js';\nconst ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});"
+    },
+    {
+      "archivo": "profile/analysis.js",
+      "para": "nombre nuevo (24-12): el enganche con lo de la versión de pruebas",
+      "busca": "import { liftScore, measuredInReps, nutritionPeriod } from '../core/calc.js';",
+      "pon": "import { liftScore, measuredInReps, nutritionPeriod } from '../core/calc.js';\nconst ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});"
+    },
+    {
+      "archivo": "dashboard/reminder.js",
+      "para": "nombre nuevo (24-12): el enganche con lo de la versión de pruebas",
+      "busca": "import { html } from '../core/html.js';",
+      "pon": "import { html } from '../core/html.js';\nconst ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});"
+    },
+    {
+      "archivo": "system/welcome.js",
+      "para": "nombre nuevo (24-12): la bienvenida",
+      "busca": "Te damos la bienvenida a StrataFit",
+      "pon": "${ffP.nameText ? ffP.nameText('welcome') : 'Te damos la bienvenida a StrataFit'}"
+    },
+    {
+      "archivo": "profile/legal.js",
+      "para": "nombre nuevo (24-12): en Privacidad, encima de las tarjetas",
+      "busca": "Así protegemos tu información en StrataFit.",
+      "pon": "${ffP.nameText ? ffP.nameText('privacy') : 'Así protegemos tu información en StrataFit.'}"
+    },
+    {
+      "archivo": "account/login.js",
+      "para": "nombre nuevo (24-12): la pantalla de la aceptación, con el consentimiento retirado",
+      "busca": "'Has retirado tu consentimiento y tus registros se han borrado. Para volver a usar StrataFit con esta cuenta tienes que darlo de nuevo.'",
+      "pon": "(ffP.nameText ? ffP.nameText('withdrawn') : 'Has retirado tu consentimiento y tus registros se han borrado. Para volver a usar StrataFit con esta cuenta tienes que darlo de nuevo.')"
+    },
+    {
+      "archivo": "account/login.js",
+      "para": "nombre nuevo (24-12): la pantalla de la aceptación, sin nada aceptado",
+      "busca": "'Para seguir usando StrataFit con tu cuenta, acepta las condiciones y da tu consentimiento para tratar los datos de salud. Hasta entonces, la app no usa ni sincroniza tus datos.'",
+      "pon": "(ffP.nameText ? ffP.nameText('pending') : 'Para seguir usando StrataFit con tu cuenta, acepta las condiciones y da tu consentimiento para tratar los datos de salud. Hasta entonces, la app no usa ni sincroniza tus datos.')"
+    },
+    {
+      "archivo": "account/privacy.js",
+      "para": "nombre nuevo (24-12): al retirar el consentimiento",
+      "busca": "'StrataFit dejará de tratar tus datos de salud. Como no puede funcionar sin ellos, se borrarán de este dispositivo y de tu cuenta tus programas, entrenos, comidas, medidas y peso, con la foto y la copia de seguridad de la nube. Tu usuario se mantiene y podrás volver a darlo cuando quieras. No se puede deshacer.'",
+      "pon": "(ffP.nameText ? ffP.nameText('withdraw') : 'StrataFit dejará de tratar tus datos de salud. Como no puede funcionar sin ellos, se borrarán de este dispositivo y de tu cuenta tus programas, entrenos, comidas, medidas y peso, con la foto y la copia de seguridad de la nube. Tu usuario se mantiene y podrás volver a darlo cuando quieras. No se puede deshacer.')"
+    },
+    {
+      "archivo": "account/privacy.js",
+      "para": "nombre nuevo (24-12): al eliminar la cuenta",
+      "busca": "'Tu cuenta y todos sus datos se han borrado. Gracias por haber usado StrataFit.'",
+      "pon": "(ffP.nameText ? ffP.nameText('deleted') : 'Tu cuenta y todos sus datos se han borrado. Gracias por haber usado StrataFit.')"
+    },
+    {
+      "archivo": "extras/summary.js",
+      "para": "nombre nuevo (24-12): la imagen para compartir un entreno",
+      "busca": "'Registrado con StrataFit'",
+      "pon": "(ffP.nameText ? ffP.nameText('summary') : 'Registrado con StrataFit')"
+    },
+    {
+      "archivo": "programs/share.js",
+      "para": "nombre nuevo (24-12): al compartir un programa",
+      "busca": "'Programa StrataFit'",
+      "pon": "(ffP.nameText ? ffP.nameText('program') : 'Programa StrataFit')"
+    },
+    {
+      "archivo": "dashboard/reminder.js",
+      "para": "nombre nuevo (24-12): el recordatorio de pesaje, en el calendario del móvil",
+      "busca": "'Toca pesarse: registra tu peso en StrataFit.'",
+      "pon": "(ffP.nameText ? ffP.nameText('weigh') : 'Toca pesarse: registra tu peso en StrataFit.')"
+    },
+    {
+      "archivo": "profile/analysis.js",
+      "para": "nombre nuevo (24-12): el título del PDF del análisis mensual",
+      "busca": "say `StrataFit · ${title}`",
+      "pon": "(ffP.appName ? ffP.appName + ' · ' + title : say `StrataFit · ${title}`)"
+    },
+    {
+      "archivo": "system/updates.js",
+      "para": "nombre nuevo (24-12): el nombre con el que se instala (debajo del icono sigue «StrataFit», que es lo que cabe)",
+      "busca": "name: 'StrataFit', short_name: 'StrataFit'",
+      "pon": "name: ffP.appName || 'StrataFit', short_name: 'StrataFit'"
+    }
+  ]
+}

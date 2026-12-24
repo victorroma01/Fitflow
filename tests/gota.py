@@ -35,7 +35,7 @@ TOOLS = """(()=>{const n=document.querySelector('nav'),bs=()=>[...n.querySelecto
 window.__at=i=>n.offsetLeft+4+(i+.5)*(n.offsetWidth-8)/4;
 window.__pe=(t,x,y,click)=>{const y0=n.offsetTop+31,o=t=='pointerdown'?document.elementFromPoint(x,y0):n;o.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:5,isPrimary:true,button:0,buttons:t=='pointerup'?0:1,clientX:x,clientY:y0+(y||0),pointerType:'touch'}));if(click)document.elementFromPoint(x,y0).closest('button').click()};
 window.__see=()=>{const s=gota.state(),c=n.querySelector('.cr-gota'),g=n.querySelector('.nav-bubble').getBoundingClientRect();return {s,x:s?n.offsetLeft+s.x:null,L:s?s.L:0,tab:S.tab,on:bs().findIndex(b=>b.classList.contains('on')),hover:bs().findIndex(b=>b.classList.contains('hover')),
-  fab:!!document.querySelector('.n5-fab'),canvas:!!c&&getComputedStyle(c).display!='none',icons:getComputedStyle(bs()[3]).color,mark:+getComputedStyle(n.querySelector('.nav-bubble')).opacity,bubble:g.left+g.width/2,cls:[...n.classList].filter(k=>k!='bubble-on').join(' '),frames:window.__frames||0}};})()"""
+  fab:!!document.querySelector('.n5-fab'),canvas:!!c&&getComputedStyle(c).visibility!='hidden',icons:getComputedStyle(bs()[3]).color,mark:+getComputedStyle(n.querySelector('.nav-bubble')).opacity,bubble:g.left+g.width/2,cls:[...n.classList].filter(k=>k!='bubble-on').join(' '),frames:window.__frames||0}};})()"""
 
 
 def check(name, cond, info=''):
@@ -189,7 +189,8 @@ def main(path):
             o = box('.cr-gota')
             check('el lienzo está donde la barra, y sobresale lo mismo por cada lado', all(abs(o[i] - clip[i] - j) < .1 for i, j in (('x', -18), ('y', -18), ('width', 36), ('height', 36))), [o, clip])
             d = np.abs(a - z).max(axis=2)
-            check('quieta, lo mismo que la barra', d.mean() < 2.5 and (d > 60).mean() < .01, [round(float(d.mean()), 2), round(float((d > 60).mean()), 4)])
+            # (la barra lleva una perspectiva, y cada ordenador le suaviza el borde a las letras a su manera: en GitHub cambia el 1 % de los puntos)
+            check('quieta, lo mismo que la barra', d.mean() < 2.5 and (d > 60).mean() < .015, [round(float(d.mean()), 2), round(float((d > 60).mean()), 4)])
             drop = '{x:%f,L:1}' % (at[1] - 16)
             c = look(drop)
             blue = lambda im: (im[:, :, 2] - im[:, :, 0] > 60)

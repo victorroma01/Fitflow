@@ -1,7 +1,7 @@
 {
   "name": "stratafit",
   "private": true,
-  "description": "StrataFit: app web instalable de entrenamiento y nutrición",
+  "description": "STRATAFIT Training & Nutrition (StrataFit): app web instalable de entrenamiento y nutrición",
   "license": "UNLICENSED",
   "scripts": {
     "build": "python3 build.py",

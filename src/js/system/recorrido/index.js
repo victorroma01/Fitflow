@@ -405,7 +405,7 @@ const rcOpen = (/** @type {number} */ i, /** @type {number} */ again) => {
   if (i < 0) {
     r.className = 'trs';
     const mins = Math.max(1, Math.round(rc.steps.length * 7 / 60));
-    r.innerHTML = rcSheetHtml('tour', 'Te damos la bienvenida a StrataFit', html`
+    r.innerHTML = rcSheetHtml('tour', 'Te damos la bienvenida a STRATAFIT Training & Nutrition', html`
       ¿Te enseñamos la app? Son ${rc.steps.length} pasos en seis apartados, unos ${mins} minutos. Puedes omitirlo cuando quieras.
     `, html`<div class="rc-chips">${RC_CHAPTERS.map(c => html`<span>${icon(c.ic, 16)}${c.t}</span>`)}</div>`, html`
       <button class="primary" data-a="rcStart">Empezar el recorrido</button>
@@ -446,7 +446,7 @@ const rcFinale = () => {
   const r = rcRoot();
   r.className = 'trs';
   delete r.dataset.fab;
-  r.innerHTML = rcSheetHtml('chk', '¡Listo!', rc.again ? 'Ya conoces StrataFit. Puedes volver a ver el recorrido cuando quieras, en Ajustes.' : 'Ya conoces StrataFit. Este recorrido no vuelve a salir; si quieres verlo otra vez, está en Ajustes.', '', S.noProgram ? html`<button class="primary" data-a="rcDone">Seleccionar programa</button>` : html`<button class="primary" data-a="rcDone">Empezar a entrenar</button>`);
+  r.innerHTML = rcSheetHtml('chk', '¡Listo!', rc.again ? 'Ya conoces STRATAFIT Training & Nutrition. Puedes volver a ver el recorrido cuando quieras, en Ajustes.' : 'Ya conoces STRATAFIT Training & Nutrition. Este recorrido no vuelve a salir; si quieres verlo otra vez, está en Ajustes.', '', S.noProgram ? html`<button class="primary" data-a="rcDone">Seleccionar programa</button>` : html`<button class="primary" data-a="rcDone">Empezar a entrenar</button>`);
   /** @type {HTMLElement} */ (r.querySelector('button.primary')).focus({ preventScroll: true });
 };
 /** Al arrancar (system/tour, tourCheck): si esta cuenta aún no lo ha visto, en cuanto la app está libre; en una cuenta nueva,

@@ -10,8 +10,10 @@ sintética. Lo que hace la barra al tocarla, en tests/gota.py.
   cambiar un ajuste y al volver a la página. En Overview, «Atrás» y «Editar».
 - Las ventanas de abajo, separadas del borde. El menú ☰, igual que en la app publicada (lo decidió el propietario): su velo, sus letras y
   su sitio.
-- Se lee con cualquier cosa detrás: con todo blanco por debajo, en los tres niveles, el texto de la barra tiene 4,5 de contraste o más y
-  los iconos, 3 (WCAG 1.4.3 y 1.4.11); y lo que va liso, también.
+- No hay niveles (24-12-2026, lo pidió el propietario): Cristal es siempre el que era «Máximo», con cualquier nivel guardado. El guardado no
+  cambia, que la app publicada sí los lleva y es la misma cuenta; tampoco al pasar por Clásico.
+- Se lee con cualquier cosa detrás: con todo blanco por debajo, el texto de la barra tiene 4,5 de contraste o más y los iconos, 3 (WCAG
+  1.4.3 y 1.4.11); y lo que va liso, también.
 - Las casillas de Ajustes, como interruptores que se tocan enteros y dicen si están puestos. Lo que se toca responde mientras se toca.
 - Las esquinas van a la par: la de dentro es la de fuera menos lo que las separa.
 - Con Clásico, nada de esto. Sin animaciones, si se quitan; sin transparencia, si el móvil lo pide. En inglés, traducido. En 320 px, todo
@@ -43,14 +45,14 @@ window.__top=()=>{const p=q('#sh.full .sheet')||q('#app'),r=p.querySelector('.cr
 window.__drag=async(dy,el)=>{const n=Math.max(1,Math.round(Math.abs(dy)/14));for(let i=0;i<n;i++){document.dispatchEvent(new Event('wheel'));(el?q(el):window).scrollBy({top:dy/n,behavior:'instant'});await new Promise(r=>requestAnimationFrame(r))}await new Promise(r=>setTimeout(r,600));return scrollY};
 window.__menu=()=>JSON.stringify(['.menu-backdrop','.menu-panel','.menu-blur','.menu-shade','.menu-items','.menu-close','.menu-title','.menu-item','.menu-item span','.menu-item svg'].map(s=>{const e=q('#mn '+s),c=cs(e);return [s,Object.values(box(e)).join(),...['display','flexDirection','alignItems','gap','padding','margin','color','opacity','fontSize','fontWeight','letterSpacing','textTransform','textShadow','borderRadius','borderWidth','boxShadow','backgroundColor','backgroundImage','backdropFilter','maskImage','animationName','animationDuration'].map(k=>c[k])]}));
 /* lo peor que se lee una pieza: con blanco puro detrás, a través de su vidrio, que lo oscurece (brightness), y de su relleno,
-   el menor contraste de sus textos y de sus iconos, en los niveles 1, 2 y 3 */
+   el menor contraste de sus textos y de sus iconos */
 const num=s=>(s.match(/[\\d.]+/g)||[]).map(Number),rgba=s=>{const n=num(s),k=s.startsWith('color(srgb')?255:1;return [n[0]*k||0,n[1]*k||0,n[2]*k||0,n[3]??1]},over=(a,b)=>[0,1,2].map(i=>a[i]*a[3]+b[i]*(1-a[3]));
 const lum=c=>c.map(v=>(v/=255)<=.03928?v/12.92:((v+.055)/1.055)**2.4).reduce((t,v,i)=>t+v*[.2126,.7152,.0722][i],0),ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
-window.__white=s=>[1,2,3].map(l=>{const R=document.documentElement,was=R.dataset.gm;R.dataset.gm=l;const g=q(s),z=+(/brightness\\(([\\d.]+)/.exec(f(g))||[0,1])[1]*255,worst={t:[99,''],i:[99,'']};
+window.__white=s=>{const g=q(s),z=+(/brightness\\(([\\d.]+)/.exec(f(g))||[0,1])[1]*255,worst={t:[99,''],i:[99,'']};
   const see=(e,k,name)=>{let b=over(rgba(cs(g).backgroundColor),[z,z,z]);const up=[];for(let x=e;x&&x!==g;x=x.parentElement)up.unshift(x);for(const x of up)b=over(rgba(cs(x).backgroundColor),b);const on=e.closest('nav button.on');if(on&&!rgba(cs(on).backgroundColor)[3])b=over(rgba(cs(q('.nav-bubble'),'::before').backgroundColor),b);
     const r=ratio(over(rgba(cs(e).color),b),b);if(r<worst[k][0])worst[k]=[+r.toFixed(2),name]};
   const w=document.createTreeWalker(g,NodeFilter.SHOW_TEXT);while(w.nextNode()){const t=w.currentNode.textContent.trim(),e=w.currentNode.parentElement;if(t&&e.getClientRects().length&&!e.closest('svg'))see(e,/^\\W$/.test(t)||!parseFloat(cs(e).fontSize)?'i':'t',t.slice(0,24))}
-  g.querySelectorAll('svg').forEach(v=>v.getClientRects().length&&see(v,'i','icono'));R.dataset.gm=was;return [worst.t,worst.i]});
+  g.querySelectorAll('svg').forEach(v=>v.getClientRects().length&&see(v,'i','icono'));return [worst.t,worst.i]};
 window.__box=s=>q(s)?box(q(s)):null;window.__css=(s,k)=>cs(q(s))[k];window.__f=s=>f(q(s))})()"""
 
 
@@ -80,7 +82,7 @@ def main(path, prod):
         ev("A.selectTab(2)")
         ev("__drag(300)")
         g = ev("__bar()")
-        check('la barra, la suya', g['x'] == 10 and g['w'] == 370 and 'blur(3px)' not in g['blur'], g)
+        check('la barra, la suya', g['x'] == 10 and g['w'] == 370 and 'blur(2.5px)' not in g['blur'], g)
         ev("A.openPrograms()")
         check('y una página lleva su fila de siempre, sin título', not ev("!!document.querySelector('.cr-top,.cr-title')"))
         # su menú ☰, en oscuro, para compararlo con el de la versión de pruebas
@@ -96,14 +98,14 @@ def main(path, prod):
         ev("A.selectTab(2)")
         pg.wait_for_timeout(700)
         full = ev("__bar()")
-        check('es una cápsula de vidrio, separada de los bordes, con la pestaña abierta en su marca', full['x'] == 16 and full['r'] == 16 and full['h'] == 62 and full['b'] == 8 and 'blur(3px)' in full['blur'] and full['on'] == 2
+        check('es una cápsula de vidrio, separada de los bordes, con la pestaña abierta en su marca', full['x'] == 16 and full['r'] == 16 and full['h'] == 62 and full['b'] == 8 and 'blur(2.5px)' in full['blur'] and full['on'] == 2
               and abs(full['bubble'] - (full['x'] + full['w'] * 2.5 / 4)) < 3, full)
         check('la marca va lisa; la pestaña abierta, del color de acento, y las demás, grises', ev("getComputedStyle(document.querySelector('.nav-bubble'),'::before').boxShadow") == 'none' and ev("__css('nav button.on','color')!=__css('nav button:not(.on)','color')")
-              and ev("__css('nav button:not(.on)','color')") == 'rgb(205, 205, 212)', ev("__css('nav button:not(.on)','color')"))
+              and ev("__css('nav button:not(.on)','color')") == 'rgb(235, 235, 239)', ev("__css('nav button:not(.on)','color')"))
         ev("__drag(260)")
         g = ev("__bar()")
         check('al desplazarse no cambia de tamaño ni de sitio', ev('scrollY') > 40 and g == full, [full, g])
-        check('y lo que pasa por debajo no se funde: se ve a través de ella', ev("getComputedStyle(document.body,'::after').content") in ('none', 'normal') and ev("__css('nav','backgroundColor')") == 'rgba(44, 44, 50, 0.5)')
+        check('y lo que pasa por debajo no se funde: se ve a través de ella', ev("getComputedStyle(document.body,'::after').content") in ('none', 'normal') and ev("__css('nav','backgroundColor')") == 'rgba(44, 44, 50, 0.42)')
 
         print('El vidrio, solo en la barra')
         solid = "(s=>{const n=(getComputedStyle(document.querySelector(s)).backgroundColor.match(/[\\d.]+/g)||[]).map(Number);return n.length==3||n[3]===1})"
@@ -184,7 +186,7 @@ def main(path, prod):
         t = ev("__top()")
         check('y al volver, la de antes sigue donde estaba, con su título', t['h1'] == 'Ajustes' and t['seen'] == 1 and ev("document.querySelector('#sh .sheet').scrollTop") > 200, t)
         pg.click('#sh [data-a=openSettingsPage][data-v=sonido]')
-        n = ev("""new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(()=>{const f=r=>{const p=document.querySelector(r),c=p&&p.querySelector('.cr-title');return c?[c.textContent,+getComputedStyle(c).opacity,+getComputedStyle(p.querySelector('.cr-top'),'::before').opacity,Math.round(p.querySelector('.cr-top button').getBoundingClientRect().top)]:null};ok([f('#sh .sheet-under'),f('#sh .sheet:not(.sheet-under)')])})))""")
+        n = ev("""new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(()=>{const f=r=>{const p=document.querySelector(r),c=p&&p.querySelector('.cr-title');return c?[c.textContent,+getComputedStyle(c).opacity,+getComputedStyle(p.querySelector('.cr-top'),'::before').opacity,Math.round(p.querySelector('.cr-top button').getBoundingClientRect().top)]:null};ok([f('#sh .sheet.pt-below'),f('#sh .sheet:not(.pt-below)')])})))""")
         check('al pasar a otra, la que se queda debajo conserva su título y su botón desde el primer fotograma', n == [['Ajustes', 1, 1, 16], ['Sonido y avisos', 0, 0, 16]], n)
         pg.wait_for_timeout(700)
         ev("A.openSettings()")
@@ -203,7 +205,7 @@ def main(path, prod):
         t = ev("__top()")
         check('la ficha de un ejercicio lleva su nombre', t['seen'] == 1 and t['t'] == ev("exAll()[3].n") and t['b']['y'] == 16, t)
         ev("A.libraryBack()")
-        n = ev("new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(()=>{const p=document.querySelector('.pt-gone.pt-over .sheet'),c=p&&p.querySelector('.cr-title');ok(c?[c.textContent===exAll()[3].n,+getComputedStyle(c).opacity,Math.round(p.querySelector('.cr-top button').getBoundingClientRect().top)]:null)})))")
+        n = ev("new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(()=>{const p=document.querySelector('#sh .sheet.pt-over'),c=p&&p.querySelector('.cr-title');ok(c?[c.textContent===exAll()[3].n,+getComputedStyle(c).opacity,Math.round(p.querySelector('.cr-top button').getBoundingClientRect().top)]:null)})))")
         check('y al volver se va con él', n == [True, 1, 16], n)
         pg.wait_for_timeout(700)
         ev("A.closeSheet();A.openOverview()")
@@ -238,7 +240,8 @@ def main(path, prod):
         pg.wait_for_timeout(700)
         m = ev("__menu()")
         r = ev("[...document.querySelectorAll('.menu-item')].map(e=>{const r=e.getBoundingClientRect();return [e.textContent.trim(),Math.round(r.height),document.elementFromPoint(r.right-40,r.top+r.height/2).closest('.menu-item')===e]})")
-        check('el menú ☰, igual que en la app publicada: su velo, sus letras y su sitio', m == menu, [m, menu])
+        # (una milésima menos de opacidad, que no se ve, es lo que evita que el iPhone lo pinte otra vez al llegar: css/pruebas/pantallas)
+        check('el menú ☰, igual que en la app publicada: su velo, sus letras y su sitio', m.replace('"0.999"', '"1"') == menu, [m, menu])
         check('con todas sus opciones a mano (44 px o más)', len(r) == 6 and all(x[1] >= 44 and x[2] for x in r), r)
         pg.click('.menu-close')
         pg.wait_for_timeout(500)
@@ -272,7 +275,7 @@ def main(path, prod):
 
         def readable(what, sel):
             w = ev("__white('%s')" % sel)
-            check('con todo blanco por detrás se lee, en los tres niveles: ' + what, len(w) == 3 and all(t[0] >= 4.5 and i[0] >= 3 for t, i in w) and any(x[1] for r in w for x in r), w)
+            check('con todo blanco por detrás se lee: ' + what, w[0][0] >= 4.5 and w[1][0] >= 3 and any(x[1] for x in w), w)
 
         def press(sel, js):
             """Lo que dice js con el dedo puesto en sel, sin soltarlo dentro: no se elige nada."""
@@ -321,7 +324,7 @@ def main(path, prod):
         a, was = ev(knob), ev('S.sound')
         g = press('#ajs label:has(input[type=checkbox])', knob)
         check('la pieza de un interruptor se estira hacia dentro mientras se toca, y sin soltarla ahí no cambia nada', a == ['22px', '14px'] and g == ['16px', '20px'] and ev(knob) == a and ev('S.sound') == was, [a, g, ev(knob)])
-        ev("A.openSettingsPage(0,{dataset:{v:'tema'}})")
+        ev("A.openSettingsPage(0,{dataset:{v:'unidades'}})")
         pg.wait_for_timeout(700)
         g = press('#ajs .segmented button.on', "getComputedStyle(document.querySelector('#ajs .segmented button.on')).backgroundColor")
         check('y lo elegido en un mando partido se enciende', g == 'rgba(255, 255, 255, 0.3)', g)
@@ -331,14 +334,24 @@ def main(path, prod):
         print('Lo que se elige')
         pg, errs = open_page(path)
         ev = pg.evaluate
-        for lv, blur in ((1, 'blur(6px)'), (3, 'blur(2.5px)')):
+        look = "JSON.stringify([__bar(),...['backgroundColor','color'].flatMap(k=>[__css('nav',k),__css('nav button:not(.on)',k)]),document.documentElement.dataset.gm])"
+        g = []
+        for lv in (1, 2, 3):
             ev("S.glassLevel=%d;R()" % lv)
             pg.wait_for_timeout(200)
-            check('nivel %d: la misma barra, con lo suyo' % lv, blur in ev("__bar()")['blur'] and ev("__bar()")['h'] == 62, ev("__bar()"))
-        ev("A.selectTab(3);A.openSettings();A.openSettingsPage(0,{dataset:{v:'tema'}})")
+            g.append([ev(look), ev('S.glassLevel')])
+        check('la misma barra con cualquier nivel guardado, que no cambia', len({x[0] for x in g}) == 1 and [x[1] for x in g] == [1, 2, 3] and 'blur(2.5px) saturate(1.2) brightness(0.59)' in g[0][0], g)
+        ev("S.glassLevel=1;R();A.selectTab(3);A.openSettings();A.openSettingsPage(0,{dataset:{v:'tema'}})")
         pg.wait_for_timeout(700)
         t = ev("document.querySelector('#ajs').innerText")
-        check('y Ajustes → Estilo lo cuenta', 'Con la barra de cristal' in t and 'Se ve bien lo que pasa por debajo de la barra. Lo demás va liso' in t and 'desenfoque' not in t, t[:300])
+        check('en Ajustes → Estilo solo se elige entre Cristal y Clásico, sin intensidad, y lo cuenta', ev("[...document.querySelectorAll('#ajs [data-a=glassToggle]')].map(b=>b.querySelector('b').textContent).join()") == 'Cristal,Clásico'
+              and not ev("!!document.querySelector('#ajs [data-a=glassLevel]')") and 'Con la barra de cristal' in t and 'Se ve lo que pasa por debajo de la barra. Lo demás va liso' in t and 'ntensidad' not in t and 'Máximo' not in t, t[:300])
+        ev("document.querySelector('#ajs [data-a=glassToggle][data-v=\"0\"]').click()")
+        pg.wait_for_timeout(200)
+        a = [ev("document.documentElement.classList.contains('glass')"), ev('S.glassLevel'), ev("document.querySelector('#ajs').innerText")]
+        ev("document.querySelector('#ajs [data-a=glassToggle][data-v=\"1\"]').click()")
+        pg.wait_for_timeout(200)
+        check('a Clásico y de vuelta a Cristal: el nivel guardado, el de antes', a[:2] == [False, 0] and 'El aspecto de siempre, y el más ligero.' in a[2] and ev("document.documentElement.classList.contains('glass')") and ev('S.glassLevel') == 1, [a, ev('S.glassLevel')])
         ev("A.closeSheet()")
         ev("S.glassLevel=0;R();A.selectTab(2)")
         pg.wait_for_timeout(600)
@@ -355,7 +368,7 @@ def main(path, prod):
         ev("A.openMenu()")
         check('sin animaciones, si se quitan', ev("document.getAnimations().length") == 0 and ev("__css('.menu-items','animationName')") == 'none')
         ev("A.closeMenu()")
-        clean('los niveles, Clásico y sin animaciones', errs)
+        clean('Clásico y sin animaciones', errs)
         if ENGINE == 'chromium':
             pg.context.new_cdp_session(pg).send('Emulation.setEmulatedMedia', {'features': [{'name': 'prefers-reduced-transparency', 'value': 'reduce'}]})
             pg.wait_for_timeout(200)

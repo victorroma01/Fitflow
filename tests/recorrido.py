@@ -106,7 +106,7 @@ def main(path, prod):
         ev("A.selectTab(2);delete S.tourSeen;saveState();ffPruebas.tourCheck()")
         wait_for(pg, WELCOME)
         sh = ev(SHEET)
-        check('la bienvenida, con los seis apartados, los pasos y que se puede omitir', sh and sh['h'] == 'Te damos la bienvenida a StrataFit'
+        check('la bienvenida, con los seis apartados, los pasos y que se puede omitir', sh and sh['h'] == 'Te damos la bienvenida a STRATAFIT Training & Nutrition'
               and sh['p'] == '¿Te enseñamos la app? Son 30 pasos en seis apartados, unos 4 minutos. Puedes omitirlo cuando quieras.'
               and sh['chips'] == ['Workout', 'Programas', 'Nutrición', 'Dashboard', 'Perfil', 'Ajustes'] and sh['b'] == ['Empezar el recorrido', 'Omitir'], str(sh))
         ev("document.querySelector('#tour [data-a=rcSkip]').click()")
@@ -312,9 +312,9 @@ def main(path, prod):
         # programa de la cuenta de prueba entrena espalda (con él, esta prueba fallaba un día a la semana)
         mine = set().union(*english('en-recorrido.js').items())
         mine -= set().union(*(english(f).values() for f in os.listdir(EN) if f != 'en-recorrido.js'))
-        mine |= {'Programs', 'Nutrition', 'Profile', 'Settings', 'Welcome to StrataFit', 'Start the tour', 'Skip', 'Next', 'Finish', 'All set!'}
+        mine |= {'Programs', 'Nutrition', 'Profile', 'Settings', 'Welcome to STRATAFIT Training & Nutrition', 'Start the tour', 'Skip', 'Next', 'Finish', 'All set!'}
         miss = [m for m in ev("[...(window.__i18nMiss||[])]") if m in mine or m.startswith('Go to ') or m.startswith('Ir a ')]
-        check('la bienvenida y los pasos, traducidos', sh and sh['h'] == 'Welcome to StrataFit' and sh['b'] == ['Start the tour', 'Skip'] and s['where'] == 'Workout · 1 of 7'
+        check('la bienvenida y los pasos, traducidos', sh and sh['h'] == 'Welcome to STRATAFIT Training & Nutrition' and sh['b'] == ['Start the tour', 'Skip'] and s['where'] == 'Workout · 1 of 7'
               and s['title'] == 'Your program' and len(texts) == 30, str([sh, s, len(texts)]))
         check('sin frases sin traducir', not miss and not any(ch in ''.join(texts) for ch in 'ñ¿«'), str([miss[:5], [t for t in texts if any(ch in t for ch in 'ñ¿«')][:3]]))
         check('sin errores de página', not errs3, str(errs3[:5]))

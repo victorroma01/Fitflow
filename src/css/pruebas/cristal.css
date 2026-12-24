@@ -2,8 +2,8 @@
    - El vidrio es solo de la barra: la de pestañas y, en el entreno, la de sus mandos, que está en el mismo sitio. Todo lo demás va liso: las
      tarjetas, las páginas, las ventanas, los avisos, los menús y el botón de volver. Desenfocar es lo que más trabajo da al móvil. El
      menú ☰ se queda como era, con su velo (lo decidió el propietario).
-   - La barra casi no desenfoca: así se ve pasar lo que hay debajo. Lo oscurece, para que lo de encima se lea con cualquier cosa detrás. Los
-     tres niveles de Ajustes → Estilo solo cambian esos números.
+   - La barra casi no desenfoca: así se ve pasar lo que hay debajo. Lo oscurece, para que lo de encima se lea con cualquier cosa detrás. No
+     hay niveles: es siempre el que era «Máximo» (24-12-2026, lo decidió el propietario).
    - Al tocarla, la marca de la pestaña abierta es una gota de vidrio (profile/cristal/gota).
    - Lo que se mueve, se mueve con transform y opacity.
    Todo cuelga de html.glass: con Clásico no cambia nada, salvo la muestra de Cristal en Ajustes → Estilo */
@@ -24,42 +24,17 @@
   backdrop-filter:blur(2.5px) saturate(1.6) brightness(.8);
   box-shadow:0 4px 12px rgba(0,0,0,.35),inset 0 1px .6px -.4px rgba(255,255,255,.4),inset 0 -1px .6px -.4px rgba(255,255,255,.3),inset 0 0 0 .6px rgba(255,255,255,.16);
 }
-/* los tres niveles: el relleno de la barra (--vf) y el de una tarjeta (--vc); de lo que pasa por debajo de la barra, cuánto se desenfoca
-   (--vb), cuánto se avivan sus colores (--vs) y cuánto se oscurece (--vn); el color de las pestañas que no están abiertas (--vk), más claro
-   cuanto más se ve lo de debajo; y cuánta luz lleva el borde (--vl) */
-html.glass[data-gm="1"] {
-  --vf:rgba(28,28,32,.92);
-  --vb:6px;
-  --vs:1.1;
-  --vn:.6;
-  --vc:rgba(255,255,255,.075);
-  --vk:#a6a6ae;
-  --vl:.75;
-}
-html.glass[data-gm="2"] {
-  --vf:rgba(44,44,50,.5);
-  --vb:3px;
-  --vs:1.2;
-  --vn:.5;
-  --vc:rgba(255,255,255,.08);
-  --vk:#cdcdd4;
-  --vl:1;
-}
-html.glass[data-gm="3"] {
-  --vf:rgba(44,44,50,.42);
-  --vb:2.5px;
-  --vs:1.2;
-  --vn:.59;
-  --vc:rgba(255,255,255,.1);
-  --vk:#ebebef;
-  --vl:1.15;
-}
 html.glass {
-  /* lo que pasa por debajo de la barra: apenas desenfocado, con sus colores algo más vivos y más oscuro */
-  --vg:blur(var(--vb)) saturate(var(--vs)) brightness(var(--vn));
+  /* la barra: su relleno (--vf) y lo que pasa por debajo (--vg), apenas desenfocado, con sus colores algo más vivos y más oscuro; y el color
+     de las pestañas que no están abiertas (--vk), claro, para que se lean aunque pase algo blanco */
+  --vf:rgba(44,44,50,.42);
+  --vg:blur(2.5px) saturate(1.2) brightness(.59);
+  --vk:#ebebef;
+  /* el relleno de una tarjeta */
+  --vc:rgba(255,255,255,.1);
   /* el borde de la barra: un trazo de luz de menos de un píxel, algo más vivo arriba; y por fuera, un filo oscuro, que la separa de lo claro
      que tenga detrás, y su sombra */
-  --vi:inset 0 1px .6px -.4px rgba(255,255,255,calc(.22*var(--vl))),inset 0 -1px .6px -.4px rgba(255,255,255,calc(.17*var(--vl))),inset 0 0 0 .6px rgba(255,255,255,calc(.1*var(--vl)));
+  --vi:inset 0 1px .6px -.4px rgba(255,255,255,.253),inset 0 -1px .6px -.4px rgba(255,255,255,.1955),inset 0 0 0 .6px rgba(255,255,255,.115);
   --vd:0 0 0 .5px rgba(0,0,0,.5),0 6px 20px rgba(0,0,0,.4),0 1px 4px rgba(0,0,0,.24);
   /* la luz del botón principal */
   --vp:inset 3px 3px 1px -3px rgba(255,255,255,.75),inset -3px -3px 1px -3px rgba(255,255,255,.38),inset 0 1px .5px -.4px rgba(255,255,255,.4),inset 0 0 0 .5px rgba(255,255,255,.12);
@@ -130,6 +105,10 @@ html.glass nav {
   -webkit-backdrop-filter:var(--vg);
   backdrop-filter:var(--vg);
   box-shadow:none;
+  /* en su capa siempre, también quieta, y crece acercándose, no con scale(): al cambiar de escala, el iPhone pinta otra vez la barra entera, al
+     crecer y al volver, justo cuando la app está pintando la pestaña nueva */
+  will-change:transform;
+  transform:perspective(1000px) translateZ(0);
   transition:transform .34s var(--glide);
 }
 /* la sombra y la luz del borde de una barra van en una capa suya, encima. En la misma que el desenfoque costaban más de un cuarto de los
@@ -186,7 +165,7 @@ html.glass nav button:active {
 /* la gota de vidrio (profile/cristal/gota): su lienzo, encima de la barra, y solo mientras se toca. Los iconos, los nombres y la marca los
    dibuja él, y la barra crece un poco, como la del iPhone */
 .cr-gota {
-  display:none;
+  visibility:hidden;
   position:absolute;
   left:-18px;
   top:-18px;
@@ -196,7 +175,7 @@ html.glass nav button:active {
   pointer-events:none;
 }
 nav.go-on .cr-gota {
-  display:block;
+  visibility:visible;
 }
 /* (al salir y al irse están un fotograma los dos, el lienzo y los iconos de siempre: a medias, que las letras no engorden) */
 nav.go-on:not(.go-solo) .cr-gota {
@@ -210,7 +189,7 @@ html.glass nav.go-solo .nav-bubble {
   transition:none;
 }
 html.glass nav.go-press {
-  transform:scale(1.045);
+  transform:perspective(1000px) translateZ(43px);
   transition-duration:.16s;
 }
 /* sin ella (un navegador sin WebGL), la burbuja, al cogerla, se despega: más grande que la barra y con luz en el borde */
@@ -237,6 +216,15 @@ html.glass #sh.full:has(>.sticky-btn)::after,html.glass .pt-gone.full:has(>.stic
   height:calc(max(14px,env(safe-area-inset-bottom,0px)) + 84px);
   background:linear-gradient(transparent,color-mix(in srgb,var(--bg) 70%,transparent) 36%,var(--bg) 78%);
   pointer-events:none;
+}
+/* (en una página, por encima de ella, esté en el nivel que esté: css/pruebas/pantallas. Mientras se mueve no sale, que no va con ella) */
+html.glass #sh.full:has(>.sticky-btn)::after {
+  z-index:11;
+  transition:opacity .2s;
+}
+html.glass.sliding #sh.full:has(>.sticky-btn)::after,html.glass #sh.full:has(>.sticky-btn):has(>.pt-moves)::after {
+  opacity:0;
+  transition:none;
 }
 /* (en Overview, debajo de su botón, que va a la altura 6) */
 html.glass #app:has(>.sticky-btn)::after {
@@ -334,7 +322,7 @@ html.glass .cr-titled .cr-title {
   transform:none;
 }
 /* al pasar de una página a otra, cada una sale ya como estaba (la clase se le pone antes de pintarla), sin que aparezca poco a poco */
-html.glass.sliding .cr-title,html.glass.sliding .cr-top::before,html.glass .pt-view .cr-top::before {
+html.glass.sliding .cr-title,html.glass.sliding .cr-top::before,html.glass .pt-moves .cr-title,html.glass .pt-moves .cr-top::before,html.glass .pt-view .cr-top::before {
   transition:none;
 }
 /* en las pestañas, lo que sube se funde bajo la banda de arriba del iPhone en lugar de cortarse */
@@ -489,7 +477,7 @@ html.glass .setting-check:active input:checked,html.glass #ajs label:active inpu
 html.glass #sh.full .sheet {
   box-shadow:none;
 }
-html.glass:not(.sliding) #sh.full~nav {
+html.glass:not(.sliding) #sh.full:not(:has(>.pt-moves))~nav,html.glass #sh.full:has(>.pt-over,>.pt-below)~nav {
   -webkit-backdrop-filter:none;
   backdrop-filter:none;
 }
@@ -657,12 +645,12 @@ html.glass .n5-fab-act {
 }
 /* ── menos transparencia, más contraste o menos movimiento, si lo pide el móvil; y sin desenfoque donde no lo hay ── */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
-  html.glass[data-gm] {
+  html.glass {
     --vf:#1e1e22;
   }
 }
 @media(prefers-reduced-transparency:reduce) {
-  html.glass[data-gm] {
+  html.glass {
     --vf:#1e1e22;
   }
   html.glass nav,html.glass .player-bar {

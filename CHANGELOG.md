@@ -1,7 +1,7 @@
 # Historial de cambios
 
-Todos los cambios importantes de StrataFit, de la versión más reciente a la más antigua. La serie de prueba anterior
-(1.19 – 1.24) está en [docs/tecnica/versiones-de-prueba.md](docs/tecnica/versiones-de-prueba.md).
+Todos los cambios importantes de STRATAFIT Training & Nutrition (StrataFit), de la versión más reciente a la más antigua. La serie de prueba
+anterior (1.19 – 1.24) está en [docs/tecnica/versiones-de-prueba.md](docs/tecnica/versiones-de-prueba.md).
 
 Cada versión se divide en **Novedades**, **Mejoras**, **Correcciones** e **Interno**. La app enseña los tres primeros apartados en el
 aviso de versión nueva y en Ajustes (por eso se escriben para el usuario, en frases cortas); **Interno** es solo para desarrollo.
@@ -43,6 +43,30 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   escribiéndolos, y la cuenta atrás se elige con un toque.
 
 ### Interno
+- Versión de pruebas (24-12-2026), sin cambios en la app publicada: optimizada al máximo, como pidió el propietario, midiendo cada cambio de
+  pantalla en el simulador del iPhone ([los números](docs/tecnica/rendimiento.md#la-versión-de-pruebas-al-máximo-el-24-12-2026)). El iPhone
+  tarda sobre todo en pintar, y pintaba dos y tres veces lo mismo:
+  - Las pestañas cambian al momento, como en las apps del iPhone; antes se fundían (`core/pantallas`).
+  - Una página que deja su sitio a otra conserva su capa ya pintada; la nueva va en otro elemento. Al volver de Overview, la pestaña está quieta
+    debajo, como al volver con el dedo.
+  - Empezar y acabar un entreno, con un velo que se aclara en lugar de un fundido.
+  - Lo que se mueve lleva siempre un `transform`, también quieto: sin él, el iPhone pintaba la página entera otra vez al empezar y al llegar.
+  - El cuerpo de los mapas musculares se dibuja una vez y se guarda; se ven igual (`extras/mapa`, nuevo; `tests/mapa.py`). Y detrás de las fotos de
+    los ejercicios ya no hay un degradado que no se veía.
+  - «Añadir alimento» sube de una pieza: animaba sus sesenta filas a la vez.
+  - Con un entreno en marcha, las flechas de la serie en curso ya no obligan a pintar la página cincuenta veces por segundo; se ven igual
+    (`css/pruebas/entreno`).
+  - La barra crece al tocarla sin que haya que pintarla otra vez, y el lienzo de la gota no se crea en cada toque.
+- Versión de pruebas (24-12-2026), sin cambios en la app publicada: el estilo Cristal, sin niveles. Es siempre el que era «Máximo», y en Ajustes →
+  Estilo solo se elige entre Cristal y Clásico, como pidió el propietario. El nivel guardado en cada cuenta no cambia, porque la app publicada sí
+  los lleva. Y «Cerrar sesión», en Perfil, en un rojo vivo.
+- La app se llama ahora STRATAFIT Training & Nutrition, por decisión del propietario (24-12-2026), y «StrataFit» queda como abreviatura. El
+  nombre completo va en el README, en la licencia y en la versión de pruebas: en los textos legales (Aviso legal 1.0.4, Política de privacidad
+  1.0.5 y consentimiento 1.0.2, en español y en inglés; solo cambia el nombre, así que lo aceptado sigue valiendo), en la bienvenida, en los
+  avisos de la cuenta y en lo que se comparte. El logo, donde sale la versión y lo que se lee debajo del icono siguen con StrataFit. La app
+  publicada no cambia (`src/js/system/nombre`, `pruebas/parches/17-nombre.json`; lo comprueba `tests/nombre.py`).
+- Las pruebas en el motor de Safari guardan de una ejecución para otra los paquetes del sistema que piden (140 MB): el 23 y el 24-12-2026 la
+  descarga dejó tres veces al trabajo sin tiempo. Si no acaba, la siguiente sigue donde se quedó. La app no cambia.
 - Versión de pruebas (23-12-2026), sin cambios en la app publicada: la barra de pestañas, como la del iPhone, a partir de una grabación que
   mandó el propietario. Con el estilo Cristal, el vidrio queda solo en ella y en la de los mandos del entreno: las ventanas, los avisos, los
   menús, el botón de volver y la tarjeta fija de Nutrición van lisos, para que la app vaya más fluida. La barra casi no desenfoca, así que se

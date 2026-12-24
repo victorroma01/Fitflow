@@ -6,8 +6,6 @@
 import { addEnglish } from '../core/i18n.js';
 addEnglish({
   "Con la barra de cristal": "With a glass tab bar",
-  "Se ve bien lo que pasa por debajo de la barra.": "You can clearly see what passes under the bar.",
-  "Se intuye lo que pasa por debajo de la barra.": "You get a hint of what passes under the bar.",
-  "La barra va casi opaca.": "The bar is almost opaque.",
-  "{0} Lo demás va liso, para que la app vaya más fluida.": "{0} Everything else is solid, to keep the app smooth."
+  "Se ve lo que pasa por debajo de la barra. Lo demás va liso, para que la app vaya más fluida.": "You can see what passes under the bar. Everything else is solid, to keep the app smooth.",
+  "El aspecto de siempre, y el más ligero.": "The usual look, and the lightest one."
 });

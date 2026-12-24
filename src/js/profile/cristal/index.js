@@ -4,8 +4,9 @@
    por dónde va la pantalla: lo que sube por debajo del botón de volver, o de la banda de arriba del iPhone, se funde con el fondo; y cuando
    el título grande de una página ya ha pasado, sale en pequeño junto al botón.
    Un solo aviso de desplazamiento, pasivo, que pone y quita clases cuando algo cambia. Con el estilo Clásico no hace nada.
-   Lo llaman los parches (pruebas/parches/16-cristal.json) de core/ui y library/browse (rowTitle) y de profile/appearance (glassWhat, glassNote).
-   Define: crHooks, crRoot, CR_EDGE, CR_NOTES, crSet, pageScrolled
+   Lo llaman los parches (pruebas/parches/16-cristal.json) de core/ui y library/browse (rowTitle) y de profile/appearance (glassOne,
+   glassWhat, glassNote).
+   Define: crHooks, crRoot, CR_EDGE, crSet, pageScrolled
 */
 import { html, raw } from '../../core/html.js';
 import '../../i18n/en-cristal.js';
@@ -14,8 +15,6 @@ const crHooks = globalThis.ffPruebas || (globalThis.ffPruebas = {});
 const crRoot = document.documentElement;
 /* a partir de cuántos píxeles de desplazamiento hay algo por debajo de lo de arriba */
 const CR_EDGE = 6;
-/* lo que hace cada nivel, en Ajustes → Estilo */
-const CR_NOTES = { 3: 'Se ve bien lo que pasa por debajo de la barra.', 2: 'Se intuye lo que pasa por debajo de la barra.', 1: 'La barra va casi opaca.' };
 /** Pone o quita la clase `cls` de `el`, solo si cambia. @param {Element} el @param {string} cls @param {boolean} on */
 const crSet = (el, cls, on) => {
   if (el.classList.contains(cls) != on)
@@ -32,10 +31,13 @@ const pageScrolled = (/** @type {Element} */ p) => {
 /** El título de una página, en pequeño, para su fila de volver (core/ui, backRow; `t`, ya en HTML). Sin él, nada. Los lectores de
     pantalla ya leen el grande. @param {string} [t] */
 crHooks.rowTitle = t => t ? html`<span class="cr-title" aria-hidden="true">${raw(t)}</span>` : '';
+/* sin niveles, desde el 24-12-2026 (lo pidió el propietario): Cristal es siempre el que era «Máximo». El nivel que cada uno tenga guardado
+   no se toca: la app publicada sí los lleva, y es la misma cuenta */
+crHooks.glassOne = true;
 /** Ajustes → Estilo, en su botón: qué es el estilo Cristal. */
 crHooks.glassWhat = () => 'Con la barra de cristal';
-/** Ajustes → Estilo: qué hace el nivel `m`, y dónde no hay vidrio. @param {1 | 2 | 3} m */
-crHooks.glassNote = m => html`${raw(CR_NOTES[m])} Lo demás va liso, para que la app vaya más fluida.`;
+/** Ajustes → Estilo, debajo: qué hace el estilo elegido. @param {boolean} on Cristal, o Clásico */
+crHooks.glassNote = on => on ? 'Se ve lo que pasa por debajo de la barra. Lo demás va liso, para que la app vaya más fluida.' : 'El aspecto de siempre, y el más ligero.';
 document.addEventListener('scroll', e => {
   if (!crRoot.classList.contains('glass'))
     return;

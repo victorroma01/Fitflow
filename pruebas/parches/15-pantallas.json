@@ -55,7 +55,7 @@
     },
     {
       "archivo": "core/ui.js",
-      "para": "fluidez entre pantallas (22-12): antes de cambiar lo que lleva la página abierta, sus botones fijos y, si es la misma, lo que llevaba (core/pantallas, pageWill)",
+      "para": "fluidez entre pantallas (22-12): antes de cambiar lo que lleva la página abierta, dónde se pinta lo nuevo (core/pantallas, pageWill)",
       "busca": [
         "  const key = pageKey(h);",
         "  p.classList.remove('still');"
@@ -64,7 +64,34 @@
         "  const key = pageKey(h);",
         "  p.classList.remove('still');",
         "  if (ffP.pageWill)",
-        "    ffP.pageWill(p, key == p.dataset.pg);"
+        "    p = ffP.pageWill(p, key == p.dataset.pg, h);"
+      ]
+    },
+    {
+      "archivo": "core/ui.js",
+      "para": "fluidez entre pantallas (24-12): otra página se pinta en un elemento nuevo; la de antes no se mueve de sitio mientras se ve (core/pantallas, pageNew)",
+      "busca": [
+        "  from.nodes.append(...p.childNodes);",
+        "  p.innerHTML = h;"
+      ],
+      "pon": [
+        "  if (ffP.pageNew)",
+        "    p = ffP.pageNew(p, from.nodes);",
+        "  else",
+        "    from.nodes.append(...p.childNodes);",
+        "  p.innerHTML = h;"
+      ]
+    },
+    {
+      "archivo": "core/ui.js",
+      "para": "fluidez entre pantallas (24-12): arriba del todo va la página nueva, que puede no ser el elemento de antes (core/pantallas, pageNew)",
+      "busca": [
+        "    if (!swapPage(p, h))",
+        "      p.scrollTop = 0;"
+      ],
+      "pon": [
+        "    if (!swapPage(p, h))",
+        "      sheetToTop();"
       ]
     },
     {
@@ -92,7 +119,7 @@
         "    pageTrail.pop();",
         "    p.scrollTop = top.y;",
         "    if (ffP.pageBack)",
-        "      ffP.pageBack(p, from, top.y);"
+        "      ffP.pageBack(p, top.y);"
       ]
     },
     {

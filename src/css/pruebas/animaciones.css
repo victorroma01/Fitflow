@@ -34,3 +34,8 @@ img.anim-mini {
   object-fit:cover;
   background:#000;
 }
+/* su foto tapa el hueco entero: el degradado redondo de detrás no se ve, y es de lo que más le cuesta dibujar al iPhone (uno por fila). En su
+   lugar, su tono medio, que es lo que asoma por el borde y mientras la foto se carga */
+.exercise-thumb:has(>.anim-mini),.thumb:has(>.anim-mini) {
+  background:#1b1d2a!important;
+}

@@ -1,7 +1,7 @@
 # Documentación funcional
 
-Qué hace StrataFit, pantalla a pantalla, desde el punto de vista de quien la usa. Para saber cómo está hecha, ver la
-[documentación técnica](../tecnica/README.md).
+Qué hace STRATAFIT Training & Nutrition (StrataFit, para abreviar, en toda la documentación), pantalla a pantalla, desde el punto de vista de
+quien la usa. Para saber cómo está hecha, ver la [documentación técnica](../tecnica/README.md).
 
 StrataFit es una app de entrenamiento y nutrición que se instala desde el navegador del móvil y funciona sin conexión. Se entra con
 un usuario y una contraseña, y los datos se guardan también en la nube para usarlos en varios móviles ([Cuenta](cuenta.md)). Tiene

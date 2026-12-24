@@ -82,9 +82,27 @@
     },
     {
       "archivo": "profile/appearance.js",
-      "para": "Cristal (23-12): en Ajustes → Estilo, lo que hace cada nivel (profile/cristal, glassNote)",
-      "busca": "${raw(GLASS_INFO[m])}${m > 1 ? ' Si notas lentitud, elige Mínimo o Clásico.' : ''}",
-      "pon": "${ffP.glassNote ? ffP.glassNote(m) : html`${raw(GLASS_INFO[m])}${m > 1 ? ' Si notas lentitud, elige Mínimo o Clásico.' : ''}`}"
+      "para": "Cristal (24-12), sin niveles: con Cristal, siempre el que era «Máximo» (profile/cristal, glassOne)",
+      "busca": "  return (m === 0 || m === 1 || m === 2 || m === 3) ? m : (S.glassOn === 0 ? 0 : 2);",
+      "pon": "  const v = (m === 0 || m === 1 || m === 2 || m === 3) ? m : (S.glassOn === 0 ? 0 : 2);\n  return v && ffP.glassOne ? 3 : v;"
+    },
+    {
+      "archivo": "profile/appearance.js",
+      "para": "Cristal (24-12), sin niveles: Ajustes → Estilo ya no pregunta por la intensidad, y debajo dice qué hace Cristal (profile/cristal, glassNote)",
+      "busca": "html`<label>Intensidad del Cristal</label><div class=\"segmented\">${GLASS_LEVELS.map(x => html`<button class=\"${m == /** @type {any} */ (x[0]) ? 'on' : ''}\" data-a=\"glassLevel\" data-v=\"${x[0]}\">${raw(x[1])}</button>`)}</div><small class=\"muted d-block mt-4\">${raw(GLASS_INFO[m])}${m > 1 ? ' Si notas lentitud, elige Mínimo o Clásico.' : ''}</small>`",
+      "pon": "html`${ffP.glassOne ? '' : html`<label>Intensidad del Cristal</label><div class=\"segmented\">${GLASS_LEVELS.map(x => html`<button class=\"${m == /** @type {any} */ (x[0]) ? 'on' : ''}\" data-a=\"glassLevel\" data-v=\"${x[0]}\">${raw(x[1])}</button>`)}</div>`}<small class=\"muted d-block mt-4\">${ffP.glassNote ? ffP.glassNote(true) : html`${raw(GLASS_INFO[m])}${m > 1 ? ' Si notas lentitud, elige Mínimo o Clásico.' : ''}`}</small>`"
+    },
+    {
+      "archivo": "profile/appearance.js",
+      "para": "Cristal (24-12), sin niveles: y con Clásico, lo suyo",
+      "busca": "Modo Clásico: el aspecto de siempre y el más ligero. Pulsa Cristal para elegir su intensidad.",
+      "pon": "${ffP.glassNote ? ffP.glassNote(false) : 'Modo Clásico: el aspecto de siempre y el más ligero. Pulsa Cristal para elegir su intensidad.'}"
+    },
+    {
+      "archivo": "profile/appearance.js",
+      "para": "Cristal (24-12), sin niveles: al pasar a Clásico, el nivel que se recuerda es el guardado, que es el que usa la app publicada",
+      "busca": "      S.glassLastLevel = m;",
+      "pon": "      S.glassLastLevel = ffP.glassOne ? S.glassLevel || 2 : m;"
     }
   ]
 }

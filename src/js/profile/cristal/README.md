@@ -3,7 +3,8 @@
 Solo en la versión de pruebas (<https://victorroma01.github.io/Fitflow/pruebas/>), desde el 23-12-2026. El propietario pidió revisar el
 estilo Cristal: más integrado, «como el Liquid Glass de iOS», más fluido y optimizado para la app. Esa noche mandó una grabación de una app
 de entrenamiento del iPhone para que se estudiara su barra de menú y se aplicara aquí. En ella casi nada lleva vidrio, y le pareció buena
-estrategia para que la app vaya más fluida. La app publicada no cambia, ni el estilo Clásico de la de pruebas.
+estrategia para que la app vaya más fluida. Al día siguiente pidió quitar los niveles: Cristal es siempre el que era «Máximo». La app
+publicada no cambia, ni el estilo Clásico de la de pruebas.
 
 ## Qué se ve
 
@@ -19,7 +20,8 @@ estrategia para que la app vaya más fluida. La app publicada no cambia, ni el e
 - **Las ventanas de abajo** van separadas del borde, con las esquinas como las del móvil.
 - **Las casillas de Ajustes**, como los interruptores del iPhone. **Lo que se toca, responde**: crece, se enciende o se estira. En un mando
   partido («Bajo, Medio, Alto»), lo elegido es una pieza clara.
-- **Los tres niveles** (Ajustes → Estilo) cambian la barra: de Mínimo, casi opaca, a Máximo, la más transparente.
+- **Sin niveles** (24-12-2026). En Ajustes → Estilo solo se elige entre Cristal y Clásico. La app publicada sí los lleva, y es la misma cuenta:
+  el nivel que cada uno tenga guardado (`S.glassLevel`) no se toca, tampoco al pasar por Clásico y volver.
 
 ## La gota
 
@@ -37,9 +39,9 @@ Si el dedo no se levanta, la gota va con él, y se abre la pestaña en la que se
 | | En la grabación | Aquí |
 | --- | --- | --- |
 | La barra | 62 puntos de alto, a 16 de abajo | 62 px; en un iPhone, a 24, por encima de la raya de inicio |
-| Lo que desenfoca | 2,5 puntos | 3 px en Medio; 2,5 en Máximo y 6 en Mínimo |
-| Cuánto se ve lo de debajo | un 34 % | un 25 % en Medio, para que los nombres puedan ser grises y leerse siempre; un 34 % en Máximo |
-| Los nombres de las demás pestañas | gris medio: sobre algo claro casi no se leen | gris claro |
+| Lo que desenfoca | 2,5 puntos | 2,5 px |
+| Cuánto se ve lo de debajo | un 34 % | un 34 % |
+| Los nombres de las demás pestañas | gris medio: sobre algo claro casi no se leen | casi blancos, para que se lean siempre |
 | Lo que crece al tocarla | un 4,5 % | lo mismo |
 | La gota | un 27 % más ancha y un 38 % más alta que la marca | lo mismo |
 | Lo que amplía | un 21 % | lo mismo |
@@ -68,7 +70,7 @@ el modo de aislamiento del iPhone). Entonces la marca es la burbuja de siempre (
 | Regla | Quién lo dice | Aquí |
 | --- | --- | --- |
 | El vidrio, solo en los controles y la navegación, que flotan. En lo que se lee, no, ni un vidrio encima de otro. | Apple: [HIG, Materials](https://developer.apple.com/design/human-interface-guidelines/materials) | Solo en la barra. Apple lo pone también en ventanas y menús; la app de la grabación, no, y aquí tampoco. |
-| Se tiene que leer con cualquier cosa detrás. | Es lo que Apple ha ido corrigiendo: «Tintado» en [iOS 26.1](https://support.apple.com/en-us/123075) y, en iOS 27, [un regulador](https://www.gearpatrol.com/tech/iphone-ios-27-liquid-glass-slider/) de muy transparente a tintado del todo | Con todo blanco por debajo, y en los tres niveles, los nombres conservan un contraste de 4,5 y los iconos, de 3. |
+| Se tiene que leer con cualquier cosa detrás. | Es lo que Apple ha ido corrigiendo: «Tintado» en [iOS 26.1](https://support.apple.com/en-us/123075) y, en iOS 27, [un regulador](https://www.gearpatrol.com/tech/iphone-ios-27-liquid-glass-slider/) de muy transparente a tintado del todo | Con todo blanco por debajo, los nombres conservan un contraste de 4,5 y los iconos, de 3. |
 | Lo que se desplaza se funde antes de llegar arriba. | [WWDC25, 219](https://developer.apple.com/videos/play/wwdc2025/219/) | Un degradado bajo la fila de volver y bajo la banda de arriba. |
 | Las esquinas van a la par: la de dentro es la de fuera menos lo que las separa. | [WWDC25, 219](https://developer.apple.com/videos/play/wwdc2025/219/) | Las ventanas y los avisos, de 40 px; sus botones, a 14 y 15 px del borde, de 26 y 25. |
 | Al tocarlo se enciende y se flexiona, y un menú sale de su botón. | [WWDC25, 219](https://developer.apple.com/videos/play/wwdc2025/219/) | La gota, «Lo que se toca, responde» y el menú del nivel. |
@@ -114,12 +116,12 @@ pierden algunos mientras se pinta la nueva, con la gota esperando; dibujarla no 
 | Valor | Qué es |
 | --- | --- |
 | `--vf` | El relleno |
-| `--vg` | Lo que pasa por debajo: desenfocado (`--vb`), con sus colores más vivos (`--vs`) y más oscuro (`--vn`) |
-| `--vk` | El color de las pestañas que no están abiertas: más claro cuanto más se ve lo de debajo |
+| `--vg` | Lo que pasa por debajo: apenas desenfocado, con sus colores algo más vivos y más oscuro |
+| `--vk` | El color de las pestañas que no están abiertas: claro, para que se lean aunque pase algo blanco |
 | `--vi` y `--vd` | La luz del borde; y por fuera, un filo oscuro de medio píxel, que la separa de lo claro, y la sombra |
 
-Los niveles solo cambian los números, y van a la par: cuanto más se ve lo de debajo, más claros son los nombres, para que se lean aunque pase algo
-blanco. La marca es gris y densa por lo mismo: con un blanco translúcido, el nombre de la pestaña abierta no se leería sobre algo claro.
+Los números van a la par: cuanto más se ve lo de debajo, más claros tienen que ser los nombres. La marca es gris y densa por lo mismo: con un
+blanco translúcido, el nombre de la pestaña abierta no se leería sobre algo claro.
 
 **Lo que no sirve para poner un tope a lo claro**: dos `brightness` seguidos, uno que aclara y otro que oscurece. En Chromium, lo que pasa del
 blanco se pierde en el primero, y lo claro no molesta; el iPhone los junta en uno y no se pierde nada. Se vio en el simulador.
@@ -138,7 +140,8 @@ fundido va debajo de ella, en su `::after`.
 
 Los parches (`pruebas/parches/16-cristal.json`; `node tools/parches.js` los lista): la fila de volver en `core/ui`, `library/browse`,
 `library/custom` y `library/howto`; su título en `nutrition/goals` y `routines/builder`; la cabecera de `workout/overview` y `dashboard/weight`;
-dónde está la marca y dónde empieza la barra, en `core/tabbar`; y los textos de Estilo, en `profile/appearance`.
+dónde está la marca y dónde empieza la barra, en `core/tabbar`; y en `profile/appearance`, los textos de Estilo y que no haya niveles
+(`glassOne`).
 
 ## Quien pide otra cosa
 
@@ -151,8 +154,8 @@ dónde está la marca y dónde empieza la barra, en `core/tabbar`; y los textos 
 
 - `tests/cristal.py`, en el navegador y con datos sintéticos: la app publicada, igual; qué lleva vidrio en cada pantalla, y que lo demás es opaco;
   la barra, que no se mueve al desplazarse; las páginas, el botón de volver y su título; las ventanas y el menú ☰; que todo se lee con blanco
-  puro detrás, en los tres niveles; lo que hace al tocarlo; las esquinas; los niveles, Clásico, sin animaciones y con menos transparencia; en
-  inglés y en 320 px.
+  puro detrás; lo que hace al tocarlo; las esquinas; que la barra es la misma con cualquier nivel guardado, que no cambia; Clásico, sin
+  animaciones y con menos transparencia; en inglés y en 320 px.
 - `tests/gota.py`, con el reloj de la página parado y movido fotograma a fotograma: el toque, el arrastre y el gesto que se cancela; que la
   pestaña se pinta antes del viaje; un fotograma largo; lo que dibuja, comparado con la barra; sin WebGL; y si el móvil se queda sin memoria
   gráfica a medias.
@@ -167,5 +170,6 @@ con no cargar `gota.js` en `index.js`: queda la burbuja.
 ## Para llevarlo a la app publicada
 
 Con autorización: los parches, en sus módulos, con `import` en lugar de `ffP`; `index.js`, `gota.js` y `lienzo.js`, a `profile/`; y los estilos,
-en `css/90-glass` y `css/93-glass-shapes`, en lugar de los que sustituyen. Antes hay que decidir el tema claro: aquí solo hay oscuro
+en `css/90-glass` y `css/93-glass-shapes`, en lugar de los que sustituyen. Los niveles, fuera del todo: `GLASS_LEVELS`, `GLASS_INFO` y
+`A.glassLevel` de `profile/appearance`, sus frases en inglés y `S.glassLastLevel`; `S.glassLevel` se queda en 0 o en 3. Antes hay que decidir el tema claro: aquí solo hay oscuro
 ([profile/tema](../tema/README.md)), y estos valores están pensados para él.
