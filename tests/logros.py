@@ -17,7 +17,7 @@ pruebas/parches/19-logros.json), en el navegador, con la cuenta sintética de la
   avisan. De las permanentes, la más difícil de las que se ganen a la vez. Si son dos, una detrás de otra; lo demás se dice al cerrar. Con un entreno en
   marcha, espera. Se repite desde la ventana de una que ya se tiene. Las demás pruebas van sin ella (tests/init.js), que si no, el 25 de diciembre fallarían.
 - Su escena (extras/logros/escena): ocupa la pantalla, a la resolución del móvil, y deja de pintar sola. Al acabar, lo que se ve es la imagen de la medalla,
-  en su sitio. Un toque la gira, y vuelve de frente. Al girar el móvil se vuelve a colocar. Si se pierde la memoria de la tarjeta, sin WebGL 2 o con menos
+  en su sitio. Un toque la gira, y vuelve de frente; al girar es un disco rígido, que no se dobla. Al girar el móvil se vuelve a colocar. Si se pierde la memoria de la tarjeta, sin WebGL 2 o con menos
   movimiento, la medalla quieta. Al cerrarla no queda nada, ni el lienzo ni su memoria. (Donde el navegador de la prueba no tiene WebGL 2, solo la quieta.)
 - El análisis mensual los cuenta entre los del mes. En inglés, todo traducido. En 320 px, nada se sale. Sin errores de página.
 
@@ -63,12 +63,21 @@ PARTY = """(()=>{const d=document.querySelector('#dg .party');if(!d)return null;
   return {art:i[i.length-1].getAttribute('src'),year:(d.querySelector('.medal-year')||{dataset:{year:''}}).dataset.year,text:[...d.querySelectorAll('.party-kind,h3,p')].map(t),b:[...d.querySelectorAll('button')].map(t),scene:d.classList.contains('live')&&d.querySelectorAll('canvas').length==1,full:r.width==innerWidth&&r.height==innerHeight}})()"""
 # cuántas veces ha pintado la escena
 DRAWN = """()=>{globalThis.drawn=0;const p=(globalThis.WebGL2RenderingContext||{prototype:{}}).prototype,f=p.drawArrays;if(f)p.drawArrays=function(...a){drawn++;return f.apply(this,a)}}"""
+# lo que se ve de la medalla en la escena (A) y su imagen (B), en n por n puntos. El lienzo solo se puede leer en el fotograma en el que se pinta: se le
+# pide que pinte y, si ya no está, otra vez
+LOOK = """const d=document.querySelector('#dg .party'),c=d.querySelector('canvas'),r=d.querySelector('.party-stage').getBoundingClientRect(),k=c.width/c.clientWidth,i=[...d.querySelectorAll('.medal img')].pop();await i.decode();
+  const read=(x,n,...box)=>{const q=document.createElement('canvas');q.width=q.height=n;const g=q.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(x,...box,0,0,n,n);return g.getImageData(0,0,n,n).data};
+  const look=async n=>{let D;for(let t=0;t<12;t++){document.dispatchEvent(new Event('visibilitychange'));await new Promise(ok=>requestAnimationFrame(ok));D=read(c,n,r.left*k,r.top*k,r.width*k,r.height*k);if(D[(n*n/2+n/2)*4]+D[(n*n/2+n/2)*4+1]>8)break}return [D,read(i,n,0,0,i.naturalWidth,i.naturalHeight)]};"""
 # lo que se diferencian (de 0 a 255), de media y por trozos, el centro de la medalla de la escena y el de su imagen
-SAME = """async()=>{const d=document.querySelector('#dg .party'),c=d.querySelector('canvas'),r=d.querySelector('.party-stage').getBoundingClientRect(),k=c.width/c.clientWidth,i=[...d.querySelectorAll('.medal img')].pop();await i.decode();
-  document.dispatchEvent(new Event('visibilitychange'));await new Promise(ok=>requestAnimationFrame(ok));
-  const [a,b]=[[c,r.left*k,r.top*k,r.width*k,r.height*k],[i,0,0,i.naturalWidth,i.naturalHeight]].map(([x,...box])=>{const q=document.createElement('canvas');q.width=q.height=240;const g=q.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(x,...box,0,0,240,240);
-    const D=g.getImageData(60,40,120,120).data,m=Array(300).fill(0);D.forEach((v,n)=>{const p=n>>2,y=p/120|0;if(n%4<3)m[((y/12|0)*10+(p%120/12|0))*3+n%4]+=v/144});return m});
-  return a.reduce((s,v,n)=>s+Math.abs(v-b[n]),0)/a.length}"""
+SAME = """async()=>{""" + LOOK + """const n=240,m=(await look(n)).map(D=>{const m=Array(300).fill(0);for(let y=0;y<120;y++)for(let x=0;x<120;x++)for(let j=0;j<3;j++)m[((y/12|0)*10+(x/12|0))*3+j]+=D[((y+40)*n+x+60)*4+j]/144;return m});
+  return m[0].reduce((s,v,n)=>s+Math.abs(v-m[1][n]),0)/m[0].length}"""
+# girada `a` grados, cada punto de la foto tiene que estar donde estaría en un disco rígido visto desde 1000 puntos: lo que se diferencia de media su tono (la
+# luz cambia al girar; el tono, no) en una cuadrícula de puntos de la cara, y lo mismo si se buscara un poco más arriba, para comparar
+RIGID = """async a=>{""" + LOOK + """const n=300,[A,B]=await look(n);
+  const tone=(D,x,y)=>{let s=[0,0,0];for(let v=-3;v<=3;v++)for(let u=-3;u<=3;u++){const o=((Math.round(y)+v)*n+Math.round(x)+u)*4;s=s.map((t,j)=>t+D[o+j])}const all=s[0]+s[1]+s[2]+1;return [s[0]/all,s[1]/all]};
+  const t=a*Math.PI/180,z=r.width*.0375,far=up=>{let sum=0,m=0;for(let v=-.34;v<=.341;v+=.04)for(let u=-.34;u<=.341;u+=.04){if(u*u+v*v>.13)continue;const X=u*r.width,Y=v*r.width,px=X*Math.cos(t)+z*Math.sin(t),pz=-X*Math.sin(t)+z*Math.cos(t)-z,w=1-pz/1000;
+    const p=tone(A,n/2+px/w/r.width*n,n/2+(Y/w/r.width-up)*n),q=tone(B,n/2+u*n,n/2+v*n);sum+=Math.abs(p[0]-q[0])+Math.abs(p[1]-q[1]);m++}return sum/m};
+  return [far(0),far(.04)]}"""
 
 # lo que hace la app al acabar un entreno, sin pasar por él: comprobar los logros (también, al abrir su página)
 FOUND = "A.openAchievements();sheet()"
@@ -257,10 +266,12 @@ def main(path, prod):
         print('  (con WebGL 2)' if gl else '  (este navegador no tiene WebGL 2: la medalla, quieta)')
         pg.wait_for_timeout(2600)  # (la app comprueba los logros al poco de abrirse)
         seed(pg, '2026-12-25', ['2025-10-05'], {'p1': '-', 'b1': '-'})
+        # (cuándo sale cada cosa, que en un navegador lento no da tiempo a preguntarlo)
+        ev("""()=>{globalThis.seen={};new MutationObserver(()=>{for(const [k,s] of [['resumen','#sh .summary-totals'],['medalla','#dg .party']])if(!seen[k]&&document.querySelector(s))seen[k]=performance.now()}).observe(document.body,{childList:true,subtree:true})}""")
         ev("A.selectTab(0);A.startWorkout();W.sets.forEach(a=>a.forEach(s=>{s.ok=1;s.w=40;s.r=10}));A.finishSave()")
-        nv.until(pg, "document.querySelector('#sh .summary-totals')")
-        check('al acabar un entreno en Navidad, primero sale su resumen', not ev("!!document.querySelector('#dg').firstElementChild") and ev("S.achievements.nav26") is None)
         nv.until(pg, PARTY)
+        d = ev("seen.medalla-seen.resumen")
+        check('al acabar un entreno en Navidad, primero sale su resumen, y se ve un momento', d and d > 700, str(ev("seen")))
         c = ev(PARTY)
         check('y encima, la medalla en grande, con su año, cómo se llama y que es de hoy', c == {'art': 'assets/badges/navidad-2026.webp', 'year': '2026', 'text': ['Medalla exclusiva', 'Navidad 2026', 'Conseguida hoy, 25 de diciembre'], 'b': ['Continuar'], 'scene': gl, 'full': True}, str(c))
         check('ya está guardada, y no sale también en el aviso', ev("S.achievements.nav26") == '2026-12-25' and 'Navidad' not in ev("document.getElementById('tt').textContent"), ev("document.getElementById('tt').textContent"))
@@ -280,8 +291,13 @@ def main(path, prod):
             pg.mouse.click(x, y)
             pg.wait_for_timeout(150)
             check('un toque la hace girar, y no cierra la ventana', ev("drawn") > n and ev(PARTY) is not None, str([n, ev("drawn")]))
+            nv.until(pg, still, 20000)
             pg.mouse.move(x - 40, y)
             pg.mouse.down()
+            pg.mouse.move(x + 20, y, steps=6)  # (0,62 grados por punto)
+            pg.wait_for_timeout(400)
+            bent = pg.evaluate(RIGID, 60 * .62)
+            check('es un disco rígido: al girar no se dobla ni se estira', bent[0] < .06 and bent[0] < bent[1] * .5, str(bent))
             pg.mouse.move(x + 60, y, steps=6)
             pg.wait_for_timeout(400)
             d = ev(SAME)
@@ -321,7 +337,7 @@ def main(path, prod):
         check('vale también el cardio; y si son dos (el aniversario cae en Año Nuevo), una detrás de otra', sorted(two) == ['Año Nuevo 2027', 'Tu aniversario 2027'], str(two))
         nv.until(pg, "!document.querySelector('.party')")
         check('«atrás» del sistema la cierra, y no hay más', not ev("!!document.querySelector('.party')"))
-        check('y no queda nada de las que se han cerrado: ni el lienzo ni su memoria', not gl or ev("!lastScene.isConnected&&lastScene.getContext('webgl2').isContextLost()"))
+        check('y no queda nada de las que se han cerrado: el lienzo, fuera de la página y vacío', not gl or ev("!lastScene.isConnected&&lastScene.width==1&&lastScene.height==1"))
         ev("A.openAchievements()")
         drawn(pg)
         pg.click('#sh .medal-cell[data-v=ano26]')
@@ -352,12 +368,27 @@ def main(path, prod):
             glow[k] = ev("document.querySelector('.party').style.getPropertyValue('--day')") if c and c['scene'] == gl and c['text'][0].endswith(name) else str(c)
             pg.click('#dg button')
         check('y las permanentes, por su metal', all(re.fullmatch('#[0-9a-f]{6}', v) for v in glow.values()) and len(set(glow.values())) == 5, str(glow))
+        seed(pg, '2027-02-14', ['2026-09-02', '2027-02-14'], ev("Object.fromEntries(ACHIEVEMENTS.map(x=>[x[0],'-']))"))
+        repeat(pg, 'e5')
+        pg.wait_for_timeout(600)
+        ev(FOUND)
+        pg.wait_for_timeout(1500)
+        size = "(c=>!c||c.width==Math.round(innerWidth*devicePixelRatio)&&c.height==Math.round(innerHeight*devicePixelRatio))(document.querySelector('.party canvas'))"
+        check('si se gana otra mientras se ve una, espera a que se cierre, y la primera sigue igual', ev("S.achievements.val27") == '2027-02-14' and ev(PARTY)['text'][1] == 'Leyenda' and ev(size), str([ev("S.achievements.val27"), ev(PARTY)]))
+        pg.click('#dg button')
+        nv.until(pg, f"{PARTY}&&{PARTY}.text[1]!='Leyenda'")
+        nv.until(pg, still, 20000)
+        c = ev(PARTY)
+        check('y después sale la suya, entera', c and c['text'][1] == 'San Valentín 2027' and c['scene'] == gl and ev(size) and (not gl or ev(SAME) < 6), str(c))
+        pg.click('#dg button')
+        nv.until(pg, "!document.querySelector('.party')")
         quiet = "(()=>{const d=document.querySelector('#dg .party'),m=d.querySelector('.party-stage .medal');return [getComputedStyle(m).visibility,m.offsetWidth>100,[...d.querySelectorAll('canvas')].every(c=>getComputedStyle(c).display=='none')]})()"
         if gl:
             repeat(pg, 'nav26')
             pg.wait_for_timeout(1200)
             ev("document.querySelector('.party canvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()")
             pg.wait_for_timeout(300)
+            check('siempre es el mismo lienzo', ev("document.querySelector('.party canvas')==lastScene"))
             check('si el móvil se queda sin memoria para la escena, la medalla quieta', ev(quiet) == ['visible', True, True] and not ev(PARTY)['scene'], str(ev(quiet)))
             pg.click('#dg button')
             pg.wait_for_timeout(400)

@@ -41,9 +41,10 @@ const partyClosed = e => new Promise(done => {
   });
   watch.observe($('#dg'), { childList: true });
 });
-/* espera a que no haya otra ventana, el aviso de versión ni el recorrido encima, ni un entreno en marcha, y a que la app esté a la vista */
-const partyFree = async () => {
-  while (W || $('#dg').firstElementChild || $('#upd') || $('#tour') || document.visibilityState != 'visible')
+/* espera a que no haya otra ventana, el aviso de versión ni el recorrido encima, y a que la app esté a la vista; y si nadie la ha pedido (`alone`), a que
+   no haya un entreno en marcha */
+const partyFree = async (/** @type {boolean} */ alone) => {
+  while (alone && W || $('#dg').firstElementChild || $('#upd') || $('#tour') || document.visibilityState != 'visible')
     await partyWait(300);
 };
 /** Lo que se celebra de un logro conseguido: su nombre, su línea de arriba, la de la fecha, la fecha que lleva grabada y lo que salta (confeti.js).
@@ -77,7 +78,7 @@ const partyScene = async (id) => {
   const p = calm() ? null : partyOf(id);
   if (!p)
     return null;
-  const sides = await Promise.race([Promise.all([medalFace(id), medalCrest(p.name, p.stamp)]).catch(() => null), partyWait(2500).then(() => null)]);
+  const sides = await Promise.race([Promise.all([medalFace(id), medalCrest(p.name, p.stamp)]).catch(() => null), partyWait(4000).then(() => null)]);
   try {
     const scene = sides && await stageParty({ face: sides[0], crest: sides[1], rim: RIMS[badgeMetal(id)], day: dayGlow(p.show) });
     return scene && { ...scene, face: sides[0] };
@@ -113,7 +114,12 @@ const playParty = (back, show, scene) => {
   /** @type {Animation[]} */
   const texts = [];
   const showTexts = () => texts.forEach(a => a.playState == 'paused' && a.play());
-  if (!scene.start(where, bits, showTexts)) {
+  /* si el móvil se queda sin memoria para ella, la medalla quieta */
+  const lost = () => {
+    back.classList.remove('live');
+    showTexts();
+  };
+  if (!scene.start(where, bits, showTexts, lost)) {
     back.classList.remove('live');
     return false;
   }
@@ -121,11 +127,6 @@ const playParty = (back, show, scene) => {
     const a = e.animate([{ transform: 'translateY(16px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 620, delay: 1120 + i * 95, easing: SOFT, fill: 'backwards' });
     a.pause();
     texts.push(a);
-  });
-  /* si el móvil se queda sin memoria para ella, la medalla quieta */
-  canvas.addEventListener('webglcontextlost', () => {
-    back.classList.remove('live');
-    showTexts();
   });
   stage.addEventListener('pointerdown', e => {
     stage.setPointerCapture(e.pointerId);
@@ -143,23 +144,32 @@ const fadeParty = async (/** @type {HTMLElement} */ back) => {
   await back.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => 0);
   back.remove();
 };
-/** Abre la medalla `id` («nav26») y la celebra; acaba cuando se cierra. @param {string} id */
-export const openParty = async (id, ready = partyScene(id)) => {
+/** Abre la medalla `id` («nav26») y la celebra; acaba cuando se cierra. `alone`: sola, sin que nadie la pida. @param {string} id @param {boolean} [alone] */
+export const openParty = async (id, alone = false) => {
   const p = partyOf(id);
   if (!p)
     return;
-  const scene = await ready;
-  await partyFree();
-  dialog(p.name, p.when, [['Continuar', 'doNothing', 'primary']]);
-  const back = /** @type {HTMLElement} */ ($('#dg .dialog-backdrop'));
-  back.classList.add('party');
-  back.style.setProperty('--day', dayGlow(p.show));
-  back.firstElementChild.insertAdjacentHTML('afterbegin', html`${PARTY_STAGE(id)}<small class="party-kind">${raw(p.kind)}</small>`);
-  applyStyles(back);
-  const played = scene && playParty(back, p.show, scene);
-  await partyClosed(back);
-  if (scene)
-    (played ? fadeParty(back) : Promise.resolve()).then(scene.end);
+  await partyFree(alone);
+  const scene = await partyScene(id);
+  let played = false;
+  /** @type {HTMLElement} */
+  let back = null;
+  try {
+    /* (mientras se preparaba, puede haberse abierto otra cosa) */
+    await partyFree(alone);
+    dialog(p.name, p.when, [['Continuar', 'doNothing', 'primary']]);
+    back = /** @type {HTMLElement} */ ($('#dg .dialog-backdrop'));
+    back.classList.add('party');
+    back.style.setProperty('--day', dayGlow(p.show));
+    back.firstElementChild.insertAdjacentHTML('afterbegin', html`${PARTY_STAGE(id)}<small class="party-kind">${raw(p.kind)}</small>`);
+    applyStyles(back);
+    played = !!scene && playParty(back, p.show, scene);
+    await partyClosed(back);
+  }
+  finally {
+    if (scene)
+      (played ? fadeParty(back) : Promise.resolve()).then(scene.end);
+  }
 };
 /** @type {string[]} */
 const partyQueue = [];
@@ -168,13 +178,10 @@ const partyLater = [];
 let partyOn = false;
 const runParties = async () => {
   partyOn = true;
-  /* la primera se prepara mientras se ve el resumen del entreno, que se tiene que ver antes; las demás, al cerrar la anterior */
-  let ready = partyScene(partyQueue[0]);
-  await partyWait(800);
-  while (partyQueue.length) {
-    await openParty(partyQueue.shift(), ready);
-    ready = undefined;
-  }
+  /* que antes se vea el resumen del entreno */
+  await partyWait(600);
+  while (partyQueue.length)
+    await openParty(partyQueue.shift(), true).catch(e => logError('celebración', e));
   partyOn = false;
   partyLater.splice(0).forEach(f => f());
 };

@@ -1,14 +1,14 @@
 /* ═══ extras/logros/escena ═══
    Versión de pruebas (pedido el 24-12-2026): la medalla en tres dimensiones, su luz y el confeti, pintados con la tarjeta gráfica (WebGL 2) en un
    solo lienzo. La pide celebracion.js, que pone encima los textos.
-   - La medalla es su imagen, con grosor: por delante, la foto; por detrás, el metal con el logo y la fecha grabados; y entre las dos, el canto, que sale
-     de su silueta, tenga la forma que tenga. Quieta y de frente es la foto, píxel a píxel; al girar, la luz corre por el relieve, el esmalte y el canto.
+   - La medalla es su imagen, con grosor: por delante, la foto; por detrás, el metal con el logo y la fecha grabados; y entre las dos, el canto, que sigue
+     su contorno, tenga la forma que tenga. Quieta y de frente es la foto, píxel a píxel; al girar, la luz corre por el relieve, el esmalte y el canto.
    - Todo es función del tiempo (poseAt, lightAt y la fórmula de cada pieza, en BIT_VS): en cada fotograma solo se dice qué hora es. Si uno se retrasa, el
      siguiente está donde toca. A los seis segundos y medio se para, y no vuelve a pintar hasta que se toca la medalla.
    - Se puede girar con el dedo, para verle la otra cara (con un toque, da una vuelta); al soltarla, vuelve de frente.
    - En un móvil al que le cuesta, baja sola la resolución (rough: lo irregulares que van los fotogramas).
    Sin WebGL 2 no hay escena: stageParty devuelve null y queda la medalla quieta (celebracion.js).
-   Define: HEAD, STUDIO, BACK_VS, BACK_FS, MEDAL_VS, FRONT_FS, REAR_FS, RIM_FS, BIT_VS, BIT_FS, THICK, HIT, END, ease, poseAt, lightAt, spinMatrix, makeProgram, makeTexture, bodyTexture, spotArray, bitArrays, stageParty
+   Define: HEAD, STUDIO, BACK_VS, BACK_FS, MEDAL_VS, FRONT_FS, REAR_FS, RIM_FS, BIT_VS, BIT_FS, THICK, HIT, END, ease, poseAt, lightAt, spinMatrix, makeProgram, makeTexture, alphaMap, soften, bodyTexture, outline, spotArray, bitArrays, nextTurn, makeStage, keptStage, stageFree, makeScene, stageParty
 */
 import { bitSheet } from './confeti.js';
 /* (el cuadrado, aparte: `pow` de un número negativo no vale en todas las tarjetas; ni `smoothstep` de mayor a menor) */
@@ -72,27 +72,26 @@ void main() {
   o = vec4(c + (grain - .5) / 255., 1.);
 }
 `;
-/* la medalla: un cuadro con su foto a cada lado y, para el canto, muchas copias de su borde entre los dos. shape: qué se pinta (1, la cara; -1, la de detrás; 0, el canto;
-   2, el canto visto de lado, que es cuando los otros no tienen ancho), cuántos van, hacia dónde mira y el grosor */
+/* la medalla: un cuadro con su foto a cada lado y, entre los dos, la pared que sigue su contorno (outline). spot: el sitio en la foto, de 0 a 1, y, en la
+   pared, si es del lado de delante (1) o de detrás (-1); shape: en los cuadros, su lado (en la pared, 0), y el grosor */
 const MEDAL_VS = `
-layout(location = 0) in vec2 spot;
+layout(location = 0) in vec3 spot;
 uniform mat3 turn;
 uniform vec3 view;
 uniform vec4 place;
-uniform vec4 shape;
+uniform vec2 shape;
 out vec2 uv;
 out vec3 p;
 out vec3 rest;
 out float z;
 void main() {
-  uv = spot;
-  z = shape.x != 0. ? shape.x : ((float(gl_InstanceID) + .5) / shape.y * 2. - 1.) * shape.z;
-  if (shape.x == 2.)
-    z = uv.x * 2. - 1.;
-  rest = vec3(shape.x == 2. ? 0. : uv.x - .5, .5 - uv.y, z * .5 * shape.w) * place.w;
-  p = turn * rest * place.z + vec3(0., place.y, -.5 * shape.w * place.w);
-  float k = 1000. / (1000. - p.z);
-  gl_Position = vec4(view.x + p.x * k * view.z, view.y + p.y * k * view.z * place.x, 0., 1.);
+  uv = spot.xy;
+  z = shape.x != 0. ? shape.x : spot.z;
+  rest = vec3(uv.x - .5, .5 - uv.y, z * .5 * shape.y) * place.w;
+  p = turn * rest * place.z + vec3(0., place.y, -.5 * shape.y * place.w);
+  /* la perspectiva la hace la tarjeta (w): si se divide aquí, estira la foto por la diagonal del cuadro y la medalla se dobla al girar */
+  float w = 1. - p.z / 1000.;
+  gl_Position = vec4(view.x * w + p.x * view.z, view.y * w + p.y * view.z * place.x, -p.z / 1000. * w, w);
 }
 `;
 const FRONT_FS = STUDIO + `
@@ -175,18 +174,17 @@ in float z;
 uniform sampler2D face;
 uniform sampler2D body;
 uniform mat3 turn;
-uniform vec4 shape;
+uniform vec2 shape;
 uniform vec3 rim[3];
 out vec4 o;
 void main() {
-  bool side = shape.x == 2.;
-  float cut = texture(face, side ? vec2(.5, uv.y) : uv).a;
-  /* lo de dentro lo tapa la cara */
-  if (cut < .01 || !side && texture(body, uv).r > .93)
+  /* la pared; o la silueta del fondo, que le deja el borde suave (lo de dentro lo tapa la cara) */
+  bool wall = shape.x == 0.;
+  float cut = wall ? 1. : texture(face, uv).a;
+  if (cut < .01 || !wall && texture(body, uv).r > .93)
     discard;
   float e = .012;
-  float y = clamp((.5 - uv.y) * 2.18, -1., 1.);
-  vec2 g = side ? vec2(turn[0].z < 0. ? -sqrt(1. - y * y) : sqrt(1. - y * y), y) : vec2(textureLod(face, uv - vec2(e, 0.), 2.5).a - textureLod(face, uv + vec2(e, 0.), 2.5).a, textureLod(face, uv + vec2(0., e), 2.5).a - textureLod(face, uv - vec2(0., e), 2.5).a);
+  vec2 g = vec2(textureLod(face, uv - vec2(e, 0.), 2.5).a - textureLod(face, uv + vec2(e, 0.), 2.5).a, textureLod(face, uv + vec2(0., e), 2.5).a - textureLod(face, uv - vec2(0., e), 2.5).a);
   vec3 n = normalize(vec3(g + 1e-4, z * .35 * smoothstep(.55, 1., abs(z))));
   vec3 eye = normalize(vec3(0., 0., 1000.) - p);
   float s = studio(reflect(-eye, turn * n));
@@ -365,60 +363,86 @@ const makeTexture = (gl, c) => {
     gl.texParameterf(gl.TEXTURE_2D, sharp.TEXTURE_MAX_ANISOTROPY_EXT, 8);
   return t;
 };
-/** Cuánto hay de medalla alrededor de cada punto, en una textura de un solo dato: 1, dentro; baja al acercarse a su borde, sin las muescas que tenga. Es
-    para el reborde y la ranura de detrás. Devuelve los cuadros por los que pasa el borde (de dos en dos triángulos): el canto se pinta solo ahí.
-    @param {WebGL2RenderingContext} gl @param {HTMLCanvasElement} face @returns {number[]} */
-const bodyTexture = (gl, face) => {
-  const n = 128;
+/** La transparencia de la medalla, en una cuadrícula de n por n, de 0 a 1. @param {HTMLCanvasElement} face @param {number} n */
+const alphaMap = (face, n) => {
   const c = document.createElement('canvas');
   c.width = c.height = n;
   const g = c.getContext('2d', { willReadFrequently: true });
   g.imageSmoothingQuality = 'high';
   g.drawImage(face, 0, 0, n, n);
   const { data } = g.getImageData(0, 0, n, n);
-  const map = Float32Array.from({ length: n * n }, (_, i) => data[i * 4 + 3] / 255);
-  /* un desenfoque en cada dirección */
-  const near = Array.from({ length: 23 }, (_, i) => Math.exp(-((i - 11) ** 2) / 32));
+  return Float32Array.from({ length: n * n }, (_, i) => data[i * 4 + 3] / 255);
+};
+/** La desenfoca, en una dirección y en la otra: `near`, lo que pesa cada vecino. @param {Float32Array} map @param {number} n @param {number[]} near */
+const soften = (map, n, near) => {
   const sum = near.reduce((a, b) => a + b);
+  const half = near.length >> 1;
   [1, n].forEach(way => {
     const from = map.slice();
     for (let i = 0; i < n * n; i++) {
       let all = 0;
-      for (let j = 0; j < 23; j++)
-        all += near[j] * (from[i + (j - 11) * way] || 0);
+      for (let j = 0; j < near.length; j++)
+        all += near[j] * (from[i + (j - half) * way] || 0);
       map[i] = all / sum;
     }
   });
-  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  return map;
+};
+/** Cuánto hay de medalla alrededor de cada punto, en una textura de un solo dato: 1, dentro; baja al acercarse a su borde, sin las muescas que tenga. Es
+    para el reborde y la ranura de detrás. @param {WebGL2RenderingContext} gl @param {HTMLCanvasElement} face */
+const bodyTexture = (gl, face) => {
+  const n = 128;
+  const map = soften(alphaMap(face, n), n, Array.from({ length: 23 }, (_, i) => Math.exp(-((i - 11) ** 2) / 32)));
+  const t = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, t);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, n, n, 0, gl.RED, gl.FLOAT, map);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  return t;
+};
+/** La pared del canto: el contorno de la medalla, tenga la forma que tenga, levantado de un lado al otro. Mira cada cuadro de la cuadrícula: por donde lo
+    cruza el borde, un trozo de pared (dos triángulos). Va un pelo por dentro, y así su filo no asoma. @param {HTMLCanvasElement} face @returns {number[]} */
+const outline = face => {
+  const n = 256;
+  const map = soften(alphaMap(face, n), n, [1, 2, 1]);
+  const level = .66;
   /** @type {number[]} */
-  const spots = [];
-  const edgeAt = (/** @type {number} */ x, /** @type {number} */ y) => data[(y * n + x) * 4 + 3] > 0 && map[y * n + x] < .95;
-  for (let y = 0; y < n; y += 4) {
-    for (let x = 0; x < n; x += 4) {
-      let edge = false;
-      for (let k = 0; k < 36 && !edge; k++)
-        edge = edgeAt(Math.min(n - 1, Math.max(0, x - 1 + k % 6)), Math.min(n - 1, Math.max(0, y - 1 + Math.floor(k / 6))));
-      const [l, t, r, b] = [x, y, x + 4, y + 4].map(v => v / n);
-      if (edge)
-        spots.push(l, t, r, t, l, b, l, b, r, t, r, b);
+  const wall = [];
+  for (let y = 0; y < n - 1; y++) {
+    for (let x = 0; x < n - 1; x++) {
+      const [a, b, c, d] = [y * n + x, y * n + x + 1, (y + 1) * n + x + 1, (y + 1) * n + x].map(i => map[i] - level);
+      if (a > 0 == b > 0 && b > 0 == c > 0 && c > 0 == d > 0)
+        continue;
+      /** @type {number[][]} */
+      const cuts = [];
+      if (a > 0 != b > 0)
+        cuts.push([x + a / (a - b), y]);
+      if (b > 0 != c > 0)
+        cuts.push([x + 1, y + b / (b - c)]);
+      if (d > 0 != c > 0)
+        cuts.push([x + d / (d - c), y + 1]);
+      if (a > 0 != d > 0)
+        cuts.push([x, y + a / (a - d)]);
+      for (let i = 0; i < cuts.length; i += 2) {
+        const [l, t, r, u] = [...cuts[i], ...cuts[i + 1]].map(v => (v + .5) / n);
+        wall.push(l, t, -1, r, u, -1, l, t, 1, l, t, 1, r, u, -1, r, u, 1);
+      }
     }
   }
-  return spots;
+  return wall;
 };
-/** Una lista de puntos (de dos números) en la memoria de la tarjeta. @param {WebGL2RenderingContext} gl @param {number[]} spots */
+/** Una lista de puntos (de tres números) en la memoria de la tarjeta. @param {WebGL2RenderingContext} gl @param {number[]} spots */
 const spotArray = (gl, spots) => {
   const vao = gl.createVertexArray();
+  const memory = gl.createBuffer();
   gl.bindVertexArray(vao);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bindBuffer(gl.ARRAY_BUFFER, memory);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(spots), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);
-  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  return vao;
+  gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+  return { vao, memory };
 };
 /** El sitio de las piezas en la memoria de la tarjeta: 18 números cada una, en el orden de confeti.js (newBit). Devuelve la lista y su memoria.
     @param {WebGL2RenderingContext} gl */
@@ -437,49 +461,68 @@ const bitArrays = gl => {
 /** Dónde va la escena en su lienzo, en puntos desde su esquina: el centro de la medalla, lo que mide y (words) el centro de los textos, desde el de la
     medalla y con la y hacia arriba, y la mitad de su ancho y de su alto: las piezas que pasan por detrás se ven menos, para que se lean.
     @typedef {{ x: number, y: number, size: number, words: number[] }} Place */
-/** Prepara la escena, sin prisa y por partes, para que la app siga respondiendo mientras tanto. Devuelve su lienzo y cómo manejarla; o null si este
-    navegador no puede.
-    @param {{ face: HTMLCanvasElement, crest: HTMLCanvasElement, rim: string[], day: string }} o
-    face: la medalla de frente; crest: lo grabado por detrás; rim: el metal, de la luz a la sombra; day: el color de la luz */
-export const stageParty = async (o) => {
+/* un momento para la app entre un paso y otro */
+const nextTurn = () => new Promise(done => setTimeout(done));
+/** El lienzo, con sus programas y la hoja de las piezas: lo que vale para todas las medallas. O null si este navegador no puede. */
+const makeStage = async () => {
   const canvas = document.createElement('canvas');
-  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' });
+  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, stencil: false, powerPreference: 'high-performance' });
   if (!gl)
     return null;
-  const breathe = () => new Promise(done => setTimeout(done));
-  const rgb = (/** @type {string} */ c) => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255);
   const programs = [];
   for (const [vs, fs] of [[BACK_VS, BACK_FS], [MEDAL_VS, FRONT_FS], [MEDAL_VS, REAR_FS], [MEDAL_VS, RIM_FS], [BIT_VS, BIT_FS]]) {
     programs.push(makeProgram(gl, vs, fs));
-    await breathe();
+    await nextTurn();
   }
   const [back, front, rear, edge, bit] = programs;
   const [sheet, cells] = bitSheet();
-  [o.face, o.crest, sheet].forEach((c, i) => {
-    gl.activeTexture(gl.TEXTURE0 + i);
-    makeTexture(gl, c);
-  });
-  await breathe();
-  gl.activeTexture(gl.TEXTURE3);
-  const rimSpots = bodyTexture(gl, o.face);
-  const none = gl.createVertexArray();
-  const whole = spotArray(gl, [0, 0, 1, 0, 0, 1, 1, 1]);
-  const ring = spotArray(gl, rimSpots);
-  const bits = bitArrays(gl);
-  /* lo que no cambia en toda la escena */
-  [back, front, rear, edge].forEach(({ p, at }) => {
+  gl.activeTexture(gl.TEXTURE2);
+  makeTexture(gl, sheet);
+  /* en qué sitio de la tarjeta va cada imagen: la medalla (0), lo grabado (1), las piezas (2) y la silueta suavizada (3) */
+  [front, rear, edge].forEach(({ p, at }) => {
     gl.useProgram(p);
-    gl.uniform1i(at.face || null, 0);
+    gl.uniform1i(at.face, 0);
     gl.uniform1i(at.crest || null, 1);
-    gl.uniform1i(at.body || null, 3);
-    gl.uniform3fv(at.day || null, rgb(o.day));
-    gl.uniform3fv(at.rim || null, o.rim.flatMap(rgb));
+    gl.uniform1i(at.body, 3);
   });
   gl.useProgram(bit.p);
   gl.uniform1f(bit.at.cells, cells);
   gl.uniform1i(bit.at.sheet, 2);
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  return { canvas, gl, back, front, rear, edge, bit, none: gl.createVertexArray(), whole: spotArray(gl, [0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1, 0]), bits: bitArrays(gl) };
+};
+/** Se guarda de una medalla a otra: un navegador solo deja tener unos pocos a la vez, y así la segunda se abre antes.
+    @type {Awaited<ReturnType<typeof makeStage>>} */
+let keptStage = null;
+/** Como el lienzo es uno, la escena siguiente espera a que se cierre la anterior. @type {Promise<unknown>} */
+let stageFree = Promise.resolve();
+/** La medalla de una escena. face: de frente; crest: lo grabado por detrás; rim: el metal, de la luz a la sombra; day: el color de la luz.
+    @typedef {{ face: HTMLCanvasElement, crest: HTMLCanvasElement, rim: string[], day: string }} Medal */
+/** Lo que hace stageParty cuando le toca; `release`, para que pase la siguiente. @param {Medal} o @param {() => void} release */
+const makeScene = async (o, release) => {
+  if (!keptStage || keptStage.gl.isContextLost())
+    keptStage = await makeStage();
+  if (!keptStage)
+    return null;
+  const { canvas, gl, back, front, rear, edge, bit, none, whole, bits } = keptStage;
+  const rgb = (/** @type {string} */ c) => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255);
+  const pictures = [o.face, o.crest].map((c, i) => {
+    gl.activeTexture(gl.TEXTURE0 + i);
+    return makeTexture(gl, c);
+  });
+  await nextTurn();
+  gl.activeTexture(gl.TEXTURE3);
+  pictures.push(bodyTexture(gl, o.face));
+  await nextTurn();
+  const around = outline(o.face);
+  const wall = spotArray(gl, around);
+  /* los colores de esta medalla */
+  [back, front, rear, edge].forEach(({ p, at }) => {
+    gl.useProgram(p);
+    gl.uniform3fv(at.day || null, rgb(o.day));
+    gl.uniform3fv(at.rim || null, o.rim.flatMap(rgb));
+  });
   /* el lienzo, en puntos; cuántos píxeles lleva cada uno; dónde va todo, y cuántas piezas */
   let w = 64;
   let h = 64;
@@ -530,28 +573,27 @@ export const stageParty = async (o) => {
     gl.uniform1f(back.at.spin, lit.spin);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     drawBits(t, -1);
-    /* del fondo hacia delante: el canto y, encima, la cara que se ve */
-    const seen = m[8] >= 0 ? 1 : -1;
-    const medal = (/** @type {{ p: WebGLProgram, at: Record<string, WebGLUniformLocation> }} */ q, /** @type {number} */ part, /** @type {number} */ n) => {
+    /* qué cara se ve desde donde se mira (de lado del todo, ninguna: solo el canto) */
+    const half = to.size * THICK * .5;
+    const toward = m[8] * (1000 + half) - m[7] * pose.y;
+    const seen = toward > half * pose.scale ? 1 : toward < -half * pose.scale ? -1 : 0;
+    const medal = (/** @type {{ p: WebGLProgram, at: Record<string, WebGLUniformLocation> }} */ q, /** @type {number} */ side) => {
       gl.useProgram(q.p);
       gl.uniformMatrix3fv(q.at.turn, false, m);
       gl.uniform4f(q.at.place, w / h, pose.y, pose.scale, to.size);
-      gl.uniform4f(q.at.shape, part, n, seen, THICK);
+      gl.uniform2f(q.at.shape, side, THICK);
       gl.uniform3fv(q.at.sweep || null, lit.sweep);
-      gl.bindVertexArray(part ? whole : ring);
-      if (part)
-        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      else
-        gl.drawArraysInstanced(gl.TRIANGLES, 0, rimSpots.length / 2, n);
+      gl.bindVertexArray((side ? whole : wall).vao);
+      gl.drawArrays(side ? gl.TRIANGLE_STRIP : gl.TRIANGLES, 0, side ? 4 : around.length / 3);
     };
-    const thin = Math.abs(m[8]) < .35;
-    if (thin)
-      medal(edge, 2, 1);
-    /* tantas capas como píxeles se ven del canto; de lado, el doble, que cada una es muy estrecha */
-    const layers = Math.min(128, Math.ceil(to.size * THICK * pose.scale * Math.hypot(m[6], m[7]) * k * (thin ? 2 : 1)));
-    if (layers > 1 && Math.abs(m[8]) > .04)
-      medal(edge, 0, layers);
-    medal(seen > 0 ? front : rear, seen, 1);
+    /* del fondo hacia delante: la silueta de detrás, el canto (de sus trozos, el que esté más cerca) y, encima, la cara que se ve */
+    medal(edge, seen > 0 ? -1 : 1);
+    gl.enable(gl.DEPTH_TEST);
+    gl.clear(gl.DEPTH_BUFFER_BIT);
+    medal(edge, 0);
+    gl.disable(gl.DEPTH_TEST);
+    if (seen)
+      medal(seen > 0 ? front : rear, seen);
     /* los destellos son de la cara: solo con ella de frente */
     drawBits(t, 1, ease(.94, .985, m[8]));
   };
@@ -560,7 +602,7 @@ export const stageParty = async (o) => {
   setBits([Array(18).fill(1)]);
   for (const t of [.42, HIT + .3]) {
     draw(t);
-    await breathe();
+    await nextTurn();
   }
   let from = 0;
   let calm = 0;
@@ -627,15 +669,17 @@ export const stageParty = async (o) => {
   };
   /** @type {ResizeObserver} */
   let sizes = null;
+  let lost = () => {
+  };
   let px = 0;
   let pt = 0;
   let moved = 0;
   return {
     canvas,
     /** Empieza, con el lienzo ya en la página: con qué piezas (confeti.js, partyBits) y dónde va cada cosa, que se vuelve a preguntar al girar el móvil o
-        cambiar la ventana de tamaño; y avisa (`now`) cuando la medalla echa a andar. Devuelve si ha podido.
-        @param {() => Place} where @param {number[][]} list @param {() => void} now */
-    start: (where, list, now) => {
+        cambiar la ventana de tamaño. Avisa cuando la medalla echa a andar (`onMove`) y si el móvil se queda sin memoria para ella (`onLost`). Devuelve si
+        ha podido. @param {() => Place} where @param {number[][]} list @param {() => void} onMove @param {() => void} onLost */
+    start: (where, list, onMove, onLost) => {
       const place = () => {
         [w, h, to] = [canvas.clientWidth, canvas.clientHeight, where()];
         fit();
@@ -643,7 +687,8 @@ export const stageParty = async (o) => {
       };
       if (gl.isContextLost())
         return false;
-      begun = now;
+      begun = onMove;
+      lost = onLost;
       setBits(list);
       k = Math.min(devicePixelRatio || 1, 3, Math.sqrt(4.2e6 / (canvas.clientWidth * canvas.clientHeight)));
       clock = 0;
@@ -653,6 +698,7 @@ export const stageParty = async (o) => {
           place();
       });
       sizes.observe(canvas);
+      canvas.addEventListener('webglcontextlost', lost);
       /* al volver a la app, que se vuelva a pintar */
       document.addEventListener('visibilitychange', wake);
       wake();
@@ -682,14 +728,40 @@ export const stageParty = async (o) => {
         speed = 1250;
       held = false;
     },
-    /* al cerrarla: suelta la memoria de la tarjeta, sin esperar a que lo haga el navegador */
+    /* al cerrarla: suelta la memoria de esta medalla, sin esperar a que lo haga el navegador, y el lienzo se queda en nada */
     end: () => {
       if (sizes)
         sizes.disconnect();
+      canvas.removeEventListener('webglcontextlost', lost);
       document.removeEventListener('visibilitychange', wake);
-      const free = gl.getExtension('WEBGL_lose_context');
-      if (free)
-        free.loseContext();
+      canvas.remove();
+      canvas.width = canvas.height = 1;
+      pictures.forEach(t => gl.deleteTexture(t));
+      gl.deleteBuffer(wall.memory);
+      gl.deleteVertexArray(wall.vao);
+      release();
     }
   };
+};
+/** Prepara la escena, sin prisa y por partes, para que la app siga respondiendo mientras tanto. Devuelve su lienzo y cómo manejarla; o null si este
+    navegador no puede. Hay que cerrarla siempre (`end`): hasta entonces no se prepara otra.
+    @param {Medal} o */
+export const stageParty = async (o) => {
+  const turn = stageFree;
+  let release = () => {
+  };
+  stageFree = new Promise(done => {
+    release = () => done(0);
+  });
+  await turn;
+  try {
+    const scene = await makeScene(o, release);
+    if (!scene)
+      release();
+    return scene;
+  }
+  catch (e) {
+    release();
+    throw e;
+  }
 };

@@ -120,12 +120,15 @@ Al cambiar una imagen no hay que tocar nada más. Antes hubo unas dibujadas en S
   pieza (`BIT_VS`), sin guardar nada de un fotograma al siguiente. El teléfono solo le dice la hora a la tarjeta gráfica. Además:
   - **se prepara antes de abrirse** (`stageParty`), por partes, mientras se ve el resumen del entreno, y la medalla no echa a andar hasta que el teléfono
     ha acabado de abrir la ventana;
-  - el canto se pinta solo en la franja del borde (`bodyTexture`), que es lo que se ve;
+  - **el lienzo y sus programas son siempre los mismos** (`keptStage`): un navegador solo deja tener unos pocos a la vez, y así la segunda medalla se abre
+    antes. Al cerrar, se queda en un punto y suelta sus imágenes. Por eso va una escena detrás de otra (`stageFree`), y hay que cerrarlas todas (`end`);
   - si aun así va a trompicones, baja sola la resolución (`rough`).
 
-  Medido en el simulador del iPhone, a la resolución completa (tres píxeles por punto): de 8 a 10 ms por fotograma, de media, de los 16,7 que hay.
-- **La medalla no es un modelo**: es su foto. El canto son muchas copias de su silueta, una detrás de otra, así que vale para la redonda, la hexagonal y
-  la de las mancuernas. Y la luz sale de lo clara que es la foto en cada punto, que dice hacia dónde mira el relieve: se le suma solo lo que cambia al
+  Medido en el simulador del iPhone, a la resolución completa (tres píxeles por punto): unos 7 ms por fotograma, de media, de los 16,7 que hay, y salen de
+  280 a 299 de cada 300.
+- **La medalla no es un modelo**: es su foto, por los dos lados de una pared que sigue su contorno (`outline`), así que vale para la redonda, la hexagonal y
+  la de las mancuernas. La perspectiva la hace la tarjeta gráfica (`w`, en `MEDAL_VS`): calculada antes, estiraba la foto por la diagonal, y la medalla se
+  doblaba al girar (lo vio el propietario en el vídeo; `tests/logros.py` comprueba que es rígida). Y la luz sale de lo clara que es la foto en cada punto, que dice hacia dónde mira el relieve: se le suma solo lo que cambia al
   girar, y por eso de frente es la imagen, sin tocar.
 
 **Para añadir un día señalado**: su fila en `SPECIAL_DAYS` (`exclusivos.js`), con una clave de tres letras que no se repita; su imagen, con la placa

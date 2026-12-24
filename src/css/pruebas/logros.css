@@ -269,6 +269,11 @@
   background:radial-gradient(circle at 50% 37%,color-mix(in srgb,var(--day) 52%,#000),color-mix(in srgb,var(--day) 24%,#000) 38%,#000 96%);
   animation:none;
   overflow:hidden;
+  /* al girar la medalla con el dedo, que no se seleccione el texto */
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-touch-callout:none;
+  -webkit-tap-highlight-color:transparent;
 }
 .dialog-backdrop.party.live,html.glass .dialog-backdrop.party.live {
   background:#000;

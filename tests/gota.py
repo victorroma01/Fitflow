@@ -112,7 +112,9 @@ def main(path):
             f += run(pg, 8)
             check('la marca se hace gota donde está, en la pestaña abierta', f[-1]['L'] > .8 and all(abs(x['x'] - at[0]) < .5 for x in f) and f[-1]['tab'] == 0, [f[-1], at])
             still(pg)
-            g = ev("(n=>n.getBoundingClientRect().width/n.offsetWidth)(document.querySelector('nav'))")
+            grown = "(n=>n.getBoundingClientRect().width/n.offsetWidth)(document.querySelector('nav'))"
+            nv.until(pg, f"Math.abs({grown}-1.045)<.002", 3000)  # (es una transición aparte: en un navegador lento acaba después que la gota)
+            g = ev(grown)
             check('y la barra crece un poco', abs(g - 1.045) < .002, g)
             ev("__pe('pointerup',%f,0,1)" % at[1])
             f = rest(pg)
