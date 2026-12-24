@@ -97,8 +97,9 @@ acero, demasiado agresiva.
 - **Una medalla es un SVG que se basta solo.** Cada una lleva sus degradados con un nombre propio, porque la misma puede estar a la vez en el Dashboard, en
   la página y en su ventana.
 - **Lo que cuesta.** La página lleva unas cuarenta medallas de unas cuarenta piezas cada una. Al abrirla solo se dibujan las nueve primeras, que son las
-  que se ven; las demás, cuando ya ha entrado, de nueve en nueve (`drawRest`). Así se abre en la mitad de tiempo. La del Dashboard se guarda dibujada y no
-  se pinta otra vez mientras sea la misma.
+  que se ven; las demás, cuando ya ha entrado, de nueve en nueve y sin esperar a que se pinte cada tanda (`drawRest`). Así se abre en la mitad de tiempo. Al
+  cerrarla, las que no se ven se vacían antes de moverla (`dropUnseen`, en [`core/pantallas`](../../core/pantallas/README.md)). La del Dashboard se guarda
+  dibujada y no se pinta otra vez mientras sea la misma.
 
 **Para añadir un día señalado**: su fila en `SPECIAL_DAYS` (`exclusivos.js`), con una clave de tres letras que no se repita; sus colores en `SPECIAL_LOOKS`
 (`medallas.js`); su dibujo en `escenas.js`; su inglés; y la tabla de arriba. Una clave no se cambia nunca: está guardada en las cuentas.

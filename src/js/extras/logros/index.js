@@ -99,8 +99,9 @@ medalHooks.medalCard = () => {
         </button>` : ''}
     </div>`;
 };
-/* al abrir la página solo se dibujan las que caben en la pantalla; las demás, cuando ya ha entrado, de nueve en nueve y una tanda por
-   fotograma (drawRest): son unas cuarenta, y todas de golpe hacían que tardara más en abrirse */
+/* al abrir la página solo se dibujan las que caben en la pantalla; las demás, cuando ya ha entrado, de nueve en nueve (drawRest): son unas
+   cuarenta, y todas de golpe hacían que tardara más en abrirse. Las tandas no esperan a que se pinte la anterior (requestAnimationFrame): donde
+   pintar cuesta, en Safari dejaban huecos hasta tres segundos; así, se pintan varias de una vez */
 const MEDALS_AT_ONCE = 9;
 let drawnNow = 0;
 /** @param {string} id @param {boolean} on */
@@ -111,7 +112,7 @@ const drawRest = () => {
     s.outerHTML = medalArt(String(s.dataset.medal), 88, !!s.dataset.on);
   });
   if (slots.length)
-    requestAnimationFrame(drawRest);
+    setTimeout(drawRest, 16);
 };
 /** Una medalla de la página: el dibujo, el nombre y, debajo, cuándo se consiguió, cuánto falta o qué día es.
     @param {{ id: string, short: string }} m @param {boolean} on @param {string} note @param {number} [done] lo que se lleva, de 0 a 1 */
