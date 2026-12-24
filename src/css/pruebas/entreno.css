@@ -1,0 +1,38 @@
+/* ═══ css/pruebas/entreno ═══ Versión de pruebas: el entreno en marcha, sin gastar mientras no pasa nada (24-12-2026) */
+/* las flechas de la serie en curso (css/81-set-tools). Cambiaban de color y de resplandor, y eso obliga a colocar y pintar la página en cada
+   fotograma: más de cincuenta veces por segundo mientras durara el entreno. Ahora cada flecha lleva encima una copia ya encendida, y lo único
+   que cambia es su opacidad, que no pinta nada. Se ve igual */
+.series-label .arrows.live>span {
+  position:relative;
+  color:var(--a1);
+  animation:none;
+}
+.series-label .arrows.live>span::after {
+  content:"›";
+  position:absolute;
+  left:0;
+  top:0;
+  color:var(--tx);
+  text-shadow:0 0 7px color-mix(in srgb,var(--tx) 55%,transparent);
+  opacity:0;
+  animation:arrow-light 1.4s ease-in-out infinite;
+}
+.series-label .arrows.live>span:nth-child(2)::after {
+  animation-delay:.2s;
+}
+.series-label .arrows.live>span:nth-child(3)::after {
+  animation-delay:.4s;
+}
+@keyframes arrow-light {
+  20% {
+    opacity:1;
+  }
+  58%,100% {
+    opacity:0;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .series-label .arrows.live>span::after {
+    animation:none;
+  }
+}

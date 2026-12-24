@@ -5,15 +5,19 @@ acabar (no queda nada de la de antes).
 - La app publicada, igual: todo cambia de golpe y sin capas.
 - Overview y Evolución del peso entran por la derecha por encima de la pestaña y, al volver, se van y la descubren donde estaba. El
   botón «Empezar entreno» va con su página y vuelve a quedar fijo.
-- Las pestañas se funden, un poco hacia el lado de la que se toca; con la barra, cada una sigue donde se dejó, y una nueva se abre arriba.
+- Las pestañas cambian al momento, sin capas ni nada que se mueva (24-12-2026; hasta entonces se fundían); con la barra, cada una sigue donde
+  se dejó, y una nueva se abre arriba.
 - Las páginas entran y se cierran por la derecha, lisas y sin animar cada tarjeta; con Cristal, tapan del todo la pestaña de la que
   salen, también al llegar (23-12-2026: en el iPhone se leía detrás). Las subpáginas y los grupos de la Librería, igual, con la de
   antes debajo. El botón fijo de una página va con ella. Al volver de la ficha de un
   ejercicio, la lista sigue donde estaba.
-- Las ventanas de abajo bajan al cerrarse; al cambiar lo de dentro, no vuelven a subir. El entreno, con un fundido.
+- Las ventanas de abajo suben de una pieza, sin animar cada fila (en «Añadir alimento» eran sesenta), y bajan al cerrarse; al cambiar lo de
+  dentro, no vuelven a subir. El entreno, al empezar y al acabar, con un velo que se aclara; y mientras se entrena, las flechas de la serie en
+  curso solo cambian de opacidad, que no obliga a pintar nada otra vez.
 - El menú ☰ se queda debajo de la página que abre hasta que ella llega, y un aviso contestado se apaga.
 - Toques seguidos: siempre acaba en la pantalla del último y sin restos. Deslizar para volver con el dedo no se anima dos veces.
-- En una pantalla más ancha que la app (un iPad, un ordenador, el móvil tumbado), las páginas se funden en lugar de deslizarse.
+- En una pantalla más ancha que la app (un iPad, un ordenador, el móvil tumbado), Overview sale de un velo y las páginas se funden, en lugar de
+  deslizarse.
 - Sin animaciones (lo pide el sistema o Reducir animaciones), de golpe. Sin errores de página.
 
   python3 build.py && python3 build.py --pruebas && python3 tests/pantallas.py [dist/pruebas/index.html] [dist/stratafit.html]
@@ -34,7 +38,7 @@ passes, fails = [], []
 LOOK = """(()=>{window.__x=(e)=>e?Math.round(e.getBoundingClientRect().left):null;
 window.__row=r=>{const e=[...r.querySelectorAll('.item-split')].find(e=>e.getBoundingClientRect().top>150);return e?[e.textContent.trim().slice(0,30),Math.round(e.getBoundingClientRect().top)]:null};
 window.__see=()=>{const q=s=>document.querySelector(s),r=document.documentElement.classList,b=q('#app .sticky-btn');
-  const g=q('.pt-screen'),o=q('.pt-gone:not(.pt-over):not(.pt-below)'),u=q('#sh .sheet-under,.pt-gone.pt-below .sheet'),v=q('.pt-gone.pt-over .sheet'),p=q('#sh .sheet'),k=q('#sh>.sticky-btn'),j=q('.pt-gone.pt-over>.sticky-btn');
+  const g=q('.pt-screen'),w=q('.pt-veil'),o=q('.pt-gone:not(.pt-over):not(.pt-below)'),u=q('#sh .sheet-under,#sh .sheet.pt-below'),v=q('#sh .sheet.pt-over'),p=q('#sh .sheet'),k=q('#sh>.sticky-btn'),j=q('.pt-gone.pt-over>.sticky-btn');
   return {app:__x(q('#app')),op:+getComputedStyle(q('#app')).opacity,head:(q('#app h1,#app h2')||{textContent:''}).textContent.trim(),
     ov:!!q('#app [data-a=overviewBack]'),y:Math.round(scrollY),nav:getComputedStyle(q('nav')).display!='none',
     old:g?{x:__x(g),op:+getComputedStyle(g).opacity,y:Math.round(g.querySelector('.pt-view').scrollTop),nav:!!g.querySelector('nav'),inert:g.inert,z:getComputedStyle(g).zIndex,
@@ -46,10 +50,11 @@ window.__see=()=>{const q=s=>document.querySelector(s),r=document.documentElemen
     bar:Math.round(innerHeight-(window.__bar||q('nav').getBoundingClientRect()).bottom),btn:b?{pos:getComputedStyle(b).position,x:__x(b),gap:Math.round(innerHeight-b.getBoundingClientRect().bottom)}:null,
     bar_blur:(s=>s?s.backdropFilter||s.webkitBackdropFilter||'none':'')(q('#app .player-bar')&&getComputedStyle(q('#app .player-bar'))),
     menu:q('.pt-menu .menu-panel')?{out:q('.pt-menu .menu-panel').classList.contains('out'),x:__x(q('.pt-menu .menu-items')),op:+getComputedStyle(q('.pt-menu .menu-items')).opacity,item:+getComputedStyle(q('.pt-menu .menu-item')).opacity,z:getComputedStyle(q('.pt-menu')).zIndex}:null,
+    veil:w?{op:+getComputedStyle(w).opacity,all:JSON.stringify([w.getBoundingClientRect().left,w.getBoundingClientRect().top,w.offsetWidth-innerWidth,w.offsetHeight-innerHeight])=='[0,0,0,0]',inert:w.inert,z:getComputedStyle(w).zIndex}:null,
     ask:q('.pt-dialog>*')?+getComputedStyle(q('.pt-dialog>*')).opacity:null,open:!!q('#mn').firstChild+2*!!q('#dg').firstChild,
     glass:r.contains('glass'),cls:['sliding','sliding-page','pt-in','pt-side'].filter(c=>r.contains(c)),cards:document.getAnimations().filter(a=>a.animationName=='rsi').length,moves:document.getAnimations().length}};
 window.__mid=(act,t)=>{act();const a=__see(),all=document.getAnimations();all.forEach(x=>{x.pause();x.currentTime=t});const m=__see();all.forEach(x=>x.play());return {now:a,mid:m}}})()"""
-CLEAN = "!document.querySelector('.pt-screen,.pt-gone,.sheet-under,.pt-menu,.pt-dialog')&&!['sliding','sliding-page','pt-in','pt-side'].some(c=>document.documentElement.classList.contains(c))&&!document.querySelector('#app').getAttribute('style')"
+CLEAN = "!document.querySelector('.pt-screen,.pt-veil,.pt-gone,.sheet-under,.sheet.pt-over,.sheet.pt-below,.pt-moves,.pt-menu,.pt-dialog')&&!['sliding','sliding-page','pt-in','pt-side'].some(c=>document.documentElement.classList.contains(c))&&!document.querySelector('#app').getAttribute('style')"
 
 
 def check(name, cond, info=''):
@@ -98,7 +103,7 @@ def main(path, prod):
         check('al acabar, no queda nada de lo de antes y el botón vuelve a quedar fijo', clean and e['app'] == 0 and e['btn']['pos'] == 'fixed' and e['btn']['x'] == 14 and gap == m['btn']['gap'], str([clean, e]))
         ev("scrollTo({top:120,behavior:'instant'})")
         n, m, e, clean = go(pg, "A.overviewBack()")
-        check('al volver, Workout está en el acto y Overview, con su botón abajo, se va por la derecha por encima de la barra', not n['ov'] and n['old'] and n['old']['y'] == 120 and n['old']['z'] == '6' and n['nav'] and 0 < m['old']['x'] < 390 and -95 < m['app'] < 0
+        check('al volver, Workout está en el acto, quieto, y Overview, con su botón abajo, se va por la derecha por encima de la barra', not n['ov'] and n['old'] and n['old']['y'] == 120 and n['old']['z'] == '6' and n['nav'] and 0 < m['old']['x'] < 390 and n['app'] == m['app'] == 0
               and m['old']['low'] == [gap], str([n, m, gap]))
         check('y Workout queda donde estaba', clean and e['y'] == 180 and e['app'] == 0, str([clean, e]))
         ev("A.selectTab(2)")
@@ -112,10 +117,10 @@ def main(path, prod):
         ev("A.selectTab(0)")
         pg.wait_for_timeout(500)
         n, m, e, clean = go(pg, "A.selectTab(1)", 90)
-        check('se funden: la de antes se apaga y la nueva aparece llegando desde su lado', n['old'] and m['old']['op'] < 1 and 0 < m['op'] < 1 and 0 < m['app'] <= 22, str(m))
-        check('y al acabar, solo la nueva', clean and e['op'] == 1 and e['app'] == 0, str([clean, e]))
+        whole = lambda s: s['app'] == 0 and s['op'] == 1 and not s['old'] and not s['veil'] and not s['cls']
+        check('cambian al momento: la nueva, entera y en su sitio, sin capas', n['head'] == 'Hoy' and whole(n) and whole(m) and whole(e) and clean, str([n, m, clean]))
         n, m, e, clean = go(pg, "A.selectTab(0)", 90)
-        check('hacia la izquierda, desde la izquierda', -22 <= m['app'] < 0, str(m['app']))
+        check('y hacia atrás, también', whole(n) and whole(m) and clean, str([n, m, clean]))
         ev("A.selectTab(2);scrollTo({top:300,behavior:'instant'})")
         pg.wait_for_timeout(500)
         # (con la barra, la pantalla se pinta en el fotograma siguiente: en un ordenador cargado puede tardar)
@@ -143,10 +148,11 @@ def main(path, prod):
         check('con Cristal, al llegar tapa del todo la pestaña: lisa y sin desenfoque, que en el iPhone no volvía (23-12)',
               e['glass'] and e['page']['blur'] == 'none' and e['page']['bg'] in ('rgb(0, 0, 0)', 'color(srgb 0 0 0)'), str([e['glass'], e['page']]))
         ev("document.querySelector('#sh .sheet').scrollTop=400")
-        n, m, e, clean = go(pg, "document.querySelectorAll('#sh .pg-card')[2].click()")
-        check('una subpágina entra por encima de la de antes, que se queda debajo donde estaba', n['under'] and n['under']['t'] == 'Programas' and n['under']['y'] == 400 and 0 < m['page']['x'] < 390 and clean and e['page']['t'] != 'Programas', str([n, clean]))
-        n, m, e, clean = go(pg, "document.querySelector('#sh [aria-label=Volver]').click()")
-        check('al volver, se va y descubre la de antes, en el mismo sitio y sin animar otra vez sus tarjetas', n['page']['t'] == 'Programas' and n['over'] and 0 < m['over']['x'] < 390 and -95 < m['page']['x'] < 0 and not m['cards']
+        # (la que se deja es el mismo elemento, en su capa ya pintada: si pasara a otro, el iPhone la pintaría entera otra vez)
+        n, m, e, clean = go(pg, "document.querySelector('#sh .sheet').__me=1;document.querySelectorAll('#sh .pg-card')[2].click();window.__same=(document.querySelector('#sh .sheet.pt-below')||{}).__me===1&&!document.querySelector('#sh .sheet').__me")
+        check('una subpágina entra por encima de la de antes, que se queda debajo donde estaba, sin cambiar de elemento', n['under'] and n['under']['t'] == 'Programas' and n['under']['y'] == 400 and 0 < m['page']['x'] < 390 and clean and e['page']['t'] != 'Programas' and ev('__same'), str([n, clean, ev('__same')]))
+        n, m, e, clean = go(pg, "document.querySelector('#sh .sheet').__me=1;document.querySelector('#sh [aria-label=Volver]').click();window.__same=(document.querySelector('#sh .sheet.pt-over')||{}).__me===1&&!document.querySelector('#sh .sheet').__me")
+        check('al volver, es ella la que se va y descubre la de antes, en el mismo sitio y sin animar otra vez sus tarjetas', ev('__same') and n['page']['t'] == 'Programas' and n['over'] and 0 < m['over']['x'] < 390 and -95 < m['page']['x'] < 0 and not m['cards']
               and e['page']['y'] == 400 and clean, str([n, m, e['page'], clean]))
         n, m, e, clean = go(pg, "document.querySelectorAll('#sh .pg-card')[2].click()")
         check('su botón fijo («Cambiar plan de entrenamiento») va con ella', m['page']['btn'] == m['page']['x'] + 14 and e['page']['btn'] == 14 and clean, str([m['page'], e['page'], clean]))
@@ -192,23 +198,49 @@ def main(path, prod):
         ev("A.closeSheet()")
         pg.wait_for_timeout(500)
 
+        print('Lo que no se pinta otra vez')
+        # con otro nivel, otra sombra o inert, WebKit vuelve a pintar la página entera, aunque no se note: ni la que se deja, al empezar, ni la
+        # nueva, al acabar, cambian de aspecto (lo único, que la que se deja ya no se puede tocar)
+        ev("""()=>{const MOVES=/^(transform|perspective|transition)/;window.__snap=e=>[e,...e.querySelectorAll('*')].map(x=>{const c=getComputedStyle(x),o={};for(const k of c)if(!MOVES.test(k))o[k]=c.getPropertyValue(k);return [x,o]});
+          window.__diff=a=>{const n={};for(const [x,o] of a){const c=getComputedStyle(x);for(const k in o)if(c.getPropertyValue(k)!=o[k])n[k]=(n[k]||0)+1}return n};
+          window.__turn=act=>{const a=__snap(document.querySelector('#sh .sheet'));act();const all=document.getAnimations();all.forEach(x=>{x.pause();x.currentTime=120});const d=__diff(a);window.__new=__snap(document.querySelector('#sh .sheet'));all.forEach(x=>x.play());return d}}""")
+        out = {}
+        ev("A.closeSheet();A.openPrograms()")
+        pg.wait_for_timeout(700)
+        for name, act in (('entrar', "document.querySelectorAll('#sh .pg-card')[2].click()"), ('volver', "document.querySelector('#sh [aria-label=Volver]').click()")):
+            a = ev("__turn(()=>{" + act + "})")
+            pg.wait_for_timeout(700)
+            out[name] = [a, ev("__diff(__new)")]
+        z = ev("getComputedStyle(document.querySelector('#sh .sheet')).zIndex")
+        check('ni la página que se deja, al empezar, ni la nueva, al acabar, cambian de aspecto', all(set(a) <= {'pointer-events'} and not c for a, c in out.values()) and z == '9', str([out, z]))
+        ev("A.closeSheet()")
+        pg.wait_for_timeout(500)
+
         print('Las ventanas de abajo y el entreno')
         ev("A.exerciseHowTo(0,{dataset:{n:'Remo con barra'}})")
         pg.wait_for_timeout(700)
         top = ev("__see()")['page']['top']
         n, m, e, clean = go(pg, "A.closeSheet()")
         check('una ventana de abajo baja al cerrarse y el fondo se aclara a la vez', top > 60 and not n['page'] and n['gone'] and not n['gone']['full'] and m['gone']['top'] > top + 20 and 0 < m['gone']['dark'] < 1 and clean, str([top, n, m['gone'], clean]))
+        ev("A.selectTab(1)")
+        pg.wait_for_timeout(300)
+        n, m, e, clean = go(pg, "A.n5FabAdd()")
+        rows = ev("document.querySelectorAll('#sh .sheet .item').length")
+        check('«Añadir alimento», con sus decenas de filas, sube de una pieza: ninguna se anima por su cuenta', rows > 30 and not n['cards'] and not m['cards'] and m['page']['top'] > e['page']['top'] and clean, str([rows, n['cards'], m['cards'], m['page'], e['page'], clean]))
+        ev("A.closeSheet();A.selectTab(0)")
+        pg.wait_for_timeout(500)
         n, m, e, clean = go(pg, "A.exerciseHowTo(0,{dataset:{n:'Remo con barra'}})")
         n, m, e, clean = go(pg, "A.exerciseHowTo(0,{dataset:{n:'Dominadas'}})")
         check('si solo cambia lo de dentro, no vuelve a subir', n['page']['top'] == m['page']['top'] and clean, str([n['page'], m['page'], clean]))
         ev("A.closeSheet()")
         pg.wait_for_timeout(500)
         n, m, e, clean = go(pg, "A.startWorkout()", 90)
-        check('empezar un entreno, con un fundido, sin moverse y sin quitarle el cristal a sus mandos', ev("!!W") and n['old'] and n['old']['nav'] and 0 < m['op'] < 1 and m['app'] == 0 and 'blur' in m['bar_blur'] and clean, str([n, m, clean]))
-        ev("scrollTo({top:240,behavior:'instant'})")
-        low = ev("Math.round(innerHeight-document.querySelector('#app .player-bar').getBoundingClientRect().bottom)")
+        veil = lambda n, m: n['veil'] and n['veil'] == {'op': 1, 'all': True, 'inert': True, 'z': '8'} and 0 < m['veil']['op'] < 1 and not n['old']
+        check('al empezar un entreno, su pantalla está puesta en el acto y sale de un velo que se aclara, sin moverse y sin quitarle el cristal a sus mandos', ev("!!W") and veil(n, m) and m['app'] == 0 and m['op'] == 1 and 'blur' in m['bar_blur'] and clean, str([n, m, clean]))
+        arrows = ev("""document.getAnimations().filter(a=>a.effect.target&&a.effect.target.closest('.arrows')).map(a=>[a.effect.pseudoElement,[...new Set(a.effect.getKeyframes().flatMap(k=>Object.keys(k)))].filter(k=>!['offset','easing','composite','computedOffset'].includes(k)).join()])""")
+        check('las flechas de la serie en curso se encienden solo con la opacidad de su copia', len(arrows) > 1 and all(x == ['::after', 'opacity'] for x in arrows), str(arrows))
         n, m, e, clean = go(pg, "A.discardWorkout()", 90)
-        check('y al salir de él, vuelve la pestaña con su barra, y sus mandos se van donde estaban, abajo', not ev("!!W") and e['nav'] and n['old']['y'] == 240 and 0 <= low < 20 and n['old']['low'] == [low] and clean, str([n, low, clean]))
+        check('y al salir de él, igual, con la pestaña y su barra', not ev("!!W") and n['nav'] and e['nav'] and veil(n, m) and clean, str([n, m, clean]))
 
         print('El menú ☰ y los avisos')
         ev("A.openMenu()")
@@ -253,10 +285,9 @@ def main(path, prod):
         pg.wait_for_timeout(500)
         x0 = ev("__see()")['app']
         n, m, e, clean = go(pg, "A.openOverview()", 90)
-        check('Overview se funde, casi en su sitio, con su botón', x0 > 200 and x0 < m['app'] <= x0 + 22 and 0 < m['op'] < 1 and m['old']['op'] < 1 and m['old']['x'] == 0 and m['btn']['gap'] == e['btn']['gap']
-              and e['btn']['pos'] == 'fixed' and e['app'] == x0 and clean, str([x0, m, e, clean]))
+        check('Overview sale de un velo, en su sitio y con su botón', x0 > 200 and n['ov'] and veil(n, m) and m['app'] == x0 and m['btn'] == e['btn'] and e['btn']['pos'] == 'fixed' and e['app'] == x0 and clean, str([x0, n, m, e, clean]))
         n, m, e, clean = go(pg, "A.overviewBack()", 90)
-        check('y al volver, también', not n['ov'] and x0 - 22 <= m['app'] < x0 and 0 < m['op'] < 1 and clean, str([m, clean]))
+        check('y al volver, también', not n['ov'] and veil(n, m) and m['app'] == x0 and clean, str([n, m, clean]))
         n, m, e, clean = go(pg, "A.openPrograms()", 90)
         a = m['page']['x'] == e['page']['x'] and 0 < m['page']['op'] < 1 and clean
         n, m, e, clean = go(pg, "document.querySelectorAll('#sh .pg-card')[2].click()", 90)
@@ -285,6 +316,20 @@ def main(path, prod):
             x = ev("__see()")
             seen.append(bool(x['gone'] or x['over']))
         check('y al soltarla se va con el dedo, sin animarse otra vez', not any(seen) and ev(CLEAN) and not ev("!!document.querySelector('#sh .sheet')"), str(seen))
+        # una página que dejó su sitio a otra se guarda al dejar de verse: con el dedo sale debajo, donde estaba
+        ev("A.openPrograms()")
+        pg.wait_for_timeout(600)
+        ev("document.querySelector('#sh .sheet').scrollTop=400;document.querySelectorAll('#sh .pg-card')[2].click()")
+        pg.wait_for_timeout(600)
+        ev("(" + finger + ")([40,90,160,240])")
+        s = ev("__see()")
+        ev("document.querySelector('#sh .sheet').dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:5,isPrimary:true,pointerType:'touch',clientX:240,clientY:300}))")
+        pg.wait_for_timeout(700)
+        e = ev("__see()")
+        check('de una subpágina, con el dedo se descubre la de antes en su punto, y al soltar queda ella', s['page']['x'] == 220 and s['under'] and s['under']['t'] == 'Programas' and s['under']['y'] == 400
+              and e['page']['t'] == 'Programas' and e['page']['y'] == 400 and ev(CLEAN) and ev("document.querySelectorAll('#sh .sheet').length") == 1, str([s['page'], s['under'], e['page']]))
+        ev("A.closeSheet()")
+        pg.wait_for_timeout(500)
         check('sin errores de página', not errs, str(errs[:4]))
         pg.context.close()
 
@@ -297,10 +342,10 @@ def main(path, prod):
             else:
                 ev("S.reduceMotion=1;R()")
             out = []
-            for a in ("A.selectTab(0);A.openMenu();document.querySelector('#mn [data-v=resetWeek]').click()", "A.discardAsk();document.querySelector('#dg .dialog-box button').click()", "A.selectTab(0);A.selectTab(1)", "A.selectTab(0);A.openOverview()", "A.overviewBack()", "A.openPrograms()", "document.querySelectorAll('#sh .pg-card')[2].click()", "document.querySelector('#sh [aria-label=Volver]').click()", "A.closeSheet()"):
+            for a in ("A.selectTab(0);A.openMenu();document.querySelector('#mn [data-v=resetWeek]').click()", "A.discardAsk();document.querySelector('#dg .dialog-box button').click()", "A.selectTab(0);A.selectTab(1)", "A.selectTab(0);A.openOverview()", "A.overviewBack()", "A.openPrograms()", "document.querySelectorAll('#sh .pg-card')[2].click()", "document.querySelector('#sh [aria-label=Volver]').click()", "A.closeSheet()", "A.startWorkout()", "A.discardWorkout()"):
                 ev(f"(()=>{{{a}}})()")
                 s = ev("__see()")
-                out.append(not (s['old'] or s['gone'] or s['under'] or s['over'] or s['cls'] or s['app'] or s['menu'] or s['ask'] is not None) and (not s['page'] or s['page']['x'] == 0))
+                out.append(not (s['old'] or s['veil'] or s['gone'] or s['under'] or s['over'] or s['cls'] or s['app'] or s['menu'] or s['ask'] is not None) and (not s['page'] or s['page']['x'] == 0))
                 pg.wait_for_timeout(60)
             check(f'{how}: ninguna capa y todo en su sitio en el acto', all(out) and not errs, str([out, errs[:3]]))
             pg.context.close()

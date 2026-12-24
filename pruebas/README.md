@@ -37,9 +37,10 @@ cómo volver atrás y qué hay que hacer para llevarla a la app publicada.
 | **El recorrido nuevo**, de 30 pasos | 17-12-2026 | `recorrido.js` | [system/recorrido](../src/js/system/recorrido/README.md) | `12-recorrido` | `recorrido.py` |
 | **Entrenos a la carta**, con las tarjetas como las de Programas, y la foto encuadrada, también en Entreno rápido | 17-12-2026 | `carta.js` | [routines/carta](../src/js/routines/carta/README.md) | `13-carta` | `carta.py` |
 | **El token de App Check, guardado**: al volver a abrir la app no se carga reCAPTCHA otra vez | 22-12-2026 | `appcheck.js` | [cloud/appcheck-guardado](../src/js/cloud/appcheck-guardado/README.md) | `14-appcheck` | `appcheck_guardado.py` |
-| **La fluidez entre pantallas**: las pestañas se funden, y las páginas entran y se van deslizándose | 22-12-2026 | `pantallas.js` | [core/pantallas](../src/js/core/pantallas/README.md) | `15-pantallas` | `pantallas.py` |
+| **La fluidez entre pantallas**: las pestañas cambian al momento, y las páginas entran y se van deslizándose | 22-12-2026 (al máximo, 24-12) | `pantallas.js` | [core/pantallas](../src/js/core/pantallas/README.md) | `15-pantallas` | `pantallas.py` |
+| **El mapa muscular** de la ficha de un ejercicio, con el cuerpo ya dibujado: se ve igual y la ficha se abre antes | 24-12-2026 | `mapa.js` | [extras/mapa](../src/js/extras/mapa/README.md) | `18-mapa` | `mapa.py` |
 | **El nombre nuevo**, STRATAFIT Training & Nutrition: en los textos legales y donde la app se presenta | 24-12-2026 | `nombre.js` | [system/nombre](../src/js/system/nombre/README.md) | `17-nombre` | `nombre.py` |
-| **El estilo Cristal**, como el Liquid Glass del iPhone: el vidrio, solo en la barra de abajo, con una gota que va con el dedo | 23-12-2026 | `cristal.js` | [profile/cristal](../src/js/profile/cristal/README.md) | `16-cristal` | `cristal.py`, `gota.py` |
+| **El estilo Cristal**, como el Liquid Glass del iPhone: el vidrio, solo en la barra de abajo, con una gota que va con el dedo; y sin niveles | 23-12-2026 (sin niveles, 24-12) | `cristal.js` | [profile/cristal](../src/js/profile/cristal/README.md) | `16-cristal` | `cristal.py`, `gota.py` |
 
 Quien abre la dirección ve la app de siempre con lo nuevo y una cinta, «Versión de pruebas», sobre la barra de pestañas. Entra con la
 **misma cuenta** que en la app publicada, y lo que haga aquí se ve también allí: los datos son los mismos. Lo de la Librería sale con sus
@@ -117,7 +118,7 @@ entrada y su archivo de parches; y pasar su prueba a la parte de la app en `test
 
 ## Lo que se hace solo con estilos
 
-Tres cosas no tienen módulo: se hacen con CSS de la versión de pruebas, sin tocar los módulos de la app.
+Cuatro cosas no tienen módulo: se hacen con CSS de la versión de pruebas, sin tocar los módulos de la app.
 
 - **Workout, un día de descanso, sin «+ Convertir en día de entreno»** (`retirado.css`). La tarjeta («Día de descanso», «Completar
   descanso») queda seguida de los atajos. «+ Añadir ejercicio» sigue al editar un día de entreno. Ese botón era la única forma de añadir
@@ -127,8 +128,10 @@ Tres cosas no tienen módulo: se hacen con CSS de la versión de pruebas, sin to
   la plantilla única de Nutrición V5 ([cómo](../src/js/nutrition/v5/README.md#la-plantilla-única)), Nutrición ya no dice el tipo de día por
   ningún lado, aunque por dentro sigue existiendo (`nutrition/templates`, que la app publicada usa).
 - **Programas, con las tarjetas más grandes** (`programas.css`): casi 16:9, con más foto y el nombre de 24 px.
+- **El entreno en marcha, sin gastar mientras no pasa nada** (`entreno.css`, 24-12-2026): las flechas de la serie en curso se encienden igual que antes,
+  pero con la opacidad de una copia, que no obliga a pintar la página en cada fotograma. Lo comprueba `tests/pantallas.py`.
 
-Para llevar lo retirado a la app publicada: quitar el botón de `restDayCard` (`workout/day`) y el `.day-type` de `nutritionDayHead`
+Para llevar `entreno.css` a la app publicada: lo mismo, en `css/81-set-tools`, en lugar de lo que sustituye. Para llevar lo retirado: quitar el botón de `restDayCard` (`workout/day`) y el `.day-type` de `nutritionDayHead`
 (`nutrition/home`, con su CSS de `98-nutrition.css` y la prueba de `tests/features.py` que lo mira), y borrar `retirado.css`.
 
 ## El rendimiento
@@ -145,6 +148,9 @@ Desde el 16-12-2026, medido con `tests/perf.py` y, con la CPU cuatro veces más 
   ([cloud/appcheck-guardado](../src/js/cloud/appcheck-guardado/README.md)).
 - **Al cambiar de pantalla y en el recorrido** (22-12-2026): se mueven capas ya pintadas en lugar de cada tarjeta, y un paso del recorrido
   tarda la mitad ([core/pantallas](../src/js/core/pantallas/README.md); se mide con `tests/perf_pantallas.py`).
+- **Al máximo** (24-12-2026): medida cada cosa en el simulador del iPhone, las pestañas cambian al momento, una página que deja su sitio a otra ya no
+  se vuelve a pintar, el mapa muscular de una ficha no se dibuja entero cada vez, las filas de una ventana no se animan una a una y el entreno en
+  marcha no trabaja mientras no pasa nada ([los números](../docs/tecnica/rendimiento.md#la-versión-de-pruebas-al-máximo-el-24-12-2026)).
 - **El estilo Cristal** (23-12-2026): solo desenfocan la barra de abajo y, abierto, el menú ☰. Con un aviso, los desenfoques ocupan un 7 % de
   la pantalla, y en la app publicada, un 124 % ([profile/cristal](../src/js/profile/cristal/README.md); se mide con `tests/perf_cristal.py`). La gota
   de la barra solo trabaja mientras se toca.
@@ -153,7 +159,7 @@ Desde el 16-12-2026, medido con `tests/perf.py` y, con la CPU cuatro veces más 
 
 1. Lo que haya pasado a la app publicada o ya no se quiera, cosa por cosa, como dice su README.
 2. Borrar esta carpeta, `src/css/pruebas/`, `tools/parches.js`, `tools/pruebas_figuras.js` y `tests/enganches.test.mjs`.
-3. En `build.py`, la opción `--pruebas`: su parte de la cabecera, `PRUEBAS_DIR`, `PRUEBAS_CONNECT`, `PRUEBAS_ID`, `PRUEBAS_CSS` y
+3. En `build.py`, la opción `--pruebas`: su parte de la cabecera, `PRUEBAS_DIR`, `PRUEBAS_CONNECT`, `PRUEBAS_ID`, `PRUEBAS_NAME`, `PRUEBAS_CSS` y
    `PRUEBAS_PARCHES`, `pruebas_tree`, `nutri_media`, `pruebas_parches`, el parámetro `pruebas` de `stage` y el bloque de `main`. El parámetro
    `connect` de `csp_meta` y `page` puede quedarse.
 4. En `tests/run.sh`, las líneas de la versión de pruebas; en `.github/workflows/pruebas.yml`, el paso «Versión de pruebas»; y en

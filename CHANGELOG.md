@@ -43,6 +43,21 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   escribiéndolos, y la cuenta atrás se elige con un toque.
 
 ### Interno
+- Versión de pruebas (24-12-2026), sin cambios en la app publicada: optimizada al máximo, como pidió el propietario, midiendo cada cambio de
+  pantalla en el simulador del iPhone ([los números](docs/tecnica/rendimiento.md#la-versión-de-pruebas-al-máximo-el-24-12-2026)). El iPhone
+  tarda sobre todo en pintar, y pintaba dos y tres veces lo mismo:
+  - Las pestañas cambian al momento, como en las apps del iPhone; antes se fundían (`core/pantallas`).
+  - Una página que deja su sitio a otra conserva su capa ya pintada; la nueva va en otro elemento. Al volver de Overview, la pestaña está quieta
+    debajo, como al volver con el dedo.
+  - Empezar y acabar un entreno, con un velo que se aclara en lugar de un fundido.
+  - El mapa muscular de la ficha de un ejercicio se dibuja una vez y se guarda; se ve igual (`extras/mapa`, nuevo; `tests/mapa.py`).
+  - «Añadir alimento» sube de una pieza: animaba sus sesenta filas a la vez.
+  - Con un entreno en marcha, las flechas de la serie en curso ya no obligan a pintar la página cincuenta veces por segundo; se ven igual
+    (`css/pruebas/entreno`).
+  - La barra crece al tocarla sin que haya que pintarla otra vez, y el lienzo de la gota no se crea en cada toque.
+- Versión de pruebas (24-12-2026), sin cambios en la app publicada: el estilo Cristal, sin niveles. Es siempre el que era «Máximo», y en Ajustes →
+  Estilo solo se elige entre Cristal y Clásico, como pidió el propietario. El nivel guardado en cada cuenta no cambia, porque la app publicada sí
+  los lleva. Y «Cerrar sesión», en Perfil, en un rojo vivo.
 - La app se llama ahora STRATAFIT Training & Nutrition, por decisión del propietario (24-12-2026), y «StrataFit» queda como abreviatura. El
   nombre completo va en el README, en la licencia y en la versión de pruebas: en los textos legales (Aviso legal 1.0.4, Política de privacidad
   1.0.5 y consentimiento 1.0.2, en español y en inglés; solo cambia el nombre, así que lo aceptado sigue valiendo), en la bienvenida, en los

@@ -3,7 +3,7 @@
 Cómo se mide el rendimiento de StrataFit y lo medido en la V1.0.2 (T-26, dentro de I-17), frente a la V1.0.1, y en las
 siguientes, cada una frente a la anterior (la última, la V1.0.4.2, y la revisión técnica del 29-11-2026, publicada sin cambiar
 de versión); y la versión de pruebas, antes y después de su revisión del 16-12-2026, de optimizar la fluidez entre pantallas y
-la del recorrido, el 22-12-2026, y de rehacer el estilo Cristal, el 23-12-2026.
+la del recorrido, el 22-12-2026, de rehacer el estilo Cristal, el 23-12-2026, y de optimizarla al máximo, el 24-12-2026.
 
 ## Cómo se mide
 
@@ -345,6 +345,84 @@ barra estaba en el mismo elemento que su desenfoque. Con la sombra y la luz del 
 | Sin sombra | 49 | 48 | 35 |
 
 No se ha probado en un iPhone de verdad. El simulador sirve para comparar versiones entre sí.
+
+## La versión de pruebas, al máximo, el 24-12-2026
+
+El propietario pidió optimizarla al máximo. Esta vez se midió cada cambio de pantalla en el simulador del iPhone 17 Pro con iOS 26.2, en un Mac con
+chip de Apple de GitHub y con datos inventados, porque el iPhone usa WebKit y tarda en cosas distintas que Chromium. Antes es la versión de pruebas del
+día anterior (huella 6bd5adaa3b).
+
+Lo que cuenta la tabla es **el tiempo que la pantalla se queda parada** en cada cambio: lo que se retrasa, sumado, cada fotograma que tarda más de 25 ms
+(lo normal son 16,7). Es la mediana de doce vueltas de cada versión, por turnos, en tres máquinas; en dos de ellas, con la nueva casi acabada.
+
+| Cambio | Antes | Ahora |
+| --- | ---: | ---: |
+| Cambiar a Nutrición | 378 ms | 50 ms |
+| Cambiar a Dashboard | 234 ms | 54 ms |
+| Cambiar a Perfil | 186 ms | 22 ms |
+| Cambiar a Workout | 210 ms | 45 ms |
+| Empezar un entreno | 207 ms | 106 ms |
+| Marcar una serie | 40 ms | 52 ms |
+| Marcar otra | 34 ms | 32 ms |
+| Acabarlo | 252 ms | 80 ms |
+| Abrir Overview | 144 ms | 164 ms |
+| Volver de Overview | 90 ms | 88 ms |
+| Evolución del peso | 103 ms | 99 ms |
+| Volver de ella | 174 ms | 129 ms |
+| Abrir Programas | 110 ms | 140 ms |
+| Abrir uno de ellos | 182 ms | 170 ms |
+| Volver a la lista | 184 ms | 170 ms |
+| Cerrar Programas | 94 ms | 63 ms |
+| Abrir la Librería | 109 ms | 46 ms |
+| Abrir un grupo | 207 ms | 152 ms |
+| Abrir la ficha de un ejercicio | 476 ms | 160 ms |
+| Volver al grupo | 388 ms | 178 ms |
+| Volver a los grupos | 218 ms | 126 ms |
+| Cerrar la Librería | 65 ms | 59 ms |
+| La ventana «Cómo se hace» | 136 ms | 136 ms |
+| Cerrarla | 49 ms | 54 ms |
+| Abrir el menú ☰ | 284 ms | 230 ms |
+| Abrir Ajustes | 73 ms | 56 ms |
+| Ajustes → Estilo | 134 ms | 74 ms |
+| Estilo → Ajustes | 100 ms | 84 ms |
+| Cerrar Ajustes | 40 ms | 34 ms |
+| Abrir «Añadir alimento» | 728 ms | 155 ms |
+| Cerrarla | 92 ms | 60 ms |
+| **Todos juntos** | **5 727 ms** | **3 068 ms** |
+
+**No es un iPhone de verdad.** Es un simulador en una máquina virtual, que no dibuja como la tarjeta gráfica de un móvil, y de una vuelta a otra una
+misma versión cambia hasta un 30 %. Los números sirven para comparar las dos columnas, no para saber cuánto tarda un iPhone. En lo que no ha cambiado
+(el menú ☰, la ventana «Cómo se hace», cerrar una página), la diferencia es solo lo que varía la máquina.
+
+### Dónde se iba el tiempo
+
+En WebKit, casi todo es **pintar**, y se pintaba lo mismo dos y tres veces:
+
+- **Al fundir dos pantallas**, cada una se pinta en una capa suya y la nueva, otra vez al acabar, cuando la capa se quita. Las pestañas ya no se
+  funden y el entreno sale de un velo de color liso ([core/pantallas](../../src/js/core/pantallas/README.md)).
+- **Al mover los nodos de una página a otro elemento**, la página se pinta entera otra vez. Ahora la que se deja se queda en el suyo y la nueva va en
+  otro. También se pinta entera si a su elemento le cambian el nivel (`z-index`), la sombra o `inert`, aunque no se note: solo se le cambia
+  `pointer-events`.
+- **El mapa muscular** de la ficha de un ejercicio son ochenta formas rellenas con degradados y tramas: entre 100 y 300 ms cada vez que se abría o se
+  volvía de ella. El cuerpo gris se dibuja una vez y se guarda como imagen ([extras/mapa](../../src/js/extras/mapa/README.md)).
+- **En «Añadir alimento»**, sesenta filas se animaban a la vez, cada una en su capa. Sube la ventana, de una pieza.
+- **La barra**, al crecer con `scale` al tocarla, se pintaba otra vez con cada toque. Creciendo hacia el que mira (`perspective` y `translateZ`), se amplía
+  lo que ya está pintado: se ve igual y cambiar de pestaña pierde un tercio menos.
+- **El entreno en marcha** pintaba la página entera unas cincuenta veces por segundo mientras no pasaba nada, por las flechas de la serie en curso, que
+  cambiaban de color y de sombra. Ahora se enciende una copia, solo con su opacidad (`css/pruebas/entreno`). En Chromium, de 168 ms de trabajo por
+  segundo a 4.
+
+### Lo que se probó y se dejó como estaba
+
+- **Quitar el desenfoque del menú ☰**: se abriría entre un 15 y un 35 % antes, pero se ve distinto, y el menú se queda como es.
+- **No colocar lo que no se ve** (`content-visibility`) en la lista de alimentos y en las tarjetas de Programas: la primera iba peor; la segunda, igual.
+- **Quitar trabajo al cambiar de página** (lo que miden las filas, la capa de los botones, las clases de `<html>`, el paralaje de la de debajo): cada
+  cosa por su lado, y juntas, cambian menos que la máquina de una vuelta a otra.
+- **Partir el código en archivos**, como en la app publicada, que arranca antes porque el navegador guarda el código ya leído. En la versión de pruebas,
+  no: su dirección está dentro de la que atiende el service worker de la publicada, que buscaría esos archivos en otra carpeta y serviría copias
+  viejas. Cuando lo nuevo pase a la app publicada, lo tendrá.
+
+Al arrancar no hay nada nuestro que sobre: se va en leer el código y en pintar la primera pantalla.
 
 ## Qué se hizo
 

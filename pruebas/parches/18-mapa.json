@@ -1,0 +1,21 @@
+{
+  "qué es": "El mapa muscular de la ficha de un ejercicio, con el cuerpo de debajo ya dibujado, para que la ficha se abra antes.",
+  "código": "src/js/extras/mapa",
+  "parches": [
+    {
+      "archivo": "extras/anatomy.js",
+      "para": "el mapa, más ligero (24-12): el enganche con lo de la versión de pruebas",
+      "busca": "import { html, raw } from '../core/html.js';",
+      "pon": [
+        "import { html, raw } from '../core/html.js';",
+        "const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});"
+      ]
+    },
+    {
+      "archivo": "extras/anatomy.js",
+      "para": "el mapa, más ligero (24-12): en el grande, el cuerpo de debajo es una imagen, si ya está hecha (extras/mapa, bodyImage)",
+      "busca": "<use href=\"#${sm ? 's' : 'b'}${v}\"/>${raw(Object.keys(AN_R[v])",
+      "pon": "${!sm && ffP.bodyImage && box == '0 0 200 410' && ffP.bodyImage(v) || html`<use href=\"#${sm ? 's' : 'b'}${v}\"/>`}${raw(Object.keys(AN_R[v])"
+    }
+  ]
+}

@@ -35,7 +35,7 @@ TOOLS = """(()=>{const n=document.querySelector('nav'),bs=()=>[...n.querySelecto
 window.__at=i=>n.offsetLeft+4+(i+.5)*(n.offsetWidth-8)/4;
 window.__pe=(t,x,y,click)=>{const y0=n.offsetTop+31,o=t=='pointerdown'?document.elementFromPoint(x,y0):n;o.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:5,isPrimary:true,button:0,buttons:t=='pointerup'?0:1,clientX:x,clientY:y0+(y||0),pointerType:'touch'}));if(click)document.elementFromPoint(x,y0).closest('button').click()};
 window.__see=()=>{const s=gota.state(),c=n.querySelector('.cr-gota'),g=n.querySelector('.nav-bubble').getBoundingClientRect();return {s,x:s?n.offsetLeft+s.x:null,L:s?s.L:0,tab:S.tab,on:bs().findIndex(b=>b.classList.contains('on')),hover:bs().findIndex(b=>b.classList.contains('hover')),
-  fab:!!document.querySelector('.n5-fab'),canvas:!!c&&getComputedStyle(c).display!='none',icons:getComputedStyle(bs()[3]).color,mark:+getComputedStyle(n.querySelector('.nav-bubble')).opacity,bubble:g.left+g.width/2,cls:[...n.classList].filter(k=>k!='bubble-on').join(' '),frames:window.__frames||0}};})()"""
+  fab:!!document.querySelector('.n5-fab'),canvas:!!c&&getComputedStyle(c).visibility!='hidden',icons:getComputedStyle(bs()[3]).color,mark:+getComputedStyle(n.querySelector('.nav-bubble')).opacity,bubble:g.left+g.width/2,cls:[...n.classList].filter(k=>k!='bubble-on').join(' '),frames:window.__frames||0}};})()"""
 
 
 def check(name, cond, info=''):

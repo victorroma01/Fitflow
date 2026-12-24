@@ -1,16 +1,26 @@
 /* ═══ css/pruebas/pantallas ═══ Versión de pruebas: el paso de una pantalla a otra (src/js/core/pantallas) */
-/* las páginas entran deslizándose enteras (core/pantallas): sin la animación de la hoja ni la de cada una de sus tarjetas, que en
-   una página larga eran decenas de capas a la vez */
-#sh.full .sheet,#sh.full .sheet .item,#sh.full .sheet .card {
+/* las páginas entran deslizándose enteras (core/pantallas), sin la animación de la hoja. Y ni en ellas ni en las ventanas de abajo se anima
+   cada tarjeta o cada fila por su cuenta: eran decenas de capas a la vez (en «Añadir alimento», sesenta) */
+#sh.full .sheet,#sh .sheet .item,#sh .sheet .card {
   animation:none;
 }
 /* una ventana de abajo que solo cambia lo de dentro no vuelve a subir ni a oscurecer el fondo */
 html.pt-same #sh .sheet,html.pt-same #sh .backdrop {
   animation:none;
 }
-/* los botones fijos de abajo van con su página, y no aparecen otra vez cada vez que la página se repinta */
+/* los botones fijos de abajo van con su página, y no aparecen otra vez cada vez que la página se repinta. Las páginas van del nivel 9 al 11
+   (core/pantallas, PAGE_Z); lo fijo, siempre por encima: el fundido de detrás del botón, el 11; el botón y la banda de arriba, el 12 */
 #sh.full>.sticky-btn {
+  z-index:12;
   animation:none;
+}
+#sh.full~#edge {
+  z-index:12;
+}
+/* la sombra del borde de una página, también quieta, que entonces queda fuera de la pantalla. Ponérsela al empezar a moverse y quitársela al
+   llegar (html.sliding, css/40-sheets-motion) obligaba al iPhone a pintar la página entera otra vez, las dos veces */
+#sh.full .sheet,html.glass #sh.full .sheet {
+  box-shadow:-12px 0 32px rgba(0,0,0,.3);
 }
 /* en la página que se va, la de debajo y la que se ve otra vez, las filas que no se ven miden lo que se apuntó de ellas (min-height, en
    core/pantallas: keepRows), y no los 72 px aproximados de css/61-anatomy-folds */
@@ -51,6 +61,14 @@ html.glass .pt-screen *,html.glass .pt-gone .sheet,html.glass .pt-gone .sheet *,
   z-index:6;
   box-shadow:-12px 0 32px rgba(0,0,0,.3);
 }
+/* al empezar o acabar un entreno, la pantalla nueva sale de lo oscuro: un color liso que se aclara, por encima también de la barra */
+.pt-veil {
+  position:fixed;
+  inset:0;
+  z-index:8;
+  background:var(--bg);
+  pointer-events:none;
+}
 /* lo que se corre de lado no ensancha la página */
 html.pt-side,html.pt-side body,html.pt-in,html.pt-in body {
   overflow-x:clip;
@@ -71,16 +89,13 @@ html.pt-in #app {
 .pt-gone.full {
   z-index:6;
 }
-/* al pasar de una página a otra suya, la de antes: por encima de la abierta (9, y sus botones, 10), si se vuelve de ella, o por debajo */
-.pt-gone.pt-over {
-  z-index:11;
+/* al pasar de una página a otra suya, la de antes sigue en #sh, tal como estaba (core/pantallas, pageApart): lo único que cambia es que ya no se
+   puede tocar. Sus botones van en una capa a su nivel */
+.sheet.pt-over,.sheet.pt-below {
+  pointer-events:none;
 }
-.pt-gone.pt-below {
-  z-index:8;
-}
-/* en el iPhone, la banda de arriba (#edge, css/77-experience) sigue tapando lo que pasa por debajo de la barra de estado */
-body:has(>.pt-gone.pt-over)>#sh~#edge {
-  z-index:12;
+.sheet.pt-over *,.sheet.pt-over *::before,.sheet.pt-over *::after,.sheet.pt-below *,.sheet.pt-below *::before,.sheet.pt-below *::after {
+  animation:none!important;
 }
 .pt-gone.full .backdrop,.pt-gone.full .sheet::before {
   display:none;

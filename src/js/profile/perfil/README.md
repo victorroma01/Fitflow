@@ -19,7 +19,7 @@ un toque. De arriba abajo:
 - **Logros** («9 de 25»), **Análisis mensual** (hasta que pasa el primer mes, dice desde cuándo se verá) y, solo para el admin,
   **Administración**.
 - **Información**: Privacidad y Aviso legal. Su «←» vuelve a Perfil.
-- **Cerrar sesión**, al final. Pregunta antes, como siempre.
+- **Cerrar sesión**, al final, en un rojo vivo (#ff3b30, desde el 24-12-2026; antes tiraba a rosa). Pregunta antes, como siempre.
 
 **El plan no está.** Salía en Workout y aquí, y el propietario lo quitó al ver las capturas: el programa se ve, se elige y se cambia en
 Workout (el nivel, arriba; los programas, en ☰ → Programas).

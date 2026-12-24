@@ -113,6 +113,10 @@
 .pf-rows,.pf-signout {
   margin-top:12px;
 }
+/* «Cerrar sesión», en un rojo vivo (24-12-2026, lo pidió el propietario): el de .red (css/99-profile) tira a rosa, y más con Cristal */
+.pf-signout .red {
+  color:#ff3b30;
+}
 .setting-label.pf-label {
   flex:1 1 auto;
   min-width:0;

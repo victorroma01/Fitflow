@@ -2,7 +2,8 @@
 qué parte de la pantalla ocupan, y lo que cuesta pintar y juntar las capas mientras se desplaza o se abre algo. No es una prueba que pase
 o falle: sirve para comparar dos compilaciones en el mismo ordenador (docs/tecnica/rendimiento.md).
 
-  python3 tests/perf_cristal.py ANTES/index.html [DESPUÉS/index.html …]     (PERF_GLASS=2, el nivel de Cristal; PERF_ROUNDS=3 vueltas)
+  python3 tests/perf_cristal.py ANTES/index.html [DESPUÉS/index.html …]     (PERF_ROUNDS=3 vueltas; PERF_GLASS=3, el nivel de
+  Cristal, en las compilaciones que los tienen: la app publicada y las de pruebas de antes del 24-12-2026)
 
 El porcentaje suma cada capa: dos a pantalla completa son un 200 %. Los milisegundos salen de las trazas del navegador, de 90 fotogramas
 seguidos: pintar los trozos de página (RasterTask) y juntar las capas, con sus desenfoques (Display::DrawAndSwap). Aquí no hay tarjeta
@@ -15,7 +16,7 @@ import nutricion_v5 as nv
 from browser import launch
 from cristal import SEED
 
-GLASS = int(os.environ.get('PERF_GLASS', 2))
+GLASS = int(os.environ.get('PERF_GLASS', 3))
 ROUNDS = int(os.environ.get('PERF_ROUNDS', 3))
 # nombre, cómo se llega y qué se desplaza (nada: solo se mira)
 CASES = [
