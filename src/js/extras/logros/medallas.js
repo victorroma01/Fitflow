@@ -10,16 +10,16 @@
    Define: BADGES, SPECIAL_BADGES, BADGE_DIR, dayOf, badgeFile, badgeKind, medalArt, warmed, warmMedals
 */
 import { html } from '../../core/html.js';
-/** logro (extras/achievements) → [su imagen, su categoría]. @type {Record<string, [string, string]>} */
+/** logro (extras/achievements) → [su imagen, su categoría, su dificultad: el metal de la medalla]. @type {Record<string, [string, string, string]>} */
 const BADGES = {
-  e1: ['primer-paso', 'Entrenamientos'], e2: ['constancia', 'Entrenamientos'], e3: ['en-forma', 'Entrenamientos'], e4: ['centenario', 'Entrenamientos'], e5: ['leyenda', 'Entrenamientos'],
-  v1: ['diez-toneladas', 'Volumen'], v2: ['cien-toneladas', 'Volumen'], v3: ['quinientas-toneladas', 'Volumen'], v4: ['mil-toneladas', 'Volumen'],
-  s1: ['racha-un-mes', 'Rachas'], s2: ['racha-trimestre', 'Rachas'], s3: ['medio-ano', 'Rachas'],
-  p1: ['primer-record', 'Récords'], p2: ['rompe-marcas', 'Récords'], p3: ['imparable', 'Récords'],
-  c1: ['a-moverse', 'Cardio'], c2: ['50-km', 'Cardio'], c3: ['200-km', 'Cardio'],
-  w1: ['primer-wod', 'WOD'], w2: ['veterano-wod', 'WOD'],
-  n1: ['diario-comidas', 'Nutrición'], n2: ['mes-registro', 'Nutrición'],
-  m1: ['primera-medicion', 'Progreso'], b1: ['peso-al-dia', 'Progreso'], k1: ['datos-a-salvo', 'Sistema']
+  e1: ['primer-paso', 'Entrenamientos', 'Bronce'], e2: ['constancia', 'Entrenamientos', 'Plata'], e3: ['en-forma', 'Entrenamientos', 'Oro'], e4: ['centenario', 'Entrenamientos', 'Platino'], e5: ['leyenda', 'Entrenamientos', 'Leyenda'],
+  v1: ['diez-toneladas', 'Volumen', 'Bronce'], v2: ['cien-toneladas', 'Volumen', 'Plata'], v3: ['quinientas-toneladas', 'Volumen', 'Oro'], v4: ['mil-toneladas', 'Volumen', 'Platino'],
+  s1: ['racha-un-mes', 'Rachas', 'Bronce'], s2: ['racha-trimestre', 'Rachas', 'Plata'], s3: ['medio-ano', 'Rachas', 'Oro'],
+  p1: ['primer-record', 'Récords', 'Bronce'], p2: ['rompe-marcas', 'Récords', 'Plata'], p3: ['imparable', 'Récords', 'Oro'],
+  c1: ['a-moverse', 'Cardio', 'Bronce'], c2: ['50-km', 'Cardio', 'Plata'], c3: ['200-km', 'Cardio', 'Oro'],
+  w1: ['primer-wod', 'WOD', 'Bronce'], w2: ['veterano-wod', 'WOD', 'Oro'],
+  n1: ['diario-comidas', 'Nutrición', 'Plata'], n2: ['mes-registro', 'Nutrición', 'Oro'],
+  m1: ['primera-medicion', 'Progreso', 'Plata'], b1: ['peso-al-dia', 'Progreso', 'Plata'], k1: ['datos-a-salvo', 'Sistema', 'Oro']
 };
 /** día señalado (exclusivos.js) → [su imagen, a qué altura va el año en la placa (%), y su color]. El año del nombre es el de la primera edición: la
     imagen vale para todas.
@@ -35,8 +35,8 @@ const BADGE_DIR = 'assets/badges/';
 const dayOf = (/** @type {string} */ id) => /^[a-z]{3}\d\d$/.test(id) && SPECIAL_BADGES[id.slice(0, 3)] ? id.slice(0, 3) : '';
 /** La dirección de la imagen de un logro: la de la cuadrícula o, con `big`, la grande. @param {string} id @param {boolean} [big] */
 const badgeFile = (id, big) => `${BADGE_DIR}${big ? '' : 'mini/'}${dayOf(id) ? SPECIAL_BADGES[dayOf(id)][0] : (BADGES[id] || BADGES.e1)[0]}.webp`;
-/** Su categoría, o '' si es un exclusivo. @param {string} id */
-export const badgeKind = id => BADGES[id] ? BADGES[id][1] : '';
+/** Su categoría y su dificultad, o nada si es un exclusivo. @param {string} id */
+export const badgeKind = id => (BADGES[id] || []).slice(1);
 /** La medalla de un logro (los de extras/achievements o, con su año, los de exclusivos.js: «nav26»). `on`: conseguida. `big`: en grande.
     @param {string} id @param {boolean} on @param {boolean} [big] */
 export const medalArt = (id, on, big) => {

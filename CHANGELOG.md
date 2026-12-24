@@ -47,9 +47,11 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   las cuatro cifras, la última medalla, con su día y cuántas se llevan, y «Ver todos», que abre su página. Hay catorce logros exclusivos, uno por cada
   día señalado (Navidad, Año Nuevo, Reyes, el aniversario del primer entreno…): solo se consiguen entrenando ese día, y cada año trae el suyo. Se dan
   por la fecha de los entrenos y se guardan con los demás; la app publicada no los conoce y no les hace caso. Las 39 medallas son las que mandó el
-  propietario, recortadas de sus láminas (`tools/logros.py`, `src/assets/badges`), y la página tiene dos partes: los 25 permanentes, con lo que falta
-  para cada uno, y los 14 exclusivos, con su año. El recorrido, con un paso más: 31 (`src/js/extras/logros`, `pruebas/parches/19-logros.json`; lo
-  comprueba `tests/logros.py`).
+  propietario, recortadas de sus láminas (`tools/logros.py`, `src/assets/badges`), y el metal de cada una es su dificultad. La página tiene dos partes:
+  los 25 permanentes, con lo que falta para cada uno, y los 14 exclusivos, con su año. El recorrido, con un paso más: 31 (`src/js/extras/logros`,
+  `pruebas/parches/19-logros.json`; lo comprueba `tests/logros.py`).
+- Versión de pruebas (24-12-2026), sin cambios en la app publicada: en el resumen de un entreno, con Cristal, detrás de «+5 % volumen» y los demás datos
+  de «Frente al entreno anterior» salía un recuadro gris (`src/css/pruebas/cristal.css`).
 - Versión de pruebas (24-12-2026), sin cambios en la app publicada: la cinta de abajo a la izquierda dice «Versión de prueba»; antes, con la sesión
   iniciada, «Pruebas · Supabase». Sigue abriendo el diagnóstico.
 - Versión de pruebas (24-12-2026), sin cambios en la app publicada: optimizada al máximo, como pidió el propietario, midiendo cada cambio de

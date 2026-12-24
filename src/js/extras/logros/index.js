@@ -160,9 +160,9 @@ A.openMedal = (i, b) => {
   if (!about)
     return;
   const stats = x && !mine ? achStats() : null;
-  const kind = badgeKind(id);
+  const [kind, level] = badgeKind(id);
   dialog(about.name, html`
-    <small class="medal-kind">${kind ? raw(kind) : 'Edición exclusiva'}</small>
+    <small class="medal-kind">${kind ? html`${raw(kind)} · ${raw(level)}` : 'Edición exclusiva'}</small>
     ${raw(about.how)}
     ${mine ? html`<span class="medal-fact">${mine.day ? say `Conseguido el ${longDate(mine.day)}` : 'Conseguido'}</span>` : ''}
     ${next ? html`

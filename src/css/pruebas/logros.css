@@ -154,8 +154,9 @@
   text-align:left;
   font-weight:400;
 }
+/* (en un móvil estrecho, algo menor: que quepa entero el nombre más largo) */
 .medals-next .medal {
-  --m:112px;
+  --m:min(112px,28vw);
 }
 .medals-next .medals-name b {
   font-size:20px;

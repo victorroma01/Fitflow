@@ -9,7 +9,8 @@ pruebas/parches/19-logros.json), en el navegador, con la cuenta sintética de la
 - La página, en dos partes: los 25 permanentes, en el orden del catálogo, los conseguidos con su día y los que faltan en gris, con lo que se
   lleva; y los 14 exclusivos, primero los que se tienen y después los que vienen, por fecha, con un candado y su año en la placa. Arriba, la
   próxima exclusiva. Tocar una abre su ventana, en grande, y al cerrarla el foco vuelve a ella.
-- Las medallas: 39 imágenes distintas, en sus dos tamaños, y todas llegan; si una no llega, queda una medalla lisa.
+- Las medallas: 39 imágenes distintas, en sus dos tamaños, y todas llegan; si una no llega, queda una medalla lisa. En su ventana, la categoría y la
+  dificultad, que es su metal.
 - Los exclusivos se dan por la fecha de los entrenos (también cardio y WOD, y los de antes), con el día en que fue y el aviso de siempre: cada
   año, el suyo; el 29 de febrero, solo si es bisiesto; y el aniversario, desde el año siguiente al primer entreno. En ningún otro día.
 - El análisis mensual los cuenta entre los del mes. En inglés, todo traducido. En 320 px, nada se sale. Sin errores de página.
@@ -169,7 +170,7 @@ def main(path, prod):
             drawn(pg)
             return ev(WINDOW)
         w = window('.medal-cell[data-v=e4]')
-        check('una que falta: en grande, cómo se consigue y cuánto se lleva', w == {'first': True, 'size': 200, 'img': [264, 640], 'h': 'Centenario', 'p': ['Entrenamientos', '100 entrenos registrados', '41 / 100'], 'fact': '41 / 100', 'bar': '41%', 'b': ['Cerrar']}, str(w))
+        check('una que falta: en grande, cómo se consigue y cuánto se lleva', w == {'first': True, 'size': 200, 'img': [264, 640], 'h': 'Centenario', 'p': ['Entrenamientos · Platino', '100 entrenos registrados', '41 / 100'], 'fact': '41 / 100', 'bar': '41%', 'b': ['Cerrar']}, str(w))
         pg.click('#dg button')
         pg.wait_for_timeout(400)
         check('se cierra, la página sigue debajo y el foco vuelve a su medalla', ev("!document.querySelector('#dg [role=dialog]')&&!!document.querySelector('#sh .medal-grid')&&(document.activeElement.dataset||{}).v=='e4'"), ev("document.activeElement.outerHTML.slice(0,120)"))
@@ -247,7 +248,7 @@ def main(path, prod):
               and s['next'] == ['nbu26', 'Today', 'Christmas Eve 2026', 'Work out on Christmas Eve. You can only earn it that day.'], str([s['special'], s['next']]))
         w = [ev(f"(A.openMedal(0,{{dataset:{{v:'{i}'}}}}),{WINDOW})") for i in ('ani27', 'hal26', 'e4')]
         check('y sus ventanas', w[0]['h'] == 'Your Anniversary 2027' and w[0]['p'][:2] == ['Exclusive edition', 'Work out on the same date as your very first workout.'], str(w[0]))
-        check('(conseguida y por conseguir)', w[1]['fact'] == 'Earned on October 31, 2026' and w[1]['p'][1] == 'Work out on Halloween.' and w[2]['p'][0] == 'Workouts' and w[2]['b'] == ['Close'], str(w[1:]))
+        check('(conseguida y por conseguir)', w[1]['fact'] == 'Earned on October 31, 2026' and w[1]['p'][1] == 'Work out on Halloween.' and w[2]['p'][0] == 'Workouts · Platinum' and w[2]['b'] == ['Close'], str(w[1:]))
         mine = set(re.findall(r'^  "((?:[^"\\]|\\.)*)": "', open(os.path.join(ROOT, 'src', 'js', 'i18n', 'en-logros.js'), encoding='utf-8').read(), re.M))
         miss = [m for m in ev("[...(window.__i18nMiss||[])]") if m in mine or re.search('[ñ¿«]', m) and 'medalla' in m]
         check('sin frases sin traducir', not miss, str(miss[:5]))

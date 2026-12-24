@@ -1,23 +1,26 @@
-"""StrataFit · las medallas de los logros (versión de pruebas: src/js/extras/logros, README.md). Saca cada una de las dos láminas
-del paquete del propietario (stratafit_logros_paquete_claude: logros_stratafit.json y su carpeta imagenes/), le quita el fondo y la
-guarda con el identificador que tiene en el catálogo:
+"""StrataFit · las medallas de los logros (versión de pruebas: src/js/extras/logros, README.md). Saca cada una de las láminas del
+propietario, le quita el fondo y la guarda con el identificador que tiene en su catálogo:
 
-  python3 tools/logros.py ruta/a/la/carpeta/del/paquete [--laminas carpeta] [--muestra muestra.png]
+  python3 tools/logros.py ruta/a/la/carpeta/del/paquete [--laminas carpeta] [--tandas carpeta] [--muestra muestra.png]
+
+Son las dos láminas de su paquete (stratafit_logros_paquete_claude: logros_stratafit.json y su carpeta imagenes/) y las tandas de cuatro que
+ha ido rehaciendo después, más grandes (BATCHES): la de una tanda sustituye a la del paquete.
 
 Escribe src/assets/badges/<id>.webp (640 px, para verla en grande) y src/assets/badges/mini/<id>.webp (264 px, para la cuadrícula: 88 px en
 un móvil de 3 píxeles por punto), con el fondo transparente y todas a la misma escala. Las encuentra solas, por filas (SHEETS dice cuál es
 cada una), así que valen láminas de cualquier tamaño con esta composición. Si no salen las que tienen que ser, para y no escribe nada.
 
-- **Las láminas miden 864 × 1152**: cada medalla, de 115 a 165 px, y en grande hacen falta más de 550. Por eso se ampliaron antes cuatro
-  veces con Real-ESRGAN (el modelo realesrgan-x4plus, de licencia BSD), y esas son las que se dan con --laminas (con el mismo nombre, en PNG).
-  Con unas más grandes del propietario no hará falta.
+- **Las láminas del paquete miden 864 × 1152**: cada medalla, de 115 a 165 px, y en grande hacen falta más de 550. Por eso se ampliaron antes
+  cuatro veces con Real-ESRGAN (el modelo realesrgan-x4plus, de licencia BSD), y esas son las que se dan con --laminas (con el mismo nombre, en PNG).
+- **Las de una tanda ya vienen grandes**: 2048 × 2048 para cuatro, unos 750 px cada una, sobre negro. Van tal cual en la carpeta de --tandas, con el
+  nombre que les da BATCHES («tanda-1.jpg»…).
 - **El año de las exclusivas no va en la imagen**: cada una trae el de su próxima edición (Halloween, 2027), y hay una medalla nueva cada año;
   quien entrenó en Halloween de 2026 tiene la de 2026. Se borra de la placa (PLATES) y lo escribe la app (extras/logros/medallas).
 
 El paquete no hace falta en el repositorio. --muestra deja una hoja con todas, para revisarlas.
 Requiere Pillow, numpy y scipy.
 """
-import argparse, json, os, sys
+import argparse, glob, json, os, sys
 import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
@@ -26,6 +29,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'src', 'assets', 'badges')
 SIZE, MINI = 640, 264
 QUALITY, MINI_QUALITY = 86, 84
+# el cuadro de una medalla, según lo que mide una redonda: así van todas a la misma escala (solo un cronómetro, que es más alto, sale algo más pequeño)
+FRAME = 1.09
 # lámina → [lo que tiene de más claro que el fondo una medalla (0-255), sus filas]
 SHEETS = {
     '01_concepto_hibrido_16_logros': [26, [
@@ -40,6 +45,16 @@ SHEETS = {
         ['nochevieja-2026', 'ano-nuevo-2027', 'reyes-2027', 'san-valentin-2027', 'primavera-2027'],
         ['dia-del-trabajo-2027', 'san-juan-2027', 'pleno-verano-2027', 'tu-aniversario-2027', 'dia-bisiesto-2028']]],
 }
+# las tandas de cuatro del propietario: en cada una, sus dos filas. '' es una que no se usa (la de 50 km lleva en la zapatilla tres bandas, como las de una
+# marca: hasta que la corrija, la del paquete)
+BATCHES = {
+    'tanda-1': [['diez-toneladas', 'cien-toneladas'], ['quinientas-toneladas', 'leyenda']],
+    'tanda-2': [['racha-un-mes', 'racha-trimestre'], ['medio-ano', 'a-moverse']],
+    'tanda-3': [['', '200-km'], ['primer-wod', 'veterano-wod']],
+    'tanda-4': [['diario-comidas', 'mes-registro'], ['primera-medicion', 'datos-a-salvo']],
+}
+# en una tanda: lo que mide una medalla redonda (en partes del ancho de la lámina) y lo que tiene de más claro que el negro del fondo
+ROUND, DARK = .366, 14
 # las que tienen un resplandor detrás: hace falta más diferencia para no llevárselo
 GLOW = {'cien-toneladas': 62, 'quinientas-toneladas': 62}
 # las exclusivas: dónde está el año en su placa, en partes del cuadro (izquierda, arriba, derecha, abajo)
@@ -67,11 +82,27 @@ def find(im, clear, rows):
     return out, float(np.median([b[2] for b in out.values()]))
 
 
-def cut(im, clear, box, d):
-    """Una medalla en su cuadro (todas, a la misma escala: d es lo que mide una redonda), sin fondo. El fondo es lo más oscuro que toca el borde
-    del cuadro, y también lo que se ve por dentro del aro de un cronómetro; una sombra o un hueco del dibujo, no."""
+def quarters(im, rows):
+    """Dónde está cada medalla de una tanda: la mancha grande de cada cuarto de la lámina."""
+    a = np.asarray(im).max(2) > DARK
+    n = im.width // 2
+    out = {}
+    for r, row in enumerate(rows):
+        for c, name in enumerate(row):
+            lab, _ = nd.label(nd.binary_closing(a[r * n:r * n + n, c * n:c * n + n], iterations=3))
+            s = nd.find_objects(lab)[np.bincount(lab[lab > 0]).argmax() - 1]
+            box = (c * n + s[1].start, r * n + s[0].start, s[1].stop - s[1].start, s[0].stop - s[0].start)
+            if not .5 * n < max(box[2:]) < .95 * n:
+                sys.exit('En la fila %d, la medalla %d mide %d × %d px: no es lo que se espera.' % (r + 1, c + 1, *box[2:]))
+            if name:
+                out[name] = box
+    return out
+
+
+def cut(im, clear, box, side):
+    """Una medalla en un cuadro de `side` píxeles, sin fondo. El fondo es lo más oscuro que toca el borde del cuadro, y también lo que se ve por dentro
+    del aro de un cronómetro; una sombra o un hueco del dibujo, no."""
     x, y, w, h = box
-    side = d * 1.09
     x0, y0 = round(x + w / 2 - side / 2), round(y + h / 2 - side / 2)
     n = round(side)
     a = np.asarray(im.crop((x0, y0, x0 + n, y0 + n))).astype(float)
@@ -87,7 +118,7 @@ def cut(im, clear, box, d):
     for i in range(1, k + 1):
         q = holes == i
         # (un hueco de verdad: del color del fondo, arriba y de un tamaño que se vea)
-        if q.sum() > (n / 40) ** 2 and np.percentile(light[q], 60) - ground < 4 and np.nonzero(q)[0].mean() < n * .2:
+        if q.sum() > (n / 40) ** 2 and np.percentile(light[q], 60) - ground < 6 and np.nonzero(q)[0].mean() < n * .2:
             full &= ~q
     # el contorno, liso, y medio píxel hacia dentro, para no llevarse el filo oscuro
     soft = nd.gaussian_filter(full.astype(float), n / 300)
@@ -111,10 +142,15 @@ def blank(a, plate):
     a[y0:y1, x0:x1] = a[y0:y1, x0:x1] * (1 - k) + fill * k
 
 
+def picture(rgb, alpha):
+    return Image.fromarray(np.dstack([rgb, alpha * 255]).clip(0, 255).round().astype('uint8'), 'RGBA')
+
+
 def main():
     ap = argparse.ArgumentParser(description='Las medallas de los logros, desde las láminas del propietario.')
     ap.add_argument('paquete')
     ap.add_argument('--laminas', help='carpeta con las mismas láminas, ampliadas (PNG)')
+    ap.add_argument('--tandas', help='carpeta con las tandas de cuatro (BATCHES)')
     ap.add_argument('--muestra', help='una hoja con todas, para revisarlas')
     a = ap.parse_args()
     with open(os.path.join(a.paquete, 'logros_stratafit.json'), encoding='utf-8') as f:
@@ -131,10 +167,19 @@ def main():
         if d < SIZE * .5:
             print('  aviso: en %s cada medalla mide %d px; en grande se verán borrosas (--laminas)' % (name, d))
         for i, box in boxes.items():
-            rgb, alpha = cut(im, GLOW.get(i, clear), box, d)
+            rgb, alpha = cut(im, GLOW.get(i, clear), box, d * FRAME)
             if i in special:
                 blank(rgb, PLATES.get(i, YEAR))
-            done[i] = Image.fromarray(np.dstack([rgb, alpha * 255]).clip(0, 255).round().astype('uint8'), 'RGBA')
+            done[i] = picture(rgb, alpha)
+    if not a.tandas:
+        print('  aviso: sin --tandas salen las del paquete, también las que el propietario rehízo después')
+    for name, rows in BATCHES.items() if a.tandas else ():
+        file = next(iter(sorted(glob.glob(os.path.join(a.tandas, name + '.*')))), '')
+        if not file:
+            sys.exit('Falta %s en %s.' % (name, a.tandas))
+        im = Image.open(file).convert('RGB')
+        for i, box in quarters(im, rows).items():
+            done[i] = picture(*cut(im, DARK, box, max(im.width * ROUND * FRAME, max(box[2:]) * 1.03)))
     os.makedirs(os.path.join(OUT, 'mini'), exist_ok=True)
     total = [0, 0]
     for i, im in done.items():

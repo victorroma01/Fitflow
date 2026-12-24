@@ -318,7 +318,11 @@ def main(path, prod):
         readable('los mandos del entreno', '.player-bar')
         g = press('.player-bar button', "(c=>[c.backgroundColor,c.transform])(getComputedStyle(document.querySelector('.player-bar button')))")
         check('un mando del entreno se enciende y crece mientras se toca', g == ['rgba(255, 255, 255, 0.14)', 'matrix(1.1, 0, 0, 1.1, 0, 0)'], g)
-        ev("A.discardWorkout();A.selectTab(3);A.openSettings();A.openSettingsPage(0,{dataset:{v:'sonido'}})")
+        ev("W.sets.forEach(a=>a.forEach(s=>{s.ok=1}));A.finishSave()")
+        nv.until(pg, "document.querySelector('#sh .delta-chip')")
+        g = ev("[...document.querySelectorAll('#sh .summary-compare>div,#sh .delta-chip')].map(e=>getComputedStyle(e).backgroundColor)")
+        check('en el resumen, cada dato frente al entreno anterior lleva su píldora, y detrás no hay ningún recuadro', len(g) > 1 and g[0] == 'rgba(0, 0, 0, 0)' and set(g[1:]) == {'rgba(255, 255, 255, 0.1)'}, g)
+        ev("A.closeSheet();A.selectTab(3);A.openSettings();A.openSettingsPage(0,{dataset:{v:'sonido'}})")
         pg.wait_for_timeout(900)
         knob = "(c=>[c.backgroundPositionX.split(',')[0],c.backgroundSize.split(',').pop().trim().split(' ')[0]])(getComputedStyle(document.querySelector('#ajs input[type=checkbox]')))"
         a, was = ev(knob), ev('S.sound')
