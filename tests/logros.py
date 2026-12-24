@@ -1,4 +1,4 @@
-"""Versión de pruebas (24-12-2026): los logros en el Dashboard, su página con las medallas redibujadas y los exclusivos de los días
+"""Versión de pruebas (24-12-2026): los logros en el Dashboard, su página con las medallas del propietario y los exclusivos de los días
 señalados (src/js/extras/logros, README.md; lo que cambia en dashboard/home, extras/achievements y profile/analysis, en
 pruebas/parches/19-logros.json), en el navegador, con la cuenta sintética de las pruebas y la fecha que toque en cada caso.
 - La app publicada, igual: los logros en Perfil, con su lista y sus medallas de siempre, y nada de los exclusivos. Con uno guardado desde
@@ -6,10 +6,10 @@ pruebas/parches/19-logros.json), en el navegador, con la cuenta sintética de la
 - El Dashboard: debajo de las cuatro cifras, «Logros» y «Ver todos», y la última medalla, con su nombre, su día y cuántas se llevan. Al
   volver a pintar la pestaña no se dibuja otra vez. Sin ninguna, la primera, en gris, y cómo se consigue. La víspera y el día de una
   exclusiva, la línea que lo avisa; cuando ya se tiene, no.
-- La página: cuántas de 25 y cuántos exclusivos, la que más cerca está, la próxima exclusiva, las conseguidas (de la última a la primera),
-  las que faltan, con lo que se lleva, y las exclusivas que vienen, por fecha. Al abrirse solo se dibujan las que se ven; las demás,
-  enseguida. Tocar una abre su ventana, y al cerrarla el foco vuelve a ella.
-- Las medallas: las 25 y las 14 exclusivas, cada una con su dibujo; sin conseguir, en gris; y ningún degradado se queda sin definir.
+- La página, en dos partes: los 25 permanentes, en el orden del catálogo, los conseguidos con su día y los que faltan en gris, con lo que se
+  lleva; y los 14 exclusivos, primero los que se tienen y después los que vienen, por fecha, con un candado y su año en la placa. Arriba, la
+  próxima exclusiva. Tocar una abre su ventana, en grande, y al cerrarla el foco vuelve a ella.
+- Las medallas: 39 imágenes distintas, en sus dos tamaños, y todas llegan; si una no llega, queda una medalla lisa.
 - Los exclusivos se dan por la fecha de los entrenos (también cardio y WOD, y los de antes), con el día en que fue y el aviso de siempre: cada
   año, el suyo; el 29 de febrero, solo si es bisiesto; y el aniversario, desde el año siguiente al primer entreno. En ningún otro día.
 - El análisis mensual los cuenta entre los del mes. En inglés, todo traducido. En 320 px, nada se sale. Sin errores de página.
@@ -34,20 +34,20 @@ passes, fails = [], []
 WON = {'e1': '2026-09-02', 'e2': '2026-10-03', 'v1': '2026-10-11', 'p1': '-', 'm1': '2026-10-17', 'e3': '2026-10-30', 'k1': '2026-10-31', 'hal26': '2026-10-31', 'hal25': '2025-10-31'}
 # la sección del Dashboard, tal como se ve
 CARD = """(()=>{const a=document.getElementById('app'),h=a.querySelector('.medals-head'),c=a.querySelector('.medals-card');if(!c)return null;const t=e=>e?e.textContent.replace(/\\s+/g,' ').trim():'';
-  const m=c.querySelector('button'),s=c.querySelector('.medals-soon'),grey=e=>!/#(?:ff[0-9a-f]{4}|fbd657|b51c49)/.test(e.querySelector('svg').outerHTML);
+  const m=c.querySelector('button'),s=c.querySelector('.medals-soon'),grey=e=>e.querySelector('.medal').classList.contains('off');
   return {title:t(h.querySelector('h2')),all:t(h.querySelector('button')),before:h.previousElementSibling.classList.contains('grid-2'),after:c.nextElementSibling.classList.contains('week-card'),
     name:t(m.querySelector('b')),line:t(m.querySelector('small')),count:t(m.querySelector('.medals-count')),label:m.querySelector('.medals-count').getAttribute('aria-label'),grey:grey(m),
     acts:[h.querySelector('button').dataset.a,m.dataset.a],soon:s?[t(s.querySelector('b')),t(s.querySelector('small')),s.dataset.v]:null}})()"""
 # la página
 PAGE = """(()=>{const s=document.querySelector('#sh .sheet');if(!s)return null;const t=e=>e?e.textContent.replace(/\\s+/g,' ').trim():'';
-  const grid=n=>{const l=[...s.querySelectorAll('.section-label')].find(x=>t(x)==n);return l?[...l.nextElementSibling.querySelectorAll('.medal-cell')].map(c=>({id:c.dataset.v,name:t(c.querySelector('b')),note:t(c.querySelector('small')),
-    bar:c.querySelector('.bar i')?c.querySelector('.bar i').style.width:'',art:!!c.querySelector('svg.medal')})):[]};const n=s.querySelector('.medals-next');
-  return {h1:t(s.querySelector('h1')),sum:[...s.querySelectorAll('.medals-sum .row>*')].map(t),near:t(s.querySelector('.medals-sum>small')),bar:s.querySelector('.medals-sum .bar i').style.width,
-    next:n?[n.dataset.v,...[...n.querySelectorAll('.medals-name>*')].map(t)]:null,won:grid(%s),left:grid(%s),coming:grid(%s),slots:s.querySelectorAll('.medal-slot').length,
+  const grid=g=>[...g.querySelectorAll('.medal-cell')].map(c=>{const m=c.querySelector('.medal'),i=m.querySelector('img');return {id:c.dataset.v,name:t(c.querySelector('b')),note:t(c.querySelector('small')),
+    bar:c.querySelector('.bar i')?c.querySelector('.bar i').style.width:'',on:!m.classList.contains('off'),lock:!!c.querySelector('small svg'),src:i.getAttribute('src'),art:i.complete&&i.naturalWidth==264&&!m.classList.contains('lost'),year:t(m.querySelector('.medal-year'))}});
+  const n=s.querySelector('.medals-next'),g=[...s.querySelectorAll('.medal-grid')];
+  return {h1:t(s.querySelector('h1')),heads:[...s.querySelectorAll('.medals-head')].map(h=>[...h.children].map(t)),near:t(s.querySelector('.medals-sum small')),bar:s.querySelector('.medals-sum .bar i').style.width,
+    next:[n.dataset.v,...[...n.querySelectorAll('.medals-name>*')].map(t)],usual:grid(g[0]),special:grid(g[1]),grey:getComputedStyle(s.querySelector('.medal.off')).filter,gold:getComputedStyle(g[1]).boxShadow!=getComputedStyle(g[0]).boxShadow,
     wide:s.scrollWidth-s.clientWidth,cut:[...s.querySelectorAll('.medal-cell b,.medals-name b')].filter(b=>b.scrollWidth>b.clientWidth+1).map(t)}})()"""
-ES = PAGE % ("'Conseguidos'", "'Por conseguir'", "'Exclusivos'")
 WINDOW = """(()=>{const d=document.querySelector('#dg .medal-box');if(!d)return null;const t=e=>e?e.textContent.replace(/\\s+/g,' ').trim():'';
-  return {first:d.firstElementChild.matches('svg.medal'),size:d.firstElementChild.getAttribute('width'),h:t(d.querySelector('h3')),p:[...d.querySelector('p').childNodes].map(n=>t(n)).filter(Boolean),fact:t(d.querySelector('.medal-fact')),bar:(d.querySelector('.bar i')||{style:{}}).style.width||'',
+  return {first:d.firstElementChild.matches('.medal'),size:d.firstElementChild.offsetWidth,img:[...d.querySelectorAll('.medal img')].map(i=>i.naturalWidth),h:t(d.querySelector('h3')),p:[...d.querySelector('p').childNodes].map(n=>t(n)).filter(Boolean),fact:t(d.querySelector('.medal-fact')),bar:(d.querySelector('.bar i')||{style:{}}).style.width||'',
     b:[...d.querySelectorAll('button')].map(t)}})()"""
 
 
@@ -70,12 +70,8 @@ def seed(pg, day, logs, won):
 
 
 def drawn(pg):
-    """Espera a que estén dibujadas todas las medallas de la página."""
-    nv.until(pg, "document.querySelectorAll('#sh .medal-cell').length&&!document.querySelector('#sh .medal-slot')")
-
-
-def tones(svg):
-    return [tuple(int(c[i:i + 2], 16) for i in (0, 2, 4)) for c in re.findall(r'"#([0-9a-f]{6})"', svg)]
+    """Espera a que lleguen todas las medallas de la página (o de la ventana abierta)."""
+    nv.until(pg, "document.querySelectorAll('#sh .medal-cell').length&&[...document.querySelectorAll('#sh .medal img,#dg .medal img')].every(i=>i.complete)")
 
 
 def main(path, prod):
@@ -111,8 +107,8 @@ def main(path, prod):
         check('la última medalla (en el mismo día, la exclusiva), con su día y cuántas se llevan, contando los exclusivos',
               c['name'] == 'Halloween 2026' and c['line'] == '31 de octubre de 2026' and c['count'] == '9' and c['label'] == '9 medallas' and not c['grey'], str(c))
         check('las dos llevan a la página, y sin ninguna exclusiva cerca no hay aviso', c['acts'] == ['openAchievements'] * 2 and c['soon'] is None, str(c))
-        same = ev("(()=>{const m=()=>document.querySelector('#app .medals-card svg').outerHTML,a=m();R();return a==m()})()")
-        check('al volver a pintar la pestaña, la medalla es la misma, sin dibujarla otra vez', same)
+        same = ev("(()=>{const m=()=>document.querySelector('#app .medals-card .medal'),a=m();R();return a==m()})()")
+        check('al volver a pintar la pestaña, la medalla es la misma, sin pedirla otra vez', same)
         seed(pg, '2026-12-22', [], {})
         c = ev(CARD)
         check('sin ninguna, la primera, en gris, y cómo se consigue', c['name'] == 'Primer paso' and c['line'] == 'Registra tu primer entreno' and c['count'] == '0' and c['label'] == '0 medallas' and c['grey'], str(c))
@@ -147,30 +143,33 @@ def main(path, prod):
         print('La página')
         logs = [f'2026-{m:02}-{d:02}' for m in (9, 10, 11) for d in range(2, 28, 2)] + ['2026-10-31', '2025-10-31']  # (el primero, el 31-10-2025: el de 2026 es también su aniversario)
         seed(pg, '2026-12-24', logs, dict(WON))
-        ev("window.__raf=window.requestAnimationFrame;window.requestAnimationFrame=()=>0;A.openAchievements()")
-        first = ev(ES)
-        check('al abrirla, solo se dibujan las que se ven', 0 < first['slots'] and sum(x['art'] for k in ('won', 'left', 'coming') for x in first[k]) == 9, str([first['slots']]))
+        ev("A.openAchievements()")
         drawn(pg)
-        ev("window.requestAnimationFrame=window.__raf;0")
-        s = ev(ES)
-        # (sin esperar a que el navegador pinte: en Safari, si le costaba, quedaban huecos hasta tres segundos)
-        check('y enseguida, las demás, aunque el navegador no haya pintado ni un fotograma', all(x['art'] for k in ('won', 'left', 'coming') for x in s[k]))
-        check('cuántas de 25, los exclusivos y la que más cerca está', s['h1'] == 'Logros' and s['sum'] == ['8 de 25', '3 exclusivos'] and s['bar'] == '32%' and s['near'].startswith('El más cercano: '), str(s))
+        s = ev(PAGE)
+        check('dos partes, con cuántos se llevan de cada una, y la que más cerca está', s['h1'] == 'Logros' and s['heads'] == [['25 permanentes', '8 conseguidos'], ['14 exclusivos', '3 conseguidos']] and s['bar'] == '32%' and s['near'].startswith('El más cercano: '), str(s))
         check('la próxima exclusiva: hoy, Nochebuena', s['next'] == ['nbu26', 'Hoy', 'Nochebuena 2026', 'Entrena el día de Nochebuena. Solo se consigue ese día.'], str(s['next']))
-        check('las conseguidas, de la última a la primera, y al final la que no tiene día', [x['id'] for x in s['won']] == ['v2', 'hal26', 'ani26', 'k1', 'e3', 'm1', 'v1', 'e2', 'e1', 'hal25', 'p1']
-              and s['won'][1]['note'] == '31 oct 2026' and s['won'][1]['name'] == 'Halloween' and s['won'][-1]['note'] == 'Conseguido', str(s['won']))
-        left = {x['id']: x for x in s['left']}
-        check('las que faltan, con lo que se lleva de cada una', len(s['left']) == 17 and left['e4']['note'] == '41 / 100' and left['e4']['bar'] == '41%' and left['v3']['note'] == '164 / 500 t' and left['c1']['bar'] == '0%', str(s['left']))
-        check('las exclusivas que vienen, por fecha, y el 29 de febrero, el próximo que hay', [x['id'] for x in s['coming']] == ['nav26', 'nvi26', 'ano27', 'rey27', 'val27', 'pri27', 'dep27', 'tra27', 'sjn27', 'ver27', 'hal27', 'ani27', 'bis28']
-              and s['coming'][0]['note'] == '25 dic 2026' and s['coming'][-1]['note'] == '29 feb 2028', str([(x['id'], x['note']) for x in s['coming']]))
+        u = {x['id']: x for x in s['usual']}
+        check('los 25 permanentes, siempre en el orden del catálogo', list(u) == ev("ACHIEVEMENTS.map(x=>x[0])") and len(u) == 25, str(list(u)))
+        check('los conseguidos, a color y con su día (o «Conseguido»)', {k for k, x in u.items() if x['on']} == {k for k in ev("S.achievements") if k in u} and u['v2']['on'] and u['e3']['note'] == '30 oct 2026' and u['p1']['note'] == 'Conseguido' and not u['e3']['bar'], str(u))
+        check('los que faltan, en gris y con lo que se lleva de cada uno', not u['e4']['on'] and u['e4']['note'] == '41 / 100' and u['e4']['bar'] == '41%' and u['v3']['note'] == '164 / 500 t' and u['c1']['bar'] == '0%' and s['grey'] == 'grayscale(1) opacity(0.35)', str([u['e4'], u['v3'], s['grey']]))
+        x = s['special']
+        check('los exclusivos, en otra sección: primero los que se tienen, del último al primero, con su fecha', s['gold'] and [(e['id'], e['note'], e['on'], e['lock']) for e in x[:3]] == [('hal26', '31 oct 2026', True, False), ('ani26', '31 oct 2026', True, False), ('hal25', '31 oct 2025', True, False)], str(x[:3]))
+        check('y después los 14 que vienen, por fecha, en gris y con un candado (el 29 de febrero, el próximo que hay)', [e['id'] for e in x[3:]] == ['nbu26', 'nav26', 'nvi26', 'ano27', 'rey27', 'val27', 'pri27', 'dep27', 'tra27', 'sjn27', 'ver27', 'hal27', 'ani27', 'bis28']
+              and all(e['lock'] and not e['on'] for e in x[3:]) and x[4]['note'] == '25 dic 2026' and x[-1]['note'] == '29 feb 2028', str([(e['id'], e['note']) for e in x[3:]]))
+        check('cada exclusivo lleva su año en la placa, y los permanentes, ninguno', all(e['year'] == '20' + e['id'][3:] for e in x) and not any(e['year'] for e in s['usual']), str([(e['id'], e['year']) for e in x]))
         check('nada se corta ni se sale', s['wide'] == 0 and not s['cut'], str([s['wide'], s['cut']]))
+        check('39 medallas, todas distintas, y todas llegan', len({e['src'] for e in s['usual'] + x}) == 39 and all(e['art'] for e in s['usual'] + x), str([e['src'] for e in s['usual'] + x if not e['art']]))
+        folder = os.path.join(ROOT, 'src', 'assets', 'badges')
+        names = {os.path.basename(e['src']) for e in s['usual'] + x}
+        check('en sus dos tamaños, y sin que sobre ninguna', all({f for f in os.listdir(os.path.join(folder, k)) if f.endswith('.webp')} == names for k in ('', 'mini')))
 
         def window(sel):
             pg.click('#sh ' + sel)
             nv.until(pg, "document.querySelector('#dg .medal-box')")
+            drawn(pg)
             return ev(WINDOW)
         w = window('.medal-cell[data-v=e4]')
-        check('una que falta: en grande, cómo se consigue y cuánto se lleva', w == {'first': True, 'size': '184', 'h': 'Centenario', 'p': ['100 entrenos registrados', '41 / 100'], 'fact': '41 / 100', 'bar': '41%', 'b': ['Cerrar']}, str(w))
+        check('una que falta: en grande, cómo se consigue y cuánto se lleva', w == {'first': True, 'size': 200, 'img': [264, 640], 'h': 'Centenario', 'p': ['Entrenamientos', '100 entrenos registrados', '41 / 100'], 'fact': '41 / 100', 'bar': '41%', 'b': ['Cerrar']}, str(w))
         pg.click('#dg button')
         pg.wait_for_timeout(400)
         check('se cierra, la página sigue debajo y el foco vuelve a su medalla', ev("!document.querySelector('#dg [role=dialog]')&&!!document.querySelector('#sh .medal-grid')&&(document.activeElement.dataset||{}).v=='e4'"), ev("document.activeElement.outerHTML.slice(0,120)"))
@@ -180,20 +179,28 @@ def main(path, prod):
         pg.wait_for_timeout(500)
         check('«atrás» del sistema la cierra, y no la página', ev("!document.querySelector('#dg [role=dialog]')&&!!document.querySelector('#sh .medal-grid')"))
         w = window('.medal-cell[data-v=ano27]')
-        check('una exclusiva que viene: qué día es y cuánto falta', w['h'] == 'Año Nuevo 2027' and w['p'][0] == 'Entrena el primer día del año.' and w['fact'] == 'viernes, 1 de enero · En 8 días', str(w))
+        check('una exclusiva que viene: qué día es y cuánto falta', w['h'] == 'Año Nuevo 2027' and w['p'][:2] == ['Edición exclusiva', 'Entrena el primer día del año.'] and w['fact'] == 'viernes, 1 de enero · En 8 días', str(w))
         pg.click('#dg button')
         pg.wait_for_timeout(300)
 
-        print('Las medallas')
-        art = ev("(()=>{const ids=[...ACHIEVEMENTS.map(x=>x[0]),...%s];const box=document.createElement('div');return ids.map(id=>{const s=[1,0].map(on=>{box.innerHTML=medalSvg(id,88,on);const e=box.firstElementChild;"
-                 "return [e.outerHTML,[...e.outerHTML.matchAll(/url\\(#([^)]+)\\)/g)].every(m=>e.querySelector('#'+m[1])),e.querySelectorAll('*').length]});return [id,...s]})})()"
-                 % json.dumps([k + '27' for k in ('ano', 'rey', 'val', 'bis', 'pri', 'dep', 'tra', 'sjn', 'ver', 'hal', 'nbu', 'nav', 'nvi', 'ani')]))
-        plain = [re.sub(r'mt\d+', 'mt', x[1][0]) for x in art]
-        check('39 dibujos, y no hay dos iguales', len(plain) == 39 and len(set(plain)) == 39, str(len(set(plain))))
-        check('ningún degradado sin definir', all(x[1][1] and x[2][1] for x in art), str([x[0] for x in art if not (x[1][1] and x[2][1])]))
-        grey = [x[0] for x in art if any(max(t) - min(t) > 7 for t in tones(x[2][0]))]
-        check('sin conseguir, todo en gris', not grey and all(any(max(t) - min(t) > 60 for t in tones(x[1][0])) for x in art), str(grey))
-        check('las 14 exclusivas llevan su año', all('>2027</text>' in x[1][0] for x in art[25:]) and not any('>2027</text>' in x[1][0] for x in art[:25]))
+        print('Una imagen que no llega')
+        lost = """async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms)),a=document.querySelector('#sh .medal-cell[data-v=e1] .medal');a.querySelector('img').src='assets/badges/mini/no-esta.webp';
+          A.openMedal(0,{dataset:{v:'e2'}});const b=document.querySelector('#dg .medal');b.querySelectorAll('img')[1].src='assets/badges/no-esta.webp';for(let i=0;i<40&&(!a.classList.contains('lost')||b.querySelectorAll('img').length>1);i++)await wait(50);
+          return [a.className,getComputedStyle(a.querySelector('img')).visibility,getComputedStyle(a,'::before').borderRadius,b.className,b.querySelectorAll('img').length]}"""
+        w = ev(lost)
+        check('sin la de la cuadrícula, una medalla lisa; sin la grande, queda la pequeña', w == ['medal lost', 'hidden', '50%', 'medal', 1], str(w))
+        ev("document.querySelector('#dg button').click();sheet()")
+        errs[:] = [e for e in errs if '404' not in e and 'no-esta' not in e]  # (el aviso del navegador por las dos que faltan a propósito)
+
+        print('Una cuenta sin ningún entreno')
+        seed(pg, '2026-12-22', [], {})
+        ev("A.openAchievements()")
+        s = ev(PAGE)
+        check('los 14 exclusivos también, y el aniversario, el último y sin fecha', s['heads'] == [['25 permanentes', '2 conseguidos'], ['14 exclusivos', '0 conseguidos']] and s['special'][-1]['id'] == 'ani27' and s['special'][-1]['note'] == 'El día de tu primer entreno', str([s['heads'], s['special'][-1]]))
+        w = window('.medal-cell[data-v=ani27]')
+        check('y su ventana lo dice', w['h'] == 'Tu aniversario 2027' and w['fact'] == 'El día de tu primer entreno', str(w))
+        pg.click('#dg button')
+        pg.wait_for_timeout(300)
 
         print('El análisis mensual')
         ev("sheet()")
@@ -219,8 +226,8 @@ def main(path, prod):
         check('el Dashboard cabe', c == [0, 0], str(c))
         ev("A.openAchievements()")
         drawn(pg)
-        s = ev(ES)
-        check('la página también, con todos los nombres enteros', s['wide'] == 0 and not s['cut'] and len(s['left']) == 17, str([s['wide'], s['cut']]))
+        s = ev(PAGE)
+        check('la página también, con todos los nombres enteros', s['wide'] == 0 and not s['cut'] and len(s['usual']) == 25, str([s['wide'], s['cut']]))
         check('sin errores de página', not errs2, str(errs2[:5]))
         pg.context.close()
 
@@ -234,13 +241,13 @@ def main(path, prod):
               and c['soon'] == ['Today: Christmas Eve 2026', 'Work out today and its medal is yours', 'nbu26'], str(c))
         ev("A.openAchievements()")
         drawn(pg)
-        s = ev(PAGE % ("'Earned'", "'To earn'", "'Exclusive'"))
-        check('la página', s['sum'] == ['8 of 25', '3 exclusive'] and s['near'].startswith('Closest: '), str([s['sum'], s['near']]))
-        check('con los días señalados', [x['name'] for x in s['coming']] == ['Christmas', "New Year's Eve", "New Year's Day", "Three Kings' Day", "Valentine's Day", 'First Day of Spring', 'Day of Sport', "Workers' Day", 'Midsummer', 'High Summer', 'Halloween', 'Your Anniversary', 'Leap Day']
-              and s['next'] == ['nbu26', 'Today', 'Christmas Eve 2026', 'Work out on Christmas Eve. You can only earn it that day.'], str([s['coming'], s['next']]))
+        s = ev(PAGE)
+        check('la página', s['heads'] == [['25 permanent', '8 earned'], ['14 exclusive', '3 earned']] and s['near'].startswith('Closest: '), str([s['heads'], s['near']]))
+        check('con los días señalados', [x['name'] for x in s['special'][3:]] == ['Christmas Eve', 'Christmas', "New Year's Eve", "New Year's Day", "Three Kings' Day", "Valentine's Day", 'First Day of Spring', 'Day of Sport', "Workers' Day", 'Midsummer', 'High Summer', 'Halloween', 'Your Anniversary', 'Leap Day']
+              and s['next'] == ['nbu26', 'Today', 'Christmas Eve 2026', 'Work out on Christmas Eve. You can only earn it that day.'], str([s['special'], s['next']]))
         w = [ev(f"(A.openMedal(0,{{dataset:{{v:'{i}'}}}}),{WINDOW})") for i in ('ani27', 'hal26', 'e4')]
-        check('y sus ventanas', w[0]['h'] == 'Your Anniversary 2027' and w[0]['p'][0] == 'Work out on the same date as your very first workout.', str(w[0]))
-        check('(conseguida y por conseguir)', w[1]['fact'] == 'Earned on October 31, 2026' and w[1]['p'][0] == 'Work out on Halloween.' and w[2]['b'] == ['Close'], str(w[1:]))
+        check('y sus ventanas', w[0]['h'] == 'Your Anniversary 2027' and w[0]['p'][:2] == ['Exclusive edition', 'Work out on the same date as your very first workout.'], str(w[0]))
+        check('(conseguida y por conseguir)', w[1]['fact'] == 'Earned on October 31, 2026' and w[1]['p'][1] == 'Work out on Halloween.' and w[2]['p'][0] == 'Workouts' and w[2]['b'] == ['Close'], str(w[1:]))
         mine = set(re.findall(r'^  "((?:[^"\\]|\\.)*)": "', open(os.path.join(ROOT, 'src', 'js', 'i18n', 'en-logros.js'), encoding='utf-8').read(), re.M))
         miss = [m for m in ev("[...(window.__i18nMiss||[])]") if m in mine or re.search('[ñ¿«]', m) and 'medalla' in m]
         check('sin frases sin traducir', not miss, str(miss[:5]))

@@ -76,8 +76,8 @@ export const winSpecials = won => {
     }
   return fresh.sort(byDay);
 };
-/** El próximo de cada día señalado, desde hoy y sin los que ya se tienen, del más cercano al más lejano.
-    @param {Record<string, unknown>} won */
+/** El próximo de cada día señalado, desde hoy y sin los que ya se tienen, del más cercano al más lejano. El aniversario de quien aún no ha
+    entrenado nunca va el último y sin fecha (`day`, ''). @param {Record<string, unknown>} won */
 export const nextSpecials = won => {
   const today = dayKey(new Date());
   const year = +today.slice(0, 4);
@@ -93,5 +93,8 @@ export const nextSpecials = won => {
       list.push(specialAt(key, day));
       break;
     }
-  return list.sort(byDay);
+  list.sort(byDay);
+  if (!first)
+    list.push({ ...specialAt('ani', year + 1 + '-01-01'), day: '' });
+  return list;
 };

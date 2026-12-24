@@ -1,13 +1,13 @@
 /* ═══ extras/logros ═══
-   Versión de pruebas (pedido el 24-12-2026): los logros, en el Dashboard y ya no en Perfil; su página, con las medallas en grande y
-   redibujadas (medallas.js); y los exclusivos de los días señalados (exclusivos.js). Lo cuenta su README.md.
+   Versión de pruebas (pedido el 24-12-2026): los logros, en el Dashboard y ya no en Perfil; su página, con las medallas del propietario
+   (medallas.js); y los exclusivos de los días señalados (exclusivos.js). Lo cuenta su README.md.
    - En el Dashboard (medalCard): un título con «Ver todos» y la última medalla, con su nombre, cuándo y cuántas se llevan. La víspera y
      el día de una exclusiva, debajo, una línea que lo avisa. Sin ninguna medalla, la primera que se puede conseguir, en gris.
-   - La página (medalsPage): cuántas, la que más cerca está, la próxima exclusiva, las conseguidas, las que faltan y las exclusivas que
-     vienen. Tocar una abre su ventana (A.openMedal).
+   - La página (medalsPage): la próxima exclusiva y, en dos partes, los 25 permanentes, siempre en el mismo orden, con los que faltan en
+     gris y lo que se lleva de cada uno; y los 14 exclusivos, con su año y su fecha. Tocar una abre su ventana (A.openMedal).
    - Al comprobar los logros (extras/achievements), se dan también los exclusivos (wonSpecials), con el mismo aviso.
    Lo piden los parches de pruebas/parches/19-logros.json. Lo guardado sigue en S.achievements.
-   Define: medalHooks, countIcon, savedMedals, wonDay, medalList, whenText, longDate, cellDate, drawn, cardMedal, MEDALS_AT_ONCE, drawnNow, cellArt, drawRest, medalCell, shareOf  · acciones/registros: 1
+   Define: medalHooks, countIcon, savedMedals, wonDay, medalList, whenText, longDate, cellDate, medalCell, shareOf  · acciones/registros: 1
 */
 import { html, raw } from '../../core/html.js';
 import { say } from '../../core/i18n.js';
@@ -15,10 +15,11 @@ import { icon } from '../../core/icons.js';
 import { A } from '../../core/registry.js';
 import { S } from '../../core/state.js';
 import { dialog, pgHead } from '../../core/ui.js';
+import { applyStyles } from '../../core/dynstyle.js';
 import { $, dayKey, fmtDateShort } from '../../core/util.js';
 import { ACHIEVEMENTS, achProgress, achStats } from '../achievements.js';
 import { nextSpecials, specialOf, winSpecials } from './exclusivos.js';
-import { medalArt } from './medallas.js';
+import { badgeKind, medalArt, warmMedals } from './medallas.js';
 import '../../i18n/en-logros.js';
 /** Una medalla de la lista: su logro (`short`, el nombre sin el año de las exclusivas), qué día se consiguió ('' si no se sabe) y si es
     exclusiva.
@@ -56,19 +57,9 @@ const whenText = day => {
 const longDate = day => fmtDateShort(day, { day: 'numeric', month: 'long', year: 'numeric' });
 /** «25 dic 2026». @param {string} day */
 const cellDate = day => fmtDateShort(day, { day: 'numeric', month: 'short', year: 'numeric' });
-/* las del Dashboard, ya dibujadas: cada dibujo nuevo lleva otros nombres por dentro, y así, mientras sea la misma medalla, al volver a
-   pintar la pestaña no cambia nada y no se pinta otra vez */
-/** @type {Record<string, { key: string, svg: string }>} */
-const drawn = {};
-/** @param {string} place @param {string} id @param {number} size @param {boolean} on */
-const cardMedal = (place, id, size, on) => {
-  const key = id + on;
-  if (!drawn[place] || drawn[place].key != key)
-    drawn[place] = { key, svg: medalArt(id, size, on) };
-  return drawn[place].svg;
-};
 /** Los logros, en el Dashboard (dashboard/home los pide debajo de las cuatro cifras). */
 medalHooks.medalCard = () => {
+  warmMedals();
   const list = medalList();
   const last = list[0];
   const next = nextSpecials(savedMedals())[0];
@@ -78,7 +69,7 @@ medalHooks.medalCard = () => {
     <div class="row medals-head"><h2>Logros</h2><button data-a="openAchievements"><span>Ver todos</span>${icon('chr', 17)}</button></div>
     <div class="card medals-card">
       <button data-a="openAchievements">
-        ${cardMedal('last', last ? last.id : id, 68, !!last)}
+        ${medalArt(last ? last.id : id, !!last)}
         <span class="medals-name">
           <b>${raw(last ? last.name : name)}</b>
           <small>${last ? last.day ? longDate(last.day) : 'Conseguido' : raw(how)}</small>
@@ -90,7 +81,7 @@ medalHooks.medalCard = () => {
       </button>
       ${when == 'Hoy' || when == 'Mañana' ? html`
         <button class="medals-soon" data-a="openMedal" data-v="${next.id}">
-          ${cardMedal('soon', next.id, 40, true)}
+          ${medalArt(next.id, true)}
           <span class="medals-name">
             <b>${when}: ${raw(next.name)}</b>
             <small>${when == 'Hoy' ? 'Entrena hoy y te llevas su medalla' : 'Entrena mañana y te llevas su medalla'}</small>
@@ -99,26 +90,11 @@ medalHooks.medalCard = () => {
         </button>` : ''}
     </div>`;
 };
-/* al abrir la página solo se dibujan las que caben en la pantalla; las demás, cuando ya ha entrado, de nueve en nueve (drawRest): son unas
-   cuarenta, y todas de golpe hacían que tardara más en abrirse. Las tandas no esperan a que se pinte la anterior (requestAnimationFrame): donde
-   pintar cuesta, en Safari dejaban huecos hasta tres segundos; así, se pintan varias de una vez */
-const MEDALS_AT_ONCE = 9;
-let drawnNow = 0;
-/** @param {string} id @param {boolean} on */
-const cellArt = (id, on) => drawnNow++ < MEDALS_AT_ONCE ? medalArt(id, 88, on) : html`<span class="medal-slot" data-medal="${id}" data-on="${on ? 1 : ''}"></span>`;
-const drawRest = () => {
-  const slots = /** @type {HTMLElement[]} */ ([...document.querySelectorAll('#sh .medal-slot')].slice(0, MEDALS_AT_ONCE));
-  slots.forEach(s => {
-    s.outerHTML = medalArt(String(s.dataset.medal), 88, !!s.dataset.on);
-  });
-  if (slots.length)
-    setTimeout(drawRest, 16);
-};
-/** Una medalla de la página: el dibujo, el nombre y, debajo, cuándo se consiguió, cuánto falta o qué día es.
-    @param {{ id: string, short: string }} m @param {boolean} on @param {string} note @param {number} [done] lo que se lleva, de 0 a 1 */
+/** Una medalla de la página: su imagen, el nombre y, debajo, cuándo se consiguió, cuánto falta o qué día es.
+    @param {{ id: string, short: string }} m @param {boolean} on @param {any} note @param {number} [done] lo que se lleva, de 0 a 1 */
 const medalCell = (m, on, note, done) => html`
   <button class="medal-cell" data-a="openMedal" data-v="${m.id}">
-    ${cellArt(m.id, on)}
+    ${medalArt(m.id, on)}
     <b>${raw(m.short)}</b>
     <small>${note}</small>
     ${done === undefined ? '' : html`<span class="bar"><i class="bg-a2" data-style="width:${Math.round(done * 100)}%"></i></span>`}
@@ -127,52 +103,47 @@ const medalCell = (m, on, note, done) => html`
 const shareOf = (x, stats) => Math.min(1, stats[x[3]] / x[4]);
 /** La página de los logros (extras/achievements la pide aquí en lugar de la suya). */
 medalHooks.medalsPage = () => {
-  drawnNow = 0;
-  setTimeout(drawRest, 450);
   const won = savedMedals();
   const stats = achStats();
-  const list = medalList();
-  const specials = list.filter(m => m.special).length;
+  const specials = medalList().filter(m => m.special);
   const missing = ACHIEVEMENTS.filter(x => !won[x[0]]);
-  const usual = ACHIEVEMENTS.length - missing.length;
+  const have = ACHIEVEMENTS.length - missing.length;
   const nearest = missing.filter(x => stats[x[3]] > 0).sort((a, b) => shareOf(b, stats) - shareOf(a, stats))[0];
-  const [next, ...later] = nextSpecials(won);
+  const coming = nextSpecials(won);
+  const next = coming[0];
+  const got = (/** @type {number} */ n) => n == 1 ? '1 conseguido' : say `${n} conseguidos`;
   return html`
     ${pgHead('Logros')}
-    <div class="card medals-sum">
-      <div class="row">
-        <b>${usual} de ${ACHIEVEMENTS.length}</b>
-        ${specials ? html`<small>${specials == 1 ? '1 exclusivo' : say `${specials} exclusivos`}</small>` : ''}
-      </div>
-      <div class="bar"><i class="bg-a2" data-style="width:${Math.round(usual / ACHIEVEMENTS.length * 100)}%"></i></div>
+    <button class="card medals-next" data-a="openMedal" data-v="${next.id}">
+      ${medalArt(next.id, true)}
+      <span class="medals-name">
+        <small class="medals-when">${whenText(next.day)}</small>
+        <b>${raw(next.name)}</b>
+        <small>${raw(next.how)} Solo se consigue ese día.</small>
+      </span>
+    </button>
+    <div class="row medals-head"><h2>${ACHIEVEMENTS.length} permanentes</h2><small>${got(have)}</small></div>
+    <div class="medals-sum">
+      <div class="bar"><i class="bg-a2" data-style="width:${Math.round(have / ACHIEVEMENTS.length * 100)}%"></i></div>
       ${nearest ? html`<small>El más cercano: ${raw(nearest[1])}, ${achProgress(nearest, stats)}</small>` : ''}
     </div>
-    ${next ? html`
-      <button class="card medals-next" data-a="openMedal" data-v="${next.id}">
-        ${medalArt(next.id, 104, true)}
-        <span class="medals-name">
-          <small class="medals-when">${whenText(next.day)}</small>
-          <b>${raw(next.name)}</b>
-          <small>${raw(next.how)} Solo se consigue ese día.</small>
-        </span>
-      </button>` : ''}
-    ${list.length ? html`
-      <div class="section-label">Conseguidos</div>
-      <div class="card medal-grid">${list.map(m => medalCell(m, true, m.day ? cellDate(m.day) : 'Conseguido'))}</div>` : ''}
-    ${missing.length ? html`
-      <div class="section-label">Por conseguir</div>
-      <div class="card medal-grid">
-        ${missing.map(x => medalCell({ id: String(x[0]), short: String(x[1]) }, false, achProgress(x, stats), shareOf(x, stats)))}
-      </div>` : ''}
-    <div class="section-label">Exclusivos</div>
-    <div class="card medal-grid">${later.map(m => medalCell(m, false, cellDate(m.day)))}</div>
-    <p class="medals-about">Uno por cada día señalado. Solo se consiguen entrenando ese día, y cada año hay una medalla nueva.</p>`;
+    <div class="card medal-grid">
+      ${ACHIEVEMENTS.map(x => {
+        const m = { id: String(x[0]), short: String(x[1]) };
+        const day = wonDay(won[m.id]);
+        return won[m.id] ? medalCell(m, true, day ? cellDate(day) : 'Conseguido') : medalCell(m, false, achProgress(x, stats), shareOf(x, stats));
+      })}
+    </div>
+    <div class="row medals-head"><h2>${coming.length} exclusivos</h2><small>${got(specials.length)}</small></div>
+    <p class="medals-about">Uno por cada día señalado. Solo se consiguen entrenando ese día, y cada año hay una medalla nueva.</p>
+    <div class="card medal-grid medal-special">
+      ${specials.map(m => medalCell(m, true, cellDate(m.day)))}
+      ${coming.map(m => medalCell(m, false, html`${icon('lock', 12)} ${m.day ? cellDate(m.day) : 'El día de tu primer entreno'}`))}
+    </div>`;
 };
 /** Los exclusivos que se acaban de conseguir, como los demás: [clave, nombre] (extras/achievements, checkAchievements).
     @param {Record<string, unknown>} won */
 medalHooks.wonSpecials = won => winSpecials(won).map(s => [s.id, s.name]);
-/* los dibujos nuevos, también para quien pida una medalla a extras/medals */
-medalHooks.medalArt = medalArt;
 /** El nombre de un exclusivo guardado, para el análisis mensual. @param {string} id */
 medalHooks.specialName = id => {
   const s = specialOf(id, '');
@@ -189,16 +160,23 @@ A.openMedal = (i, b) => {
   if (!about)
     return;
   const stats = x && !mine ? achStats() : null;
+  const kind = badgeKind(id);
   dialog(about.name, html`
+    <small class="medal-kind">${kind ? raw(kind) : 'Edición exclusiva'}</small>
     ${raw(about.how)}
     ${mine ? html`<span class="medal-fact">${mine.day ? say `Conseguido el ${longDate(mine.day)}` : 'Conseguido'}</span>` : ''}
     ${next ? html`
-      <span class="medal-fact">${fmtDateShort(next.day, { weekday: 'long', day: 'numeric', month: 'long' })} · ${whenText(next.day)}</span>` : ''}
+      <span class="medal-fact">
+        ${next.day ? html`
+          ${fmtDateShort(next.day, { weekday: 'long', day: 'numeric', month: 'long' })} · ${whenText(next.day)}
+        ` : 'El día de tu primer entreno'}
+      </span>` : ''}
     ${stats && x ? html`
       <span class="medal-fact">${achProgress(x, stats)}</span>
       <span class="bar"><i class="bg-a2" data-style="width:${Math.round(shareOf(x, stats) * 100)}%"></i></span>` : ''}
   `, [['Cerrar', 'doNothing', '']]);
   const box = $('#dg .dialog-box');
   box.classList.add('medal-box');
-  box.insertAdjacentHTML('afterbegin', medalArt(id, 184, !!mine || !!next));
+  box.insertAdjacentHTML('afterbegin', String(medalArt(id, !!mine || !!next, true)));
+  applyStyles(box);
 };

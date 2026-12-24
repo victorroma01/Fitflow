@@ -420,9 +420,6 @@ En WebKit, casi todo es **pintar**, y se pintaba lo mismo dos y tres veces:
 - **El entreno en marcha** pintaba la página entera unas cincuenta veces por segundo mientras no pasaba nada, por las flechas de la serie en curso, que
   cambiaban de color y de sombra. Ahora se enciende una copia, solo con su opacidad (`css/pruebas/entreno`). En Chromium, de 168 ms de trabajo por
   segundo a 4.
-- **La página de los logros** son unas cuarenta medallas y unos 1.800 trazos, y solo se ven diez. Al abrirla se dibujan esas, y el resto, cuando ya ha
-  entrado; al cerrarla, las que no se ven se vacían antes de pasarla a su capa, que obliga a colocarlo todo otra vez (`dropUnseen`). En Chromium, con la CPU
-  cuatro veces más lenta, abrirla baja de unos 100 ms a 47, y cerrarla, de 98 a 50.
 
 ### Lo que se pintaba de más
 

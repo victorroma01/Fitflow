@@ -145,6 +145,7 @@ el que usan la mayoría de las pruebas.
 │   ├── img/                day/ (portadas, order.txt; las de mujer, en mujer/), brand/ (el logo: fuentes y
 │   │                       lo que genera tools/marca.py), equipment/ (los iconos del material: tools/equipamiento.py) y
 │   │                       catalog/ (las tarjetas de los grupos de la librería: tools/catalogo.py)
+│   ├── assets/badges/      las medallas de los logros, en dos tamaños (solo en la versión de pruebas: tools/logros.py)
 │   └── media/              ejercicios/ (las animaciones de los ejercicios, solo en la versión de pruebas: tools/animaciones.py)
 ├── pruebas/                la versión de pruebas (README): sus entradas, una por cosa, y sus parches en módulos de la app
 ├── static/                 sw.js (plantilla), manifiesto, iconos de la app y de los accesos directos (tools/marca.py)
@@ -154,8 +155,8 @@ el que usan la mayoría de las pruebas.
 │                           templates.js (plantillas HTML) y modules.js (el orden de los módulos); figboxes.js (encuadres de
 │                           las figuras 3D); imágenes: marca.py (logo e iconos), fondo.py (el fondo del inicio de sesión),
 │                           portadas.py y variantes.py (las portadas de los días y sus otras fotos), equipamiento.py (los
-│                           iconos del material), catalogo.py (las tarjetas de la librería) y animaciones.py (las animaciones
-│                           de los ejercicios); parches.js y pruebas_figuras.js (la versión de pruebas); rename.js (renombrar
+│                           iconos del material), catalogo.py (las tarjetas de la librería), logros.py (las medallas) y
+│                           animaciones.py (las animaciones de los ejercicios); parches.js y pruebas_figuras.js (la versión de pruebas); rename.js (renombrar
 │                           globales), pages.py (GitHub Pages) y supabase_activo.mjs (que Supabase no se pare: cada día)
 │   ├── figuras3d/          las pruebas y la página de revisión de las figuras 3D por lotes, y huella.js (README)
 │   └── admin/              scripts de administración de Firebase para GitHub Actions (contraseña temporal, rol, comprobar,

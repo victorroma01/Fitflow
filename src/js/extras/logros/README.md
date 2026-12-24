@@ -1,15 +1,15 @@
 # Los logros (versión de pruebas)
 
 Solo en la versión de pruebas (<https://victorroma01.github.io/Fitflow/pruebas/>), desde el 24-12-2026. El propietario pidió llevar los logros
-de Perfil al Dashboard, como en otra app de entrenamiento del iPhone; revisar los dibujos de las medallas y mejorarlos; y crear logros
-exclusivos, «por ejemplo entrenar el Día 1 de nuevo año o el día de Navidad del año en curso». La app publicada no cambia: sigue con los logros en
-Perfil, con su lista y sus medallas.
+de Perfil al Dashboard, como en otra app de entrenamiento del iPhone, y crear logros exclusivos, «por ejemplo entrenar el Día 1 de nuevo año o
+el día de Navidad del año en curso». Ese mismo día mandó sus propias medallas para los 39 (25 permanentes y 14 exclusivos), en el estilo que llama
+«Elite Metal × Collector Edition». La app publicada no cambia: sigue con los logros en Perfil, con su lista y sus medallas.
 
 ## Qué se ve
 
 ### En el Dashboard
 
-Debajo de las cuatro cifras, el título **Logros**, con **Ver todos** a la derecha, y una tarjeta con la **última medalla**: su dibujo, su nombre, el día
+Debajo de las cuatro cifras, el título **Logros**, con **Ver todos** a la derecha, y una tarjeta con la **última medalla**: su imagen, su nombre, el día
 en que se consiguió y cuántas se llevan, contando las exclusivas. (En la app que sirvió de modelo, ese número son puntos; StrataFit no tiene.) Sin
 ninguna todavía, sale la primera, en gris, y cómo se consigue.
 
@@ -17,15 +17,14 @@ ninguna todavía, sale la primera, en gris, y cómo se consigue.
 
 ### La página
 
-La abren «Ver todos» y la tarjeta. De arriba abajo:
+La abren «Ver todos» y la tarjeta. Arriba, la **próxima exclusiva**, en grande: qué día es y cuánto falta. Después, dos partes que no se confunden:
 
-- cuántos de los 25, cuántos exclusivos y el que más cerca está;
-- la **próxima exclusiva**, en grande: qué día es y cuánto falta;
-- **Conseguidos**, del último al primero, con su día;
-- **Por conseguir**, en gris, con lo que se lleva de cada uno («41 / 100»);
-- **Exclusivos**, los que vienen, por fecha.
+- **25 permanentes**: cuántos se llevan y el que más cerca está, y todos en el orden del catálogo, como en un álbum. Los conseguidos, a color y con su
+  día; los que faltan, en gris y casi transparentes, para que se vea la silueta, con lo que se lleva de cada uno («41 / 100») y su barra.
+- **14 exclusivos**, en una tarjeta con el filo dorado: primero los que se tienen, con su fecha, y después los que vienen, con un candado y la suya.
+  Todos llevan el año en la placa.
 
-Al tocar una medalla se abre en grande en una ventana, con cómo se consigue y cuándo se consiguió, cuánto falta o qué día es.
+Al tocar una medalla se abre en grande en una ventana, con su categoría, cómo se consigue y cuándo se consiguió, cuánto falta o qué día es.
 
 ### Los exclusivos
 
@@ -55,27 +54,25 @@ tiene ya la medalla de ese año.
 
 ## Las medallas
 
-La forma y el color dicen de qué es cada una, como antes, y el metal, lo difícil que es. Ahora, además, cada nivel lleva más adorno que el
-anterior: el bronce va liso; la plata, con puntos en el borde; el oro, con laurel; el platino, con laurel y una estrella; y la amatista (solo
-«Leyenda», 250 entrenos), con una corona.
+Son imágenes: `src/assets/badges/<id>.webp`, con los identificadores del catálogo del propietario (`logros_stratafit.json`), que `medallas.js` empareja
+con la clave de cada logro. **Las saca de sus láminas `tools/logros.py`**: las encuentra solas, les quita el fondo y las deja todas a la misma escala.
 
-| Familia | Forma | Esmalte | Dibujo |
-| --- | --- | --- | --- |
-| Entrenos | Moneda con cinta | Violeta | Mancuerna |
-| Toneladas | Hexágono | Carmesí | Pesa rusa |
-| Rachas | Escudo | Naranja | Llama |
-| Récords | Sello de dieciséis puntas | Verde | Trofeo |
-| Cardio | Rombo | Azul | Corazón o zapatilla |
-| WOD | Octógono | Acero | Cronómetro |
-| Comidas | Gota | Lima | Cubiertos |
-| Medidas y peso | Cuadrado de esquinas redondas | Rosa e índigo | Cinta métrica y báscula |
-| Copia de seguridad | Escudo | Azul claro | Candado |
+```
+python3 tools/logros.py ruta/a/la/carpeta/del/paquete --laminas ruta/a/las/láminas/ampliadas --muestra muestra.png
+```
 
-Las **exclusivas** son un blasón de metal oscuro con un filete del color de su día, un dibujo en dos tonos y una placa con el año. El propietario vio
-tres versiones el mismo día y se quedó con la del medio: la primera, con el borde irisado en forma de flor, le pareció blanda, y la segunda, con púas de
-acero, demasiado agresiva.
+- **En dos tamaños**: `mini/` (264 px, unos 15 KB cada una) para la cuadrícula y el Dashboard, y la grande (640 px, unos 45 KB) solo al abrir una.
+- **Las láminas medían 864 × 1152**, y cada medalla, de 115 a 165 px: en grande se verían borrosas. Se ampliaron cuatro veces con Real-ESRGAN
+  (`realesrgan-x4plus`, de licencia BSD) antes de recortarlas. Con láminas más grandes no hará falta.
+- **El año no va en la imagen.** Cada exclusiva venía con el de su próxima edición, pero hay una medalla nueva cada año, y quien entrenó en Halloween de
+  2026 tiene la de 2026. La herramienta borra el año de la placa y lo escribe la app encima (`.medal-year`): la misma imagen vale para siempre.
+- **Sin conseguir**, la misma con `filter: grayscale(1) opacity(.35)`, como pidió el propietario.
+- **Si una no llega** (sin conexión y sin haberla visto antes), queda una medalla lisa; si falta la grande, se ve la pequeña.
 
-**Sin conseguir**, la misma medalla en gris. No es un filtro (el iPhone lo aplicaría en cada pintada): cada color se cambia por el gris de su luz.
+El propietario va a rehacer algunas: el metal de diez no coincide con la dificultad que tienen en su catálogo (200 km es de oro y sale plateada). Por eso
+la ventana enseña la categoría y no la dificultad. Al cambiar una imagen no hay que tocar nada más.
+
+Antes hubo unas dibujadas en SVG (#142, del mismo día): están en el historial del repositorio.
 
 ## Cómo funciona por dentro
 
@@ -83,32 +80,28 @@ acero, demasiado agresiva.
 | --- | --- |
 | `index.js` | La sección del Dashboard (`medalCard`), la página (`medalsPage`), la ventana (`A.openMedal`) y los enganches que llaman los parches. |
 | `exclusivos.js` | Los días señalados: cuándo cae cada uno, cuáles se han conseguido (`winSpecials`) y los próximos (`nextSpecials`). |
-| `medallas.js` | Cómo se monta una medalla (`medalArt`): metales, esmaltes, formas, laurel, placa y blasón, y el gris de las que faltan. |
-| `dibujos.js` | El dibujo del centro de las 25, del metal de cada una. |
-| `escenas.js` | El de las exclusivas, a color. |
-| `trazos.js` | La geometría: polígonos con las esquinas redondeadas, estrellas, puntos en un círculo. |
-| `src/css/pruebas/logros.css` | Los estilos. |
+| `medallas.js` | Qué imagen es la de cada logro y cómo se pone en la página (`medalArt`), con el año de las exclusivas. |
+| `src/assets/badges/` | Las 39 imágenes, en sus dos tamaños. `build.py` (`badges_media`) las deja en `assets/badges/`, al lado de la página. |
+| `src/css/pruebas/logros.css` | Los estilos. Lo que mide una medalla lo dice el sitio en el que está (`--m`). |
 | `src/js/i18n/en-logros.js` | El inglés. |
-| `pruebas/logros.js` y `pruebas/parches/19-logros.json` | La entrada de la versión de pruebas y lo que cambia en `dashboard/home`, `extras/achievements`, `extras/medals` y `profile/analysis`. |
+| `pruebas/logros.js` y `pruebas/parches/19-logros.json` | La entrada de la versión de pruebas y lo que cambia en `dashboard/home`, `extras/achievements` y `profile/analysis`. |
 
 - **Lo guardado no cambia de sitio ni de forma.** Los 25 siguen en `S.achievements`, `{ clave: día }`, y los exclusivos se apuntan ahí mismo, con la clave
   del día y su año (`nav26`) y la fecha del entreno. La app publicada, que usa la misma cuenta, solo mira las claves que conoce: no los cuenta y no los
   borra. En el análisis mensual de la versión de pruebas sí salen, entre los del mes.
-- **Una medalla es un SVG que se basta solo.** Cada una lleva sus degradados con un nombre propio, porque la misma puede estar a la vez en el Dashboard, en
-  la página y en su ventana.
-- **Lo que cuesta.** La página lleva unas cuarenta medallas de unas cuarenta piezas cada una. Al abrirla solo se dibujan las nueve primeras, que son las
-  que se ven; las demás, cuando ya ha entrado, de nueve en nueve y sin esperar a que se pinte cada tanda (`drawRest`). Así se abre en la mitad de tiempo. Al
-  cerrarla, las que no se ven se vacían antes de moverla (`dropUnseen`, en [`core/pantallas`](../../core/pantallas/README.md)). La del Dashboard se guarda
-  dibujada y no se pinta otra vez mientras sea la misma.
+- **Lo que cuesta.** Las pequeñas se descargan sin prisa al ver el Dashboard (`warmMedals`, 0,6 MB una vez): así la página se abre ya con ellas. Son
+  imágenes sueltas y no miles de trazos, y abrir y cerrar la página cuesta la mitad que con los dibujos.
 
-**Para añadir un día señalado**: su fila en `SPECIAL_DAYS` (`exclusivos.js`), con una clave de tres letras que no se repita; sus colores en `SPECIAL_LOOKS`
-(`medallas.js`); su dibujo en `escenas.js`; su inglés; y la tabla de arriba. Una clave no se cambia nunca: está guardada en las cuentas.
+**Para añadir un día señalado**: su fila en `SPECIAL_DAYS` (`exclusivos.js`), con una clave de tres letras que no se repita; su imagen, con la placa
+vacía, y su fila en `SPECIAL_BADGES` (`medallas.js`), con la altura de la placa y el color del año; su inglés; y la tabla de arriba. Una clave no se
+cambia nunca: está guardada en las cuentas.
 
 ## Pruebas
 
-`tests/logros.py`, con la fecha que toca en cada caso: el Dashboard, los avisos, cada día señalado (los bisiestos y el aniversario incluidos), la página,
-las ventanas, los 39 dibujos en color y en gris, el análisis mensual, 320 px, el inglés, y que la app publicada sigue igual, también con un exclusivo
-guardado. El recorrido enseña la sección (`tests/recorrido.py`), y `tests/perfil.py` comprueba que ya no está en Perfil.
+`tests/logros.py`, con la fecha que toca en cada caso: el Dashboard, los avisos, cada día señalado (los bisiestos y el aniversario incluidos), las dos
+partes de la página, las ventanas, que las 39 imágenes llegan en sus dos tamaños, una que falta, una cuenta sin entrenos, el análisis mensual, 320 px,
+el inglés, y que la app publicada sigue igual, también con un exclusivo guardado. El recorrido enseña la sección (`tests/recorrido.py`), y
+`tests/perfil.py` comprueba que ya no está en Perfil.
 
 ## Volver atrás
 
@@ -118,7 +111,8 @@ paso del recorrido. Los exclusivos que ya estén guardados no molestan: nadie lo
 ## Llevarlo a la app publicada
 
 1. En `dashboard/home`, `extras/achievements` y `profile/analysis`, lo que dicen los parches, importando `index.js` en lugar de `ffP`.
-2. Quitar lo que deja de usarse: `extras/medals` entero, la lista de `achievementsPage`, la fila de Perfil (`profile/home`) y sus estilos (`.achievement`,
+2. Las imágenes, en el paquete (`build.py`) y en la precarga del service worker las pequeñas.
+3. Quitar lo que deja de usarse: `extras/medals` entero, la lista de `achievementsPage`, la fila de Perfil (`profile/home`) y sus estilos (`.achievement`,
    `.medal.off` y `.medal-row`).
-3. Los estilos, a `src/css`; el inglés, con los demás; y `tests/logros.py`, a la parte de la app en `tests/run.sh`.
-4. En `docs/funcional/perfil-y-ajustes.md`, los logros pasan a la página del Dashboard.
+4. Los estilos, a `src/css`; el inglés, con los demás; y `tests/logros.py`, a la parte de la app en `tests/run.sh`.
+5. En `docs/funcional/perfil-y-ajustes.md`, los logros pasan a la página del Dashboard.
