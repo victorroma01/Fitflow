@@ -353,46 +353,46 @@ chip de Apple de GitHub y con datos inventados, porque el iPhone usa WebKit y ta
 día anterior (huella 6bd5adaa3b).
 
 Lo que cuenta la tabla es **el tiempo que la pantalla se queda parada** en cada cambio: lo que se retrasa, sumado, cada fotograma que tarda más de 25 ms
-(lo normal son 16,7). Es la mediana de doce vueltas de cada versión, por turnos, en tres máquinas; en dos de ellas, con la nueva casi acabada.
+(lo normal son 16,7). Es la mediana de cuatro vueltas de cada versión, por turnos y en la misma máquina.
 
 | Cambio | Antes | Ahora |
 | --- | ---: | ---: |
-| Cambiar a Nutrición | 378 ms | 50 ms |
-| Cambiar a Dashboard | 234 ms | 54 ms |
-| Cambiar a Perfil | 186 ms | 22 ms |
-| Cambiar a Workout | 210 ms | 45 ms |
-| Empezar un entreno | 207 ms | 106 ms |
-| Marcar una serie | 40 ms | 52 ms |
-| Marcar otra | 34 ms | 32 ms |
-| Acabarlo | 252 ms | 80 ms |
-| Abrir Overview | 144 ms | 164 ms |
-| Volver de Overview | 90 ms | 88 ms |
-| Evolución del peso | 103 ms | 99 ms |
-| Volver de ella | 174 ms | 129 ms |
-| Abrir Programas | 110 ms | 140 ms |
-| Abrir uno de ellos | 182 ms | 170 ms |
-| Volver a la lista | 184 ms | 170 ms |
-| Cerrar Programas | 94 ms | 63 ms |
-| Abrir la Librería | 109 ms | 46 ms |
-| Abrir un grupo | 207 ms | 152 ms |
-| Abrir la ficha de un ejercicio | 476 ms | 160 ms |
-| Volver al grupo | 388 ms | 178 ms |
-| Volver a los grupos | 218 ms | 126 ms |
-| Cerrar la Librería | 65 ms | 59 ms |
-| La ventana «Cómo se hace» | 136 ms | 136 ms |
-| Cerrarla | 49 ms | 54 ms |
-| Abrir el menú ☰ | 284 ms | 230 ms |
-| Abrir Ajustes | 73 ms | 56 ms |
-| Ajustes → Estilo | 134 ms | 74 ms |
-| Estilo → Ajustes | 100 ms | 84 ms |
-| Cerrar Ajustes | 40 ms | 34 ms |
-| Abrir «Añadir alimento» | 728 ms | 155 ms |
-| Cerrarla | 92 ms | 60 ms |
-| **Todos juntos** | **5 727 ms** | **3 068 ms** |
+| Cambiar a Nutrición | 217 ms | 26 ms |
+| Cambiar a Dashboard | 198 ms | 32 ms |
+| Cambiar a Perfil | 138 ms | 12 ms |
+| Cambiar a Workout | 139 ms | 23 ms |
+| Empezar un entreno | 219 ms | 126 ms |
+| Marcar una serie | 30 ms | 39 ms |
+| Marcar otra | 16 ms | 18 ms |
+| Acabarlo | 138 ms | 59 ms |
+| Abrir Overview | 130 ms | 140 ms |
+| Volver de Overview | 68 ms | 56 ms |
+| Evolución del peso | 92 ms | 56 ms |
+| Volver de ella | 149 ms | 88 ms |
+| Abrir Programas | 100 ms | 36 ms |
+| Abrir uno de ellos | 206 ms | 118 ms |
+| Volver a la lista | 168 ms | 108 ms |
+| Cerrar Programas | 80 ms | 54 ms |
+| Abrir la Librería | 97 ms | 40 ms |
+| Abrir un grupo | 184 ms | 112 ms |
+| Abrir la ficha de un ejercicio | 359 ms | 144 ms |
+| Volver al grupo | 298 ms | 132 ms |
+| Volver a los grupos | 298 ms | 118 ms |
+| Cerrar la Librería | 78 ms | 53 ms |
+| La ventana «Cómo se hace» | 186 ms | 126 ms |
+| Cerrarla | 70 ms | 45 ms |
+| Abrir el menú ☰ | 347 ms | 200 ms |
+| Abrir Ajustes | 66 ms | 17 ms |
+| Ajustes → Estilo | 150 ms | 58 ms |
+| Estilo → Ajustes | 86 ms | 44 ms |
+| Cerrar Ajustes | 42 ms | 40 ms |
+| Abrir «Añadir alimento» | 784 ms | 48 ms |
+| Cerrarla | 114 ms | 52 ms |
+| **Todos juntos** | **5 267 ms** | **2 220 ms** |
 
 **No es un iPhone de verdad.** Es un simulador en una máquina virtual, que no dibuja como la tarjeta gráfica de un móvil, y de una vuelta a otra una
-misma versión cambia hasta un 30 %. Los números sirven para comparar las dos columnas, no para saber cuánto tarda un iPhone. En lo que no ha cambiado
-(el menú ☰, la ventana «Cómo se hace», cerrar una página), la diferencia es solo lo que varía la máquina.
+misma versión cambia hasta un 30 %. Los números sirven para comparar las dos columnas, no para saber cuánto tarda un iPhone. Marcar una serie y abrir
+Overview tardan lo mismo que antes: ahí la diferencia es solo lo que varía la máquina.
 
 ### Dónde se iba el tiempo
 

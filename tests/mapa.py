@@ -56,19 +56,32 @@ def main(path, prod):
             pg.evaluate("A.selectTab(0)")
             return pg, errs
 
+        def settle(pg):
+            """Espera a que lo que se acaba de abrir deje de moverse: en un ordenador lento, un tiempo fijo se queda corto."""
+            pg.wait_for_timeout(200)
+            wait(pg, "!document.getAnimations().some(a => a.playState == 'running' && a.effect.target && a.effect.target.closest('#sh'))")
+            pg.wait_for_timeout(300)
+
         def card(pg, i):
             """Abre la ficha del ejercicio i y espera a que llegue: su mapa."""
             pg.evaluate("A.closeSheet()")
             pg.wait_for_timeout(500)
             pg.evaluate("i => { A.exerciseDetail(i) }", i)
             wait(pg, "!!document.querySelector('#sh .anatomy-full')")
-            pg.wait_for_timeout(600)
+            settle(pg)
             return pg.evaluate(MAP)
 
-        def photo(pg, sel='#sh .anatomy-full'):
+        def photo(pg, errs, sel='#sh .anatomy-full'):
+            """Lo que se ve ahí. En WebKit, Playwright pone y quita un <style> en cada captura y la CSP lo rechaza: ese aviso no es de la página
+            (tests/figures.py, capture)."""
             r = pg.evaluate("s => (r => ({ x: r.left, y: r.top, width: r.width, height: r.height }))(document.querySelector(s).getBoundingClientRect())", sel)
-            # (caret: si no, en WebKit, Playwright pone un <style> para esconder el cursor, y la CSP lo rechaza)
-            return Image.open(io.BytesIO(pg.screenshot(clip=r, caret='initial'))).convert('RGB')
+            n = len(errs)
+            k = pg.evaluate("(window.__csp || []).length")
+            png = pg.screenshot(clip=r, caret='initial')
+            pg.wait_for_timeout(80)
+            errs[n:] = [e for e in errs[n:] if 'Refused to apply a stylesheet' not in e]
+            pg.evaluate("k => { const c = window.__csp || []; window.__csp = c.slice(0, k).concat(c.slice(k).filter(x => !/^style-src(-elem)? inline/.test(x))); }", k)
+            return Image.open(io.BytesIO(png)).convert('RGB')
 
         def same(name, a, b, most=1.5):
             """¿Se ven igual? De media, menos de un tono de 256 de diferencia, y casi ningún punto distinto (el grano de un borde)."""
@@ -92,7 +105,7 @@ def main(path, prod):
         pg, errs = open_page(path)
         m = card(pg, 3)
         check('mientras no están las imágenes, el dibujo de siempre', m and not m['img'] and m['use'][0] == '#bF' and len(m['use']) == len(colors) + 2, str(m))
-        drawn = photo(pg)
+        drawn = photo(pg, errs)
         ready = wait(pg, "['F', 'B'].every(v => ffPruebas.bodyImages(v, false, .66) && ffPruebas.bodyImages(v, true, .2))", 15)
         check('al rato están todas, de frente y de espaldas', ready)
         m = card(pg, 3)
@@ -102,7 +115,7 @@ def main(path, prod):
         check('el cuerpo, debajo de ellos; la trama, encima', all(o[0] == o[-1] == 'image' and 'image' not in o[1:-1] for o in order), str(order))
         size = pg.evaluate("""new Promise(r => { const i = new Image(); i.onload = () => r([i.naturalWidth, i.naturalHeight]); i.src = document.querySelector('#sh .anatomy-full image').getAttribute('href'); })""")
         check('con los píxeles del móvil, tres por punto', size == [396, 812], str(size))
-        same('se ve igual', drawn, photo(pg))
+        same('se ve igual', drawn, photo(pg, errs))
         urls = pg.evaluate("[...document.querySelectorAll('#sh .anatomy-full image')].map(e => e.getAttribute('href'))")
         m = card(pg, 40)
         check('en otro ejercicio, las mismas imágenes con sus músculos', m and pg.evaluate("[...document.querySelectorAll('#sh .anatomy-full image')].map(e => e.getAttribute('href'))") == urls and m['use'] and m['use'] != plain_colors, str(m))
@@ -115,8 +128,9 @@ def main(path, prod):
                 pg.evaluate("on => { window.__im = window.__im || ffPruebas.bodyImages; A.closeSheet(); ffPruebas.bodyImages = on ? __im : () => null }", on)
                 pg.wait_for_timeout(500)
                 pg.evaluate("() => {" + act + "}")
-                pg.wait_for_timeout(900)
-                seen.append([pg.evaluate("s => [...document.querySelectorAll(s + ' svg')].map(x => [x.querySelectorAll('image').length, x.children[0].nodeName, x.querySelectorAll('use').length])", sel), photo(pg, sel)])
+                settle(pg)
+                pg.wait_for_timeout(400)
+                seen.append([pg.evaluate("s => [...document.querySelectorAll(s + ' svg')].map(x => [x.querySelectorAll('image').length, x.children[0].nodeName, x.querySelectorAll('use').length])", sel), photo(pg, errs, sel)])
             (a, x), (b_, y) = seen
             check(name + ': el cuerpo, como imagen, y los mismos músculos en color', a and all(k[:2] == [1, 'image'] and q[:2] == [0, 'use'] and q[2] == k[2] + 1 for k, q in zip(a, b_)), str([a, b_]))
             same(name + ': se ve igual', y, x, 2.5)
