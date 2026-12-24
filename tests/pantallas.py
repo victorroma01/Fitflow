@@ -163,6 +163,14 @@ def main(path, prod):
         n, m, e, clean = go(pg, "A.closeSheet()")
         check('al cerrarla, ya no está (#sh vacío) y lo que se ve se va por la derecha, donde estaba', not n['page'] and n['gone'] and n['gone']['full'] and n['gone']['y'] == 400 and 0 < m['gone']['x'] < 390, str([n, m['gone']]))
         check('y no queda nada', clean and not e['page'] and not e['gone'], str([clean, e]))
+        # la de los logros lleva unas cuarenta medallas de unos cuarenta trazos: al cerrarla, las que no se ven no se colocan otra vez (24-12)
+        ev("A.openAchievements()")
+        nv.until(pg, "document.querySelectorAll('#sh .medal-cell').length&&!document.querySelector('#sh .medal-slot')")
+        s = ev("""(()=>{const p=document.querySelector('#sh .sheet');p.scrollTop=500;const at=q=>[...q.querySelectorAll('.medal-cell')].map(e=>Math.round(e.getBoundingClientRect().top)),a=at(p),h=p.scrollHeight;
+          A.closeSheet();const q=document.querySelector('.pt-gone .sheet'),all=[...q.querySelectorAll('.medal')].map(e=>{const r=e.getBoundingClientRect();return [r.bottom>=0&&r.top<=innerHeight,!!e.children.length]});
+          return {seen:all.filter(x=>x[0]).length,all:all.length,wrong:all.filter(x=>x[0]!=x[1]).length,same:q.scrollHeight==h&&String(at(q))==String(a)}})()""")
+        pg.wait_for_timeout(500)
+        check('los dibujos que no se ven de la que se cierra se vacían, y nada cambia de sitio', s['same'] and not s['wrong'] and 5 < s['seen'] < s['all'] - 15 and ev(CLEAN), str(s))
 
         n, m, e, clean = go(pg, "A.routineEditorBack()")
         check('«Workout personalizado» también entra así, con «Crear workout»', 0 < m['page']['x'] < 390 and m['page']['btn'] == m['page']['x'] + 14 and e['page']['btn'] == 14 and clean, str([m['page'], e['page'], clean]))
