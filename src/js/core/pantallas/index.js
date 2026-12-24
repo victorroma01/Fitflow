@@ -165,18 +165,22 @@ for (const type of ['pointerup', 'click'])
   }, true);
 /* sin el desplazamiento suave de la página (css/20-visual-refresh) */
 const scrollNow = (/** @type {number} */ y) => scrollTo({ top: y, behavior: 'instant' });
-/* el botón fijo de abajo (Overview) va dentro de #app: mientras #app se mueve, se queda en su sitio dentro de ella y va con ella, y el fundido
-   de detrás, también (--pt-end, dónde acaba la pantalla: css/pruebas/pantallas). Devuelve lo que lo deja como estaba */
+/* el botón fijo de abajo (Overview) va dentro de #app: mientras #app se mueve, se queda en su sitio dentro de ella y va con ella. El fundido de
+   detrás del botón, que es un ::after fijo, lo hace mientras tanto un elemento puesto donde acaba la pantalla (.pt-fade: css/pruebas/pantallas).
+   Devuelve lo que lo deja como estaba */
 const pinFixed = (/** @type {HTMLElement} */ app) => {
   const btns = [... /** @type {NodeListOf<HTMLElement>} */(app.querySelectorAll('.sticky-btn'))];
   if (!btns.length)
     return () => null;
   const o = app.getBoundingClientRect();
   const all = btns.map(e => ({ e, r: e.getBoundingClientRect() }));
-  app.style.setProperty('--pt-end', innerHeight - o.top + 'px');
+  const fade = document.createElement('i');
+  fade.className = 'pt-fade';
+  fade.style.top = innerHeight - o.top + 'px';
+  app.append(fade);
   all.forEach(({ e, r }) => Object.assign(e.style, { position: 'absolute', left: r.left - o.left + 'px', top: r.top - o.top + 'px', width: r.width + 'px', right: 'auto', bottom: 'auto', margin: '0' }));
   return () => {
-    app.style.removeProperty('--pt-end');
+    fade.remove();
     all.forEach(({ e }) => ['position', 'left', 'top', 'width', 'right', 'bottom', 'margin'].forEach(k => e.style.removeProperty(k)));
   };
 };

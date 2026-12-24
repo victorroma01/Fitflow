@@ -135,17 +135,16 @@ html.pt-in #app,html.sliding-page #app {
   position:relative;
   z-index:1;
 }
-/* el fundido de detrás de su botón va con ellas (--pt-end: core/pantallas, pinFixed). Fijo, dentro de algo que se mueve, se iría al final de la página.
-   (Solo lo mira él: si lo heredara lo que lleva la página, habría que calcular otra vez los estilos de cada cosa al ponerlo y al quitarlo) */
-@property --pt-end {
-  syntax:"<length>";
-  inherits:false;
-  initial-value:0px;
-}
+/* el fundido de detrás de su botón va con ellas. El suyo es fijo, y dentro de algo que se mueve se iría al final de la página: mientras tanto lo hace
+   .pt-fade, en el mismo sitio (core/pantallas, pinFixed; se dibuja como los demás, en css/pruebas/cristal). Decirle con una variable a un ::after
+   dónde ponerse no vale: en Safari no hereda las que se registran para que no las herede todo lo demás */
 html.glass.pt-in #app:has(>.sticky-btn)::after,html.glass.sliding-page #app:has(>.sticky-btn)::after {
-  --pt-end:inherit;
+  content:none;
+}
+.pt-fade,html.glass .pt-fade {
   position:absolute;
-  inset:var(--pt-end) 0 auto;
+  bottom:auto;
+  z-index:4;
   transform:translateY(-100%);
 }
 /* una página, o una ventana de abajo, que se cierra: ocupa la pantalla y lleva lo mismo que #sh */

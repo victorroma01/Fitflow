@@ -6,7 +6,7 @@
      existieran y los que se apuntan sin abrir la app hasta otro día.
    - Se guardan con los demás (S.achievements), con la clave del día y su año («nav26») y la fecha del entreno. La app publicada no los
      conoce y no les hace caso: ni los cuenta ni los borra.
-   Define: SPECIAL_DAYS, firstWorkoutDay, workoutDays, specialDate, specialAt, specialOf, winSpecials, nextSpecials
+   Define: SPECIAL_DAYS, firstWorkoutDay, workoutDays, specialDate, specialAt, byDay, specialOf, winSpecials, nextSpecials
 */
 import { say } from '../../core/i18n.js';
 import { S } from '../../core/state.js';
@@ -47,6 +47,8 @@ const specialDate = (key, year, first) => {
 };
 /** @param {string} key @param {string} day @returns {Special} */
 const specialAt = (key, day) => ({ id: key + day.slice(2, 4), name: say `${SPECIAL_DAYS[key][1]} ${day.slice(0, 4)}`, short: SPECIAL_DAYS[key][1], how: SPECIAL_DAYS[key][2], day });
+/* por fecha; los del mismo día, en el orden de SPECIAL_DAYS */
+const byDay = (/** @type {Special} */ a, /** @type {Special} */ b) => a.day.localeCompare(b.day);
 /** El logro exclusivo de una clave guardada («nav26»), con el día en que se consiguió, o null si no es de los de aquí.
     @param {string} id @param {unknown} day */
 export const specialOf = (id, day) => {
@@ -72,7 +74,7 @@ export const winSpecials = won => {
         fresh.push(s);
       }
     }
-  return fresh.sort((a, b) => a.day < b.day ? -1 : 1);
+  return fresh.sort(byDay);
 };
 /** El próximo de cada día señalado, desde hoy y sin los que ya se tienen, del más cercano al más lejano.
     @param {Record<string, unknown>} won */
@@ -91,5 +93,5 @@ export const nextSpecials = won => {
       list.push(specialAt(key, day));
       break;
     }
-  return list.sort((a, b) => a.day < b.day ? -1 : 1);
+  return list.sort(byDay);
 };

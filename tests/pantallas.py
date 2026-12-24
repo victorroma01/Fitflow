@@ -413,13 +413,13 @@ def main(path, prod):
         pg.wait_for_timeout(700)
         gap = ev("Math.round(innerHeight-document.querySelector('#app .sticky-btn').getBoundingClientRect().bottom)")
         ev("(" + finger + ")([40,90,160,240])")
-        s = ev("""(()=>{const a=document.querySelector('#app'),b=a.querySelector('.sticky-btn'),u=document.querySelector('.screen-under'),f=getComputedStyle(a,'::after');
+        s = ev("""(()=>{const a=document.querySelector('#app'),b=a.querySelector('.sticky-btn'),u=document.querySelector('.screen-under'),f=a.querySelector('.pt-fade').getBoundingClientRect();
           return {move:[a.style.transform,a.style.left,a.style.willChange,__x(a)],btn:[__x(b),b.style.transform,Math.round(innerHeight-b.getBoundingClientRect().bottom)],z:[getComputedStyle(u).zIndex,getComputedStyle(a).zIndex],
-            tab:!!u.querySelector('[data-a=openOverview]')&&!!u.querySelector('nav'),fade:[f.position,Math.round(parseFloat(f.top)+a.getBoundingClientRect().top-innerHeight)]}})()""")
+            tab:!!u.querySelector('[data-a=openOverview]')&&!!u.querySelector('nav'),fade:[Math.round(f.bottom-innerHeight),f.height>80,getComputedStyle(a,'::after').content]}})()""")
         ev("(" + up + ")(240,'pointerup')")
         pg.wait_for_timeout(600)
         e = ev("[!!document.querySelector('#app [data-a=openOverview]'),scrollY]")
-        check('Overview va con el dedo en su capa, con su botón y el fundido de detrás, y la pestaña debajo; al soltar queda la pestaña, donde estaba', s == {'move': ['translateX(220px)', '', 'transform', 220], 'btn': [234, '', gap], 'z': ['0', '1'], 'tab': True, 'fade': ['absolute', 0]}
+        check('Overview va con el dedo en su capa, con su botón y el fundido de detrás, y la pestaña debajo; al soltar queda la pestaña, donde estaba', s == {'move': ['translateX(220px)', '', 'transform', 220], 'btn': [234, '', gap], 'z': ['0', '1'], 'tab': True, 'fade': [0, True, 'none']}
               and e == [True, 120] and ev(CLEAN), str([s, gap, e]))
         ev("A.selectTab(2);A.openWeight()")
         pg.wait_for_timeout(700)

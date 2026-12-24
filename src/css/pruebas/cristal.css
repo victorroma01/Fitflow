@@ -208,7 +208,7 @@ html.glass nav.go-solo.drag button.on:not(.hover),html.glass nav.go-solo.drag bu
   color:transparent;
 }
 /* en una página con un botón fijo abajo, lo que pasa por detrás de él se funde con el fondo */
-html.glass #sh.full:has(>.sticky-btn)::after,html.glass .pt-gone.full:has(>.sticky-btn)::after,html.glass #app:has(>.sticky-btn)::after {
+html.glass #sh.full:has(>.sticky-btn)::after,html.glass .pt-gone.full:has(>.sticky-btn)::after,html.glass #app:has(>.sticky-btn)::after,html.glass .pt-fade {
   content:"";
   position:fixed;
   inset:auto 0 0;
