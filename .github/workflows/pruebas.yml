@@ -85,22 +85,39 @@ jobs:
         with:
           python-version: '3.12'
       # los paquetes del sistema que pide WebKit (140 MB) se guardan de una ejecución para otra: el servidor de Ubuntu va a veces a 70 kB/s,
-      # y el 23-12-2026 la descarga pasó de media hora dos veces y el trabajo se quedó sin tiempo
+      # y el 23 y el 24-12-2026 la descarga dejó tres veces al trabajo sin tiempo. Se guardan en cuanto se han bajado, aunque después falle una
+      # prueba; y si la descarga no acaba en 25 minutos, los que haya: al repetir el trabajo, sigue donde se quedó
       - name: Paquetes de WebKit, guardados
-        uses: actions/cache@v5
+        uses: actions/cache/restore@v5
         with:
           path: ~/paquetes
-          key: webkit-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tests/requirements.txt') }}
+          key: webkit-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tests/requirements.txt') }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.parte }}
+          restore-keys: webkit-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tests/requirements.txt') }}-
       - name: Dependencias
+        timeout-minutes: 25
         run: |
           npm install --no-audit --no-fund
           pip install -r tests/requirements.txt
           mkdir -p ~/paquetes
+          ls ~/paquetes | grep -c '\.deb$' > /tmp/habia || true
           echo "Dir::Cache::Archives \"$HOME/paquetes\"; APT::Keep-Downloaded-Packages \"true\";" | sudo tee /etc/apt/apt.conf.d/99-paquetes > /dev/null
           python -m playwright install --with-deps webkit
+      - name: ¿Se han bajado paquetes nuevos?
+        id: nuevos
+        if: always()
+        run: |
           # lo que es solo de apt no se guarda, y lo demás tiene que poder leerse
           sudo rm -rf ~/paquetes/partial ~/paquetes/lock
           sudo chown -R "$(id -u):$(id -g)" ~/paquetes
+          hay=$(ls ~/paquetes | grep -c '\.deb$' || true)
+          echo "$(cat /tmp/habia) guardados, $hay ahora"
+          if [ "$hay" -gt "$(cat /tmp/habia)" ]; then echo "si=1" >> "$GITHUB_OUTPUT"; fi
+      - name: Guardarlos para la próxima
+        if: always() && steps.nuevos.outputs.si == '1'
+        uses: actions/cache/save@v5
+        with:
+          path: ~/paquetes
+          key: webkit-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tests/requirements.txt') }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.parte }}
       # mismas pruebas con el motor de Safari; la app se sirve por HTTP, como en GitHub Pages (tests/browser.py)
       - name: Pruebas en WebKit
         env:

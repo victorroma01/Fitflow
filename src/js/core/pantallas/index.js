@@ -32,10 +32,11 @@ const PT_FADE = 200;
 /* lo que tarda en cerrarse el menú ☰ (como con su ✕: core/ui, A.closeMenu) y en apagarse un aviso */
 const PT_MENU = 240;
 const PT_ASK = 160;
-/* los sitios de una página que se desliza: fuera, a la derecha; la de debajo, un poco a la izquierda; y en su sitio */
+/* los sitios de una página que se desliza: fuera, a la derecha; la de debajo, un poco a la izquierda; y en su sitio, que se dice también con
+   un desplazamiento, y no con `none` (css/pruebas/pantallas: así no se pinta otra vez al empezar y al llegar) */
 const RIGHT = { transform: 'translateX(100vw)' };
 const LEFT = { transform: 'translateX(-24vw)' };
-const HERE = { transform: 'none' };
+const HERE = { transform: 'translateX(0)' };
 /** El cambio en curso: end() lo acaba ya; fresh, hasta que se pinta su primer fotograma; whole, si lo que se va tapa la pantalla;
     after, lo que además hay que hacer al acabar.
     @type {{ end: () => void, fresh: boolean, whole: boolean, after: (() => void)[] } | null} */

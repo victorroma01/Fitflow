@@ -50,7 +50,9 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   - Una página que deja su sitio a otra conserva su capa ya pintada; la nueva va en otro elemento. Al volver de Overview, la pestaña está quieta
     debajo, como al volver con el dedo.
   - Empezar y acabar un entreno, con un velo que se aclara en lugar de un fundido.
-  - El mapa muscular de la ficha de un ejercicio se dibuja una vez y se guarda; se ve igual (`extras/mapa`, nuevo; `tests/mapa.py`).
+  - Lo que se mueve lleva siempre un `transform`, también quieto: sin él, el iPhone pintaba la página entera otra vez al empezar y al llegar.
+  - El cuerpo de los mapas musculares se dibuja una vez y se guarda; se ven igual (`extras/mapa`, nuevo; `tests/mapa.py`). Y detrás de las fotos de
+    los ejercicios ya no hay un degradado que no se veía.
   - «Añadir alimento» sube de una pieza: animaba sus sesenta filas a la vez.
   - Con un entreno en marcha, las flechas de la serie en curso ya no obligan a pintar la página cincuenta veces por segundo; se ven igual
     (`css/pruebas/entreno`).
@@ -63,8 +65,8 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   1.0.5 y consentimiento 1.0.2, en español y en inglés; solo cambia el nombre, así que lo aceptado sigue valiendo), en la bienvenida, en los
   avisos de la cuenta y en lo que se comparte. El logo, donde sale la versión y lo que se lee debajo del icono siguen con StrataFit. La app
   publicada no cambia (`src/js/system/nombre`, `pruebas/parches/17-nombre.json`; lo comprueba `tests/nombre.py`).
-- Las pruebas en el motor de Safari guardan de una ejecución para otra los paquetes del sistema que piden (140 MB): el 23-12-2026 la descarga pasó
-  dos veces de media hora y el trabajo se quedó sin tiempo. La app no cambia.
+- Las pruebas en el motor de Safari guardan de una ejecución para otra los paquetes del sistema que piden (140 MB): el 23 y el 24-12-2026 la
+  descarga dejó tres veces al trabajo sin tiempo. Si no acaba, la siguiente sigue donde se quedó. La app no cambia.
 - Versión de pruebas (23-12-2026), sin cambios en la app publicada: la barra de pestañas, como la del iPhone, a partir de una grabación que
   mandó el propietario. Con el estilo Cristal, el vidrio queda solo en ella y en la de los mandos del entreno: las ventanas, los avisos, los
   menús, el botón de volver y la tarjeta fija de Nutrición van lisos, para que la app vaya más fluida. La barra casi no desenfoca, así que se

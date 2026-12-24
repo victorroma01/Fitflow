@@ -4,6 +4,17 @@
 #sh.full .sheet,#sh .sheet .item,#sh .sheet .card {
   animation:none;
 }
+/* siempre con un `transform`, aunque no las mueva de su sitio. Cuando un elemento pasa de no tener ninguno a tenerlo, o al revés, el iPhone lo
+   pinta entero otra vez: aquí, la página que se va al empezar a moverse, y la que llega al pararse */
+#sh .sheet {
+  transform:translate(0,0);
+}
+/* lo mismo con las tres piezas del menú ☰, que además se aclaran al entrar: pasar de una opacidad a ninguna también obliga a pintarlas. Una
+   milésima menos de opacidad no se ve */
+.menu-shade,.menu-blur,.menu-items {
+  transform:translate(0,0);
+  opacity:.999;
+}
 /* una ventana de abajo que solo cambia lo de dentro no vuelve a subir ni a oscurecer el fondo */
 html.pt-same #sh .sheet,html.pt-same #sh .backdrop {
   animation:none;

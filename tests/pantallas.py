@@ -215,6 +215,23 @@ def main(path, prod):
         check('ni la página que se deja, al empezar, ni la nueva, al acabar, cambian de aspecto', all(set(a) <= {'pointer-events'} and not c for a, c in out.values()) and z == '9', str([out, z]))
         ev("A.closeSheet()")
         pg.wait_for_timeout(500)
+        # tampoco pasan de no tener transform a tenerlo, ni al revés: es otra cosa por la que WebKit las pinta enteras, al empezar a moverse y al
+        # pararse. Así que lo llevan siempre, quietas y moviéndose
+        ev("""()=>{window.__still=act=>{const r=[],see=()=>r.push(...[...document.querySelectorAll('#sh .sheet')].map(e=>getComputedStyle(e).transform));see();act();see();const all=document.getAnimations();
+          for(const t of [0,120,1e4]){all.forEach(x=>{x.pause();x.currentTime=Math.min(t,x.effect.getComputedTiming().endTime)});see()}all.forEach(x=>x.play());return r}}""")
+        out = {}
+        for name, act in (('página', 'A.openPrograms()'), ('entrar', "document.querySelectorAll('#sh .pg-card')[2].click()"), ('volver', "document.querySelector('#sh [aria-label=Volver]').click()"),
+                          ('ventana', "A.exerciseHowTo(0,{dataset:{n:'Remo con barra'}})"), ('añadir', 'A.n5FabAdd()')):
+            if name in ('ventana', 'añadir'):
+                ev("A.closeSheet()")
+                pg.wait_for_timeout(500)
+            out[name] = ev("__still(()=>{" + act + "})")
+            pg.wait_for_timeout(700)
+            out[name] += ev("[...document.querySelectorAll('#sh .sheet')].map(e=>getComputedStyle(e).transform)")
+        check('las páginas y las ventanas llevan siempre un transform, también quietas: ni al empezar a moverse ni al pararse hay que pintarlas otra vez',
+              all(len(v) > 4 and 'none' not in v for v in out.values()), str({k: sorted(set(v)) for k, v in out.items()}))
+        ev("A.closeSheet()")
+        pg.wait_for_timeout(500)
 
         print('Las ventanas de abajo y el entreno')
         ev("A.exerciseHowTo(0,{dataset:{n:'Remo con barra'}})")
@@ -247,7 +264,7 @@ def main(path, prod):
         pg.wait_for_timeout(700)
         x0 = ev("Math.round(document.querySelector('#mn .menu-items').getBoundingClientRect().left)")
         n, m, e, clean = go(pg, "document.querySelector('#mn [data-v=openPrograms]').click()")
-        check('al abrir una página desde el menú, se queda quieto debajo hasta que ella llega', n['open'] == 0 and m['menu'] and not m['menu']['out'] and m['menu']['x'] == x0 and m['menu']['op'] == 1 and m['menu']['z'] == '8'
+        check('al abrir una página desde el menú, se queda quieto debajo hasta que ella llega', n['open'] == 0 and m['menu'] and not m['menu']['out'] and m['menu']['x'] == x0 and m['menu']['op'] > .99 and m['menu']['z'] == '8'
               and 0 < m['page']['x'] < 390 and e['page']['x'] == 0 and clean, str([x0, n['open'], m['menu'], m['page'], clean]))
         ev("A.closeSheet();A.openMenu()")
         pg.wait_for_timeout(700)

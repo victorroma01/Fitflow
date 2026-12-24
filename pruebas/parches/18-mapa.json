@@ -1,10 +1,10 @@
 {
-  "qué es": "El mapa muscular de la ficha de un ejercicio, con el cuerpo de debajo ya dibujado, para que la ficha se abra antes.",
+  "qué es": "Los mapas musculares, con el cuerpo de debajo ya dibujado, para que la ficha de un ejercicio, «Cómo se hace» y los grupos de la Librería se abran antes.",
   "código": "src/js/extras/mapa",
   "parches": [
     {
       "archivo": "extras/anatomy.js",
-      "para": "el mapa, más ligero (24-12): el enganche con lo de la versión de pruebas",
+      "para": "los mapas, más ligeros (24-12): el enganche con lo de la versión de pruebas",
       "busca": "import { html, raw } from '../core/html.js';",
       "pon": [
         "import { html, raw } from '../core/html.js';",
@@ -13,9 +13,30 @@
     },
     {
       "archivo": "extras/anatomy.js",
-      "para": "el mapa, más ligero (24-12): en el grande, el cuerpo de debajo es una imagen, si ya está hecha (extras/mapa, bodyImage)",
+      "para": "los mapas, más ligeros (24-12): las imágenes de este mapa, si ya están (extras/mapa, bodyImages), según a cuántos px por unidad sale",
+      "busca": "  const sm = (w || 0) <= 80;",
+      "pon": [
+        "  const sm = (w || 0) <= 80;",
+        "  const im = ffP.bodyImages && ffP.bodyImages(v, sm, w / +box.split(' ')[2]);"
+      ]
+    },
+    {
+      "archivo": "extras/anatomy.js",
+      "para": "los mapas, más ligeros (24-12): con ellas, los músculos en color van sin su trama, que está en la de encima",
+      "busca": "<use href=\"#${sm ? 'p' : 'r'}${v}${k}\"",
+      "pon": "<use href=\"#${sm || im ? 'p' : 'r'}${v}${k}\""
+    },
+    {
+      "archivo": "extras/anatomy.js",
+      "para": "los mapas, más ligeros (24-12): el cuerpo, como imagen",
       "busca": "<use href=\"#${sm ? 's' : 'b'}${v}\"/>${raw(Object.keys(AN_R[v])",
-      "pon": "${!sm && ffP.bodyImage && box == '0 0 200 410' && ffP.bodyImage(v) || html`<use href=\"#${sm ? 's' : 'b'}${v}\"/>`}${raw(Object.keys(AN_R[v])"
+      "pon": "${im ? im.body : html`<use href=\"#${sm ? 's' : 'b'}${v}\"/>`}${raw(Object.keys(AN_R[v])"
+    },
+    {
+      "archivo": "extras/anatomy.js",
+      "para": "los mapas, más ligeros (24-12): y la trama de todos los músculos, encima",
+      "busca": "s.includes(k) ? u(k, 'gOr', '#3a1a04') : '').join(''))}</svg>`;",
+      "pon": "s.includes(k) ? u(k, 'gOr', '#3a1a04') : '').join(''))}${im ? im.lines : ''}</svg>`;"
     }
   ]
 }

@@ -38,7 +38,7 @@ cómo volver atrás y qué hay que hacer para llevarla a la app publicada.
 | **Entrenos a la carta**, con las tarjetas como las de Programas, y la foto encuadrada, también en Entreno rápido | 17-12-2026 | `carta.js` | [routines/carta](../src/js/routines/carta/README.md) | `13-carta` | `carta.py` |
 | **El token de App Check, guardado**: al volver a abrir la app no se carga reCAPTCHA otra vez | 22-12-2026 | `appcheck.js` | [cloud/appcheck-guardado](../src/js/cloud/appcheck-guardado/README.md) | `14-appcheck` | `appcheck_guardado.py` |
 | **La fluidez entre pantallas**: las pestañas cambian al momento, y las páginas entran y se van deslizándose | 22-12-2026 (al máximo, 24-12) | `pantallas.js` | [core/pantallas](../src/js/core/pantallas/README.md) | `15-pantallas` | `pantallas.py` |
-| **El mapa muscular** de la ficha de un ejercicio, con el cuerpo ya dibujado: se ve igual y la ficha se abre antes | 24-12-2026 | `mapa.js` | [extras/mapa](../src/js/extras/mapa/README.md) | `18-mapa` | `mapa.py` |
+| **Los mapas musculares** (la ficha de un ejercicio, «Cómo se hace», los grupos), con el cuerpo ya dibujado: se ven igual y todo eso se abre antes | 24-12-2026 | `mapa.js` | [extras/mapa](../src/js/extras/mapa/README.md) | `18-mapa` | `mapa.py` |
 | **El nombre nuevo**, STRATAFIT Training & Nutrition: en los textos legales y donde la app se presenta | 24-12-2026 | `nombre.js` | [system/nombre](../src/js/system/nombre/README.md) | `17-nombre` | `nombre.py` |
 | **El estilo Cristal**, como el Liquid Glass del iPhone: el vidrio, solo en la barra de abajo, con una gota que va con el dedo; y sin niveles | 23-12-2026 (sin niveles, 24-12) | `cristal.js` | [profile/cristal](../src/js/profile/cristal/README.md) | `16-cristal` | `cristal.py`, `gota.py` |
 
@@ -149,7 +149,7 @@ Desde el 16-12-2026, medido con `tests/perf.py` y, con la CPU cuatro veces más 
 - **Al cambiar de pantalla y en el recorrido** (22-12-2026): se mueven capas ya pintadas en lugar de cada tarjeta, y un paso del recorrido
   tarda la mitad ([core/pantallas](../src/js/core/pantallas/README.md); se mide con `tests/perf_pantallas.py`).
 - **Al máximo** (24-12-2026): medida cada cosa en el simulador del iPhone, las pestañas cambian al momento, una página que deja su sitio a otra ya no
-  se vuelve a pintar, el mapa muscular de una ficha no se dibuja entero cada vez, las filas de una ventana no se animan una a una y el entreno en
+  se vuelve a pintar, los mapas musculares no se dibujan enteros cada vez, las filas de una ventana no se animan una a una y el entreno en
   marcha no trabaja mientras no pasa nada ([los números](../docs/tecnica/rendimiento.md#la-versión-de-pruebas-al-máximo-el-24-12-2026)).
 - **El estilo Cristal** (23-12-2026): solo desenfocan la barra de abajo y, abierto, el menú ☰. Con un aviso, los desenfoques ocupan un 7 % de
   la pantalla, y en la app publicada, un 124 % ([profile/cristal](../src/js/profile/cristal/README.md); se mide con `tests/perf_cristal.py`). La gota

@@ -403,14 +403,32 @@ En WebKit, casi todo es **pintar**, y se pintaba lo mismo dos y tres veces:
 - **Al mover los nodos de una página a otro elemento**, la página se pinta entera otra vez. Ahora la que se deja se queda en el suyo y la nueva va en
   otro. También se pinta entera si a su elemento le cambian el nivel (`z-index`), la sombra o `inert`, aunque no se note: solo se le cambia
   `pointer-events`.
+- **Al empezar a moverse algo sin `transform`, y al pararse**: si un elemento pasa de no tener ninguno a tenerlo, o al revés, también se pinta entero.
+  Las páginas, las ventanas y las piezas del menú ☰ llevan ahora siempre uno que no las mueve. Al abrir Programas o «Añadir alimento», eso solo quita,
+  de media, más de un tercio de lo que se perdía.
 - **El mapa muscular** de la ficha de un ejercicio son ochenta formas rellenas con degradados y tramas: entre 100 y 300 ms cada vez que se abría o se
-  volvía de ella. El cuerpo gris se dibuja una vez y se guarda como imagen ([extras/mapa](../../src/js/extras/mapa/README.md)).
+  volvía de ella. El cuerpo gris y la trama se dibujan una vez y se guardan como imagen ([extras/mapa](../../src/js/extras/mapa/README.md)).
 - **En «Añadir alimento»**, sesenta filas se animaban a la vez, cada una en su capa. Sube la ventana, de una pieza.
 - **La barra**, al crecer con `scale` al tocarla, se pintaba otra vez con cada toque. Creciendo hacia el que mira (`perspective` y `translateZ`), se amplía
   lo que ya está pintado: se ve igual y cambiar de pestaña pierde un tercio menos.
 - **El entreno en marcha** pintaba la página entera unas cincuenta veces por segundo mientras no pasaba nada, por las flechas de la serie en curso, que
   cambiaban de color y de sombra. Ahora se enciende una copia, solo con su opacidad (`css/pruebas/entreno`). En Chromium, de 168 ms de trabajo por
   segundo a 4.
+
+### Qué hace el iPhone mientras tanto
+
+`sample`, de macOS, mira mil veces por segundo qué está haciendo un programa. En el simulador, con los dos procesos de Safari que intervienen (el de la
+página y el que dibuja), entrando y saliendo de la ficha de un ejercicio durante veinte segundos (unas trece vueltas):
+
+| En qué se va el tiempo | Antes de mirarlo | Ahora |
+| --- | ---: | ---: |
+| La página, parada hasta que el que dibuja le da un lienzo para cada trama | 301 ms | 0 ms |
+| La página, preparando lo que hay que pintar (con lo anterior) | 314 ms | 24 ms |
+| El que dibuja, en total | 1.333 ms | 731 ms |
+| De eso, los degradados redondos | 520 ms | 45 ms |
+
+Los degradados redondos estaban en los músculos y detrás de cada foto de ejercicio, donde no se veían: la foto los tapa enteros. «Antes de mirarlo» es
+la versión nueva sin estos dos cambios.
 
 ### Lo que se probó y se dejó como estaba
 
