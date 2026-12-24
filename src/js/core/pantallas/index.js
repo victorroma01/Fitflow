@@ -13,9 +13,9 @@
    En una pantalla más ancha que la app, que va en el centro (un iPad, un ordenador, el móvil tumbado), se aclaran en lugar de deslizarse.
    Sin animaciones, si se han quitado (Reducir animaciones) o lo pide el sistema: todo como antes.
    Lo llaman los parches (pruebas/parches/15-pantallas.json) de core/render (paintScreen), core/ui (sheetWill, pageOpen, pageWill, pageNew,
-   pageIn, pageBack, pageStep) y core/swipe (settle, byFinger). El menú y los avisos, sin parches: aquí se amplían A.menuItem y
-   A.dialogAnswer, que son de core/ui.
-   Define: ptHooks, ptRoot, PT_EASE, PT_PAGE, PT_BACK, PT_FADE, PT_MENU, PT_ASK, RIGHT, LEFT, HERE, ptNow, ptFinger, ptTour, ptWide, ptStill, ptSettle, ptRun, ptLayer, listRows, rowSizes, keepRows, screenLayer, ptTab, ptHow, seenAt, barAt, scrollNow, pinFixed, screenMoves, screenVeil, pageBtns, PAGE_Z, PAGE_Z_TOP, pageZ, setZ, ptOld, ptWas, pageRows, hasStep, STEP_HTML, dropPage, pageApart, oldPage, ptSlideIn, ptSlideOut, ptCopy, ptWrap
+   pageReady, pageAtTop, pageIn, pageBack, pageStep) y core/swipe (settle, screenGrab, byFinger). El menú y los avisos, sin parches: aquí se
+   amplían A.menuItem y A.dialogAnswer, que son de core/ui.
+   Define: ptHooks, ptRoot, PT_EASE, PT_PAGE, PT_BACK, PT_FADE, PT_MENU, PT_ASK, RIGHT, LEFT, HERE, ptNow, ptFinger, ptTour, ptWide, ptStill, ptSettle, ptRun, ptLayer, ptStage, ptShow, AWAY, offStage, listRows, rowSizes, keepRows, screenLayer, ptTab, ptHow, seenAt, barAt, scrollNow, pinFixed, screenMoves, screenVeil, pageBtns, PAGE_Z, PAGE_Z_TOP, pageZ, setZ, ptOld, ptFresh, ptWas, pageRows, hasStep, STEP_HTML, dropPage, pageApart, oldPage, ptSlideIn, ptSlideOut, ptCopy, ptWrap
 */
 import { $ } from '../util.js';
 import { A } from '../registry.js';
@@ -85,6 +85,25 @@ const ptLayer = (/** @type {string} */ cls) => {
   u.setAttribute('aria-hidden', 'true');
   return u;
 };
+/* donde se ve lo que se va (una página o una ventana que se cierra) y el velo: una capa que está siempre, ocupa la pantalla y no pinta nada suyo
+   (css/pruebas/pantallas). Cuando una capa se quita, el iPhone pinta otra vez lo que hay justo debajo: así es esta, vacía, y no la pestaña */
+const ptStage = ptLayer('pt-stage');
+document.body.append(ptStage);
+/** Pone `u` en ella, en el nivel `z` (z-index). @param {HTMLElement} u @param {number} z */
+const ptShow = (u, z) => {
+  ptStage.style.zIndex = String(z);
+  ptStage.append(u);
+};
+/* fuera de la pantalla, para que el navegador coloque ahí lo que se acaba de poner en otro sitio (offStage): al hacerlo, el iPhone pinta otra vez
+   lo que hay debajo, sea lo que sea, y así no hay nada */
+const AWAY = 'translateX(200vw)';
+/** Coloca `el`, recién puesto, fuera de la pantalla, deja `p` (la página o la ventana que lleva, o él mismo) en su punto, `y`, y lo devuelve a su
+    sitio, donde aún no se ha visto. @param {HTMLElement} el @param {HTMLElement} p @param {number} y */
+const offStage = (el, p, y) => {
+  el.style.transform = AWAY;
+  p.scrollTop = y;
+  el.style.transform = '';
+};
 /* las filas de las listas largas que no se ven no se colocan: cuentan con un alto aproximado hasta que se ven (.item-split,
    content-visibility: css/61-anatomy-folds). Al mover una página de sitio o pintarla otra vez, el navegador olvida lo que medían y la
    lista saltaría: se apunta antes (rowSizes) y se les pone después (keepRows, con css/pruebas/pantallas) */
@@ -112,7 +131,10 @@ const screenLayer = (app, y, cls, nav) => {
   if (nav)
     u.append(tabbarCopy());
   keepRows(page, sizes);
-  document.body.append(u);
+  if (cls)
+    ptShow(u, 6);
+  else
+    document.body.append(u);
   if (y)
     view.scrollTop = y;
   return u;
@@ -143,16 +165,20 @@ for (const type of ['pointerup', 'click'])
   }, true);
 /* sin el desplazamiento suave de la página (css/20-visual-refresh) */
 const scrollNow = (/** @type {number} */ y) => scrollTo({ top: y, behavior: 'instant' });
-/* el botón fijo de abajo (Overview) va dentro de #app: mientras #app se mueve, se queda en su sitio dentro de ella y va con ella.
-   Devuelve lo que lo deja como estaba */
+/* el botón fijo de abajo (Overview) va dentro de #app: mientras #app se mueve, se queda en su sitio dentro de ella y va con ella, y el fundido
+   de detrás, también (--pt-end, dónde acaba la pantalla: css/pruebas/pantallas). Devuelve lo que lo deja como estaba */
 const pinFixed = (/** @type {HTMLElement} */ app) => {
   const btns = [... /** @type {NodeListOf<HTMLElement>} */(app.querySelectorAll('.sticky-btn'))];
   if (!btns.length)
     return () => null;
   const o = app.getBoundingClientRect();
   const all = btns.map(e => ({ e, r: e.getBoundingClientRect() }));
+  app.style.setProperty('--pt-end', innerHeight - o.top + 'px');
   all.forEach(({ e, r }) => Object.assign(e.style, { position: 'absolute', left: r.left - o.left + 'px', top: r.top - o.top + 'px', width: r.width + 'px', right: 'auto', bottom: 'auto', margin: '0' }));
-  return () => all.forEach(({ e }) => ['position', 'left', 'top', 'width', 'right', 'bottom', 'margin'].forEach(k => e.style.removeProperty(k)));
+  return () => {
+    app.style.removeProperty('--pt-end');
+    all.forEach(({ e }) => ['position', 'left', 'top', 'width', 'right', 'bottom', 'margin'].forEach(k => e.style.removeProperty(k)));
+  };
 };
 /** Lo que se mueve al pasar de una pantalla a otra que entra o se va por la derecha. `old`: la que se va, en su capa. Al volver, la pestaña
     está quieta debajo, como al volver con el dedo (core/swipe): si se moviera, habría que pintarla en una capa y otra vez al acabar.
@@ -169,7 +195,7 @@ const screenMoves = (how, app, old) => {
     otra obligaba a pintar las dos en capas suyas y la nueva otra vez al acabar; el velo es un color liso, que no se pinta. */
 const screenVeil = () => {
   const v = ptLayer('pt-veil');
-  document.body.append(v);
+  ptShow(v, 8);
   ptRun([[v, [{ opacity: 1 }, { opacity: 0 }], PT_FADE, 'ease-out']], () => v.remove());
 };
 /** R() pinta otra pantalla (`h`, su HTML): la pone y pasa a ella desde la de antes. @param {string} h @param {string} from
@@ -219,7 +245,10 @@ const setZ = (/** @type {HTMLElement} */ p, /** @type {number} */ z) => {
     @typedef {{ el: HTMLElement, btns: HTMLElement[], sizes: number[], nodes: DocumentFragment | null, used?: boolean }} PageOld */
 /** @type {PageOld | null} */
 let ptOld = null;
-/* sus botones y sus filas se miran antes de que core/ui cambie nada (pageWill) */
+/* la página que se acaba de poner en un elemento nuevo, hasta que acabe lo que la está pintando */
+/** @type {HTMLElement | null} */
+let ptFresh = null;
+/* sus botones y sus filas se miran antes de cambiar nada (pageWill) */
 /** @type {{ btns: HTMLElement[], sizes: number[] }} */
 let ptWas = { btns: [], sizes: [] };
 /* lo que medían las filas de cada página al salir de ella hacia una suya, por su clave (data-pg: core/ui), para cuando se vuelva */
@@ -248,12 +277,19 @@ const pageApart = (p, nodes) => {
   /** @type {PageOld} */
   const o = { el: p, nodes, ...ptWas };
   ptOld = o;
+  ptFresh = q;
   /* si al acabar de pintarla nadie la mueve (otra página del mismo nivel), se quita ya */
-  queueMicrotask(() => o.used || dropPage(o));
+  queueMicrotask(() => {
+    ptFresh = null;
+    if (!o.used)
+      dropPage(o);
+  });
   return q;
 };
-/** La página que se deja, para moverla (`over`) o para que la tape la nueva, `p`, que se pone en su nivel. Sus botones, en una capa a la par.
-    Devuelve las dos cosas y lo que las quita, o null si no hay ninguna. @param {HTMLElement} p @param {boolean} over */
+/** La página que se deja, para moverla (`over`) o para que la tape la nueva, `p`, que se pone en su nivel. Encima de ella, y con ella, va una capa
+    con sus botones, que además se lleva los toques: si se le quitaran a la página (`pointer-events`), que lo hereda todo lo que lleva, habría que
+    calcular otra vez los estilos de cada cosa, y el iPhone pintaría otra vez las que tienen una foto de fondo. Devuelve lo que hay que mover y lo
+    que lo quita, o null si no hay ninguna. @param {HTMLElement} p @param {boolean} over */
 const oldPage = (p, over) => {
   const o = ptOld;
   if (!o)
@@ -267,12 +303,15 @@ const oldPage = (p, over) => {
   const z = pageZ(o.el);
   setZ(p, over ? z - 1 : z + 1);
   const u = ptLayer('pt-gone full ' + (over ? 'pt-over' : 'pt-below'));
+  u.inert = false;
+  o.btns.forEach(e => e.inert = true);
   u.style.zIndex = String(z);
   u.append(...o.btns);
-  document.body.append(u);
-  return { el: o.el, u, off: () => {
+  p.parentElement.append(u);
+  const all = [o.el, u];
+  return { all, off: () => {
       dropPage(o);
-      u.remove();
+      all.forEach(e => e.remove());
     } };
 };
 /** La página `p` entra por la derecha, con sus botones y por encima de lo que haya; `done`, al llegar.
@@ -302,11 +341,11 @@ const ptSlideOut = p => {
     btns.forEach(e => e.style.zIndex = '');
   };
   if (ptWide()) {
-    ptRun([o.el, o.u].map(e => [e, [{ opacity: 1 }, { opacity: 0 }], PT_FADE, 'linear']), done);
+    ptRun(o.all.map(e => [e, [{ opacity: 1 }, { opacity: 0 }], PT_FADE, 'linear']), done);
     return;
   }
   p.classList.add('pt-moves');
-  ptRun([...[o.el, o.u].map(e => /** @type {[Element, Keyframe[], number]} */ ([e, [HERE, RIGHT], PT_BACK])),
+  ptRun([...o.all.map(e => /** @type {[Element, Keyframe[], number]} */ ([e, [HERE, RIGHT], PT_BACK])),
     ...[p, ...btns].map(e => /** @type {[Element, Keyframe[], number]} */ ([e, [LEFT, HERE], PT_BACK]))], () => {
     done();
     p.classList.remove('pt-moves');
@@ -325,8 +364,9 @@ ptHooks.sheetWill = (s, p, h) => {
   const u = ptLayer('pt-gone' + (full ? ' full' : ''));
   keepRows(p, rowSizes(p));
   u.append(...s.childNodes);
-  document.body.append(u);
-  p.scrollTop = y;
+  /* (una página, por encima de la barra y por debajo de la banda de arriba, #edge; una ventana, por encima de todo) */
+  ptShow(u, full ? 6 : 9);
+  offStage(u, p, y);
   const done = () => u.remove();
   if (ptTour() || full && ptWide()) {
     ptRun([[u, [{ opacity: 1 }, { opacity: 0 }], PT_FADE, 'linear']], done, full);
@@ -346,7 +386,9 @@ ptHooks.pageOpen = s => {
     ptSlideIn(p, () => null);
 };
 /** Antes de cambiar lo que lleva la página abierta, `p`, por `h`. `same`: por ella misma, pintada de nuevo. Devuelve dónde se pinta: en ella,
-    o en otro elemento si con eso entra en un paso suyo o vuelve de él. @param {HTMLElement} p @param {boolean} same @param {string} h */
+    o en otro elemento si con eso entra en un paso suyo o vuelve de él. (Lo que mide se mira antes de tocarla: si no, habría que colocarla otra
+    vez solo para eso. Y a la que se deja no se le quita `still`, que cambiaría todo lo que lleva.)
+    @param {HTMLElement} p @param {boolean} same @param {string} h */
 ptHooks.pageWill = (p, same, h) => {
   const step = same && hasStep(p) != STEP_HTML.test(h) && !ptStill();
   if (step || !same)
@@ -354,14 +396,20 @@ ptHooks.pageWill = (p, same, h) => {
   ptWas = { btns: pageBtns(), sizes: same && !step ? [] : rowSizes(p) };
   if (!same)
     pageRows.set(p.dataset.pg, ptWas.sizes);
+  else if (!step)
+    p.classList.remove('still');
   return step ? pageApart(p, null) : p;
 };
+/** ¿Ya está arriba del todo `p`, sin mirarlo? Una página recién puesta en un elemento nuevo, sí; preguntarlo o pedirlo obligaría a colocarla en ese
+    momento y otra vez después. @param {HTMLElement} p */
+ptHooks.pageAtTop = p => p == ptFresh;
 /** Otra página en lugar de la abierta, `p`: devuelve dónde se pinta. Lo que llevaba la de antes acaba en `nodes` (core/ui, su rastro).
     @param {HTMLElement} p @param {DocumentFragment} nodes */
 ptHooks.pageNew = (p, nodes) => {
   if (!ptStill())
     return pageApart(p, nodes);
   nodes.append(...p.childNodes);
+  p.classList.remove('still');
   setZ(p, PAGE_Z);
   return p;
 };
@@ -371,12 +419,18 @@ ptHooks.pageIn = p => {
   if (o)
     ptSlideIn(p, o.off);
 };
-/** De vuelta a la página de antes, que ya está puesta: la que se deja se va. La que se ve otra vez sale tal cual, sin las animaciones de
-    entrada, con sus filas como medían y en el punto en que estaba, `y`. @param {HTMLElement} p @param {number} y */
-ptHooks.pageBack = (p, y) => {
+/** La página `p` ya tiene lo suyo y aún no se ha calculado nada de ella (ni ha recibido el foco). Si es la de antes, que se ve otra vez (`back`),
+    sale tal cual: sin las animaciones de entrada y con sus filas como medían. @param {HTMLElement} p @param {boolean} back */
+ptHooks.pageReady = (p, back) => {
+  if (!back)
+    return;
   p.classList.add('still');
   keepRows(p, pageRows.get(p.dataset.pg) || []);
-  p.scrollTop = y;
+};
+/** De vuelta a la página de antes, que ya está puesta: queda en el punto en que estaba, `y`, y la que se deja se va.
+    @param {HTMLElement} p @param {number} y */
+ptHooks.pageBack = (p, y) => {
+  offStage(p, p, y);
   if (!ptTour())
     ptSlideOut(p);
 };
@@ -387,8 +441,10 @@ ptHooks.pageStep = p => {
     return;
   if (hasStep(p))
     ptHooks.pageIn(p);
-  else
+  else {
+    offStage(p, p, 0);
     ptSlideOut(p);
+  }
 };
 /* ── el menú ☰ y los avisos (core/ui) ────────────────────────────────────────────────── */
 /* una copia de lo que lleva #mn o #dg, para después de que se vacíe (core/ui, closeLayer). Una copia, y no lo mismo: core/boot vigila
@@ -433,6 +489,18 @@ ptWrap('dialogAnswer', (o, ...a) => {
 /* ── deslizar para volver (core/swipe) ───────────────────────────────────────────────── */
 /** Un gesto empieza a mover una página: lo que se estuviera moviendo solo, acaba. */
 ptHooks.settle = ptSettle;
+/** El dedo coge Overview o Evolución del peso (`app`, #app), con la pestaña ya puesta debajo (`off`, lo que la quita, o null). Aquí se mueve con
+    `transform`, como las páginas, y con su botón dentro. En la app publicada se le cambia `left`, para que el botón siga fijo, y eso obliga a
+    colocarla y a pintarla en cada movimiento del dedo. Devuelve lo que la deja como estaba.
+    @param {HTMLElement} app @param {(() => void) | null} off */
+ptHooks.screenGrab = (app, off) => {
+  const unpin = pinFixed(app);
+  return () => {
+    if (off)
+      off();
+    unpin();
+  };
+};
 /** Lo que hace el gesto al soltarlo (`go`): la página ya ha salido con el dedo. @param {() => void} go */
 ptHooks.byFinger = go => {
   ptFinger = true;

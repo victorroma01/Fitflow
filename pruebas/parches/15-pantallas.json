@@ -55,16 +55,17 @@
     },
     {
       "archivo": "core/ui.js",
-      "para": "fluidez entre pantallas (22-12): antes de cambiar lo que lleva la página abierta, dónde se pinta lo nuevo (core/pantallas, pageWill)",
+      "para": "fluidez entre pantallas (22-12): antes de cambiar lo que lleva la página abierta, dónde se pinta lo nuevo (core/pantallas, pageWill, que además le quita `still` si sigue siendo ella)",
       "busca": [
         "  const key = pageKey(h);",
         "  p.classList.remove('still');"
       ],
       "pon": [
         "  const key = pageKey(h);",
-        "  p.classList.remove('still');",
         "  if (ffP.pageWill)",
-        "    p = ffP.pageWill(p, key == p.dataset.pg, h);"
+        "    p = ffP.pageWill(p, key == p.dataset.pg, h);",
+        "  else",
+        "    p.classList.remove('still');"
       ]
     },
     {
@@ -84,6 +85,20 @@
     },
     {
       "archivo": "core/ui.js",
+      "para": "fluidez entre pantallas (24-12): la página que se ve otra vez queda tal cual antes de darle el foco, que obliga a calcular sus estilos (core/pantallas, pageReady)",
+      "busca": [
+        "  sheetBarFix();",
+        "  sheetDialog(p, 1);"
+      ],
+      "pon": [
+        "  sheetBarFix();",
+        "  if (ffP.pageReady)",
+        "    ffP.pageReady(p, pageTrail.length > 0 && pageTrail[pageTrail.length - 1].key == key);",
+        "  sheetDialog(p, 1);"
+      ]
+    },
+    {
+      "archivo": "core/ui.js",
       "para": "fluidez entre pantallas (24-12): arriba del todo va la página nueva, que puede no ser el elemento de antes (core/pantallas, pageNew)",
       "busca": [
         "    if (!swapPage(p, h))",
@@ -92,6 +107,20 @@
       "pon": [
         "    if (!swapPage(p, h))",
         "      sheetToTop();"
+      ]
+    },
+    {
+      "archivo": "core/ui.js",
+      "para": "fluidez entre pantallas (24-12): una página recién puesta en un elemento nuevo ya está arriba; pedirlo obligaría a colocarla dos veces (core/pantallas, pageAtTop)",
+      "busca": [
+        "  const p = $('#sh .sheet');",
+        "  if (p)",
+        "    p.scrollTop = 0;"
+      ],
+      "pon": [
+        "  const p = $('#sh .sheet');",
+        "  if (p && !(ffP.pageAtTop && ffP.pageAtTop(p)))",
+        "    p.scrollTop = 0;"
       ]
     },
     {
@@ -110,16 +139,17 @@
     },
     {
       "archivo": "core/ui.js",
-      "para": "fluidez entre pantallas (22-12): al volver a la página de antes, la que se deja se va por la derecha (core/pantallas, pageBack)",
+      "para": "fluidez entre pantallas (22-12): al volver a la página de antes, la que se deja se va por la derecha; ella misma la deja en su punto (core/pantallas, pageBack)",
       "busca": [
         "    pageTrail.pop();",
         "    p.scrollTop = top.y;"
       ],
       "pon": [
         "    pageTrail.pop();",
-        "    p.scrollTop = top.y;",
         "    if (ffP.pageBack)",
-        "      ffP.pageBack(p, top.y);"
+        "      ffP.pageBack(p, top.y);",
+        "    else",
+        "      p.scrollTop = top.y;"
       ]
     },
     {
@@ -159,6 +189,39 @@
         "      ffP.settle();",
         "    document.documentElement.classList.add('sliding');"
       ]
+    },
+    {
+      "archivo": "core/swipe.js",
+      "para": "fluidez entre pantallas (24-12): Overview y Evolución del peso, al cogerlas con el dedo, llevan su botón dentro (core/pantallas, screenGrab)",
+      "busca": [
+        "      s.also = [...document.querySelectorAll('#app .sticky-btn')];",
+        "      s.below = showScreenBelow();"
+      ],
+      "pon": [
+        "      if (!ffP.screenGrab)",
+        "        s.also = [...document.querySelectorAll('#app .sticky-btn')];",
+        "      s.below = showScreenBelow();",
+        "      if (ffP.screenGrab)",
+        "        s.below = ffP.screenGrab(s.t.el, s.below);"
+      ]
+    },
+    {
+      "archivo": "core/swipe.js",
+      "para": "fluidez entre pantallas (24-12): y van en su capa, como las páginas",
+      "busca": [
+        "      if (s.t.k != 'página')",
+        "        x.style.willChange = 'transform';"
+      ],
+      "pon": [
+        "      if (s.t.k != 'página' || ffP.screenGrab)",
+        "        x.style.willChange = 'transform';"
+      ]
+    },
+    {
+      "archivo": "core/swipe.js",
+      "para": "fluidez entre pantallas (24-12): se mueven con `transform`, y no con `left`, que obliga a colocarlas y a pintarlas en cada movimiento del dedo",
+      "busca": "  const k = s.t.k == 'página';",
+      "pon": "  const k = s.t.k == 'página' && !ffP.screenGrab;"
     },
     {
       "archivo": "core/swipe.js",

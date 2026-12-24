@@ -41,7 +41,7 @@ window.__see=()=>{const q=s=>document.querySelector(s),r=document.documentElemen
   const g=q('.pt-screen'),w=q('.pt-veil'),o=q('.pt-gone:not(.pt-over):not(.pt-below)'),u=q('#sh .sheet-under,#sh .sheet.pt-below'),v=q('#sh .sheet.pt-over'),p=q('#sh .sheet'),k=q('#sh>.sticky-btn'),j=q('.pt-gone.pt-over>.sticky-btn');
   return {app:__x(q('#app')),op:+getComputedStyle(q('#app')).opacity,head:(q('#app h1,#app h2')||{textContent:''}).textContent.trim(),
     ov:!!q('#app [data-a=overviewBack]'),y:Math.round(scrollY),nav:getComputedStyle(q('nav')).display!='none',
-    old:g?{x:__x(g),op:+getComputedStyle(g).opacity,y:Math.round(g.querySelector('.pt-view').scrollTop),nav:!!g.querySelector('nav'),inert:g.inert,z:getComputedStyle(g).zIndex,
+    old:g?{x:__x(g),op:+getComputedStyle(g).opacity,y:Math.round(g.querySelector('.pt-view').scrollTop),nav:!!g.querySelector('nav'),inert:g.inert,z:getComputedStyle(g.closest('.pt-stage')||g).zIndex,
       low:[...g.querySelectorAll('nav,.sticky-btn,.player-bar')].map(e=>Math.round(innerHeight-e.getBoundingClientRect().bottom))}:null,
     gone:o?{x:__x(o),row:__row(o),full:o.classList.contains('full'),top:Math.round(o.querySelector('.sheet').getBoundingClientRect().top),y:Math.round(o.querySelector('.sheet').scrollTop),dark:o.querySelector('.backdrop')?+getComputedStyle(o.querySelector('.backdrop')).opacity:0}:null,
     under:u?{x:__x(u),row:__row(u),y:Math.round(u.scrollTop),t:(u.querySelector('h1,h2')||{textContent:''}).textContent}:null,
@@ -50,7 +50,7 @@ window.__see=()=>{const q=s=>document.querySelector(s),r=document.documentElemen
     bar:Math.round(innerHeight-(window.__bar||q('nav').getBoundingClientRect()).bottom),btn:b?{pos:getComputedStyle(b).position,x:__x(b),gap:Math.round(innerHeight-b.getBoundingClientRect().bottom)}:null,
     bar_blur:(s=>s?s.backdropFilter||s.webkitBackdropFilter||'none':'')(q('#app .player-bar')&&getComputedStyle(q('#app .player-bar'))),
     menu:q('.pt-menu .menu-panel')?{out:q('.pt-menu .menu-panel').classList.contains('out'),x:__x(q('.pt-menu .menu-items')),op:+getComputedStyle(q('.pt-menu .menu-items')).opacity,item:+getComputedStyle(q('.pt-menu .menu-item')).opacity,z:getComputedStyle(q('.pt-menu')).zIndex}:null,
-    veil:w?{op:+getComputedStyle(w).opacity,all:JSON.stringify([w.getBoundingClientRect().left,w.getBoundingClientRect().top,w.offsetWidth-innerWidth,w.offsetHeight-innerHeight])=='[0,0,0,0]',inert:w.inert,z:getComputedStyle(w).zIndex}:null,
+    veil:w?{op:+getComputedStyle(w).opacity,all:JSON.stringify([w.getBoundingClientRect().left,w.getBoundingClientRect().top,w.offsetWidth-innerWidth,w.offsetHeight-innerHeight])=='[0,0,0,0]',inert:w.inert,z:getComputedStyle(w.parentElement).zIndex}:null,
     ask:q('.pt-dialog>*')?+getComputedStyle(q('.pt-dialog>*')).opacity:null,open:!!q('#mn').firstChild+2*!!q('#dg').firstChild,
     glass:r.contains('glass'),cls:['sliding','sliding-page','pt-in','pt-side'].filter(c=>r.contains(c)),cards:document.getAnimations().filter(a=>a.animationName=='rsi').length,moves:document.getAnimations().length}};
 window.__mid=(act,t)=>{act();const a=__see(),all=document.getAnimations();all.forEach(x=>{x.pause();x.currentTime=t});const m=__see();all.forEach(x=>x.play());return {now:a,mid:m}}})()"""
@@ -95,7 +95,7 @@ def main(path, prod):
         ev("window.__bar=document.querySelector('nav').getBoundingClientRect()")
         n, m, e, clean = go(pg, "A.openOverview()")
         check('Overview está puesto en el acto, arriba del todo; entra desde la derecha por encima de Workout, que se queda debajo donde estaba, con su barra y sin poder tocarse',
-              n['ov'] and n['y'] == 0 and n['app'] >= 380 and n['old'] and n['old']['y'] == 180 and n['old']['nav'] and n['old']['inert'] and n['old']['z'] == '-1', str(n))
+              n['ov'] and n['y'] == 0 and n['app'] >= 380 and n['old'] and n['old']['y'] == 180 and n['old']['nav'] and n['old']['inert'] and n['old']['z'] == '0' and ev("document.querySelector('#app').getAttribute('style')||''") == '', str(n))
         bar = e['bar']
         check('a medias, entre los dos sitios, y Workout se corre un poco a la izquierda, con su barra abajo', 0 < m['app'] < 380 and -95 < m['old']['x'] < 0 and m['old']['low'] == [bar], str([m['app'], m['old'], bar]))
         check('«Empezar entreno» va con su página', m['btn'] and m['btn']['pos'] == 'absolute' and m['btn']['x'] == m['app'] + 14 and 0 < m['btn']['gap'] < 40, str(m['btn']))
@@ -199,20 +199,22 @@ def main(path, prod):
         pg.wait_for_timeout(500)
 
         print('Lo que no se pinta otra vez')
-        # con otro nivel, otra sombra o inert, WebKit vuelve a pintar la página entera, aunque no se note: ni la que se deja, al empezar, ni la
-        # nueva, al acabar, cambian de aspecto (lo único, que la que se deja ya no se puede tocar)
+        # con otro nivel, otra sombra o inert, WebKit vuelve a pintar la página entera, aunque no se note; y con algo que se hereda (pointer-events),
+        # cada foto de fondo. Ni la que se deja, al empezar, ni la nueva, al acabar, cambian en nada: los toques se los lleva una capa que va encima
         ev("""()=>{const MOVES=/^(transform|perspective|transition)/;window.__snap=e=>[e,...e.querySelectorAll('*')].map(x=>{const c=getComputedStyle(x),o={};for(const k of c)if(!MOVES.test(k))o[k]=c.getPropertyValue(k);return [x,o]});
           window.__diff=a=>{const n={};for(const [x,o] of a){const c=getComputedStyle(x);for(const k in o)if(c.getPropertyValue(k)!=o[k])n[k]=(n[k]||0)+1}return n};
-          window.__turn=act=>{const a=__snap(document.querySelector('#sh .sheet'));act();const all=document.getAnimations();all.forEach(x=>{x.pause();x.currentTime=120});const d=__diff(a);window.__new=__snap(document.querySelector('#sh .sheet'));all.forEach(x=>x.play());return d}}""")
+          window.__turn=act=>{const a=__snap(document.querySelector('#sh .sheet'));act();const all=document.getAnimations();all.forEach(x=>{x.pause();x.currentTime=120});const d=__diff(a),old=a[0][0];
+            window.__taps=[8,innerWidth-8].map(x=>{const e=document.elementFromPoint(x,420);return old.contains(e)?'la de antes':e.closest('.pt-gone')?'la capa':e.closest('#sh .sheet')?'la nueva':e.className});window.__new=__snap(document.querySelector('#sh .sheet'));all.forEach(x=>x.play());return d}}""")
         out = {}
         ev("A.closeSheet();A.openPrograms()")
         pg.wait_for_timeout(700)
         for name, act in (('entrar', "document.querySelectorAll('#sh .pg-card')[2].click()"), ('volver', "document.querySelector('#sh [aria-label=Volver]').click()")):
             a = ev("__turn(()=>{" + act + "})")
             pg.wait_for_timeout(700)
-            out[name] = [a, ev("__diff(__new)")]
+            out[name] = [a, ev("__diff(__new)"), ev("__taps")]
         z = ev("getComputedStyle(document.querySelector('#sh .sheet')).zIndex")
-        check('ni la página que se deja, al empezar, ni la nueva, al acabar, cambian de aspecto', all(set(a) <= {'pointer-events'} and not c for a, c in out.values()) and z == '9', str([out, z]))
+        check('ni la página que se deja, al empezar, ni la nueva, al acabar, cambian en nada', all(not a and not c for a, c, _ in out.values()) and z == '9', str([out, z]))
+        check('y mientras se ve la que se deja, no se puede tocar; la nueva, sí', [out[k][2] for k in out] == [['la capa', 'la nueva'], ['la nueva', 'la capa']], str([v[2] for v in out.values()]))
         ev("A.closeSheet()")
         pg.wait_for_timeout(500)
         # tampoco pasan de no tener transform a tenerlo, ni al revés: es otra cosa por la que WebKit las pinta enteras, al empezar a moverse y al
@@ -232,6 +234,59 @@ def main(path, prod):
               all(len(v) > 4 and 'none' not in v for v in out.values()), str({k: sorted(set(v)) for k, v in out.items()}))
         ev("A.closeSheet()")
         pg.wait_for_timeout(500)
+        # (24-12: con una altura en %, cada página que entraba o se quitaba a su lado obligaba al iPhone a pintar las dos enteras otra vez)
+        ev("(()=>{window.__box=s=>{const e=document.querySelector(s),r=e.getBoundingClientRect(),c=getComputedStyle(e);return [r.left,r.top,r.width-innerWidth,r.height-innerHeight,c.maxHeight]}})()")
+        ev("A.openPrograms()")
+        pg.wait_for_timeout(700)
+        on = ev("__box('#sh .sheet')")
+        away = ev("(()=>{A.closeSheet();const u=document.querySelector('.pt-gone'),r=__box('.pt-gone .sheet');return [r.slice(1),u.parentElement.className]})()")
+        pg.wait_for_timeout(600)
+        check('una página mide lo que la pantalla por sus bordes, y no en %, también al irse', on == [0, 0, 0, 0, 'none'] and away == [[0, 0, 0, 'none'], 'pt-stage'], str([on, away]))
+        # (pedirle que suba arriba del todo, o mirar lo que mide, obligaría a colocarla en ese momento y otra vez al pintarla)
+        ev("""(()=>{const d=Object.getOwnPropertyDescriptor(Element.prototype,'scrollTop');window.__tops=[];Object.defineProperty(Element.prototype,'scrollTop',{configurable:true,get(){return d.get.call(this)},
+          set(v){if(this.matches('.sheet'))__tops.push(v);d.set.call(this,v)}});window.__free=()=>{Object.defineProperty(Element.prototype,'scrollTop',d);return __tops}})()""")
+        ev("A.openLibrary()")
+        pg.wait_for_timeout(500)
+        ev("__tops.length=0")
+        new = ev("(()=>{document.querySelector('#sh [data-a=libraryGroup]').click();return __tops.splice(0)})()")
+        pg.wait_for_timeout(600)
+        ev("document.querySelector('#sh .sheet').scrollTop=400;__tops.length=0")
+        deep = ev("(()=>{A.exerciseDetail(3);return __tops.splice(0)})()")
+        pg.wait_for_timeout(600)
+        back = ev("(()=>{A.libraryBack();const p=document.querySelector('#sh .sheet');return [__tops.splice(0),Math.round(p.scrollTop),p.classList.contains('still')]})()")
+        pg.wait_for_timeout(600)
+        ev("__free()")
+        check('una página nueva no se coloca antes de tiempo: ya está arriba y nadie se lo pide; al volver, solo una vez, para dejarla donde estaba', new == [] and deep == [] and back == [[400], 400, True], str([new, deep, back]))
+        ev("A.closeSheet()")
+        pg.wait_for_timeout(500)
+
+        print('En el iPhone, #sh y la capa de lo que se va están siempre')
+        # (24-12: cuando una capa aparece o se quita, el iPhone pinta otra vez lo que hay debajo: así no es la pestaña entera)
+        ev("window.__ios=document.documentElement.classList.contains('ios');document.documentElement.classList.add('ios')")
+        # (y vacías no miden nada: en #sh se escucha el dedo que baja una ventana, y el iPhone esperaría a la app para desplazar una pestaña)
+        ev("(()=>{window.__layer=s=>{const e=document.querySelector(s),c=getComputedStyle(e);return [e.childNodes.length,e.offsetWidth,e.offsetHeight,c.position,c.transform!='none',c.willChange,c.pointerEvents,c.backgroundColor,c.backgroundImage]}})()")
+        size = ev("[innerWidth,innerHeight]")
+        like = ['fixed', True, 'transform', 'none', 'rgba(0, 0, 0, 0)', 'none']
+        layer = ev("['#sh','.pt-stage'].map(__layer)")
+        under = ev("!!document.elementFromPoint(200,420).closest('#app')")
+        check('vacías, no miden nada, no pintan nada y se toca lo de debajo', layer == [[0, 0, 0] + like] * 2 and under, str([layer, under]))
+        ev("A.openPrograms()")
+        pg.wait_for_timeout(700)
+        page = [ev("__box('#sh .sheet')"), ev("!!document.elementFromPoint(200,420).closest('#sh .sheet')"), ev("__layer('#sh')")[1:]]
+        away = ev("(()=>{A.closeSheet();return ['#sh','.pt-stage'].map(__layer)})()")
+        pg.wait_for_timeout(600)
+        ev("A.openPrograms()")
+        pg.wait_for_timeout(700)
+        n, m, e, clean = go(pg, "A.closeSheet()")
+        check('una página se ve y se toca igual, y se va por la derecha, en la otra; al acabar, vacías', page == [[0, 0, 0, 0, 'none'], True, size + like] and away == [[0, 0, 0] + like, [1] + size + like] and n['gone'] and 0 < m['gone']['x'] < 390
+              and clean and ev("['#sh','.pt-stage'].map(__layer)") == layer, str([page, away, m['gone'], clean]))
+        ev("A.exerciseHowTo(0,{dataset:{n:'Remo con barra'}})")
+        pg.wait_for_timeout(800)
+        win = ev("(()=>{const r=document.querySelector('#sh .sheet').getBoundingClientRect();return [Math.round(innerHeight-r.bottom),!!document.elementFromPoint(200,r.top+60).closest('#sh .sheet'),document.elementFromPoint(200,40).className]})()")
+        pg.mouse.click(200, 40)
+        pg.wait_for_timeout(600)
+        check('una ventana, también, y tocar fuera la cierra', win == [8, True, 'backdrop'] and not ev("document.querySelector('#sh').firstChild") and ev(CLEAN), str(win))
+        ev("__ios||document.documentElement.classList.remove('ios')")
 
         print('Las ventanas de abajo y el entreno')
         ev("A.exerciseHowTo(0,{dataset:{n:'Remo con barra'}})")
@@ -279,17 +334,20 @@ def main(path, prod):
         acts = ["A.openOverview()", "A.overviewBack()", "A.openPrograms()", "A.closeSheet()", "A.openLibrary()", "document.querySelector('#sh [data-a=libraryGroup]')&&document.querySelector('#sh [data-a=libraryGroup]').click()", "A.selectTab(1)", "A.selectTab(2)", "A.selectTab(0)", "A.openWeight()", "A.weightBack()", "A.openSettings()"]
         rnd = random.Random(7)
         bad = []
-        for r in range(12):
+        # (la mitad, con la clase del iPhone, que tiene sus capas)
+        for r in range(24):
+            ev(f"document.documentElement.classList.toggle('ios',{str(r % 2 == 1).lower()})")
             seq = [rnd.choice(acts) for _ in range(6)]
             for a in seq:
                 ev(f"(()=>{{{a}}})()")
                 pg.wait_for_timeout(rnd.choice([0, 20, 60, 130]))
             pg.wait_for_timeout(700)
-            s = ev("[document.querySelectorAll('#sh .sheet').length<=1,document.querySelectorAll('nav').length==1,document.querySelector('#app').children.length>0]")
+            s = ev("[document.querySelectorAll('#sh .sheet').length<=1,document.querySelectorAll('nav').length==1,document.querySelector('#app').children.length>0,!document.querySelector('.pt-stage').firstChild,[...document.querySelectorAll('#sh .sheet')].every(e=>!e.style.transform&&__x(e)==0)]")
             if not ev(CLEAN) or not all(s):
                 bad.append([seq, s, ev("__see()")])
             ev("(()=>{A.closeSheet();if(document.querySelector('#app [data-a=overviewBack]'))A.overviewBack();A.weightBack();A.selectTab(0)})()")
             pg.wait_for_timeout(550)
+        ev("__ios||document.documentElement.classList.remove('ios')")
         check('de cualquier manera, acaba sin restos', not bad, str(bad[:2]))
         check('sin errores de página', not errs, str(errs[:4]))
         pg.context.close()
@@ -346,6 +404,31 @@ def main(path, prod):
         check('de una subpágina, con el dedo se descubre la de antes en su punto, y al soltar queda ella', s['page']['x'] == 220 and s['under'] and s['under']['t'] == 'Programas' and s['under']['y'] == 400
               and e['page']['t'] == 'Programas' and e['page']['y'] == 400 and ev(CLEAN) and ev("document.querySelectorAll('#sh .sheet').length") == 1, str([s['page'], s['under'], e['page']]))
         ev("A.closeSheet()")
+        pg.wait_for_timeout(500)
+        # Overview y Evolución del peso (24-12): con `left`, como en la app publicada, había que colocarlas y pintarlas en cada movimiento del dedo
+        up = "(x,n)=>document.querySelector('#app').dispatchEvent(new PointerEvent(n,{bubbles:true,pointerId:5,isPrimary:true,pointerType:'touch',clientX:x,clientY:300}))"
+        ev("A.selectTab(0);scrollTo({top:120,behavior:'instant'})")
+        pg.wait_for_timeout(500)
+        ev("A.openOverview()")
+        pg.wait_for_timeout(700)
+        gap = ev("Math.round(innerHeight-document.querySelector('#app .sticky-btn').getBoundingClientRect().bottom)")
+        ev("(" + finger + ")([40,90,160,240])")
+        s = ev("""(()=>{const a=document.querySelector('#app'),b=a.querySelector('.sticky-btn'),u=document.querySelector('.screen-under'),f=getComputedStyle(a,'::after');
+          return {move:[a.style.transform,a.style.left,a.style.willChange,__x(a)],btn:[__x(b),b.style.transform,Math.round(innerHeight-b.getBoundingClientRect().bottom)],z:[getComputedStyle(u).zIndex,getComputedStyle(a).zIndex],
+            tab:!!u.querySelector('[data-a=openOverview]')&&!!u.querySelector('nav'),fade:[f.position,Math.round(parseFloat(f.top)+a.getBoundingClientRect().top-innerHeight)]}})()""")
+        ev("(" + up + ")(240,'pointerup')")
+        pg.wait_for_timeout(600)
+        e = ev("[!!document.querySelector('#app [data-a=openOverview]'),scrollY]")
+        check('Overview va con el dedo en su capa, con su botón y el fundido de detrás, y la pestaña debajo; al soltar queda la pestaña, donde estaba', s == {'move': ['translateX(220px)', '', 'transform', 220], 'btn': [234, '', gap], 'z': ['0', '1'], 'tab': True, 'fade': ['absolute', 0]}
+              and e == [True, 120] and ev(CLEAN), str([s, gap, e]))
+        ev("A.selectTab(2);A.openWeight()")
+        pg.wait_for_timeout(700)
+        ev("(" + finger + ")([40,90])")
+        s = ev("[document.querySelector('#app').style.transform,document.querySelector('#app').style.left,!!document.querySelector('.screen-under [data-a=openWeight]')]")
+        ev("(" + up + ")(90,'pointercancel')")
+        pg.wait_for_timeout(500)
+        check('y si el gesto se queda a medias, vuelve a su sitio y no queda nada', s == ['translateX(70px)', '', True] and ev("weightView") == 1 and ev("__see()")['app'] == 0 and ev(CLEAN), str(s))
+        ev("A.weightBack()")
         pg.wait_for_timeout(500)
         check('sin errores de página', not errs, str(errs[:4]))
         pg.context.close()
