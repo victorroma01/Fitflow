@@ -149,7 +149,7 @@ hacen las series (por rondas dentro de un bloque) lo da `workout/order`; no se g
 | `notes` (`exerciseNotes`) | `{ ejercicio: texto }` | Notas por ejercicio. |
 | `wl` (`weightLog`) | `[{ d, w }]` | Registro de peso corporal. |
 | `ms` (`measures`) | `[{ d, v: { ci, br, pe… } }]` | Medidas corporales (cm). |
-| `ach` (`achievements`) | `{ id: valor }` | Logros conseguidos (ver `ACHIEVEMENTS`). |
+| `ach` (`achievements`) | `{ id: día }` | Logros conseguidos (ver `ACHIEVEMENTS`) y el día (`AAAA-MM-DD`; `-` si ya se tenía cuando llegaron a la app). La versión de pruebas apunta aquí también los exclusivos, con la clave de su día y el año (`nav26`: [extras/logros](../../src/js/extras/logros/README.md)); la app publicada no los conoce y los deja como están. |
 | `stz` (`stagnationDismissed`) | `{ ejercicio: fecha (ms) }` | Avisos de estancamiento descartados. |
 | `wr` (`weighReminder`) | `{ n, u: 'd' \| 'w' \| 'm', t, sh?, sn?, c? }` | Recordatorio de pesaje (`dashboard/reminder`): cada `n` días, semanas o meses, desde el último pesaje o desde `t` (cuándo se activó, ms) si es posterior; `sh` último día en que se avisó, `sn` pospuesto hasta ese día, `c` id del evento de calendario. Sin él, no hay recordatorio. |
 | `rp` (`reports`) | `[{ id, k, a, t, ca, s, st?, rp?, ra?, sn?, dx? }]` | Fallos y sugerencias enviados desde la cuenta (`system/report`), los más nuevos primero (30 como mucho): id `uid-ms`, tipo (`f` fallo / `s` sugerencia / `p` privacidad y datos, desde la V1.0.4), dónde, texto, cuándo, `s` 1 si ya llegó a la nube, estado, respuesta y cuándo, `sn` 1 si la respuesta ya se vio y `dx` los datos técnicos hasta enviarlo. |
