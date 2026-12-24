@@ -13,6 +13,12 @@ pruebas/parches/19-logros.json), en el navegador, con la cuenta sintética de la
   dificultad, que es su metal.
 - Los exclusivos se dan por la fecha de los entrenos (también cardio y WOD, y los de antes), con el día en que fue y el aviso de siempre: cada
   año, el suyo; el 29 de febrero, solo si es bisiesto; y el aniversario, desde el año siguiente al primer entreno. En ningún otro día.
+- La celebración (extras/logros/celebracion): al acabar un entreno en un día señalado, su medalla en grande encima del resumen; las de otros días solo
+  avisan. De las permanentes, la más difícil de las que se ganen a la vez. Si son dos, una detrás de otra; lo demás se dice al cerrar. Con un entreno en
+  marcha, espera. Se repite desde la ventana de una que ya se tiene. Las demás pruebas van sin ella (tests/init.js), que si no, el 25 de diciembre fallarían.
+- Su escena (extras/logros/escena): ocupa la pantalla, a la resolución del móvil, y deja de pintar sola. Al acabar, lo que se ve es la imagen de la medalla,
+  en su sitio. Un toque la gira, y vuelve de frente. Al girar el móvil se vuelve a colocar. Si se pierde la memoria de la tarjeta, sin WebGL 2 o con menos
+  movimiento, la medalla quieta. Al cerrarla no queda nada, ni el lienzo ni su memoria. (Donde el navegador de la prueba no tiene WebGL 2, solo la quieta.)
 - El análisis mensual los cuenta entre los del mes. En inglés, todo traducido. En 320 px, nada se sale. Sin errores de página.
 
   python3 build.py && python3 build.py --pruebas && python3 tests/logros.py [dist/pruebas/index.html] [dist/stratafit.html]
@@ -42,7 +48,7 @@ CARD = """(()=>{const a=document.getElementById('app'),h=a.querySelector('.medal
 # la página
 PAGE = """(()=>{const s=document.querySelector('#sh .sheet');if(!s)return null;const t=e=>e?e.textContent.replace(/\\s+/g,' ').trim():'';
   const grid=g=>[...g.querySelectorAll('.medal-cell')].map(c=>{const m=c.querySelector('.medal'),i=m.querySelector('img');return {id:c.dataset.v,name:t(c.querySelector('b')),note:t(c.querySelector('small')),
-    bar:c.querySelector('.bar i')?c.querySelector('.bar i').style.width:'',on:!m.classList.contains('off'),lock:!!c.querySelector('small svg'),src:i.getAttribute('src'),art:i.complete&&i.naturalWidth==264&&!m.classList.contains('lost'),year:t(m.querySelector('.medal-year'))}});
+    bar:c.querySelector('.bar i')?c.querySelector('.bar i').style.width:'',on:!m.classList.contains('off'),lock:!!c.querySelector('small svg'),src:i.getAttribute('src'),art:i.complete&&i.naturalWidth==264&&!m.classList.contains('lost'),year:(m.querySelector('.medal-year')||{dataset:{year:''}}).dataset.year}});
   const n=s.querySelector('.medals-next'),g=[...s.querySelectorAll('.medal-grid')];
   return {h1:t(s.querySelector('h1')),heads:[...s.querySelectorAll('.medals-head')].map(h=>[...h.children].map(t)),near:t(s.querySelector('.medals-sum small')),bar:s.querySelector('.medals-sum .bar i').style.width,
     next:[n.dataset.v,...[...n.querySelectorAll('.medals-name>*')].map(t)],usual:grid(g[0]),special:grid(g[1]),grey:getComputedStyle(s.querySelector('.medal.off')).filter,gold:getComputedStyle(g[1]).boxShadow!=getComputedStyle(g[0]).boxShadow,
@@ -50,6 +56,29 @@ PAGE = """(()=>{const s=document.querySelector('#sh .sheet');if(!s)return null;c
 WINDOW = """(()=>{const d=document.querySelector('#dg .medal-box');if(!d)return null;const t=e=>e?e.textContent.replace(/\\s+/g,' ').trim():'';
   return {first:d.firstElementChild.matches('.medal'),size:d.firstElementChild.offsetWidth,img:[...d.querySelectorAll('.medal img')].map(i=>i.naturalWidth),h:t(d.querySelector('h3')),p:[...d.querySelector('p').childNodes].map(n=>t(n)).filter(Boolean),fact:t(d.querySelector('.medal-fact')),bar:(d.querySelector('.bar i')||{style:{}}).style.width||'',
     b:[...d.querySelectorAll('button')].map(t)}})()"""
+
+
+# la celebración, si está en la pantalla
+PARTY = """(()=>{const d=document.querySelector('#dg .party');if(!d)return null;const t=e=>e?e.textContent.replace(/\\s+/g,' ').trim():'',r=d.getBoundingClientRect(),i=d.querySelectorAll('.medal img');
+  return {art:i[i.length-1].getAttribute('src'),year:(d.querySelector('.medal-year')||{dataset:{year:''}}).dataset.year,text:[...d.querySelectorAll('.party-kind,h3,p')].map(t),b:[...d.querySelectorAll('button')].map(t),scene:d.classList.contains('live')&&d.querySelectorAll('canvas').length==1,full:r.width==innerWidth&&r.height==innerHeight}})()"""
+# cuántas veces ha pintado la escena
+DRAWN = """()=>{globalThis.drawn=0;const p=(globalThis.WebGL2RenderingContext||{prototype:{}}).prototype,f=p.drawArrays;if(f)p.drawArrays=function(...a){drawn++;return f.apply(this,a)}}"""
+# lo que se diferencian (de 0 a 255), de media y por trozos, el centro de la medalla de la escena y el de su imagen
+SAME = """async()=>{const d=document.querySelector('#dg .party'),c=d.querySelector('canvas'),r=d.querySelector('.party-stage').getBoundingClientRect(),k=c.width/c.clientWidth,i=[...d.querySelectorAll('.medal img')].pop();await i.decode();
+  document.dispatchEvent(new Event('visibilitychange'));await new Promise(ok=>requestAnimationFrame(ok));
+  const [a,b]=[[c,r.left*k,r.top*k,r.width*k,r.height*k],[i,0,0,i.naturalWidth,i.naturalHeight]].map(([x,...box])=>{const q=document.createElement('canvas');q.width=q.height=240;const g=q.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(x,...box,0,0,240,240);
+    const D=g.getImageData(60,40,120,120).data,m=Array(300).fill(0);D.forEach((v,n)=>{const p=n>>2,y=p/120|0;if(n%4<3)m[((y/12|0)*10+(p%120/12|0))*3+n%4]+=v/144});return m});
+  return a.reduce((s,v,n)=>s+Math.abs(v-b[n]),0)/a.length}"""
+
+# lo que hace la app al acabar un entreno, sin pasar por él: comprobar los logros (también, al abrir su página)
+FOUND = "A.openAchievements();sheet()"
+DAYS = {'ano': '01-01', 'rey': '01-06', 'val': '02-14', 'bis': '02-29', 'pri': '03-20', 'dep': '04-06', 'tra': '05-01', 'sjn': '06-24', 'ver': '08-15', 'hal': '10-31', 'nbu': '12-24', 'nav': '12-25', 'nvi': '12-31', 'ani': '09-02'}
+
+
+def repeat(pg, k):
+    """Repite la celebración de una medalla desde su ventana, como si ya se tuviera."""
+    pg.evaluate("([k,d])=>{S.achievements[k]=d;A.openMedal(0,{dataset:{v:k}});[...document.querySelectorAll('#dg button')][0].click()}", [k, f'20{k[3:]}-{DAYS[k[:3]]}' if k[:3] in DAYS else '2026-10-05'])
+    nv.until(pg, PARTY)
 
 
 def check(name, cond, info=''):
@@ -124,7 +153,7 @@ def main(path, prod):
         seed(pg, '2026-12-25', ['2026-09-02', '2026-12-23', '2026-12-25'], {'e1': '2026-09-02', 'v1': '2026-09-02', 'p1': '-', 'k1': '-'})
         ev("A.openAchievements();sheet()")  # (al abrir la página se comprueban, como al acabar un entreno)
         pg.wait_for_timeout(2300)
-        check('entrenar el día de Navidad da su medalla, con ese día, y avisa como los demás', ev("S.achievements.nav26") == '2026-12-25' and ev("document.getElementById('tt').textContent").strip() == 'Logro: Navidad 2026',
+        check('entrenar el día de Navidad da su medalla, con ese día (y sin la celebración, avisa como los demás)', ev("S.achievements.nav26") == '2026-12-25' and ev("document.getElementById('tt').textContent").strip() == 'Logro: Navidad 2026',
               str([ev("S.achievements"), ev("document.getElementById('tt').textContent")]))
         check('y solo esa: el 23 no es de nadie', sorted(ev("Object.keys(S.achievements)")) == ['e1', 'k1', 'nav26', 'p1', 'v1'], str(ev("S.achievements")))
         check('no se da dos veces', ev("ffPruebas.wonSpecials(S.achievements).length") == 0)
@@ -162,7 +191,8 @@ def main(path, prod):
         check('39 medallas, todas distintas, y todas llegan', len({e['src'] for e in s['usual'] + x}) == 39 and all(e['art'] for e in s['usual'] + x), str([e['src'] for e in s['usual'] + x if not e['art']]))
         folder = os.path.join(ROOT, 'src', 'assets', 'badges')
         names = {os.path.basename(e['src']) for e in s['usual'] + x}
-        check('en sus dos tamaños, y sin que sobre ninguna', all({f for f in os.listdir(os.path.join(folder, k)) if f.endswith('.webp')} == names for k in ('', 'mini')))
+        check('en sus dos tamaños, y sin que sobre ninguna', all({f for f in os.listdir(os.path.join(folder, k)) if f.endswith('.webp')} == names | more for k, more in (('', {'cifras.webp'}), ('mini', set()))))
+        check('y las cifras del año, que son otra imagen', ev("(async()=>{const i=new Image();i.src=getComputedStyle(document.querySelector('.medal-year i')).backgroundImage.slice(5,-2);await i.decode();return [i.naturalWidth,i.naturalHeight,/cifras\\.webp$/.test(i.src)]})()") == [600, 440, True])
 
         def window(sel):
             pg.click('#sh ' + sel)
@@ -170,7 +200,7 @@ def main(path, prod):
             drawn(pg)
             return ev(WINDOW)
         w = window('.medal-cell[data-v=e4]')
-        check('una que falta: en grande, cómo se consigue y cuánto se lleva', w == {'first': True, 'size': 200, 'img': [264, 640], 'h': 'Centenario', 'p': ['Entrenamientos · Platino', '100 entrenos registrados', '41 / 100'], 'fact': '41 / 100', 'bar': '41%', 'b': ['Cerrar']}, str(w))
+        check('una que falta: en grande, cómo se consigue y cuánto se lleva', w == {'first': True, 'size': 200, 'img': [264, 800], 'h': 'Centenario', 'p': ['Entrenamientos · Platino', '100 entrenos registrados', '41 / 100'], 'fact': '41 / 100', 'bar': '41%', 'b': ['Cerrar']}, str(w))
         pg.click('#dg button')
         pg.wait_for_timeout(400)
         check('se cierra, la página sigue debajo y el foco vuelve a su medalla', ev("!document.querySelector('#dg [role=dialog]')&&!!document.querySelector('#sh .medal-grid')&&(document.activeElement.dataset||{}).v=='e4'"), ev("document.activeElement.outerHTML.slice(0,120)"))
@@ -190,7 +220,7 @@ def main(path, prod):
           return [a.className,getComputedStyle(a.querySelector('img')).visibility,getComputedStyle(a,'::before').borderRadius,b.className,b.querySelectorAll('img').length]}"""
         w = ev(lost)
         check('sin la de la cuadrícula, una medalla lisa; sin la grande, queda la pequeña', w == ['medal lost', 'hidden', '50%', 'medal', 1], str(w))
-        ev("document.querySelector('#dg button').click();sheet()")
+        ev("[...document.querySelectorAll('#dg button')].pop().click();sheet()")
         errs[:] = [e for e in errs if '404' not in e and 'no-esta' not in e]  # (el aviso del navegador por las dos que faltan a propósito)
 
         print('Una cuenta sin ningún entreno')
@@ -218,6 +248,135 @@ def main(path, prod):
         check('sin errores de página', not errs, str(errs[:5]))
         pg.context.close()
 
+        print('La celebración')
+        errs1 = []
+        pg = nv.page(b, path, nv.Library(), errs1, width=390, party=True)
+        ev = pg.evaluate
+        ev(DRAWN)
+        gl = ev("!!document.createElement('canvas').getContext('webgl2')")
+        print('  (con WebGL 2)' if gl else '  (este navegador no tiene WebGL 2: la medalla, quieta)')
+        pg.wait_for_timeout(2600)  # (la app comprueba los logros al poco de abrirse)
+        seed(pg, '2026-12-25', ['2025-10-05'], {'p1': '-', 'b1': '-'})
+        ev("A.selectTab(0);A.startWorkout();W.sets.forEach(a=>a.forEach(s=>{s.ok=1;s.w=40;s.r=10}));A.finishSave()")
+        nv.until(pg, "document.querySelector('#sh .summary-totals')")
+        check('al acabar un entreno en Navidad, primero sale su resumen', not ev("!!document.querySelector('#dg').firstElementChild") and ev("S.achievements.nav26") is None)
+        nv.until(pg, PARTY)
+        c = ev(PARTY)
+        check('y encima, la medalla en grande, con su año, cómo se llama y que es de hoy', c == {'art': 'assets/badges/navidad-2026.webp', 'year': '2026', 'text': ['Medalla exclusiva', 'Navidad 2026', 'Conseguida hoy, 25 de diciembre'], 'b': ['Continuar'], 'scene': gl, 'full': True}, str(c))
+        check('ya está guardada, y no sale también en el aviso', ev("S.achievements.nav26") == '2026-12-25' and 'Navidad' not in ev("document.getElementById('tt').textContent"), ev("document.getElementById('tt').textContent"))
+        check('el lector de pantalla está en su ventana, que lleva su nombre', ev("(e=>e.contains(document.activeElement)&&e.getAttribute('aria-modal')=='true'&&document.getElementById(e.getAttribute('aria-labelledby')).textContent)(document.querySelector('#dg [role=dialog]'))") == 'Navidad 2026')
+        pg.wait_for_timeout(1600)
+        check('lo demás que se ha ganado a la vez no se dice mientras tanto', ev("[S.achievements.e1,S.achievements.k1]") == ['2026-12-25'] * 2 and 'Logro' not in ev("document.getElementById('tt').textContent"), str([ev("S.achievements"), ev("document.getElementById('tt').textContent")]))
+        still = "(async()=>{const n=drawn;await new Promise(ok=>setTimeout(ok,400));return n==drawn&&!document.getAnimations().length})()"
+        if gl:
+            check('la escena ocupa la pantalla, a su resolución, y no la leen los lectores', ev("(c=>[c.clientWidth==innerWidth&&c.clientHeight==innerHeight,c.width==Math.round(innerWidth*devicePixelRatio),c.getAttribute('aria-hidden')])(document.querySelector('.party canvas'))") == [True, True, 'true'])
+        nv.until(pg, still, 20000)
+        check('a los pocos segundos no queda nada en marcha', ev(still))
+        if gl:
+            d = ev(SAME)
+            check('y lo que se ve es la medalla, tal como es su imagen y en su sitio', d < 6, str(d))
+            n = ev("drawn")
+            x, y = ev("(r=>[r.left+r.width/2,r.top+r.height/2])(document.querySelector('.party-stage').getBoundingClientRect())")
+            pg.mouse.click(x, y)
+            pg.wait_for_timeout(150)
+            check('un toque la hace girar, y no cierra la ventana', ev("drawn") > n and ev(PARTY) is not None, str([n, ev("drawn")]))
+            pg.mouse.move(x - 40, y)
+            pg.mouse.down()
+            pg.mouse.move(x + 60, y, steps=6)
+            pg.wait_for_timeout(400)
+            d = ev(SAME)
+            pg.mouse.up()
+            nv.until(pg, still, 20000)
+            check('con el dedo se le ve de lado; al soltarla, vuelve de frente y se para', d > 12 and ev(SAME) < 6, str([d, ev(SAME)]))
+            pg.set_viewport_size({'width': 844, 'height': 390})
+            pg.wait_for_timeout(300)
+            d = ev(SAME)
+            check('al girar el móvil, se vuelve a colocar', d < 6 and ev("(c=>c.clientWidth==innerWidth&&c.width==Math.round(innerWidth*devicePixelRatio))(document.querySelector('.party canvas'))"), str(d))
+            pg.set_viewport_size({'width': 390, 'height': 844})
+            pg.wait_for_timeout(300)
+        ev("globalThis.lastScene=document.querySelector('.party canvas')")
+        pg.click('#dg button')
+        nv.until(pg, f"{PARTY}&&{PARTY}.text[1]=='Datos a salvo'")
+        c = ev(PARTY)
+        check('al cerrarla, la permanente más difícil de las que se han ganado, con su categoría y su metal', c == {'art': 'assets/badges/datos-a-salvo.webp', 'year': '', 'text': ['Sistema · Oro', 'Datos a salvo', 'Conseguido hoy, 25 de diciembre'], 'b': ['Continuar'], 'scene': gl, 'full': True}, str(c))
+        pg.click('#dg button')
+        nv.until(pg, "document.getElementById('tt').textContent.includes('Primer paso')")
+        check('y después, debajo sigue el resumen y avisan las demás', ev("!!document.querySelector('#sh .summary-totals')&&!document.querySelector('.party')") and ev("document.getElementById('tt').textContent").strip() == 'Logros: Primer paso y Diez toneladas', ev("document.getElementById('tt').textContent"))
+        ev("sheet()")
+        seed(pg, '2026-12-26', ['2026-09-02', '2026-12-25'], {'e1': '2026-09-02', 'k1': '-', 'p1': '-', 'b1': '-'})
+        ev(FOUND)
+        nv.until(pg, "document.getElementById('tt').textContent.includes('Navidad 2026')")
+        check('una de otro día, que se descubre después, solo avisa', ev("document.getElementById('tt').textContent").strip() == 'Logro: Navidad 2026' and not ev("!!document.querySelector('.party')"), ev("document.getElementById('tt').textContent"))
+        seed(pg, '2027-01-01', ['2026-01-01', {'d': '2027-01-01', 'n': 'Cardio', 'v': 0, 'k': 'c', 'c': {'km': 5, 'sec': 1800}}], {'e1': '2026-01-01', 'k1': '-', 'p1': '-', 'b1': '-', 'c1': '-', 'ano26': '2026-01-01'})
+        ev("A.startWorkout();" + FOUND)
+        pg.wait_for_timeout(1500)
+        check('con un entreno en marcha, espera', ev("S.achievements.ano27") == '2027-01-01' and not ev("!!document.querySelector('.party')"))
+        ev("A.discardWorkout()")
+        two = []
+        for _ in range(2):
+            nv.until(pg, f"{PARTY}&&!{json.dumps(two)}.includes({PARTY}.text[1])")
+            two.append((ev(PARTY) or {'text': ['', '']})['text'][1])
+            pg.go_back()
+            pg.wait_for_timeout(300)
+        check('vale también el cardio; y si son dos (el aniversario cae en Año Nuevo), una detrás de otra', sorted(two) == ['Año Nuevo 2027', 'Tu aniversario 2027'], str(two))
+        nv.until(pg, "!document.querySelector('.party')")
+        check('«atrás» del sistema la cierra, y no hay más', not ev("!!document.querySelector('.party')"))
+        check('y no queda nada de las que se han cerrado: ni el lienzo ni su memoria', not gl or ev("!lastScene.isConnected&&lastScene.getContext('webgl2').isContextLost()"))
+        ev("A.openAchievements()")
+        drawn(pg)
+        pg.click('#sh .medal-cell[data-v=ano26]')
+        nv.until(pg, "document.querySelector('#dg .medal-box')")
+        check('la de una que ya se tiene se puede repetir, desde su ventana', [x for x in ev(WINDOW)['b']] == ['Celebrar', 'Cerrar'], str(ev(WINDOW)['b']))
+        pg.click('#dg button')
+        nv.until(pg, PARTY)
+        c = ev(PARTY)
+        check('con el día en que se consiguió', c and c['text'] == ['Medalla exclusiva', 'Año Nuevo 2026', 'Conseguida el 1 de enero'] and c['year'] == '2026', str(c))
+        pg.wait_for_timeout(2300)
+        pg.click('#dg button')
+        pg.wait_for_timeout(600)
+        check('y al cerrarla se vuelve a la página', ev("!!document.querySelector('#sh .medal-grid')&&!document.querySelector('#dg [role=dialog]')"))
+        ev("sheet()")
+        glow = {}
+        for k in ('ano27', 'rey27', 'val27', 'bis28', 'pri27', 'dep27', 'tra27', 'sjn27', 'ver27', 'hal27', 'nbu27', 'nav27', 'nvi27', 'ani27'):
+            repeat(pg, k)
+            pg.wait_for_timeout(900)  # (hasta que salta el confeti)
+            c = ev(PARTY)
+            glow[k] = ev("document.querySelector('.party').style.getPropertyValue('--day')") if c and c['scene'] == gl and c['year'] == '20' + k[3:] else str(c)
+            pg.click('#dg button')
+        check('cada día, con la suya: su medalla, su color y lo que salta', all(re.fullmatch('#[0-9a-f]{6}', v) for v in glow.values()) and len(set(glow.values())) == 14, str(glow))
+        glow = {}
+        for k, name in (('e1', 'Bronce'), ('e2', 'Plata'), ('e3', 'Oro'), ('v4', 'Platino'), ('e5', 'Leyenda')):
+            repeat(pg, k)
+            pg.wait_for_timeout(900)
+            c = ev(PARTY)
+            glow[k] = ev("document.querySelector('.party').style.getPropertyValue('--day')") if c and c['scene'] == gl and c['text'][0].endswith(name) else str(c)
+            pg.click('#dg button')
+        check('y las permanentes, por su metal', all(re.fullmatch('#[0-9a-f]{6}', v) for v in glow.values()) and len(set(glow.values())) == 5, str(glow))
+        quiet = "(()=>{const d=document.querySelector('#dg .party'),m=d.querySelector('.party-stage .medal');return [getComputedStyle(m).visibility,m.offsetWidth>100,[...d.querySelectorAll('canvas')].every(c=>getComputedStyle(c).display=='none')]})()"
+        if gl:
+            repeat(pg, 'nav26')
+            pg.wait_for_timeout(1200)
+            ev("document.querySelector('.party canvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()")
+            pg.wait_for_timeout(300)
+            check('si el móvil se queda sin memoria para la escena, la medalla quieta', ev(quiet) == ['visible', True, True] and not ev(PARTY)['scene'], str(ev(quiet)))
+            pg.click('#dg button')
+            pg.wait_for_timeout(400)
+            ev("()=>{globalThis.realContext=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,...a){return t=='webgl2'?null:realContext.call(this,t,...a)}}")
+            repeat(pg, 'nav26')
+            pg.wait_for_timeout(500)
+            c = ev(PARTY)
+            check('sin WebGL 2, lo mismo', ev(quiet) == ['visible', True, True] and c['text'][1] == 'Navidad 2026' and not c['scene'], str([ev(quiet), c]))
+            ev("()=>{HTMLCanvasElement.prototype.getContext=realContext}")
+            pg.click('#dg button')
+            pg.wait_for_timeout(400)
+        pg.emulate_media(reduced_motion='reduce')
+        repeat(pg, 'ano27')
+        pg.wait_for_timeout(700)
+        c = ev(PARTY)
+        check('si el móvil pide menos movimiento: la medalla en grande, quieta y sin nada que salte', c and not c['scene'] and ev(quiet) == ['visible', True, True] and c['text'][1] == 'Año Nuevo 2027' and ev("document.getAnimations().length") == 0, str([c, ev("document.getAnimations().map(a=>(a.animationName||a.transitionProperty||'waapi')+' '+(a.effect.target.className||a.effect.target.id))")]))
+        check('sin errores de página', not errs1, str(errs1[:5]))
+        pg.context.close()
+
         print('En 320 px y sin animaciones')
         errs2 = []
         pg = nv.page(b, path, nv.Library(), errs2, width=320)
@@ -229,6 +388,10 @@ def main(path, prod):
         drawn(pg)
         s = ev(PAGE)
         check('la página también, con todos los nombres enteros', s['wide'] == 0 and not s['cut'] and len(s['usual']) == 25, str([s['wide'], s['cut']]))
+        ev("sheet()")
+        repeat(pg, 'dep27')
+        c = ev("(()=>{const d=document.querySelector('.party .dialog-box'),r=[...d.querySelectorAll('.party-kind,h3,p,button')].map(e=>e.getBoundingClientRect()),m=d.querySelector('.party-stage').getBoundingClientRect();return [document.documentElement.scrollWidth-innerWidth,d.scrollHeight-d.clientHeight,r.every((x,i)=>x.left>=0&&x.right<=innerWidth&&x.bottom<=innerHeight&&x.top>=(i?r[i-1].bottom:m.bottom)-1),m.top>0]})()")
+        check('y la celebración, con el nombre más largo: todo se ve y nada se pisa', c[0] == 0 and c[1] <= 1 and c[2:] == [True, True], str(c))
         check('sin errores de página', not errs2, str(errs2[:5]))
         pg.context.close()
 
@@ -249,6 +412,10 @@ def main(path, prod):
         w = [ev(f"(A.openMedal(0,{{dataset:{{v:'{i}'}}}}),{WINDOW})") for i in ('ani27', 'hal26', 'e4')]
         check('y sus ventanas', w[0]['h'] == 'Your Anniversary 2027' and w[0]['p'][:2] == ['Exclusive edition', 'Work out on the same date as your very first workout.'], str(w[0]))
         check('(conseguida y por conseguir)', w[1]['fact'] == 'Earned on October 31, 2026' and w[1]['p'][1] == 'Work out on Halloween.' and w[2]['p'][0] == 'Workouts · Platinum' and w[2]['b'] == ['Close'], str(w[1:]))
+        ev("document.querySelector('#dg button').click();sheet()")
+        repeat(pg, 'nbu26')
+        c = ev(PARTY)
+        check('la celebración', c and c['text'] == ['Exclusive medal', 'Christmas Eve 2026', 'Earned today, December 24'] and c['b'] == ['Continue'], str(c))
         mine = set(re.findall(r'^  "((?:[^"\\]|\\.)*)": "', open(os.path.join(ROOT, 'src', 'js', 'i18n', 'en-logros.js'), encoding='utf-8').read(), re.M))
         miss = [m for m in ev("[...(window.__i18nMiss||[])]") if m in mine or re.search('[ñ¿«]', m) and 'medalla' in m]
         check('sin frases sin traducir', not miss, str(miss[:5]))

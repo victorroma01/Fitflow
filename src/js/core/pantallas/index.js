@@ -484,7 +484,8 @@ ptWrap('dialogAnswer', (o, ...a) => {
   const u = ptCopy('#dg', 'pt-dialog');
   o(...a);
   const e = u.firstElementChild;
-  if (!e)
+  /* (la celebración de una medalla se apaga ella: lo que hay en su lienzo no se copia) */
+  if (!e || e.classList.contains('live'))
     return;
   document.body.append(u);
   const off = () => u.remove();

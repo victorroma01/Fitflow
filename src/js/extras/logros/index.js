@@ -7,7 +7,7 @@
      gris y lo que se lleva de cada uno; y los 14 exclusivos, con su año y su fecha. Tocar una abre su ventana (A.openMedal).
    - Al comprobar los logros (extras/achievements), se dan también los exclusivos (wonSpecials), con el mismo aviso.
    Lo piden los parches de pruebas/parches/19-logros.json. Lo guardado sigue en S.achievements.
-   Define: medalHooks, countIcon, savedMedals, wonDay, medalList, whenText, longDate, cellDate, medalCell, shareOf  · acciones/registros: 1
+   Define: medalHooks, countIcon, savedMedals, wonDay, medalList, whenText, longDate, cellDate, medalCell, shareOf, shownMedal  · acciones/registros: 2
 */
 import { html, raw } from '../../core/html.js';
 import { say } from '../../core/i18n.js';
@@ -18,6 +18,7 @@ import { dialog, pgHead } from '../../core/ui.js';
 import { applyStyles } from '../../core/dynstyle.js';
 import { $, dayKey, fmtDateShort } from '../../core/util.js';
 import { ACHIEVEMENTS, achProgress, achStats } from '../achievements.js';
+import { celebrateToday, openParty } from './celebracion.js';
 import { nextSpecials, specialOf, winSpecials } from './exclusivos.js';
 import { badgeKind, medalArt, warmMedals } from './medallas.js';
 import '../../i18n/en-logros.js';
@@ -144,12 +145,19 @@ medalHooks.medalsPage = () => {
 /** Los exclusivos que se acaban de conseguir, como los demás: [clave, nombre] (extras/achievements, checkAchievements).
     @param {Record<string, unknown>} won */
 medalHooks.wonSpecials = won => winSpecials(won).map(s => [s.id, s.name]);
+/* lo que se celebra (celebracion.js) no sale en el aviso (extras/achievements, checkAchievements) */
+medalHooks.celebrate = celebrateToday;
 /** El nombre de un exclusivo guardado, para el análisis mensual. @param {string} id */
 medalHooks.specialName = id => {
   const s = specialOf(id, '');
   return s && s.name;
 };
 /* — manejadores (registros A / C / U) — */
+/* la que se ve en la ventana, para repetir su celebración */
+let shownMedal = '';
+A.medalParty = () => {
+  openParty(shownMedal);
+};
 /* una medalla en grande, en una ventana: cómo se consigue y cuándo se consiguió, cuánto falta o qué día es */
 A.openMedal = (i, b) => {
   const id = String(b.dataset.v);
@@ -174,7 +182,8 @@ A.openMedal = (i, b) => {
     ${stats && x ? html`
       <span class="medal-fact">${achProgress(x, stats)}</span>
       <span class="bar"><i class="bg-a2" data-style="width:${Math.round(shareOf(x, stats) * 100)}%"></i></span>` : ''}
-  `, [['Cerrar', 'doNothing', '']]);
+  `, mine ? [['Celebrar', 'medalParty', ''], ['Cerrar', 'doNothing', '']] : [['Cerrar', 'doNothing', '']]);
+  shownMedal = id;
   const box = $('#dg .dialog-box');
   box.classList.add('medal-box');
   box.insertAdjacentHTML('afterbegin', String(medalArt(id, !!mine || !!next, true)));

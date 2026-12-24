@@ -24,7 +24,27 @@ La abren «Ver todos» y la tarjeta. Arriba, la **próxima exclusiva**, en grand
 - **14 exclusivos**, en una tarjeta con el filo dorado: primero los que se tienen, con su fecha, y después los que vienen, con un candado y la suya.
   Todos llevan el año en la placa.
 
-Al tocar una medalla se abre en grande en una ventana, con su categoría, cómo se consigue y cuándo se consiguió, cuánto falta o qué día es.
+Al tocar una medalla se abre en grande en una ventana, con su categoría, cómo se consigue y cuándo se consiguió, cuánto falta o qué día es. La de una que
+ya se tiene lleva **Celebrar**, que repite su celebración.
+
+### La celebración
+
+Al ganar una medalla, se abre a pantalla completa y se celebra. Lo pidió el propietario el mismo día, primero para las exclusivas y después también para
+las permanentes, y la vio en vídeo antes de publicarla.
+
+- **La medalla sube girando**, en tres dimensiones: tiene grosor, y por detrás lleva grabados el logo, su nombre y la fecha. A las nueve décimas de segundo
+  llega de frente, y en ese momento salta todo: la luz, los rayos y el confeti. La luz corre por el metal al girar, y al quedarse quieta es su imagen, tal cual.
+- **Salta lo que le toca** (`PARTY`, en `confeti.js`): cada día señalado, lo suyo (copos en Navidad, corazones en San Valentín, pétalos en Primavera,
+  murciélagos en Halloween, las pavesas de la hoguera en San Juan, fuegos artificiales en Año Nuevo y Nochevieja); y cada permanente, confeti de su metal,
+  con fuegos artificiales para Leyenda. Lo que pasa por detrás de los textos se ve menos, para que se lean.
+- **Se puede tocar**: con un toque da una vuelta entera, y con el dedo se gira hasta verle la otra cara; al soltarla, vuelve de frente.
+- **A los dos segundos está todo**, y se puede cerrar desde el primero. A los seis y medio se para, y no vuelve a pintar hasta que se toca.
+- **Cuándo**: al acabar un entreno, encima de su resumen, y también al registrar cardio, un WOD o unas medidas. Espera a que no haya otra ventana, ni un
+  entreno en marcha, ni el recorrido.
+- **Cuáles**: las exclusivas de hoy, todas, y de las permanentes que se ganen a la vez, solo la más difícil. Van una detrás de otra, y lo demás sale en el
+  aviso de siempre al cerrar la última. Las de otros días, que se descubren después, solo avisan.
+- **Con «Reducir animaciones»**, o si el navegador no puede con ella, la medalla en grande, quieta, con su luz detrás y sin confeti.
+- Es una ventana de aviso más: el foco, «atrás» y el lector de pantalla van como en las demás.
 
 ### Los exclusivos
 
@@ -48,8 +68,7 @@ el de 2027, otro. Vale cualquier entreno registrado con esa fecha, también de c
 | 31 de diciembre | Nochevieja | `nvi` |
 | El del primer entreno de la cuenta, desde el año siguiente | Tu aniversario | `ani` |
 
-Se comprueban con los demás: al acabar un entreno, al registrar cardio, un WOD o unas medidas, al abrir la app y al abrir su página. Avisan igual
-(«Logro: Navidad 2026»). Como se mira la fecha de los entrenos y no el día de hoy, **cuentan también los de antes**: quien entrenó la Navidad pasada
+Se comprueban con los demás: al acabar un entreno, al registrar cardio, un WOD o unas medidas, al abrir la app y al abrir su página. Como se mira la fecha de los entrenos y no el día de hoy, **cuentan también los de antes**: quien entrenó la Navidad pasada
 tiene ya la medalla de ese año.
 
 ## Las medallas
@@ -62,11 +81,13 @@ python3 tools/logros.py ruta/a/la/carpeta/de/las/láminas --muestra muestra.png
 ```
 
 - **Las 39 las ha hecho él** (24-12-2026), en láminas de cuatro, a unos 750 px cada una. Las láminas no están en el repositorio.
-- **En dos tamaños**: `mini/` (264 px, unos 18 KB cada una) para la cuadrícula y el Dashboard, y la grande (640 px; las exclusivas, 800) solo al abrir una.
+- **En dos tamaños**: `mini/` (264 px, unos 22 KB cada una) para la cuadrícula y el Dashboard, y la grande (800 px, unos 150 KB) solo al abrir una. La
+  grande es la resolución de la lámina: más no hay.
 - **El metal es la dificultad** que tiene cada permanente en su catálogo (bronce, plata, oro, platino o leyenda), y la ventana la dice junto a la
   categoría: «Volumen · Plata».
-- **El año no va en la imagen.** La placa de una exclusiva está vacía, y el año lo graba la app encima (`.medal-year`), del color que pide su metal
-  (`INKS`): hay una medalla nueva cada año, quien entrenó en Halloween de 2026 tiene la de 2026, y la misma imagen vale para siempre.
+- **El año no va en la imagen.** La placa de una exclusiva está vacía, y el año lo pone la app encima (`.medal-year`) con las cifras de `cifras.webp`,
+  grabadas en cada metal: hay una medalla nueva cada año, quien entrenó en Halloween de 2026 tiene la de 2026, y la misma imagen vale para siempre. Esa
+  hoja también la hace `tools/logros.py` (`--letra`, con la letra que se quiera).
 - **Sin conseguir**, la misma con `filter: grayscale(1) opacity(.35)`, como pidió el propietario.
 - **Si una no llega** (sin conexión y sin haberla visto antes), queda una medalla lisa; si falta la grande, se ve la pequeña.
 - **Dos arreglos** de lo que venía en las láminas: la primera de 50 km no se usa, que su zapatilla llevaba tres bandas, como las de una marca; y de la
@@ -80,28 +101,45 @@ Al cambiar una imagen no hay que tocar nada más. Antes hubo unas dibujadas en S
 | --- | --- |
 | `index.js` | La sección del Dashboard (`medalCard`), la página (`medalsPage`), la ventana (`A.openMedal`) y los enganches que llaman los parches. |
 | `exclusivos.js` | Los días señalados: cuándo cae cada uno, cuáles se han conseguido (`winSpecials`) y los próximos (`nextSpecials`). |
-| `medallas.js` | Qué imagen es la de cada logro y cómo se pone en la página (`medalArt`), con el año de las exclusivas. |
-| `src/assets/badges/` | Las 39 imágenes, en sus dos tamaños. `build.py` (`badges_media`) las deja en `assets/badges/`, al lado de la página. |
+| `medallas.js` | Qué imagen es la de cada logro, de qué metal es, y cómo se pone en la página (`medalArt`) o en la escena (`medalFace`, `medalCrest`), con el año de las exclusivas. |
+| `celebracion.js` | La celebración: cuáles se celebran (`celebrateToday`), la cola (`runParties`), la ventana y sus textos (`openParty`, `playParty`). |
+| `escena.js` | La medalla en tres dimensiones, su luz y las piezas, pintadas con la tarjeta gráfica en un lienzo (`stageParty`). |
+| `confeti.js` | Lo que salta en cada una (`PARTY`): las formas, los colores, de dónde sale cada pieza y a qué velocidad (`partyBits`). |
+| `src/assets/badges/` | Las 39 imágenes, en sus dos tamaños, y las cifras del año. `build.py` (`badges_media`) las deja en `assets/badges/`, al lado de la página. |
 | `src/css/pruebas/logros.css` | Los estilos. Lo que mide una medalla lo dice el sitio en el que está (`--m`). |
 | `src/js/i18n/en-logros.js` | El inglés. |
-| `pruebas/logros.js` y `pruebas/parches/19-logros.json` | La entrada de la versión de pruebas y lo que cambia en `dashboard/home`, `extras/achievements` y `profile/analysis`. |
+| `pruebas/logros.js` y `pruebas/parches/19-logros.json` | La entrada de la versión de pruebas y lo que cambia en `dashboard/home`, `extras/achievements` (la página, los exclusivos y qué se celebra) y `profile/analysis`. |
 
 - **Lo guardado no cambia de sitio ni de forma.** Los 25 siguen en `S.achievements`, `{ clave: día }`, y los exclusivos se apuntan ahí mismo, con la clave
   del día y su año (`nav26`) y la fecha del entreno. La app publicada, que usa la misma cuenta, solo mira las claves que conoce: no los cuenta y no los
   borra. En el análisis mensual de la versión de pruebas sí salen, entre los del mes.
-- **Lo que cuesta.** Las pequeñas se descargan sin prisa al ver el Dashboard (`warmMedals`, 0,6 MB una vez): así la página se abre ya con ellas. Son
+- **Lo que cuesta.** Las pequeñas se descargan sin prisa al ver el Dashboard (`warmMedals`, 0,9 MB una vez): así la página se abre ya con ellas. Son
   imágenes sueltas y no miles de trazos, y abrir y cerrar la página cuesta la mitad que con los dibujos.
+- **La escena, por qué así.** La primera versión movía capas de la página y pintaba el confeti en dos lienzos, y en el simulador del iPhone perdía uno de
+  cada cuatro fotogramas. Ahora es un solo lienzo (WebGL 2) y **todo es función del tiempo**: dónde está la medalla (`poseAt`), la luz (`lightAt`) y cada
+  pieza (`BIT_VS`), sin guardar nada de un fotograma al siguiente. El teléfono solo le dice la hora a la tarjeta gráfica. Además:
+  - **se prepara antes de abrirse** (`stageParty`), por partes, mientras se ve el resumen del entreno, y la medalla no echa a andar hasta que el teléfono
+    ha acabado de abrir la ventana;
+  - el canto se pinta solo en la franja del borde (`bodyTexture`), que es lo que se ve;
+  - si aun así va a trompicones, baja sola la resolución (`rough`).
+
+  Medido en el simulador del iPhone, a la resolución completa (tres píxeles por punto): de 8 a 10 ms por fotograma, de media, de los 16,7 que hay.
+- **La medalla no es un modelo**: es su foto. El canto son muchas copias de su silueta, una detrás de otra, así que vale para la redonda, la hexagonal y
+  la de las mancuernas. Y la luz sale de lo clara que es la foto en cada punto, que dice hacia dónde mira el relieve: se le suma solo lo que cambia al
+  girar, y por eso de frente es la imagen, sin tocar.
 
 **Para añadir un día señalado**: su fila en `SPECIAL_DAYS` (`exclusivos.js`), con una clave de tres letras que no se repita; su imagen, con la placa
-vacía, y su fila en `SPECIAL_BADGES` (`medallas.js`), con la altura de la placa y el color del año; su inglés; y la tabla de arriba. Una clave no se
+vacía, y su fila en `SPECIAL_BADGES` (`medallas.js`), con su metal; lo que salta al celebrarla, en `PARTY` (`confeti.js`); su inglés; y la tabla de arriba. Una clave no se
 cambia nunca: está guardada en las cuentas.
 
 ## Pruebas
 
 `tests/logros.py`, con la fecha que toca en cada caso: el Dashboard, los avisos, cada día señalado (los bisiestos y el aniversario incluidos), las dos
-partes de la página, las ventanas, que las 39 imágenes llegan en sus dos tamaños, una que falta, una cuenta sin entrenos, el análisis mensual, 320 px,
-el inglés, y que la app publicada sigue igual, también con un exclusivo guardado. El recorrido enseña la sección (`tests/recorrido.py`), y
-`tests/perfil.py` comprueba que ya no está en Perfil.
+partes de la página, las ventanas, que las 39 imágenes llegan en sus dos tamaños, una que falta, una cuenta sin entrenos, el análisis mensual, la
+celebración (cuáles, en qué orden, que espera; que la escena acaba siendo la imagen de la medalla y se para sola; el dedo, el giro del móvil, sin
+memoria, sin WebGL 2 y con menos movimiento), 320 px, el inglés, y que la app publicada sigue igual, también con un exclusivo guardado. El recorrido enseña la sección (`tests/recorrido.py`), y
+`tests/perfil.py` comprueba que ya no está en Perfil. **Las demás pruebas van sin la celebración** (`tests/init.js`): usan la fecha de verdad y, un día
+señalado, se abriría encima de lo que se está probando.
 
 ## Volver atrás
 

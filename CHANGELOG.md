@@ -48,7 +48,8 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   día señalado (Navidad, Año Nuevo, Reyes, el aniversario del primer entreno…): solo se consiguen entrenando ese día, y cada año trae el suyo. Se dan
   por la fecha de los entrenos y se guardan con los demás; la app publicada no los conoce y no les hace caso. Las 39 medallas son las que mandó el
   propietario, recortadas de sus láminas (`tools/logros.py`, `src/assets/badges`), y el metal de cada una es su dificultad. La página tiene dos partes:
-  los 25 permanentes, con lo que falta para cada uno, y los 14 exclusivos, con su año. El recorrido, con un paso más: 31 (`src/js/extras/logros`,
+  los 25 permanentes, con lo que falta para cada uno, y los 14 exclusivos, con su año. Al ganar una, se abre en grande y se celebra: la medalla,
+  en tres dimensiones, que se puede girar con el dedo, y el confeti de su día o de su metal (`celebracion.js`, `escena.js` y `confeti.js`). El recorrido, con un paso más: 31 (`src/js/extras/logros`,
   `pruebas/parches/19-logros.json`; lo comprueba `tests/logros.py`).
 - Versión de pruebas (24-12-2026), sin cambios en la app publicada: en el resumen de un entreno, con Cristal, detrás de «+5 % volumen» y los demás datos
   de «Frente al entreno anterior» salía un recuadro gris (`src/css/pruebas/cristal.css`).

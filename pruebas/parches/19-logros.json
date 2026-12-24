@@ -1,5 +1,5 @@
 {
-  "qué es": "Los logros, en el Dashboard y ya no en Perfil; su página, en dos partes (los 25 permanentes y los 14 exclusivos) y con las medallas del propietario; y los exclusivos: uno por cada día señalado, que solo se consigue entrenando ese día.",
+  "qué es": "Los logros, en el Dashboard y ya no en Perfil; su página, en dos partes (los 25 permanentes y los 14 exclusivos) y con las medallas del propietario; los exclusivos: uno por cada día señalado, que solo se consigue entrenando ese día; y la celebración al ganar una medalla.",
   "código": "src/js/extras/logros",
   "parches": [
     {
@@ -44,6 +44,19 @@
         "    if (ffP.wonSpecials)",
         "      nw.push(...ffP.wonSpecials(a));",
         "    if (first || nw.length) {"
+      ]
+    },
+    {
+      "archivo": "extras/achievements.js",
+      "para": "la celebración (24-12): las medallas exclusivas de hoy y la permanente más difícil que se acaben de ganar se abren en grande y no salen en el aviso; lo demás avisa al cerrarlas (extras/logros: celebrate)",
+      "busca": [
+        "    if (nw.length)",
+        "      setTimeout(() => toast("
+      ],
+      "pon": [
+        "    const later = ffP.celebrate ? ffP.celebrate(nw) : setTimeout;",
+        "    if (nw.length)",
+        "      later(() => toast("
       ]
     },
     {
