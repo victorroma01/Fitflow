@@ -35,8 +35,8 @@ StrataFit es una **aplicación web instalable (PWA)** escrita en JavaScript sin 
 instala desde Safari en iPhone y desde Chrome en Android, y funciona sin conexión. Las cuentas y la copia de los datos en la nube van
 con [Firebase](backend.md) (Authentication y Firestore), por su API REST. El código son módulos ES pequeños dentro de `src/`;
 `build.py` los compila con [esbuild](https://esbuild.github.io/) (unidos y comprimidos) en la app que se publica. Lo poco usado
-(temporizador WOD, exportar a CSV, escáner de códigos y el catálogo de consejos y ejecución de los ejercicios) va en archivos
-aparte que se descargan la primera vez que se abren.
+(temporizador WOD, entrenos a la carta, entreno rápido, análisis mensual, exportar a CSV, escáner de códigos, textos legales…) y lo que
+pesa (los consejos de los ejercicios y el motor de sus figuras) va en archivos aparte que se descargan la primera vez que se abren.
 
 ```mermaid
 flowchart LR
@@ -74,8 +74,8 @@ el que usan la mayoría de las pruebas.
   `raw(…)`, así que todo lo que no se escapa está a la vista. Una plantilla larga va en varias líneas, sangrada como HTML: esos
   saltos de línea no llegan a la app ([Plantillas HTML](desarrollo.md#plantillas-html)).
 - **Solo su propio código**: una política de seguridad (CSP) en una etiqueta `<meta>` (`build.py`) solo deja ejecutar el código de la
-  app, usar su hoja de estilo (sin estilos en línea desde la V1.0.2: clases de `css/99-utilities` y `core/dynstyle`) y conectar con
-  su propia web, con Firebase y con Open Food Facts.
+  app y el de reCAPTCHA (App Check), usar su hoja de estilo (sin estilos en línea desde la V1.0.2: clases de `css/99-utilities` y
+  `core/dynstyle`) y conectar con su propia web, con Firebase, con reCAPTCHA y con Open Food Facts.
 - **El móvil manda** (*offline-first*): las pantallas leen y escriben siempre en local; `cloud/sync` sube y baja los cambios cuando hay
   red y junta lo de varios dispositivos. Sin sesión, la app solo enseña el inicio de sesión (`account/login`).
 - **Pintar sin rehacer**: `R()` compara la pantalla nueva con la que hay y cambia solo lo distinto (`core/morph`): se conservan el foco,
@@ -126,22 +126,26 @@ el que usan la mayoría de las pruebas.
 │   │   ├── main.js         punto de entrada: importa los módulos en orden de carga
 │   │   ├── core/           utilidades, plantillas, estado, guardado, pintado, eventos, avisos, hojas, ayudas «?», barra de
 │   │   │                   pestañas, gestos (deslizar para volver), «atrás» y arranque
-│   │   ├── data/           ejercicios, programas, alimentos, fotos (media), novedades (release), anatomía, niveles y las
-│   │   │                   figuras de ejercicio (el modelo de perfil y la tabla de posturas)
+│   │   ├── data/           ejercicios, programas, alimentos, técnicas, entrenos a la carta, fotos (media), novedades
+│   │   │                   (release), anatomía, textos legales y qué figura lleva cada ejercicio (figposes)
 │   │   ├── library/        modelo de ejercicios, filtros, librería, cómo se hace, cambio de ejercicio y selector
-│   │   ├── routines/       workouts personalizados
+│   │   ├── routines/       workouts personalizados, entrenos a la carta y entreno rápido
 │   │   ├── workout/        pestaña Workout y entreno en curso (series, descansos, progresión, discos, descarga…)
 │   │   ├── programs/       crear programa, niveles, gestor y compartir por código
-│   │   ├── nutrition/      resumen, dieta, Mi nutrición, agua, añadir alimentos y plantillas
+│   │   ├── nutrition/      resumen, dieta, Mi nutrición, agua, añadir alimentos, plantillas y la semana
 │   │   ├── dashboard/      tarjetas, registro y calendario, progreso y peso corporal
-│   │   ├── profile/        Perfil, página de Ajustes, apariencia, unidades, sonido y vibración
+│   │   ├── profile/        Perfil, página de Ajustes, apariencia, unidades, sonido y vibración, textos legales y análisis
+│   │   │                   mensual
 │   │   ├── system/         archivos, copias de seguridad, diagnóstico, actualizaciones, informe de fallos, PDF, bienvenida de
 │   │   │                   una cuenta nueva, recorrido de la primera vez e integración con el móvil (accesos directos y globo)
 │   │   ├── extras/         WOD, resumen, estancamiento, cardio, medidas, alimentos en línea, logros, medallas, CSV, anatomía y
-│   │   │                   figuras de ejercicio (el modelo articulado, el material, las familias de movimiento y su dibujo)
+│   │   │                   el dibujo de las figuras de ejercicio (el motor está en src/fig3d)
 │   │   ├── cloud/          Firebase por REST: configuración, peticiones, sesión, cuentas, Firestore, fusión y sincronización
-│   │   └── account/        inicio de sesión y registro, la cuenta en Ajustes y Administración
+│   │   ├── account/        inicio de sesión y registro, la cuenta en Ajustes y Administración
+│   │   └── i18n/           el inglés: un diccionario español → inglés por tema (en-ui, en-library, en-foods, en-legal…)
 │   ├── css/                trozos NN-nombre.css (el número fija el orden de la cascada)
+│   ├── fig3d/              el motor de las figuras 3D: el modelo, el material y las familias de movimiento
+│   ├── types/              los tipos del estado y de los datos guardados, para el comprobador (tools/types.js)
 │   ├── img/                day/ (portadas, order.txt; las de mujer, en mujer/), brand/ (el logo: fuentes y
 │   │                       lo que genera tools/marca.py), equipment/ (los iconos del material: tools/equipamiento.py) y
 │   │                       catalog/ (las tarjetas de los grupos de la librería: tools/catalogo.py)
@@ -156,16 +160,17 @@ el que usan la mayoría de las pruebas.
 │                           las figuras 3D); imágenes: marca.py (logo e iconos), fondo.py (el fondo del inicio de sesión),
 │                           portadas.py y variantes.py (las portadas de los días y sus otras fotos), equipamiento.py (los
 │                           iconos del material), catalogo.py (las tarjetas de la librería), logros.py (las medallas) y
-│                           animaciones.py (las animaciones de los ejercicios); parches.js y pruebas_figuras.js (la versión de pruebas); rename.js (renombrar
+│                           animaciones.py (las animaciones de los ejercicios); capturas.py y capturas.js (las capturas de la
+│                           documentación); parches.js y pruebas_figuras.js (la versión de pruebas); rename.js (renombrar
 │                           globales), pages.py (GitHub Pages) y supabase_activo.mjs (que Supabase no se pare: cada día)
 │   ├── figuras3d/          las pruebas y la página de revisión de las figuras 3D por lotes, y huella.js (README)
 │   └── admin/              scripts de administración de Firebase para GitHub Actions (contraseña temporal, rol, comprobar,
-│                           pasar las cuentas al dominio nuevo, limpieza de cuentas sin usar y reglas)
+│                           limpieza de cuentas sin usar y reglas)
 ├── tests/                  pruebas, run.sh y compare.sh
 ├── docs/
 │   ├── funcional/          qué hace la app, pantalla a pantalla
 │   ├── tecnica/            esta documentación
-│   └── img/                capturas
+│   └── img/                las capturas, de la versión publicada (las hace tools/capturas.py)
 ├── .github/workflows/      pruebas y publicación automáticas, los flujos de Firebase (reglas y administración) y el de Supabase
 ├── firestore.rules · firebase.json · .firebaserc     reglas y proyecto de Firebase
 └── build.py · package.json · CHANGELOG.md · LICENSE

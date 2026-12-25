@@ -41,6 +41,7 @@ if [ "$parte" != pruebas ]; then
   run python3 tests/changelog.py
   run node --test --test-reporter=dot tests/claves.test.mjs
   run node --test --test-reporter=dot tests/enlaces.test.mjs
+  run node --test --test-reporter=dot tests/readme.test.mjs
   run node --test --test-reporter=dot tests/flujos.test.mjs
   run node --test --test-reporter=dot tests/aviso.test.mjs
   run node --test --test-reporter=dot tests/templates.test.mjs

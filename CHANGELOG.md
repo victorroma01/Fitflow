@@ -54,6 +54,10 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   todas. El usuario de una cuenta de correo personal, que elige su móvil, va con una @ delante en el perfil y en los avisos, para que nadie se haga
   pasar por otra persona ante quien administra. Y el dominio anterior de las cuentas (`stratafit.app`) deja de valer: todas están en el del
   proyecto. Con ello se quitan el flujo y las herramientas que las pasaron, y «Desplegar reglas» queda con las mismas protecciones que los demás.
+- El [README](README.md), rehecho y al día (25-12-2026, a petición del propietario): qué hace la app, cómo está hecha y cómo funciona por dentro, con
+  un cambio de ejemplo de principio a fin, y 28 capturas de la versión publicada en lugar de las seis antiguas. Las hace `tools/capturas.py`, con una
+  cuenta inventada. `tests/readme.test.mjs` falla si lo que cuenta deja de ser verdad (la versión, cuántos ejercicios hay, los módulos que nombra) o si
+  las capturas son de otra versión. Y puestos al día los documentos que se habían quedado atrás.
 - `tests/arreglos.py` lo comprueba todo en las dos versiones, tocando los botones donde se ven. `tests/layout.py` mira también en la app publicada el
   móvil tumbado, las etiquetas partidas y lo que se toca (que se llegue y que nada lo tape), y ocho pantallas más, las que salen tocando algo dentro
   de otra (`INNER_SCR`, en `tests/shots.py`).

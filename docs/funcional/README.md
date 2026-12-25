@@ -28,7 +28,7 @@ Instalada, se abre a pantalla completa y funciona sin conexión, también en un 
 
 ## Actualizaciones
 
-<img src="../img/aviso.jpg" width="200" align="right" alt="Aviso de versión nueva">
+<img src="../img/aviso.webp" width="200" align="right" alt="El aviso de versión nueva, con sus novedades">
 
 La app comprueba sola si hay una versión nueva cada vez que se abre, y también desde **Ajustes → Actualizaciones**. Cuando la hay,
 aparece una tarjeta con la versión y sus novedades; **Actualizar** la descarga y vuelve a abrir la app con ella. Durante un entreno no
@@ -39,53 +39,17 @@ la nueva se abre la próxima vez. Lo que cambia en cada versión está en el [hi
 
 ## Versiones
 
-La **V1.0.0** trajo las cuentas con usuario y contraseña y los datos en la nube, programas nuevos con técnicas de intensidad,
-semana de descarga y rotación, la pantalla de entrenamiento renovada, el seguimiento (pesaje, análisis mensual, fallos y
-sugerencias, copia en la nube) y el manejo de una app del móvil.
+Lo principal de cada una. Cambio a cambio, está en el [historial de cambios](../../CHANGELOG.md).
 
-La **V1.0.1** corrigió lo encontrado al probarla en el iPhone (pantalla en negro al volver con el dedo, el sonido tras
-quitar el silencio, la búsqueda de alimentos, el color propio, la barra de pestañas…) y trajo la bienvenida con los datos de una
-cuenta nueva, empezar sin programa, el logo nuevo, el paso al día siguiente, el RPE opcional, el Nutri-Score, «Mis alimentos» y el
-recuento de iPhone y Android en Administración.
+| Versión | Lo que trajo |
+| --- | --- |
+| **1.0.0** · 4 de noviembre de 2026 | Las cuentas con usuario y contraseña y los datos en la nube. Programas con técnicas de intensidad, semana de descarga y rotación. El pesaje, el análisis mensual y los fallos y sugerencias. |
+| **1.0.1** · 11 de noviembre | Lo que salió al probarla en un iPhone. La bienvenida, empezar sin programa, el logo nuevo, el RPE opcional, el Nutri-Score y «Mis alimentos». |
+| **1.0.2** · 12 de noviembre | Por dentro: sitio para años de datos, guardar más rápido, el aviso de poco espacio y VoiceOver. |
+| **1.0.3** · 16 de noviembre | Una figura para cada ejercicio, en lugar de fotos. La semana en Nutrición, «Deshacer» y cambiar o eliminar los ejercicios propios. Su revisión, la **1.0.31**, corrigió varias figuras. |
+| **1.0.4** · 27 de noviembre | Las figuras, en 3D. La app en inglés, los entrenos a la carta y la librería, revisada. Aviso legal y Política de privacidad nuevos, y «Eliminar cuenta». |
+| **1.0.4.1** · 27 de noviembre | Correcciones, y más fotos para los días y los programas. |
+| **1.0.4.2** · 28 de noviembre | El entreno rápido y un temporizador WOD más claro. |
+| **1.0.4.3** · 25 de diciembre | Correcciones en el entreno rápido, en los mensajes de privacidad y en Nutrición. Es la publicada. |
 
-La **V1.0.2** es sobre todo por dentro: tus datos tienen sitio para años de uso y se guardan más rápido, la
-app avisa si queda poco espacio, se maneja mejor con VoiceOver, abre sin volver a descargar su código y, en un iPhone con el icono
-de antes, explica cómo poner el nuevo.
-
-La **V1.0.3** cambió las fotos de los ejercicios por una figura que hace cada uno de los 551, con los músculos que trabajan en
-color y en movimiento, y trajo la semana en Nutrición, renombrar y eliminar ejercicios propios, el historial de pesajes,
-«Deshacer» en los avisos, el contraste comprobado en todo el texto y la validación de lo que se escribe, además de las
-correcciones de una auditoría técnica completa.
-
-La **V1.0.31** y la **V1.0.32**, la publicada, son las dos revisiones de la V1.0.3. La primera rehace las figuras del remo, el
-SkiErg, el saco de boxeo, la bici de aire y la comba tras probarlas en un iPhone; la segunda llama «Guardar entreno» al botón
-que guarda el entreno, que antes ponía «Log out», pone detrás del inicio de sesión la imagen de un gimnasio, deja liso el fondo de la app (negro, en el tema oscuro), trae las fotos de los días de CrossFit y Hyrox y, con el perfil de mujer, las de una modelo, y cambia por dentro cómo se identifica cada cuenta, sin que
-haya que hacer nada. No son otra versión: la app
-enseña sus arreglos en la misma tarjeta que las novedades de la V1.0.3. Lo que cambia en cada versión está en el [historial de cambios](../../CHANGELOG.md).
-
-<br clear="right">
-
-## Versiones
-
-La **V1.0.0** trajo las cuentas con usuario y contraseña y los datos en la nube, programas nuevos con técnicas de intensidad,
-semana de descarga y rotación, la pantalla de entrenamiento renovada, el seguimiento (pesaje, análisis mensual, fallos y
-sugerencias, copia en la nube) y el manejo de una app del móvil.
-
-La **V1.0.1** corrigió lo encontrado al probarla en el iPhone (pantalla en negro al volver con el dedo, el sonido tras
-quitar el silencio, la búsqueda de alimentos, el color propio, la barra de pestañas…) y trajo la bienvenida con los datos de una
-cuenta nueva, empezar sin programa, el logo nuevo, el paso al día siguiente, el RPE opcional, el Nutri-Score, «Mis alimentos» y el
-recuento de iPhone y Android en Administración.
-
-La **V1.0.2** es sobre todo por dentro: tus datos tienen sitio para años de uso y se guardan más rápido, la
-app avisa si queda poco espacio, se maneja mejor con VoiceOver, abre sin volver a descargar su código y, en un iPhone con el icono
-de antes, explica cómo poner el nuevo.
-
-La **V1.0.3** cambió las fotos de los ejercicios por una figura que hace cada uno de los 551, con los músculos que trabajan en
-color y en movimiento, y trajo la semana en Nutrición, renombrar y eliminar ejercicios propios, el historial de pesajes,
-«Deshacer» en los avisos, el contraste comprobado en todo el texto y la validación de lo que se escribe, además de las
-correcciones de una auditoría técnica completa.
-
-La **V1.0.31**, la publicada, es la primera revisión de la V1.0.3: rehace las figuras del remo, el SkiErg, el saco de boxeo, la
-bici de aire y la comba tras probarlas en un iPhone. No es otra versión: la app enseña sus arreglos en la misma tarjeta que las
-novedades de la V1.0.3. Lo que cambia en cada versión está en el [historial de cambios](../../CHANGELOG.md); lo pendiente, en los
-milestones de GitHub (App móvil e Ideas futuras).
+Lo que viene después se prueba antes en la [versión de pruebas](../../pruebas/README.md#qué-lleva-hoy).

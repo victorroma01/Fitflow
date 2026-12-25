@@ -53,12 +53,14 @@ técnicos de la conexión (por ejemplo, la dirección IP).
 
 ## Protección
 
-- **Solo su propio código**: una política de seguridad impide que la página ejecute código que no sea el de la app y que se conecte a
-  otro sitio que no sean ella misma, Firebase y Open Food Facts. Desde la V1.0.2, tampoco usa estilos escritos dentro de la página.
-- **Solo la app usa el servidor** (App Check, preparado en la V1.0.2 y puesto en marcha con la V1.0.3): al entrar y al
-  sincronizar se usa reCAPTCHA Enterprise de Google, invisible (sin preguntas), y el inicio de sesión y Ajustes → Privacidad lo
-  dicen. El servidor aún no lo exige: cuando el administrador compruebe que las peticiones llegan verificadas y lo active, un
-  programa ya no podrá crear cuentas ni gastar la cuota de Firebase.
+- **Solo su propio código**: una política de seguridad impide que la página ejecute código que no sea el de la app o el de reCAPTCHA, y que se
+  conecte a otro sitio que no sean ella misma, Firebase, reCAPTCHA y Open Food Facts. Desde la V1.0.2, tampoco usa estilos escritos dentro de la
+  página.
+- **Solo la app usa el servidor** (App Check, en marcha desde la V1.0.3): al entrar y al sincronizar se usa reCAPTCHA Enterprise de Google,
+  invisible (sin preguntas), y el inicio de sesión y Ajustes → Privacidad lo dicen. Desde el 28 de noviembre de 2026 el servidor lo exige: una
+  petición que no venga de la app se rechaza, así que un programa no puede crear cuentas ni gastar la cuota de Firebase.
+- **Un tope por cuenta**: cada una puede guardar unos 100 MB, muchos más de los que ocupan años de uso. Así, nadie puede llenar a propósito el
+  espacio que comparten todas.
 - **Contraseñas**: 8 caracteres o más; tras cinco fallos seguidos hay que esperar antes de volver a probar, y Firebase bloquea un rato
   los intentos repetidos. Una contraseña temporal (la que da el administrador si olvidas la tuya) hay que cambiarla al entrar.
 - **Copias automáticas**: cada día se guarda una copia en el móvil (las 7 últimas), útil para deshacer un error propio.
