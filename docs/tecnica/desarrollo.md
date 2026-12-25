@@ -29,6 +29,7 @@ python -m playwright install chromium webkit
 | `cd tools/figuras3d && node datos.mjs N && python3 pagina.py` | La página de revisión de un lote de [figuras de ejercicio](figuras.md) (y, antes, sus pruebas: ver `tools/figuras3d/README.md`). |
 | `node tools/i18n.js --check` | El inglés: qué frases faltan en el diccionario, cuáles sobran y qué no se traduciría. Con `--todo`, `--apply` y `--prune` se añaden y se quitan ([Idiomas](idiomas.md#añadir-o-cambiar-una-frase)). |
 | `bash tests/run.sh` | Formato, reglas, tipos, mapa de módulos y todas las pruebas. |
+| `python3 tools/capturas.py` | Rehace las capturas del README y de la documentación (`docs/img`) con la app publicada y una cuenta inventada (`tools/capturas.js`), en un par de minutos. Con nombres detrás (`python3 tools/capturas.py wod logros`), solo esas. |
 | `python3 tests/syncfuzz.py dist/stratafit.html 20-200 80` | Pruebas al azar del guardado y la sincronización con otras semillas que las de la batería ([cómo son](pruebas.md#pruebas-al-azar-del-guardado-y-la-sincronización)). |
 | `bash tests/compare.sh vieja.html nueva.html` | Compara el comportamiento y la imagen de dos compilaciones. |
 | `npx firebase emulators:exec --only auth,firestore --project demo-stratafit "node --test tests/rules.test.mjs"` | Prueba las reglas de Firestore con el emulador (necesita Java y `npm install --no-save firebase-tools@15`). |
@@ -217,8 +218,11 @@ como un archivo sin formatear, igual que una [plantilla HTML](#plantillas-html) 
 3. Si la versión cambia el Aviso legal o la Política de privacidad (`data/legal` y, en inglés, `i18n/en-legal`), pon en `LEGAL`
    (`cloud/consent`) su versión y su fecha, que es la del día en que se publica, y decide si las cuentas tienen que aceptarlo
    otra vez ([Condiciones y consentimiento](backend.md#condiciones-y-consentimiento)).
-4. `npm run format` y `bash tests/run.sh`.
-5. Abre una solicitud de fusión y, cuando las pruebas estén en verde, fusiónala. Al llegar a `main`, GitHub Actions vuelve a probar en
+4. Pon al día el [README](../../README.md#estado): la versión y su fecha en «Estado» y las capturas, con `python3 tools/capturas.py`. Lo que cuenta
+   (cuántos ejercicios hay, las carpetas, los flujos…) tiene que ser lo que dice el código: lo comprueba `tests/readme.test.mjs`. Añade también la
+   versión a la tabla de la [documentación funcional](../funcional/README.md#versiones).
+5. `npm run format` y `bash tests/run.sh`.
+6. Abre una solicitud de fusión y, cuando las pruebas estén en verde, fusiónala. Al llegar a `main`, GitHub Actions vuelve a probar en
    Chrome y Safari, crea la etiqueta `vX.Y.Z` con sus notas y publica la app; la app instalada enseña el aviso con las novedades.
 
 **Una revisión** arregla una versión ya publicada sin ser otra versión. Se publica igual, con una diferencia: su número es el
@@ -262,9 +266,6 @@ puede todo en las cuentas y en sus datos. Así que los flujos (`.github/workflow
 - **Lo que se escribe al lanzar un flujo** no va pegado en el código de un paso. Y el usuario de una cuenta tampoco va en el
   nombre del trabajo ni en una variable de entorno, porque GitHub los escribe en el registro: el script lo lee del archivo del
   evento y pide que se tape si algo lo escribiera (`tools/admin/usuario.mjs`).
-
-*Desplegar reglas* (`firebase-reglas.yml`) sigue con las etiquetas y con `firebase-admin@13`: tocar su archivo vuelve a desplegar las
-reglas al fusionar, así que se pondrá al día con el próximo cambio de `firestore.rules`.
 
 ### Firebase
 
