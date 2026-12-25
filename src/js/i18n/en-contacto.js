@@ -26,6 +26,7 @@ addEnglish({
   "Nadie ha escrito todavía.": "No one has written yet.",
   "¡Hola! Cuéntanos tu duda, un problema o una idea. Te contestamos aquí, y en Perfil verás cuándo hay un mensaje nuevo.": "Hi! Tell us your question, a problem or an idea. We'll reply here, and in Profile you'll see when there's a new message.",
   "Solo lo leéis tú y la administración de la app. Nunca te pediremos la contraseña.": "Only you and the app's admin can read this. We'll never ask for your password.",
+  "Ver los mensajes anteriores": "See earlier messages",
   "No se han podido cargar los mensajes.": "The messages couldn't be loaded.",
   "El usuario ha borrado la conversación.": "The user has deleted the conversation.",
   "El usuario ha borrado la conversación": "The user has deleted the conversation",

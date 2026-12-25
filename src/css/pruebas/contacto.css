@@ -24,30 +24,44 @@
   background:none;
 }
 /* ── el chat ── */
-/* con el teclado abierto (teclado.js), --kb es lo que tapa por abajo: la página sigue de arriba abajo, con su fondo detrás de él, que en el iPhone se
-   transparenta, y los mensajes acaban antes. --tb, lo que mide la barra donde se escribe. Y --kt, lo que se ha corrido la pantalla hacia arriba, si
-   lo ha hecho: el título baja con ella, y lo de encima, del color del fondo */
-#sh.full .sheet:has(>#talk),html.glass #sh.full .sheet:has(>#talk) {
-  top:var(--kt,0px);
-  padding-bottom:calc(var(--kb,0px) + var(--tb,56px) + max(14px,env(safe-area-inset-bottom,0px)) + 18px);
-  box-shadow:0 calc(0px - var(--kt,0px)) 0 var(--bg);
-}
-html:not(.glass) #sh.full .sheet:has(>#talk) {
-  box-shadow:-12px 0 32px rgba(0,0,0,.3),0 calc(0px - var(--kt,0px)) 0 var(--bg);
-}
-#sh.full .sheet:has(>#talk):has(~.talk-bar.up),html.glass #sh.full .sheet:has(>#talk):has(~.talk-bar.up) {
-  padding-bottom:calc(var(--kb,0px) + var(--tb,56px) + 26px);
-}
+/* (lo que miden y dónde están la página y la barra lo pone sitio.js) */
 /* siempre se puede desplazar, aunque sea un píxel: así el dedo mueve la conversación y nunca la pantalla entera, que con el teclado abierto se
    corre */
-#sh .sheet:has(>#talk)::after {
-  content:"";
+.talk-hold {
   position:absolute;
   top:0;
   left:0;
   width:1px;
   height:calc(100% + 1px);
   pointer-events:none;
+}
+/* con Clásico, las páginas no dejan fija su fila de volver. La del chat sí, porque se abre por el final, y lleva el título, que arriba no se vería */
+html:not(.glass) .talk-top {
+  position:sticky;
+  top:-16px;
+  z-index:3;
+  margin:-16px -14px 0;
+  padding:16px 14px 10px;
+  background:linear-gradient(var(--bg) 78%,transparent);
+}
+html:not(.glass) .talk-top .cr-title {
+  display:block;
+  flex:1;
+  min-width:0;
+  overflow:hidden;
+  text-align:center;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font-size:16.5px;
+  font-weight:650;
+}
+html:not(.glass) .talk-top+h1 {
+  position:absolute;
+  width:1px;
+  height:1px;
+  margin:0;
+  overflow:hidden;
+  clip-path:inset(50%);
 }
 /* el botón de borrar, a la derecha de la fila de volver */
 .talk-drop,html.glass .talk-drop {
@@ -71,6 +85,10 @@ html:not(.glass) #sh.full .sheet:has(>#talk) {
   flex-direction:column;
   gap:3px;
   margin-top:4px;
+}
+/* en el iPhone, los mensajes, en una capa que está siempre (css/pruebas/pantallas): al moverse no hay que pintarlos otra vez */
+html.ios .talk {
+  will-change:transform;
 }
 /* un mensaje: el que recibes, a la izquierda y en gris; el tuyo, a la derecha y en tu color. La esquina del último de los que van juntos señala
    a quien lo escribe */
@@ -103,6 +121,11 @@ html:not(.glass) #sh.full .sheet:has(>#talk) {
 }
 .talk-text {
   white-space:pre-wrap;
+}
+.talk-text a {
+  color:inherit;
+  text-decoration:underline;
+  text-underline-offset:2px;
 }
 /* la hora, al final de la última línea si cabe y, si no, debajo */
 .talk-msg time {
@@ -150,7 +173,7 @@ html:not(.glass) #sh.full .sheet:has(>#talk) {
   margin:-4px 4px 0;
   text-align:right;
 }
-.talk-note button,.talk-status button,html.glass .talk-note button,html.glass .talk-status button {
+.talk-note button,.talk-status button,.talk-more,html.glass .talk-note button,html.glass .talk-status button,html.glass .talk-more {
   min-height:34px;
   margin-right:-6px;
   padding:0 6px;
@@ -160,6 +183,13 @@ html:not(.glass) #sh.full .sheet:has(>#talk) {
   box-shadow:none;
   font-size:13px;
   font-weight:600;
+}
+/* «Ver los mensajes anteriores», arriba del todo en una conversación larga */
+.talk-more,html.glass .talk-more {
+  align-self:center;
+  min-height:44px;
+  margin:0;
+  padding:0 14px;
 }
 /* «Cargando…» solo si tarda */
 .talk-note.late {
@@ -171,32 +201,39 @@ html:not(.glass) #sh.full .sheet:has(>#talk) {
   }
 }
 /* ── donde se escribe ── */
+/* la barra va de lado a lado y lleva detrás un fundido con el fondo, para que los mensajes que pasan por debajo no se lean a medias: así es una
+   sola capa, que se mueve entera con el teclado. Los toques son de lo que lleva dentro */
 #sh .talk-bar,html.glass #sh .talk-bar {
-  display:flex;
-  align-items:flex-end;
-  gap:6px;
-  bottom:calc(var(--kb,0px) + max(14px,env(safe-area-inset-bottom,0px)));
-  padding:5px;
-  border-radius:27px!important;
-  background:var(--cd);
-}
-html.glass #sh .talk-bar {
-  background:var(--vu);
-  box-shadow:0 8px 24px rgba(0,0,0,.4),var(--vt);
-}
-/* (en ella el dedo no mueve la pantalla: solo lo escrito, si no cabe) */
-#sh .talk-bar {
-  touch-action:none;
-}
-#sh .talk-bar textarea {
-  touch-action:pan-y;
-  overscroll-behavior:contain;
+  left:0;
+  right:0;
+  bottom:0;
+  max-width:560px;
+  padding:30px 14px max(14px,env(safe-area-inset-bottom,0px));
+  border-radius:0!important;
+  background:linear-gradient(transparent,color-mix(in srgb,var(--bg) 72%,transparent) 30px,var(--bg) 62px);
+  box-shadow:none;
+  pointer-events:none;
 }
 /* con el teclado abierto no hay borde de la pantalla que respetar */
 #sh .talk-bar.up,html.glass #sh .talk-bar.up {
-  bottom:calc(var(--kb,0px) + 8px);
+  padding-bottom:8px;
 }
-.talk-bar textarea,html.glass .talk-bar textarea {
+/* (en ella el dedo no mueve la pantalla: solo lo escrito, si no cabe) */
+.talk-pill,html.glass .talk-pill {
+  display:flex;
+  align-items:flex-end;
+  gap:6px;
+  padding:5px;
+  border-radius:27px;
+  background:var(--cd);
+  pointer-events:auto;
+  touch-action:none;
+}
+html.glass .talk-pill {
+  background:var(--vu);
+  box-shadow:0 8px 24px rgba(0,0,0,.4),var(--vt);
+}
+.talk-pill textarea,html.glass .talk-pill textarea {
   flex:1;
   min-width:0;
   height:44px;
@@ -213,26 +250,58 @@ html.glass #sh .talk-bar {
   color:var(--tx);
   background:none;
   box-shadow:none;
+  touch-action:pan-y;
+  overscroll-behavior:contain;
 }
-.talk-bar .talk-send,html.glass .talk-bar .talk-send {
+.talk-send,html.glass .talk-send {
   display:grid;
   place-items:center;
   flex:none;
   width:44px;
   height:44px;
   padding:0;
-  border-radius:50%!important;
+  border-radius:50%;
   transition:opacity .16s,transform .32s var(--spring,ease);
 }
 .talk-send svg {
   stroke-width:2.3;
 }
+/* (apagado, el toque es de la barra: así no cierra el teclado) */
 .talk-send:disabled {
   opacity:.35;
+  pointer-events:none;
 }
-/* el fundido de detrás de la barra (css/pruebas/cristal) sube con ella */
+/* «Mensaje nuevo», encima de la barra, si llega mientras se lee lo de antes */
+.talk-new,html.glass .talk-new {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  width:max-content;
+  min-height:40px;
+  margin:0 auto 10px;
+  padding:0 15px 0 17px;
+  border:0;
+  border-radius:20px;
+  color:var(--ft);
+  background:var(--a2);
+  box-shadow:0 6px 20px rgba(0,0,0,.45);
+  font-size:14px;
+  font-weight:600;
+  pointer-events:auto;
+  animation:talk-new .28s cubic-bezier(.22,.72,.2,1);
+}
+.talk-new[hidden] {
+  display:none!important;
+}
+@keyframes talk-new {
+  from {
+    opacity:0;
+    transform:translateY(12px);
+  }
+}
+/* (ya lleva su fundido: el de los botones fijos de las páginas, css/pruebas/cristal, no hace falta) */
 html.glass #sh.full:has(>.talk-bar)::after {
-  bottom:var(--kb,0px);
+  content:none;
 }
 /* ── Administración → Mensajes ── */
 .talk-row {

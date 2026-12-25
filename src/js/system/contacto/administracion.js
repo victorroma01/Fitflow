@@ -14,7 +14,8 @@ import { A } from '../../core/registry.js';
 import { R } from '../../core/render.js';
 import { fullPage, pgHead, sheet } from '../../core/ui.js';
 import { waitingView } from '../../account/admin.js';
-import { asWritten, chatIcon, HOUR, openTalk, talkNews } from './charla.js';
+import { chatIcon, openTalk, talkNews } from './charla.js';
+import { asWritten, HOUR } from './filas.js';
 import { allTalks, known, waitingTalks } from './mensajes.js';
 const adminHooks = globalThis.ffPruebas || (globalThis.ffPruebas = {});
 /* cada cuánto se piden, como mucho, la lista entera y las que tienen algo sin leer (ms) */

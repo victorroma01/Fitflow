@@ -12,6 +12,8 @@ correo, `stratafit.support@gmail.com`. La app publicada no cambia.
   con el día y la hora. Bajo el último suyo dice por dónde va: «Enviando…», «Enviado» o «Visto». La primera vez hay un saludo que explica para
   qué es, quién lo lee y que nunca se pide la contraseña.
   - Puede escribir cuantos mensajes quiera, de hasta 1000 letras.
+  - Si la administración le manda una dirección web (`https://…`), la puede tocar. Al revés no: lo que escribe un usuario es siempre texto, porque a quien
+    administra cualquiera podría mandarle una mala.
   - **Sin conexión**, el mensaje queda en la conversación con un reloj y se envía solo al volver la red, aunque se cierre la app.
   - Cuando le contestan, si tiene el chat abierto lo ve llegar en unos segundos. Si no, sale un aviso breve al abrir la app, la fila «Chat» dice
     «Mensaje nuevo» y cuenta en el globo del icono, si lo tiene activado.
@@ -80,35 +82,55 @@ cuenta o sin ninguna.
 | Dos años sin usar la cuenta | Lo borra la limpieza, con el resto |
 | «Borrar todos los datos» | Se conserva, como los avisos de Fallos y sugerencias: el usuario puede borrarlo desde el propio chat |
 
+## Fluido
+
+- **Se abre ya pintada**, en el último mensaje y sin «Cargando…». La primera mirada tras sincronizar, que hay que hacer igual, trae la conversación entera en
+  lugar de solo preguntar si hay algo nuevo: cuesta la misma lectura. Si aun así llega mientras la página entra, espera a que esté quieta.
+- **Solo se pinta lo que cambia.** `filas.js` da el HTML de cada fila, y `charla.js` cambia las que son distintas de las que hay, que casi siempre son las
+  últimas. Lo demás no se toca: ni lo que se está escribiendo, ni lo que se ha seleccionado para copiar.
+- **Una larga cuesta lo mismo que una corta.** De entrada salen los 40 últimos mensajes; los anteriores, con un botón, y lo que se estaba viendo no se mueve.
+- **Lo que cambia de sitio se ve ir** (`talkMove`, en `sitio.js`): al enviar, el mensaje entra y la conversación sube; al llegar uno, lo mismo; y al crecer lo que se
+  escribe o salir el teclado. Se coloca todo de una vez y se mueve con `transform`, así que por el camino no hay nada que colocar ni que pintar. Sin animaciones, si
+  el usuario las ha quitado o lo pide su sistema.
+- **Leyendo lo de antes, un mensaje nuevo no mueve la página**: sale el aviso «Mensaje nuevo», que lleva hasta él.
+- La barra donde se escribe lleva su fundido dentro, y es **una sola capa**.
+
+Medido el 25-12-2026 en Chromium, con el procesador a la sexta parte: abrir una conversación de 200 mensajes pasó de 153 ms a 84; cerrarla, de 129 a 68; y cada letra que
+se escribe coloca la página una vez, y no tres.
+
 ## El teclado
 
-El teclado del móvil sale por encima de la app, y la página no se entera: sigue midiendo lo mismo. `teclado.js` mira lo que queda a la vista
-(`visualViewport`) y le dice cuánto le tapa (`--kb`): la barra donde se escribe se pone encima del teclado, y los mensajes acaban encima de la barra. El
-título no se mueve.
+El teclado del móvil sale por encima de la app, y la página no se entera: sigue midiendo lo mismo. `sitio.js` mira lo que tapa: la barra donde se escribe se pone
+encima de él, y los mensajes acaban encima de la barra. El título no se mueve.
 
-- **Suben y bajan a la vez que el teclado.** El iPhone avisa cuando ya ha terminado de salir o de irse. Por eso no se le espera (`keyPlan`): al tocar donde se
-  escribe se cuenta con lo que el teclado midió la última vez, y al dejar de escribir, con que se va. Al llegar el aviso solo se corrige la diferencia. Si no sale
-  ninguno, porque hay un teclado de verdad conectado, la barra vuelve abajo.
+- **En el iPhone suben y bajan sin esperar al teclado.** El iPhone avisa cuando ya ha terminado de salir o de irse. Por eso no se le espera (`keyPlan`): al tocar
+  donde se escribe se cuenta con lo que midió la última vez, y al dejar de escribir, con que se va. Al llegar el aviso (`visualViewport`) solo se corrige la
+  diferencia. Si no sale ninguno, porque hay un teclado de verdad conectado, la barra vuelve abajo.
 - **El iPhone no corre la pantalla.** Lo hace siempre que se toca un campo, para dejarlo en el centro de lo que se seguirá viendo: la conversación
   daba un salto de media pantalla y, por detrás, se veía la pestaña. Mira dónde está el campo justo al tocarlo. En ese momento la barra se pone en ese centro, y
-  así no hay nada que correr; antes de que se pinte, ya está en su sitio. Si aun así la corre (`--kt`), la página baja con ella y no se pierde el título.
-- **Siempre se puede desplazar**, aunque sea un píxel (`::after`): si no, el dedo sobre una conversación corta movería la pantalla entera.
-- **El campo no pierde el foco al enviar**, así el teclado no se cierra; tocar la conversación sí lo cierra.
-- La página **no se vuelve a pintar** mientras está abierta: solo cambian los mensajes (`core/morph`). Si no, se perdería lo que se está escribiendo.
+  así no hay nada que correr; antes de que se pinte, ya está en su sitio. Si aun así la corre, el título baja con ella y no se pierde.
+- **En Android, el sitio lo hace la app.** Por su cuenta, Chrome encoge lo que se ve y, un poco después, corre la pantalla: la barra se iba arriba del todo durante un
+  instante. Mientras el chat está abierto se le pide que no haga nada (`navigator.virtualKeyboard`, con `overlaysContent`), y entonces dice cuánto va a tapar
+  el teclado en cuanto empieza a salir. Vale para Chrome y para Samsung Internet; Firefox no lo tiene, y ahí se mira lo que se ve, como en el iPhone. En los demás campos de
+  la app lo sigue haciendo el navegador.
+- **Siempre se puede desplazar**, aunque sea un píxel (`.talk-hold`): si no, el dedo sobre una conversación corta movería la pantalla entera.
+- **Tocar la barra no le quita el foco a lo que se escribe**, tampoco «Enviar», así el teclado no se cierra; tocar la conversación sí lo cierra.
 
-Se comprobó en el simulador del iPhone, con iOS 26. `tests/contacto.py` hace lo mismo con una pantalla visible inventada, porque Chromium no tiene teclado.
+Se comprobó en el simulador del iPhone, con iOS 26, y en un Android 16 simulado, con Chrome. `tests/contacto.py` hace lo mismo con teclados inventados, porque el Chromium de las
+pruebas no tiene ninguno.
 
 ## Cómo funciona por dentro
 
 | Archivo | Qué |
 | --- | --- |
 | `mensajes.js` | Los mensajes, en la nube y en el móvil. Sin pantalla. |
-| `charla.js` | La página de una conversación, la misma para las dos partes (`who`: quién la mira). |
-| `teclado.js` | Dónde queda cada cosa en esa página, con el teclado del móvil abierto o cerrado. |
+| `charla.js` | La página de una conversación, la misma para las dos partes (`who`: quién la mira): abrirla, preguntar, enviar y pintar lo que cambia. |
+| `filas.js` | Lo que se ve en ella, fila a fila y en HTML: el saludo, los días, los mensajes y por dónde va el último. |
+| `sitio.js` | Dónde queda cada cosa y cómo se mueve hasta ahí, también con el teclado del móvil. |
 | `index.js` | Contacto en Perfil, el correo, lo que se hace tras sincronizar (enviar lo pendiente y mirar si hay algo nuevo) y los enganches. |
 | `administracion.js` | Administración → Mensajes: la entrada y la lista. |
 | `src/css/pruebas/contacto.css` | Su aspecto. |
-| `src/js/i18n/en-contacto.js` | Su inglés. Los mensajes no se traducen nunca (`asWritten`, en `charla.js`), ni aunque sean, letra por letra, una frase de la app. |
+| `src/js/i18n/en-contacto.js` | Su inglés. Los mensajes no se traducen nunca (`asWritten`, en `filas.js`), ni aunque sean, letra por letra, una frase de la app. |
 | `pruebas/contacto.js` | La entrada de la versión de pruebas. |
 
 Los parches (`pruebas/parches/20-contacto.json`):

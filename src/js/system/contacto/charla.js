@@ -1,92 +1,48 @@
 /* ═══ system/contacto/charla ═══
-   Versión de pruebas: la conversación del chat de Contacto, en pantalla. Es la misma para el usuario (./index) y para la administración
-   (./administracion): cada uno ve los suyos a la derecha. Lo cuenta su README.md.
-   - Mientras está abierta, la página no se pinta otra vez: solo cambian los mensajes (core/morph), y lo que se está escribiendo no se toca.
+   Versión de pruebas: la conversación del chat de Contacto. Es la misma página para el usuario (./index) y para la administración (./administracion):
+   cada uno ve los suyos a la derecha. Lo cuenta su README.md.
+   - Se pinta de una vez al abrirla, ya en el último mensaje. Después solo cambian las filas que cambian (./filas), y lo que se está escribiendo no se
+     toca.
+   - Lo que cambia de sitio se ve ir, y el teclado del móvil no tapa nada (./sitio).
    - A la vista, pregunta si hay algo nuevo, cada vez más despacio si no pasa nada (CHECKS). Cada pregunta es una lectura que no baja los
      mensajes; si algo ha cambiado, se leen.
-   - Con el teclado abierto, el título sigue arriba, y donde se escribe, justo encima de él (./teclado).
-   Define: talkHooks, CHECKS, GROUP, talk, talkTimer, drafts, talkNews, HOUR, talkOpen, chatIcon, asWritten, dayName, waitIcon, bubble, statusLine, messages, talkList, talkPaint, talkRead, talkSet, talkLoad, talkWatch, talkFlush, talkGrow, sendIcon, talkPage, openTalk, talkBack  · acciones/registros: 5
+   Define: talkHooks, CHECKS, SLIDE, talk, talkTimer, drawn, drafts, talkNews, talkOpen, chatIcon, messages, newSeen, talkPaint, talkRead, talkSet, talkLoad, talkWatch, talkFlush, talkTyped, sendIcon, downIcon, talkPage, openTalk, talkBack  · acciones/registros: 7
 */
-import { $, dayKey, fmtDate, fmtDateShort, X } from '../../core/util.js';
+import { $ } from '../../core/util.js';
 import { logError } from '../../core/errors.js';
-import { html, raw } from '../../core/html.js';
+import { html } from '../../core/html.js';
 import { say, tr } from '../../core/i18n.js';
 import { icon } from '../../core/icons.js';
-import { morph } from '../../core/morph.js';
 import { A, U } from '../../core/registry.js';
 import { R } from '../../core/render.js';
 import { toast } from '../../core/toast.js';
 import { confirmDialog, fullPage } from '../../core/ui.js';
 import { lineIcon } from '../../profile/perfil/index.js';
+import { asIs, asWritten, TALK_LAST, talkRows } from './filas.js';
 import { addMessage, dropTalk, flushOutbox, known, markTalkRead, outbox, peekTalk, queueMessage, readTalk, saveOutbox, TALK_TEXT } from './mensajes.js';
-import { atEnd, talkFit, toEnd } from './teclado.js';
+import { atEnd, talkEnter, talkGrow, talkMove, talkStart, toEnd } from './sitio.js';
 const talkHooks = globalThis.ffPruebas || (globalThis.ffPruebas = {});
 /* cada cuánto se pregunta si hay algo nuevo, según lo que lleva sin pasar nada: [hasta, cada] (ms) */
 const CHECKS = [[6e4, 6e3], [3e5, 15e3], [Infinity, 45e3]];
-/* dos mensajes seguidos de la misma parte van juntos si entre ellos pasa menos de esto */
-const GROUP = 3e5;
-/** La conversación abierta. uid: de qué cuenta; who: quién la mira, 'u' el usuario o 'a' la administración; title y back: su título y la acción
-    de su «←»; data: los mensajes de la nube (null, si aún no hay conversación; undefined, sin leer todavía); st: 'load' | 'ok' | 'err'; busy: 1
-    mientras se envía; err: por qué no ha salido lo último; out: lo que envía la administración; at: cuándo pasó algo por última vez; n: cambia
-    con cada cambio de data; asking: se está preguntando.
-    @typedef {{ uid: string, who: string, title: string, back: string, data: Talk | null | undefined, st: string, busy: number, err: string,
-      out: { t: string, at: number }[], at: number, n: number, asking: number }} TalkState */
-/** @type {TalkState | null} */
+/* lo que tarda la página en entrar (core/pantallas). Lo que no corre prisa espera a que esté quieta */
+const SLIDE = 420;
+/** La conversación abierta. @type {TalkState | null} */
 let talk = null;
 /** @type {any} */
 let talkTimer = 0;
+/** Las filas que hay pintadas (./filas). @type {string[]} */
+let drawn = [];
 /* lo que se dejó a medio escribir en cada una, hasta que se cierra la app */
 /** @type {Record<string, string>} */
 const drafts = {};
 /** Lo que se sabe sin abrir el chat (./index lo pregunta): mine, 1 si el usuario tiene algo sin leer; admin, cuántas conversaciones tienen algo
     que la administración no ha leído. */
 export const talkNews = { mine: 0, admin: 0 };
-/** Cómo se escribe la hora de un mensaje. */
-export const HOUR = { hour: '2-digit', minute: '2-digit' };
 /** ¿Está abierta la conversación? */
 export const talkOpen = () => !!talk && !!$('#talk');
 /** El icono del chat: dos bocadillos. @param {number} [size] */
 export const chatIcon = size => lineIcon(['M4.6 4h8.8A1.6 1.6 0 0 1 15 5.6v4.8a1.6 1.6 0 0 1-1.6 1.6H8.2L5 14.6V12h-.4A1.6 1.6 0 0 1 3 10.4V5.6A1.6 1.6 0 0 1 4.6 4z',
   'M18 9h1.4a1.6 1.6 0 0 1 1.6 1.6v4.8a1.6 1.6 0 0 1-1.6 1.6H19v2.6L15.8 17h-5.2A1.6 1.6 0 0 1 9 15.4V15'], size);
-/** Lo que ha escrito una persona, tal cual: escapado, y sin traducir aunque sea, letra por letra, una frase del diccionario. Es de la clase de lo que
-    devuelve html`…`, y por eso la plantilla no lo toca.
-    @param {any} v
-    @returns {string} */
-export const asWritten = v => new /** @type {any} */ (raw('')).constructor(X(v));
-/** El día de unos mensajes: Hoy, Ayer o la fecha. @param {number} at */
-const dayName = at => {
-  const k = dayKey(new Date(at));
-  const now = new Date();
-  if (k == dayKey(now))
-    return 'Hoy';
-  if (k == dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 12)))
-    return 'Ayer';
-  return fmtDateShort(k, { weekday: 'long', day: 'numeric', month: 'long', ...(k.slice(0, 4) == dayKey(now).slice(0, 4) ? {} : { year: 'numeric' }) });
-};
-/* un reloj, junto a la hora de lo que aún no ha salido */
-const waitIcon = lineIcon(['M12 3.4a8.6 8.6 0 1 0 0 17.2 8.6 8.6 0 0 0 0-17.2z', 'M12 7.4V12l3 2.2'], 12);
-/** Un mensaje. `end`: el último de los que van juntos. @param {TalkMessage} x @param {boolean} end @param {boolean} sent */
-const bubble = (x, end, sent) => {
-  const own = x.w == talk.who;
-  return html`
-    <div class="talk-msg${own ? ' own' : ''}${end ? ' end' : ''}">
-      <span class="visually-hidden">${own ? 'Tú:' : talk.who == 'a' ? asWritten(talk.title + ':') : 'StrataFit:'}</span>
-      <span class="talk-text">${asWritten(x.t)}</span>
-      <time>${sent ? '' : waitIcon}${fmtDate(new Date(x.at), HOUR)}</time>
-    </div>`;
-};
-/** Debajo del último, si es mío: por dónde va. @param {boolean} sent */
-const statusLine = sent => {
-  if (sent)
-    return html`<p class="talk-status">${talk.data && talk.data.p && talk.data.p != talk.who ? 'Enviado' : 'Visto'}</p>`;
-  if (talk.busy || !talk.err)
-    return html`<p class="talk-status">Enviando…</p>`;
-  return html`
-    <p class="talk-status">
-      <span>${talk.err == 'NETWORK' ? 'Sin conexión: se enviará al volver la red.' : say `Aún no ha salido (${talk.err}).`}</span>
-      <button data-a="talkRetry">Reintentar</button>
-    </p>`;
-};
 /** Los mensajes, con los que faltan por salir al final: [mensaje, si ya ha salido]. @returns {[TalkMessage, boolean][]} */
 const messages = () => {
   const t = /** @type {TalkState} */ (talk);
@@ -94,41 +50,46 @@ const messages = () => {
   return [... /** @type {TalkMessage[]} */(t.data ? t.data.m : []).map(x => /** @type {[TalkMessage, boolean]} */ ([x, true])),
     ...wait.map(x => /** @type {[TalkMessage, boolean]} */ ([{ w: t.who, ...x }, false]))];
 };
-const talkList = () => {
-  const t = /** @type {TalkState} */ (talk);
-  const L = messages();
-  let day = '';
-  const rows = L.map(([x, sent], i) => {
-    const k = dayKey(new Date(x.at));
-    const next = L[i + 1] && L[i + 1][0];
-    const end = !next || next.w != x.w || next.at - x.at > GROUP || dayKey(new Date(next.at)) != k;
-    const head = k == day ? '' : html`<div class="talk-day">${dayName(x.at)}</div>`;
-    day = k;
-    return html`${head}${bubble(x, end, sent)}`;
-  });
-  const last = L[L.length - 1];
-  return html`
-    ${t.who == 'u' ? html`
-      <div class="talk-msg end">
-        ¡Hola! Cuéntanos tu duda, un problema o una idea. Te contestamos aquí, y en Perfil verás cuándo hay un mensaje nuevo.
-      </div>
-      <p class="talk-note">Solo lo leéis tú y la administración de la app. Nunca te pediremos la contraseña.</p>` : ''}
-    ${t.data === undefined && t.st == 'load' ? html`<p class="talk-note late">Cargando…</p>` : ''}
-    ${t.data === undefined && t.st == 'err' ? html`
-      <p class="talk-note"><span>No se han podido cargar los mensajes.</span><button data-a="talkRetry">Reintentar</button></p>` : ''}
-    ${t.who == 'a' && t.data === null ? html`<p class="talk-note">El usuario ha borrado la conversación.</p>` : ''}
-    ${rows}
-    ${last && last[0].w == t.who ? statusLine(last[1]) : ''}`;
+/* el aviso «Mensaje nuevo» se quita al llegar abajo */
+const newSeen = () => {
+  if (!atEnd())
+    return;
+  $('#tkn').hidden = true;
+  $('#talk').parentElement.removeEventListener('scroll', newSeen);
 };
-/** Pinta los mensajes. `end`: baja hasta el último (si no, solo si ya se estaba abajo). @param {any} [end] */
-const talkPaint = end => {
+/** Pinta lo que ha cambiado: las filas, desde la primera distinta. Los mensajes nuevos se ven entrar; si se está leyendo lo de antes, la página no se
+    mueve y sale el aviso «Mensaje nuevo». `end`: acaba en el último; `also`: algo que cambia a la vez. @param {any} [end] @param {(() => void) | null} [also] */
+const talkPaint = (end, also) => {
   if (!talkOpen())
     return;
-  const down = end || atEnd();
-  morph($('#talk'), String(talkList()));
-  $('.talk-drop').hidden = !messages().length;
-  if (down)
-    toEnd();
+  const t = /** @type {TalkState} */ (talk);
+  const L = messages();
+  const rows = talkRows(t, L);
+  let i = 0;
+  while (i < drawn.length && rows[i] === drawn[i])
+    i++;
+  if (i == drawn.length && i == rows.length && !also)
+    return;
+  const list = $('#talk');
+  const first = t.shown == null;
+  const fresh = first ? 0 : L.length - /** @type {number} */ (t.shown);
+  t.shown = t.data === undefined ? null : L.length;
+  drawn = rows;
+  const down = talkMove(() => {
+    while (list.children.length > i)
+      list.lastElementChild.remove();
+    list.insertAdjacentHTML('beforeend', rows.slice(i).join(''));
+    if (also)
+      also();
+  }, end, first);
+  $('.talk-drop').hidden = !L.length;
+  if (fresh <= 0)
+    return;
+  talkEnter([...list.querySelectorAll('.talk-msg')].slice(-fresh));
+  if (!down && L[L.length - 1][0].w != t.who) {
+    $('#tkn').hidden = false;
+    list.parentElement.addEventListener('scroll', newSeen, { passive: true });
+  }
 };
 /** Si la otra parte ha escrito algo y la página está a la vista, queda leído. */
 const talkRead = () => {
@@ -136,11 +97,14 @@ const talkRead = () => {
   const d = t.data;
   if (!d || d.p != t.who || document.visibilityState != 'visible')
     return;
-  if (t.who == 'u')
-    talkNews.mine = 0;
-  else
-    talkNews.admin = Math.max(0, talkNews.admin - 1);
-  R();
+  if (t.who == 'u' ? talkNews.mine : talkNews.admin) {
+    if (t.who == 'u')
+      talkNews.mine = 0;
+    else
+      talkNews.admin--;
+    /* lo dice también la pestaña de debajo, que ya no se ve */
+    setTimeout(R, SLIDE);
+  }
   markTalkRead(t.uid, t.who, d).then(ut => {
     if (t.data != d)
       return;
@@ -157,28 +121,30 @@ const talkRead = () => {
 const talkSet = d => {
   const t = /** @type {TalkState} */ (talk);
   const had = t.data ? t.data.m.length : 0;
+  const n = d ? d.m.length : 0;
   t.data = known[t.uid] = d;
   t.st = 'ok';
   t.n++;
-  if (d && d.m.length != had)
+  if (n != had)
     t.at = Date.now();
+  /* la primera vez, y al irse los más antiguos */
+  if (!had || n < had)
+    t.from = Math.max(0, n - TALK_LAST);
   talkRead();
 };
-/** Pregunta si hay algo nuevo y, si lo hay, lo lee. `all`: lo lee sin preguntar antes. @param {any} [all] */
-const talkLoad = async (all) => {
+/** Pregunta si hay algo nuevo y, si lo hay, lo lee. */
+const talkLoad = async () => {
   const t = talk;
   if (!t || t.asking)
     return;
   t.asking = 1;
   const n = t.n;
+  /** @type {Talk | null | undefined} */
+  let d;
   try {
-    const now = t.data && !all ? await peekTalk(t.uid) : null;
-    if (!now || now.ut != t.data.ut) {
-      const d = await readTalk(t.uid);
-      /* lo que se ha enviado o leído mientras tanto es más nuevo que esta respuesta */
-      if (t == talk && t.n == n)
-        talkSet(d);
-    }
+    const now = t.data ? await peekTalk(t.uid) : null;
+    if (!now || now.ut != t.data.ut)
+      d = await readTalk(t.uid);
   }
   catch (e) {
     if (t.data === undefined)
@@ -186,7 +152,12 @@ const talkLoad = async (all) => {
     if (e.code != 'NETWORK')
       logError('chat: leer los mensajes', e);
   }
+  if (t.data === undefined)
+    await new Promise(ok => setTimeout(ok, t.born + SLIDE - Date.now()));
   t.asking = 0;
+  /* lo que se ha enviado o leído mientras tanto es más nuevo que esta respuesta */
+  if (t == talk && t.n == n && d !== undefined)
+    talkSet(d);
   if (t == talk)
     talkPaint();
 };
@@ -216,7 +187,7 @@ const talkFlush = async () => {
   const put = (/** @type {Talk | null} */ d) => {
     if (d && t == talk && d != t.data) {
       talkSet(d);
-      talkPaint(1);
+      talkPaint();
     }
   };
   try {
@@ -240,8 +211,10 @@ const talkFlush = async () => {
         talkSet(null);
       drafts[t.uid] = [text, drafts[t.uid]].filter(Boolean).join('\n');
       const f = $('#tkt');
-      if (t == talk && f)
+      if (t == talk && f) {
         f.value = drafts[t.uid];
+        talkTyped();
+      }
       toast(e.code == 'GONE' ? 'El usuario ha borrado la conversación' : say `No se ha podido enviar (${t.err})`);
     }
   }
@@ -249,57 +222,62 @@ const talkFlush = async () => {
   if (t != talk)
     return;
   talkPaint();
-  talkGrow();
   talkWatch();
 };
-/** El campo crece con lo que se escribe, hasta seis líneas, y el botón de enviar se enciende. */
-const talkGrow = () => {
-  const f = $('#tkt');
-  if (!f)
-    return;
-  const down = atEnd();
-  f.style.height = 'auto';
-  f.style.height = Math.min(f.scrollHeight, 142) + 'px';
-  $('#sh').style.setProperty('--tb', $('#tkb').offsetHeight + 'px');
-  $('.talk-send').disabled = !f.value.trim();
-  if (down)
-    toEnd();
+/** Tras cambiar lo que se está escribiendo: el botón de enviar se enciende o se apaga y el campo crece. `within`: dentro de otro cambio.
+    @param {any} [within] */
+const talkTyped = within => {
+  $('.talk-send').disabled = !$('#tkt').value.trim();
+  talkGrow(within);
 };
-/* la flecha de enviar */
+/* la flecha de enviar y la de bajar hasta el mensaje nuevo */
 const sendIcon = lineIcon(['M12 19V5.6', 'M5.8 11.4L12 5.2l6.2 6.2']);
+const downIcon = lineIcon(['M12 5v13.4', 'M5.8 12.6l6.2 6.2 6.2-6.2'], 15);
 /** @param {TalkState} t */
 const talkPage = t => html`
-  <div class="row cr-top">
+  <div class="row cr-top talk-top">
     <button data-a="${t.back}" aria-label="Volver" class="bd-0 bg-none fs-24 p-6-10">←</button>
     ${talkHooks.rowTitle ? talkHooks.rowTitle(asWritten(tr(t.title))) : ''}
-    <button class="talk-drop" data-a="talkDropAsk" aria-label="Borrar la conversación" hidden>${icon('del', 21)}</button>
+    <button class="talk-drop" data-a="talkDropAsk" aria-label="Borrar la conversación"${messages().length ? '' : ' hidden'}>
+      ${icon('del', 21)}
+    </button>
   </div>
   <h1 class="page-title">${asWritten(tr(t.title))}</h1>
-  <div id="talk" class="talk" role="log" aria-label="Mensajes"></div>
+  <div id="talk" class="talk" role="log" aria-label="Mensajes">${asIs(drawn.join(''))}</div>
+  <i class="talk-hold"></i>
   <div class="sticky-btn talk-bar" id="tkb">
-    <textarea id="tkt" rows="1" maxlength="${TALK_TEXT}" placeholder="Escribe un mensaje" aria-label="Escribe un mensaje" data-u="talkText">
-      ${drafts[t.uid] || ''}
-    </textarea>
-    <button class="primary talk-send" data-a="talkSend" aria-label="Enviar" disabled>${sendIcon}</button>
+    <button class="talk-new" id="tkn" data-a="talkEnd" hidden><span>Mensaje nuevo</span>${downIcon}</button>
+    <div class="talk-pill">
+      <textarea id="tkt" rows="1" maxlength="${TALK_TEXT}" placeholder="Escribe un mensaje" aria-label="Escribe un mensaje"
+          data-u="talkText">${drafts[t.uid] || ''}</textarea>
+      <button class="primary talk-send" data-a="talkSend" aria-label="Enviar"${(drafts[t.uid] || '').trim() ? '' : ' disabled'}>
+        ${sendIcon}
+      </button>
+    </div>
   </div>`;
 /** Abre la conversación de la cuenta `uid`. @param {{ uid: string, who: string, title: string, back: string }} o */
 export const openTalk = o => {
-  talk = { ...o, data: known[o.uid], st: 'load', busy: 0, err: '', out: [], at: Date.now(), n: 0, asking: 0 };
+  const now = Date.now();
+  const d = known[o.uid];
+  talk = { ...o, data: d, st: d === undefined ? 'load' : 'ok', from: d ? Math.max(0, d.m.length - TALK_LAST) : 0, shown: null, busy: 0, err: '', out: [], born: now, at: now, n: 0, asking: 0 };
+  const L = messages();
+  if (d !== undefined)
+    talk.shown = L.length;
+  drawn = talkRows(talk, L);
   fullPage(talkPage(talk));
-  talkFit(1);
-  talkPaint(1);
-  talkGrow();
-  toEnd();
+  talkStart();
   if (talk.who == 'u' && outbox().length)
     talkFlush();
-  talkLoad(1);
+  if (d)
+    talkRead();
+  talkLoad();
   talkWatch();
 };
 /* — manejadores (registros A / C / U) — */
 U.talkText = v => {
   if (talk)
     drafts[talk.uid] = String(v);
-  talkGrow();
+  talkTyped();
 };
 A.talkSend = () => {
   const f = $('#tkt');
@@ -313,13 +291,24 @@ A.talkSend = () => {
     toast('No queda sitio en el móvil para guardar el mensaje');
     return;
   }
-  f.value = '';
   drafts[t.uid] = '';
   t.at = Date.now();
   talkFlush();
-  talkPaint(1);
-  talkGrow();
+  talkPaint(1, () => {
+    f.value = '';
+    talkTyped(1);
+  });
 };
+/* los mensajes anteriores salen por encima, y lo que se estaba viendo no se mueve */
+A.talkMore = () => {
+  const p = $('#talk').parentElement;
+  const rest = p.scrollHeight - p.scrollTop;
+  /** @type {TalkState} */ (talk).from = 0;
+  /** @type {TalkState} */ (talk).shown = null;
+  talkPaint();
+  p.scrollTop = p.scrollHeight - rest;
+};
+A.talkEnd = () => toEnd(1);
 A.talkRetry = () => {
   if (!talk)
     return;
@@ -328,7 +317,7 @@ A.talkRetry = () => {
     talkFlush();
   if (talk.data === undefined) {
     talk.st = 'load';
-    talkLoad(1);
+    talkLoad();
   }
   talkPaint();
 };

@@ -6,7 +6,7 @@
    - Correo electrónico: abre la app de correo del móvil con la dirección ya puesta; el botón de al lado la copia.
    Tras sincronizar se envía lo que quedó escrito sin conexión y, de vez en cuando, se mira si hay algo sin leer: se dice en un aviso breve, en
    Perfil y en el globo del icono (system/phone).
-   Define: contactHooks, MAIL, NEWS_EVERY, mailIcon, copyIcon, askedAt, noTalk, sendPending, checkNews, chatNote, mailRow  · acciones/registros: 2
+   Define: contactHooks, MAIL, NEWS_EVERY, mailIcon, copyIcon, askedAt, noTalk, sendPending, myNews, checkNews, chatNote, mailRow  · acciones/registros: 2
 */
 import { html, raw } from '../../core/html.js';
 import { say, tr } from '../../core/i18n.js';
@@ -20,7 +20,7 @@ import { account, isAdmin } from '../../cloud/session.js';
 import { lineIcon, profileRow } from '../../profile/perfil/index.js';
 import { copyText } from '../files.js';
 import { chatIcon, openTalk, talkNews, talkOpen } from './charla.js';
-import { flushOutbox, outbox, peekTalk, waitingTalks } from './mensajes.js';
+import { flushOutbox, known, outbox, peekTalk, readTalk, waitingTalks } from './mensajes.js';
 import './administracion.js';
 import '../../i18n/en-contacto.js';
 const contactHooks = globalThis.ffPruebas || (globalThis.ffPruebas = {});
@@ -47,6 +47,18 @@ const sendPending = async () => {
       logError('chat: enviar lo pendiente', e);
   }
 };
+/** ¿Tiene la cuenta algo sin leer? 1 o 0. La primera vez se lee la conversación entera, que es también una lectura: así, al abrir el chat, ya está. Después,
+    solo si ha cambiado. @param {string} uid */
+const myNews = async (uid) => {
+  const had = known[uid];
+  const now = had && await peekTalk(uid);
+  const d = now && now.ut == had.ut ? had : await readTalk(uid);
+  /* con el chat abierto entretanto, él la tiene más al día */
+  if (!talkOpen())
+    known[uid] = d;
+  noTalk = d ? 0 : 1;
+  return d && d.p == 'u' ? 1 : 0;
+};
 /** Mira si hay algo sin leer: para el usuario, en su conversación; para la administración, en cuántas. */
 const checkNews = async () => {
   if (!account || talkOpen() || Date.now() - askedAt < NEWS_EVERY)
@@ -56,11 +68,8 @@ const checkNews = async () => {
   try {
     if (isAdmin())
       talkNews.admin = (await waitingTalks()).length;
-    if (!noTalk) {
-      const now = await peekTalk(account.uid);
-      noTalk = now ? 0 : 1;
-      talkNews.mine = now && now.p == 'u' ? 1 : 0;
-    }
+    if (!noTalk)
+      talkNews.mine = await myNews(account.uid);
   }
   catch (e) {
     if (e.code != 'NETWORK')

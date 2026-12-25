@@ -67,6 +67,36 @@ interface Talk {
   /** en la lista de la administración, la cuenta */
   uid?: string;
 }
+/** La conversación que se ve en la página del chat (system/contacto/charla). */
+interface TalkState {
+  /** de qué cuenta */
+  uid: string;
+  /** quién la mira: 'u', el usuario; 'a', la administración */
+  who: string;
+  /** el título de la página y la acción de su «←» */
+  title: string;
+  back: string;
+  /** los mensajes de la nube; null, si aún no hay conversación; undefined, sin leer todavía */
+  data: Talk | null | undefined;
+  /** cómo va esa primera lectura: 'load', 'ok' o 'err' */
+  st: string;
+  /** el primer mensaje que se pinta: los de antes, si se piden */
+  from: number;
+  /** cuántos hay pintados o por encima; null, mientras no se sabe cuántos son */
+  shown: number | null;
+  /** 1 mientras se envía, y por qué no ha salido lo último */
+  busy: number;
+  err: string;
+  /** lo que envía la administración, hasta que sale */
+  out: { t: string; at: number }[];
+  /** cuándo se abrió y cuándo pasó algo por última vez (ms) */
+  born: number;
+  at: number;
+  /** cambia con cada cambio de data */
+  n: number;
+  /** se está preguntando si hay algo nuevo */
+  asking: number;
+}
 /** La sesión de la cuenta en este dispositivo (cloud/session; Store.K.acct). */
 interface Account {
   uid: string;

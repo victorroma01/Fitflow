@@ -17,7 +17,9 @@ administración, y el Firebase de prueba de tests/fakefb.py, que aplica al chat 
 - Si las dos partes escriben a la vez, quedan los dos mensajes. Con 200, al llegar otro se van los más antiguos.
 - Borrar la conversación la borra para las dos partes. «Eliminar cuenta» lo dice y también la borra.
 - Con el teclado abierto (una pantalla visible más corta, corrida o no), la página y la barra donde se escribe caben en lo que se ve, y al cerrarlo vuelven a
-  su sitio. Tocar la conversación lo cierra. Aunque sea corta, se puede desplazar: el dedo no mueve la pantalla. Leyendo lo de antes, un mensaje nuevo no mueve la página.
+  su sitio. Tocar la conversación lo cierra. Aunque sea corta, se puede desplazar: el dedo no mueve la pantalla. En el iPhone sube y baja sin esperar a que avise.
+- Una conversación larga: se abre ya pintada, con los 40 últimos mensajes y los anteriores con un botón. Leyendo lo de antes, un mensaje nuevo no mueve la página: lo
+  dice un aviso. Al enviar se ve moverse, salvo con las animaciones reducidas, y solo se pinta lo nuevo. Los enlaces de la administración se pueden tocar.
 - Los textos legales: el Aviso legal 1.0.5 y la Política de privacidad 1.0.6, en los dos idiomas, dicen el correo y qué se guarda del chat; quien
   aceptó las condiciones de antes no tiene que aceptarlas otra vez.
 - En inglés, todo traducido. En 320 px, nada se sale. Sin errores de página ni choques con la CSP.
@@ -33,6 +35,7 @@ import os
 import re
 import sys
 import time
+import urllib.request
 
 from playwright.sync_api import sync_playwright
 
@@ -52,7 +55,7 @@ passes, fails, errs = [], [], []
 
 TOAST = "(t=>t?t.innerText.replace(/\\s+/g,' ').trim():'')(document.querySelector('#tt .toast'))"
 # la conversación tal como se ve: lo escrito ([mío, texto]), las líneas pequeñas, lo que se puede tocar y dónde está cada cosa
-TALK = """(()=>{const l=document.getElementById('talk');if(!l)return null;const p=l.closest('.sheet'),b=document.getElementById('tkb'),f=document.getElementById('tkt'),r=e=>{const q=e.getBoundingClientRect();return [Math.round(q.top),Math.round(q.bottom)]};
+TALK = """(()=>{const l=document.getElementById('talk');if(!l)return null;const p=l.closest('.sheet'),b=document.querySelector('.talk-pill'),f=document.getElementById('tkt'),r=e=>{const q=e.getBoundingClientRect();return [Math.round(q.top),Math.round(q.bottom)]};
   const m=[...l.querySelectorAll('.talk-msg')],last=m[m.length-1];
   return {title:p.querySelector('h1').innerText,m:m.filter(e=>e.querySelector('time')).map(e=>[e.classList.contains('own'),e.querySelector('.talk-text').innerText]),
     who:m.filter(e=>e.querySelector('time')).map(e=>e.querySelector('.visually-hidden').textContent),hello:m.some(e=>!e.querySelector('time')),
@@ -69,6 +72,12 @@ VIEW = """(()=>{const v=new EventTarget();const o={h:0,top:0};window.__view=(h,t
 TOUCH = """(()=>{const f=document.getElementById('tkt'),b=document.getElementById('tkb'),m=window.__touch={at:0,bar:[]};
   document.addEventListener('focus',e=>{if(e.target==f){const r=f.getBoundingClientRect();m.at=(r.top+r.bottom)/2;m.bar=[];let n=0;const s=()=>{m.bar.push(Math.round(b.getBoundingClientRect().top));if(++n<20)requestAnimationFrame(s)};
     requestAnimationFrame(()=>requestAnimationFrame(s))}},true)})()"""
+# el teclado de Android, como lo cuenta Chrome a la app que se encarga de hacerle sitio
+KEYS = """(()=>{const k=new EventTarget();let h=0,on=false;window.__set=[];
+  Object.defineProperties(k,{overlaysContent:{get:()=>on,set:v=>{on=v;window.__set.push(v)}},boundingRect:{get:()=>new DOMRect(0,h?innerHeight-h:0,h?innerWidth:0,h)}});
+  window.__keys=x=>{h=x;k.dispatchEvent(new Event('geometrychange'))};
+  Object.defineProperty(navigator,'virtualKeyboard',{configurable:true,get:()=>k})})();"""
+ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36'
 IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1'
 BADGE = "window.__badge=[];navigator.setAppBadge=n=>{window.__badge.push(n);return Promise.resolve()};navigator.clearAppBadge=()=>{window.__badge.push(0);return Promise.resolve()};"
 
@@ -127,22 +136,23 @@ def emulator():
     from cloud import EmuFirebase
 
     class Emu(EmuFirebase):
+        def _app(self, op, body):
+            """Una petición como las de la app. (Con el permiso de administración de _req, el emulador no devuelve la sesión.)"""
+            r = urllib.request.Request('%s/identitytoolkit.googleapis.com/v1/accounts:%s?key=x' % (self.AUTH, op), data=json.dumps(dict(body, returnSecureToken=True)).encode(), headers={'Content-Type': 'application/json'})
+            with urllib.request.urlopen(r, timeout=20) as f:
+                return json.loads(f.read().decode())
+
         def account(self, user, email=None, role=None):
             e = (email or user + '@' + DOMAIN).lower()
-            sign = lambda op, body: self._req('%s/identitytoolkit.googleapis.com/v1/accounts:%s?key=x' % (self.AUTH, op), dict(body, returnSecureToken=True))
-            r = sign('signUp', {'email': e, 'password': 'contraseña-1'})
-            uid = r['localId']
-            if email:
-                sign('update', {'idToken': r['idToken'], 'displayName': user})
-            if role:
-                self._req('%s/identitytoolkit.googleapis.com/v1/projects/%s/accounts:update' % (self.AUTH, self.P), {'localId': uid, 'customAttributes': json.dumps({'role': role})})
+            uid = self._app('signUp', {'email': e, 'password': 'contraseña-1'})['localId']
+            # como en Firebase: el usuario de una cuenta de correo, en su nombre, y el rol, en sus permisos
+            self._req('%s/identitytoolkit.googleapis.com/v1/projects/%s/accounts:update' % (self.AUTH, self.P),
+                      {'localId': uid, **({'displayName': user, 'emailVerified': True} if email else {}), **({'customAttributes': json.dumps({'role': role})} if role else {})})
             self.put('users/' + uid, profile(('@' if email else '') + user))
-            self.enter = getattr(self, 'enter', {})
-            self.enter[uid] = lambda: sign('signInWithPassword', {'email': e, 'password': 'contraseña-1'})
             return {'uid': uid, 'u': user, 'email': email}
 
         def tokens(self, a):
-            r = self.enter[a['uid']]()
+            r = self._app('signInWithPassword', {'email': a['email'] or (a['u'] + '@' + DOMAIN).lower(), 'password': 'contraseña-1'})
             return r['idToken'], r['refreshToken']
 
         def data(self, path):
@@ -206,6 +216,7 @@ class Phones:
     def profile(self, pg):
         pg.evaluate("A.closeSheet();S.tab=3;R()")
         pg.wait_for_timeout(200)
+        self.shut(pg)
 
     def chat(self, pg):
         self.profile(pg)
@@ -224,6 +235,7 @@ class Phones:
         pg.evaluate('A.openAdmin()')
         wait(pg, "!!document.querySelector('[data-a=openTalks]')")
         pg.wait_for_timeout(500)
+        self.shut(pg)
         pg.click('[data-a=openTalks]')
         wait(pg, "!!document.getElementById('talks')&&!/Cargando/.test(document.getElementById('sh').innerText)")
         pg.wait_for_timeout(500)
@@ -497,21 +509,20 @@ def keyboard(k, mia):
     check('el título queda arriba y la barra, encima del teclado; sigue por el final y con el fondo de la página detrás del teclado, corra o no la pantalla',
           all(x['page'] == [y, 844] and x['head'] == a['head'] + y and x['bar'][1] == y + 508 - 8 and x['end'] <= 1 and x['last'][1] <= x['bar'][0] for y, x in seen), seen)
     pg.fill('#tkt', '\n'.join('línea %d' % i for i in range(9)))
+    pg.wait_for_timeout(350)
     t = pg.evaluate(TALK)
     check('el campo crece hasta seis líneas, sin tapar el último mensaje', t['field'] == 142 and t['bar'][1] == 844 - 8 and t['last'][1] <= t['bar'][0], t)
     pg.fill('#tkt', '')
+    pg.wait_for_timeout(350)
+    pg.click('.talk-pill', position={'x': 340, 'y': 27})
+    kept = pg.evaluate(TALK)['focus']
     pg.click('#talk .talk-msg:last-of-type .talk-text')
-    check('tocar la conversación cierra el teclado', not pg.evaluate(TALK)['focus'])
+    check('tocar «Enviar» apagado no cierra el teclado; tocar la conversación, sí', kept and not pg.evaluate(TALK)['focus'], kept)
     pg.evaluate('window.__view(0,0)')
     pg.wait_for_timeout(350)
     t = pg.evaluate(TALK)
     check('al cerrarlo, todo vuelve a su sitio', t['page'] == a['page'] and t['bar'] == a['bar'] and t['end'] <= 1, t)
     pg.evaluate("document.querySelector('#sh .sheet').scrollTop=300")
-    d = fb.data('chats/' + mia['uid'])
-    put_talk(fb, mia, [(x['w'], x['t'], x['at']) for x in d['m']] + [('a', 'Uno nuevo', now)], 'u')
-    wait(pg, shows('Uno nuevo'), 12000)
-    t = pg.evaluate(TALK)
-    check('leyendo lo de antes, un mensaje nuevo no mueve la página', t['y'] == 300 and t['end'] > 300, t)
     pg.fill('#tkt', 'A medias')
     k.profile(pg)
     t = k.chat(pg)
@@ -562,6 +573,102 @@ def keyboard(k, mia):
     u = pg.evaluate(TALK)
     check('si no sale ninguno (uno de verdad, conectado), la barra vuelve abajo, y ya no se mueve', t['focus'] and u['focus'] and t['bar'][1] == u['bar'][1] == 844 - 14, [t, u])
     c.close()
+
+    # en Android (la pantalla de un Galaxy S23): la app se encarga ella del sitio del teclado, y solo en el chat
+    c, pg = k.phone(mia, w=360, h=780, extra=KEYS, user_agent=ANDROID)
+    a = k.chat(pg)
+    on = pg.evaluate('navigator.virtualKeyboard.overlaysContent')
+    pg.tap('#tkt')
+    pg.evaluate('window.__keys(300)')
+    pg.wait_for_timeout(350)
+    t = pg.evaluate(TALK)
+    check('en Android, con el chat abierto, el teclado no encoge ni corre la pantalla: la barra se pone encima, con los mensajes detrás, y el título no se mueve', on and t['focus']
+          and t['bar'][1] == 480 - 8 and t['last'][1] <= t['bar'][0] and t['end'] <= 1 and t['head'] == a['head'] and t['page'] == [0, 780], [on, t, a])
+    pg.evaluate('window.__keys(0)')
+    pg.wait_for_timeout(350)
+    t = pg.evaluate(TALK)
+    pg.evaluate('window.__keys(300)')
+    pg.wait_for_timeout(350)
+    u = pg.evaluate(TALK)
+    check('si se cierra el teclado con su flecha, baja, aunque se siga escribiendo ahí; y si sale otra vez, sube', t['focus'] and t['bar'] == a['bar'] and u['bar'][1] == 480 - 8, [t, u])
+    pg.tap('#talk .talk-msg:last-of-type .talk-text')
+    pg.wait_for_timeout(350)
+    t = pg.evaluate(TALK)
+    check('al tocar la conversación, baja a la vez que se cierra', not t['focus'] and t['bar'] == a['bar'] and t['end'] <= 1, t)
+    pg.evaluate('window.__keys(0)')
+    k.profile(pg)
+    still = pg.evaluate('navigator.virtualKeyboard.overlaysContent')
+    pg.evaluate("A.openBody()")
+    pg.wait_for_timeout(500)
+    pg.tap('#sh input[data-c=bioField]')
+    check('fuera del chat, el sitio del teclado lo hace el navegador, como siempre', still and not pg.evaluate('navigator.virtualKeyboard.overlaysContent'), pg.evaluate('window.__set'))
+    c.close()
+
+
+def long_talk(k, mia, adm):
+    print('Una conversación larga')
+    fb = k.fb
+    now = int(time.time() * 1000)
+    L = [('u' if i % 3 else 'a', 'Mensaje %d, con algo de texto para que ocupe un par de líneas en la pantalla.' % i, now - 8000000 + i * 1000) for i in range(70)]
+    L.append(('a', 'Está en https://ejemplo.com/ayuda?a=1&b="2". Y aquí <b>no</b>: http://ejemplo.com', now - 5000000))
+    put_talk(fb, mia, L, '')
+    c, pg = k.phone(mia)
+    k.sync(pg)
+    fb.set_offline(c, True)
+    k.profile(pg)
+    # la página, en el mismo momento de abrirla: sin esperar a la red ni a otro pintado
+    t = pg.evaluate("(document.querySelector('[data-a=openChat]').click(),%s)" % TALK)
+    check('se abre ya pintada y por el final, sin esperar a la red: la trajo la primera mirada', len(t['m']) == 40 and t['m'][-1][1].startswith('Está en https') and t['end'] <= 1 and t['small'] == [], [len(t['m']), t['m'][-1], t['end'], t['small']])
+    fb.set_offline(c, False)
+    pg.wait_for_timeout(600)
+    links = pg.evaluate("[...document.querySelectorAll('#talk a')].map(a=>[a.getAttribute('href'),a.textContent,a.target,a.rel])")
+    check('una dirección web de la administración se puede tocar; solo si es segura (https), sin las comillas ni el punto de detrás',
+          links == [['https://ejemplo.com/ayuda?a=1&b=', 'https://ejemplo.com/ayuda?a=1&b=', '_blank', 'noopener']] and pg.evaluate(TALK)['m'][-1][1] == L[-1][1], links)
+    TOP = "(e=>e?[e.querySelector('.talk-text').innerText.slice(0,11),Math.round(e.getBoundingClientRect().top)]:null)([...document.querySelectorAll('#talk .talk-msg')].find(e=>e.querySelector('time')&&e.querySelector('.talk-text').innerText.startsWith('Mensaje 31,')))"
+    pg.evaluate("document.querySelector('#sh .sheet').scrollTop=0")
+    pg.wait_for_timeout(200)
+    a = pg.evaluate(TOP)
+    first = pg.evaluate(TALK)
+    pg.click('.talk-more')
+    pg.wait_for_timeout(400)
+    b = pg.evaluate(TOP)
+    t = pg.evaluate(TALK)
+    check('de entrada, los 40 últimos; «Ver los mensajes anteriores» trae los demás sin mover lo que se veía', first['m'][0][1].startswith('Mensaje 31,') and not first['hello'] and a == b and len(t['m']) == 71 and t['hello']
+          and pg.evaluate("!document.querySelector('.talk-more')"), [a, b, len(t['m']), first['m'][0]])
+    PILL = "(e=>[!e.hidden,e.innerText.trim()])(document.getElementById('tkn'))"
+    pg.evaluate("document.querySelector('#sh .sheet').scrollTop=300")
+    put_talk(fb, mia, L + [('a', 'Uno nuevo', now)], 'u')
+    wait(pg, shows('Uno nuevo'), 12000)
+    pg.wait_for_timeout(350)
+    t, p1 = pg.evaluate(TALK), pg.evaluate(PILL)
+    pg.click('#tkn')
+    wait(pg, "document.getElementById('tkn').hidden")
+    pg.wait_for_timeout(500)
+    u = pg.evaluate(TALK)
+    check('leyendo lo de antes, un mensaje nuevo no mueve la página: lo dice un aviso, que lleva hasta él y se quita', t['y'] == 300 and t['end'] > 300 and p1 == [True, 'Mensaje nuevo'] and u['end'] <= 1, [t['y'], t['end'], p1, u['end']])
+    # lo que se mueve con un mensaje nuevo
+    MOVES = "document.getAnimations().filter(a=>a.effect.target&&a.effect.target.closest('#talk,#tkb')&&!a.animationName&&!a.transitionProperty).map(a=>a.effect.target.id||a.effect.target.className)"
+    old = pg.evaluate("[...document.querySelectorAll('#talk .talk-msg')].slice(0,-1).map(e=>e.__v=1).length")
+    pg.fill('#tkt', 'Hecho')
+    m1 = pg.evaluate("(document.querySelector('.talk-send').click(),%s)" % MOVES)
+    wait(pg, shows('Enviado'))
+    pg.wait_for_timeout(350)
+    keep = pg.evaluate("[...document.querySelectorAll('#talk .talk-msg')].filter(e=>e.__v).length")
+    t = pg.evaluate(TALK)
+    check('al enviar, la conversación sube y el mensaje entra; los demás no se pintan otra vez', m1 == ['talk', 'talk-msg own end'] and keep == old and t['m'][-1] == [True, 'Hecho'] and t['end'] <= 1, [m1, keep, old, t['end']])
+    c.close()
+    c, pg = k.phone(mia, reduced_motion='reduce')
+    k.chat(pg)
+    pg.fill('#tkt', 'Otro')
+    m2 = pg.evaluate("(document.querySelector('.talk-send').click(),%s)" % MOVES)
+    check('con las animaciones reducidas, nada se mueve', m2 == [] and pg.evaluate(TALK)['end'] <= 1, m2)
+    c.close()
+    put_talk(fb, mia, [('u', 'Entra en https://ejemplo.com/malo', now)], 'a')
+    c, pg = k.phone(adm)
+    t = k.admin_chat(pg, '@mia_2')
+    check('la dirección que manda un usuario, a la administración le sale como texto', t['m'] == [[False, 'Entra en https://ejemplo.com/malo']] and pg.evaluate("!document.querySelector('#talk a')"), t['m'])
+    c.close()
+    fb.docs.pop('chats/' + mia['uid'], None)
 
 
 def legal(k, mia):
@@ -631,6 +738,7 @@ def main(path, prod):
             offline(k, mia, leo)
             erase(k)
             keyboard(k, mia)
+            long_talk(k, mia, adm)
             legal(k, mia)
             english(k, mia, adm)
         b.close()
