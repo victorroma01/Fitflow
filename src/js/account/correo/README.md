@@ -38,11 +38,16 @@ Firebase). El propietario autorizó el cambio el 14-12-2026, con los textos lega
   correo no se puede cambiar de otra forma. El usuario va como nombre de la cuenta (`displayName`): al entrar con el correo, la
   app lo recupera de ahí, y las reglas de Firestore lo piden (`name` en el token).
 - **En el móvil**, en la sesión (`ffacct`, `cloud/session`): `em`, el correo personal con el que se entra; `ev`, 1 si está
-  confirmado; `pe`, el pedido y aún sin confirmar; `ea`, cuándo se apartó el aviso. La app publicada no los usa y los conserva.
+  confirmado; `pe`, el pedido y aún sin confirmar; `ea`, cuándo se apartó el aviso; `pu`, el usuario del perfil. La
+  app publicada no los usa y los conserva.
 - **No va a Firestore.** El perfil sigue llevando solo el usuario.
 - Los correos los manda Firebase (plan Spark: 1.000 al día para confirmar, 1.000 para cambiar el correo, 150 para recuperar
   la contraseña). La app pide uno por minuto como mucho.
 - El usuario de una cuenta de correo es su nombre: no se usa para entrar, así que otra cuenta de correo podría llevar el mismo.
+  Tampoco lo comprueba nadie contra el de las cuentas de usuario, y por eso, desde el 25-12-2026, en Firestore (el perfil y los
+  avisos) **va con una @ delante**: «@ana» es una cuenta de correo, y no la cuenta «ana» ([por qué](../../../../docs/tecnica/backend.md#seguridad)).
+  En la app se ve sin ella; en Administración, con ella. Una cuenta de antes que añadió su correo sigue con el de siempre (el de su
+  perfil, que la app apunta en `pu` si no es el que le tocaría).
 
 ## Los textos legales de la versión de pruebas
 
@@ -59,13 +64,14 @@ al borrador 1.1 (PR #104), que sigue en borrador.
 ## Las reglas de Firestore
 
 `firestore.rules`, en esta rama, admite dos clases de cuenta: las de usuario (con su correo técnico, como hasta ahora) y las
-de correo personal que llevan su usuario como nombre (`mailUser`). Cada una, solo con lo suyo; el admin, por su rol, tenga el
-correo que tenga. Una cuenta con otro correo y sin ese nombre sigue sin entrar en nada. Las prueba `tests/rules.test.mjs`, con
-el emulador (en la CI, «Reglas y nube»). `tools/admin/comprobar.mjs` y `tools/admin/cuentas.mjs` cuentan ahora esas cuentas
-como «con correo personal».
+de correo personal que llevan su usuario como nombre (`mailUser`), que firman con una @ delante. Cada una, solo con lo suyo; el
+admin, por su rol, tenga el correo que tenga. Una cuenta con otro correo y sin ese nombre sigue sin entrar en nada. Las prueba
+`tests/rules.test.mjs`, con el emulador (en la CI, «Reglas y nube»). `tools/admin/comprobar.mjs` y `tools/admin/cuentas.mjs`
+cuentan esas cuentas como «con correo personal».
 
 `tools/admin/contrasena.mjs` (la contraseña temporal) sigue buscando la cuenta por su usuario, con el correo técnico: una
-cuenta que ya tiene correo personal no la encuentra, y recupera la contraseña con el enlace.
+cuenta que ya tiene correo personal no la encuentra, y recupera la contraseña con el enlace. Con la @ de Administración tampoco:
+dice que no es un usuario válido.
 
 ## En la consola de Firebase (lo hace el propietario)
 
@@ -84,7 +90,7 @@ cuenta que ya tiene correo personal no la encuentra, y recupera la contraseña c
 | `pruebas/cuenta.js` | Lo carga en la versión de pruebas. |
 | `src/js/i18n/en-cuenta-correo.js` | El inglés. |
 
-Los parches ([pruebas/README.md](../../../../pruebas/README.md#los-parches)) cambian tres módulos en la copia que compila la
+Los parches ([pruebas/README.md](../../../../pruebas/README.md#los-parches)) cambian estos módulos en la copia que compila la
 versión de pruebas:
 
 - `account/login`: los campos (`loginFields`), qué se pide al crear la cuenta (`signUpExtra`), «¿Has olvidado la contraseña?»
@@ -92,15 +98,17 @@ versión de pruebas:
   correo en «Vuelve a entrar» (`reloginMore`);
 - `account/account`: la página «Cuenta» (`accountPage`) y, al cambiar la contraseña, la actual se comprueba con el correo
   (`relogin`);
-- `cloud/auth`: los mensajes de sus errores (`authMessage`).
+- `cloud/auth`: los mensajes de sus errores (`authMessage`);
+- `cloud/sync` y `system/report`: el usuario con el que se crea el perfil y se firman los avisos (`profileName`, `reportName`).
 
 ## Pruebas
 
 `tests/cuenta_correo.py`, con el Firebase de prueba (`tests/fakefb.py`: sus correos se «abren» con `open_link`, y no deja
 entrar en Firestore a una cuenta que las reglas no admiten): la app publicada, igual; crear una cuenta con correo; Cuenta y
 confirmar el correo; entrar con el correo y con el usuario; una cuenta de antes que añade su correo, también desde otro móvil;
-recuperar la contraseña; eliminar una cuenta con correo; que dos toques seguidos pidan un solo correo; los textos legales (la app publicada, la 1.0; aquí, los suyos, con el correo, también en inglés, y la app
-publicada no los vuelve a pedir); y el inglés. Las reglas, en `tests/rules.test.mjs`.
+recuperar la contraseña; con qué usuario se firma en cada caso; eliminar una cuenta con correo; que dos toques seguidos pidan un
+solo correo; los textos legales (la app publicada, la 1.0; aquí, los suyos, con el correo, también en inglés, y la app publicada
+no los vuelve a pedir); y el inglés. Las reglas, en `tests/rules.test.mjs`.
 
 ## Para llevarlo a la app publicada
 

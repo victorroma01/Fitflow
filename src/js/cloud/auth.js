@@ -32,8 +32,8 @@ const passwordSignIn = async (u, p, domain) => sessionFrom(await authCall('signI
   con la protección contra la enumeración de correos, Firebase no distingue un caso del otro. */
 const NO_SUCH_ACCOUNT = ['INVALID_LOGIN_CREDENTIALS', 'EMAIL_NOT_FOUND'];
 /** Entra con usuario y contraseña. Devuelve la sesión (sin guardarla); lanza un error de cloud/net (INVALID_LOGIN_CREDENTIALS…).
-  Si con el dominio de ahora no hay tal cuenta, prueba con el anterior: una cuenta que aún no se ha pasado al de ahora. El
-  error que se ve, si tampoco entra, es el de este segundo intento. @param {string} u @param {string} p */
+  Si con el dominio de ahora no hay tal cuenta, prueba con el anterior, que ya no tiene ninguna (cloud/config: OLD_TECH_DOMAIN).
+  El error que se ve, si tampoco entra, es el de este segundo intento. @param {string} u @param {string} p */
 export const signIn = async (u, p) => {
   try {
     return await passwordSignIn(u, p);

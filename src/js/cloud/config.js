@@ -20,6 +20,6 @@ export const APP_CHECK = { siteKey: '6LdyESMuAAAAAPZHnsGj9BY4yc_sJHy27mDbMk50', 
 /** Dominio del correo técnico de cada cuenta (usuario@stratafit-960ec.firebaseapp.com): el del propio proyecto de Firebase,
   que es de la app y donde no hay buzones. El usuario nunca lo ve y nunca se le envía nada. */
 export const TECH_DOMAIN = 'stratafit-960ec.firebaseapp.com';
-/** El dominio de las cuentas hasta la V1.0.31. Mientras se pasan al de ahora (tools/admin/dominio.mjs), una cuenta que aún
-  no se ha pasado entra con él (cloud/auth: signIn). */
+/** El dominio de las cuentas hasta la V1.0.31. Ya no queda ninguna con él y, desde el 25-12-2026, las reglas de Firestore no lo
+  admiten: el segundo intento de entrar (cloud/auth: signIn) sobra, y se quita con la próxima versión. */
 export const OLD_TECH_DOMAIN = 'stratafit.app';

@@ -13,7 +13,8 @@ rules_version = '2';
 //   repite. El de una de correo lo elige su móvil, así que en el perfil y en los avisos va con una @ delante («@ana»), que ningún
 //   usuario puede llevar: no se confunde con la cuenta «ana».
 // · Una sola cuenta no puede llenar el espacio, que en el plan gratuito es de todas (1 GB): cada documento tiene su tope, y los de
-//   años y meses en los que la app no puede tener casi nada, uno muy bajo. En total, unos 100 MB por cuenta como mucho.
+//   años y meses en los que la app no puede tener casi nada, uno muy bajo. En total, unos 100 MB por cuenta. (Cuántos avisos envía
+//   no se puede contar desde aquí: cada uno tiene su tope, y los frena el cupo diario.)
 // · La copia de seguridad (users/{uid}/backup: meta y trozos c0…c23) es solo de su dueño, como el resto de sus datos.
 // · Fallos y sugerencias (reports/{uid}-{ms}): cada cuenta crea los suyos, pendientes y con su usuario, y lee solo los suyos;
 //   el admin los lee todos y solo cambia el estado (pendiente, vista, arreglada) y la respuesta.
