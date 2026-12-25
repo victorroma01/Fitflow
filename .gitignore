@@ -1,6 +1,8 @@
 dist/
 __pycache__/
 node_modules/
+# lo que deja «npm install»: las versiones ya van exactas en package.json (el de tools/admin sí se guarda: desarrollo.md, «GitHub Actions»)
+/package-lock.json
 *.pyc
 # registros del emulador de Firebase
 firebase-debug.log

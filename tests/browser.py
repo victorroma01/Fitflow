@@ -30,8 +30,9 @@ HTTP = os.environ.get('SF_HTTP', '1') != '0' or ENGINE != 'chromium'
 FONT = os.environ.get('SF_FONT', '')
 LOCALE = os.environ.get('SF_LOCALE', 'es-ES')
 DAYS = int(os.environ.get('SF_DAYS') or 0)
-# el reloj de la página, adelantado DAYS días: un Date con el mismo prototipo (instanceof sigue valiendo), solo con otro «ahora»
-DAYS_JS = "(function(){var N=%d*864e5,D=Date;function F(){return new.target?Reflect.construct(D,arguments.length?arguments:[D.now()+N],new.target):new D(D.now()+N).toString()}F.prototype=D.prototype;F.prototype.constructor=F;F.now=function(){return D.now()+N};F.parse=D.parse;F.UTC=D.UTC;window.Date=F})()" % DAYS
+# el reloj de la página, adelantado DAYS días: un Date con el mismo prototipo (instanceof sigue valiendo), solo con otro «ahora». Sus funciones no
+# son enumerables, como las del de verdad: el reloj de Playwright (page.clock) copia encima del suyo las que lo son, y se quedaba parado
+DAYS_JS = "(function(){var N=%d*864e5,D=Date,p=function(v){return{value:v,writable:true,configurable:true}};function F(){return new.target?Reflect.construct(D,arguments.length?arguments:[D.now()+N],new.target):new D(D.now()+N).toString()}F.prototype=D.prototype;F.prototype.constructor=F;Object.defineProperties(F,{now:p(function(){return D.now()+N}),parse:p(D.parse),UTC:p(D.UTC)});window.Date=F})()" % DAYS
 # la letra pedida, puesta con una hoja de estilo creada desde el código (la CSP de la app no deja añadir una etiqueta <style>)
 FONT_JS = "addEventListener('DOMContentLoaded',()=>{try{const s=new CSSStyleSheet();s.replaceSync(%s);document.adoptedStyleSheets=[...document.adoptedStyleSheets,s]}catch(e){}})" % json.dumps('*{font-family:"%s" !important}' % FONT)
 

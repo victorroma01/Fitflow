@@ -806,8 +806,8 @@ Más: [Seguridad](docs/tecnica/backend.md#seguridad) y [Datos y privacidad](docs
 
 ## Rendimiento y accesibilidad
 
-- **Rápida con años de datos.** Con unos 700 entrenos y tres años de comidas, en un ordenador, la app se ve en una décima de segundo y cada
-  pestaña se pinta en menos de seis milésimas. En un móvil, varias veces más.
+- **Rápida con años de datos.** Con unos 700 entrenos y tres años de comidas, en un ordenador, la app se ve en una o dos décimas de segundo y
+  cada pestaña se pinta en menos de diez milésimas. En un móvil, varias veces más.
 - **Se mide, no se supone.** `python3 tests/perf.py A.html B.html` compara dos compilaciones con los mismos datos
   ([Rendimiento](docs/tecnica/rendimiento.md)).
 - **Se lee bien.** Todo texto tiene el contraste que pide la norma WCAG AA, con cualquier tema y color.
