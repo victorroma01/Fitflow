@@ -243,6 +243,29 @@ copia compilada: lo publicado siempre sale del código de `main`. Si algún día
 la raíz del repositorio: `python3 tools/pages.py copiar` pone ahí `dist/app/`, y GitHub Actions falla si falta o no coincide con la
 app compilada.
 
+### GitHub Actions
+
+El repositorio es público, y el registro de cada flujo también. Y varios flujos llevan la cuenta de servicio de Firebase, que lo
+puede todo en las cuentas y en sus datos. Así que los flujos (`.github/workflows`) siguen estas reglas, que comprueba
+`tests/flujos.test.mjs`:
+
+- **Las acciones, fijadas a su código exacto**: `actions/checkout@d23441a… # v6.1.0`, el commit y su versión al lado. Una etiqueta
+  (`@v6`) se puede mover a otro código. Para subir una, se mira en su repositorio el commit de la versión nueva
+  (`git ls-remote --tags https://github.com/actions/checkout`) y se cambia en todos los flujos a la vez.
+- **Los paquetes, con versión exacta.** Donde está la cuenta de servicio, además con sus huellas: `firebase-admin` y todo lo que
+  arrastra están en `tools/admin/package-lock.json`, y se instalan con `npm ci --ignore-scripts --prefix tools/admin`, que no
+  admite otra cosa ni ejecuta lo que traigan para instalarse. Para subir la versión: se cambia en `tools/admin/package.json` y se
+  lanza ahí `npm install --package-lock-only --ignore-scripts` y `npm audit`.
+- **El token de cada trabajo solo lee**, salvo etiquetar la versión y publicar en GitHub Pages, que piden lo suyo. Y no se queda guardado
+  con el código que se baja (`persist-credentials: false`), donde lo podría leer cualquier paquete de las pruebas.
+- **Lo que cambia cuentas solo sale de `main`.**
+- **Lo que se escribe al lanzar un flujo** no va pegado en el código de un paso. Y el usuario de una cuenta tampoco va en el
+  nombre del trabajo ni en una variable de entorno, porque GitHub los escribe en el registro: el script lo lee del archivo del
+  evento y pide que se tape si algo lo escribiera (`tools/admin/usuario.mjs`).
+
+*Desplegar reglas* (`firebase-reglas.yml`) sigue con las etiquetas y con `firebase-admin@13`: tocar su archivo vuelve a desplegar las
+reglas al fusionar, así que se pondrá al día con el próximo cambio de `firestore.rules`.
+
 ### Firebase
 
 El diseño, los documentos y la sincronización están en [Servidor: Firebase](backend.md). Para administrar las cuentas no hace falta

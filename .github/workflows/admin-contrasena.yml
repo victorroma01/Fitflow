@@ -1,7 +1,7 @@
 # Restablecer la contraseña de una cuenta de StrataFit (Actions → Restablecer contraseña → Run workflow).
 # Crea una contraseña temporal que el admin ve en la app (Perfil → Administración) durante 24 h; al entrar con ella, el
-# usuario tiene que cambiarla. La contraseña no sale en este registro, que es público. Usa la cuenta de servicio de
-# Firebase, que solo existe como secreto del repositorio (FIREBASE_SERVICE_ACCOUNT). Código: tools/admin/contrasena.mjs.
+# usuario tiene que cambiarla. Ni la contraseña ni el usuario salen en este registro, que es público. Usa la cuenta de servicio
+# de Firebase, que solo existe como secreto del repositorio (FIREBASE_SERVICE_ACCOUNT). Código: tools/admin/contrasena.mjs.
 name: Restablecer contraseña
 
 on:
@@ -21,20 +21,24 @@ concurrency:
 
 jobs:
   restablecer:
-    name: Contraseña temporal para ${{ inputs.usuario }}
+    name: Contraseña temporal
+    # solo desde main: lo que se ejecuta es lo publicado
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           package-manager-cache: false
           node-version: 22
       - name: firebase-admin
-        run: npm install --no-save --no-audit --no-fund firebase-admin@13
-      # el usuario llega por una variable de entorno, nunca pegado en el código del paso
+        run: npm ci --ignore-scripts --no-audit --no-fund --prefix tools/admin
+      # el usuario no va ni en el nombre del trabajo, ni en el código del paso, ni en una variable de entorno: todo eso queda
+      # escrito en el registro, que es público. Con «-», el script lo lee del archivo del evento (tools/admin/usuario.mjs)
       - name: Restablecer
         env:
-          USUARIO: ${{ inputs.usuario }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-        run: node tools/admin/contrasena.mjs "$USUARIO"
+        run: node tools/admin/contrasena.mjs -

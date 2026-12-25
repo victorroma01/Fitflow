@@ -325,13 +325,14 @@ opcional.
 ## Administración desde GitHub
 
 Flujos de GitHub Actions que se lanzan a mano (Actions → el flujo → *Run workflow*) y usan la cuenta de servicio
-(`tools/admin`, con `firebase-admin`). El usuario les llega por una variable de entorno, nunca pegado en el código del paso.
+(`tools/admin`, con `firebase-admin`, fijado con sus huellas en `tools/admin/package-lock.json`). El usuario no sale en el registro,
+que es público: el script lo lee del archivo del evento ([GitHub Actions](desarrollo.md#github-actions)).
 Uno se lanza además solo, cada mes: la limpieza de cuentas. El último de la tabla no toca Firebase ni usa la cuenta de servicio.
 
 | Flujo | Archivo | Qué hace |
 | --- | --- | --- |
-| Restablecer contraseña | `admin-contrasena.yml` | Se escribe el usuario. Le pone una contraseña temporal, cierra sus sesiones y marca `mc` en su perfil; la contraseña solo se guarda en `adminInbox`, que el admin ve en Perfil → Administración durante 24 h. No aparece en el registro, que es público. |
-| Asignar rol | `admin-rol.yml` | Usuario y rol (admin o usuario). Vale la próxima vez que esa persona abra la app. |
+| Restablecer contraseña | `admin-contrasena.yml` | Se escribe el usuario. Le pone una contraseña temporal, cierra sus sesiones y marca `mc` en su perfil; la contraseña solo se guarda en `adminInbox`, que el admin ve en Perfil → Administración durante 24 h. Ni ella ni el usuario aparecen en el registro, que es público. |
+| Asignar rol | `admin-rol.yml` | Usuario y rol (admin o usuario). Vale la próxima vez que esa persona abra la app. En el registro no sale de quién es la cuenta. |
 | Desplegar reglas | `firebase-reglas.yml` | Reglas de Firestore (`tools/admin/reglas.mjs`, con la API de reglas de Firebase; sin firebase-tools, que pide a la cuenta de servicio un permiso más). Al publicar, `pruebas.yml` lo llama tras las pruebas si cambian las reglas o el flujo, y la app no se publica hasta que termina bien (T-24). También a mano, desde `main`. |
 | Comprobar Firebase | `firebase-comprobar.yml` | Sin cambiar nada: el secreto, Authentication (cuántas cuentas hay, cuántas tienen el correo técnico con el dominio de ahora y cuántas con el anterior, y el acceso con correo y contraseña), la base de datos y su ubicación, y las reglas. Resultado en el resumen del flujo. |
 | Limpieza de cuentas | `admin-limpieza.yml` | Cada mes, sola, y a mano (`simulacro`, que es lo que sale puesto, o `aplicar`): [Limpieza de cuentas](#limpieza-de-cuentas). Solo desde `main`. Solo escribe recuentos. |
