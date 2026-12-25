@@ -115,6 +115,7 @@ encima de él, y los mensajes acaban encima de la barra. El título no se mueve.
   la app lo sigue haciendo el navegador.
 - **Siempre se puede desplazar**, aunque sea un píxel (`.talk-hold`): si no, el dedo sobre una conversación corta movería la pantalla entera.
 - **Tocar la barra no le quita el foco a lo que se escribe**, tampoco «Enviar», así el teclado no se cierra; tocar la conversación sí lo cierra.
+- **Intro** cambia de línea en un móvil. En un ordenador, envía; ahí se cambia de línea con Mayús + Intro.
 
 Se comprobó en el simulador del iPhone, con iOS 26, y en un Android 16 simulado, con Chrome. `tests/contacto.py` hace lo mismo con teclados inventados, porque el Chromium de las
 pruebas no tiene ninguno.

@@ -13,6 +13,7 @@ import { logError } from '../../core/errors.js';
 import { html } from '../../core/html.js';
 import { say, tr } from '../../core/i18n.js';
 import { icon } from '../../core/icons.js';
+import { deviceOS } from '../../core/platform.js';
 import { A, U } from '../../core/registry.js';
 import { R } from '../../core/render.js';
 import { toast } from '../../core/toast.js';
@@ -301,12 +302,12 @@ A.talkSend = () => {
 };
 /* los mensajes anteriores salen por encima, y lo que se estaba viendo no se mueve */
 A.talkMore = () => {
-  const p = $('#talk').parentElement;
-  const rest = p.scrollHeight - p.scrollTop;
+  const list = $('#talk');
+  const end = list.getBoundingClientRect().bottom;
   /** @type {TalkState} */ (talk).from = 0;
   /** @type {TalkState} */ (talk).shown = null;
   talkPaint();
-  p.scrollTop = p.scrollHeight - rest;
+  list.parentElement.scrollTop += list.getBoundingClientRect().bottom - end;
 };
 A.talkEnd = () => toEnd(1);
 A.talkRetry = () => {
@@ -347,9 +348,10 @@ A.talkDrop = async () => {
   talkSet(null);
   talkPaint(1);
 };
-/* con un teclado de verdad, Intro envía y Mayús + Intro cambia de línea; en el del móvil, Intro cambia de línea */
+/* en un ordenador, Intro envía y Mayús + Intro cambia de línea; en un móvil, Intro cambia de línea. No basta con mirar el puntero: algún móvil dice que
+   tiene uno fino sin tenerlo */
 document.addEventListener('keydown', e => {
-  if (e.key == 'Enter' && !e.shiftKey && !e.isComposing && e.target instanceof Element && e.target.id == 'tkt' && matchMedia('(pointer:fine)').matches) {
+  if (e.key == 'Enter' && !e.shiftKey && !e.isComposing && e.target instanceof Element && e.target.id == 'tkt' && deviceOS() == 'otro' && matchMedia('(pointer:fine)').matches) {
     e.preventDefault();
     A.talkSend();
   }

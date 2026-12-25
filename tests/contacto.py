@@ -596,6 +596,11 @@ def keyboard(k, mia):
     t = pg.evaluate(TALK)
     check('al tocar la conversación, baja a la vez que se cierra', not t['focus'] and t['bar'] == a['bar'] and t['end'] <= 1, t)
     pg.evaluate('window.__keys(0)')
+    pg.fill('#tkt', 'Una línea')
+    pg.press('#tkt', 'Enter')
+    t = pg.evaluate(TALK)
+    check('en un móvil, Intro cambia de línea; no envía', t['text'] == 'Una línea\n' and len(t['m']) == len(a['m']), [t['text'], len(t['m']), len(a['m'])])
+    pg.fill('#tkt', '')
     k.profile(pg)
     still = pg.evaluate('navigator.virtualKeyboard.overlaysContent')
     pg.evaluate("A.openBody()")
@@ -633,7 +638,8 @@ def long_talk(k, mia, adm):
     pg.wait_for_timeout(400)
     b = pg.evaluate(TOP)
     t = pg.evaluate(TALK)
-    check('de entrada, los 40 últimos; «Ver los mensajes anteriores» trae los demás sin mover lo que se veía', first['m'][0][1].startswith('Mensaje 31,') and not first['hello'] and a == b and len(t['m']) == 71 and t['hello']
+    # (un píxel es lo que se pierde al redondear: Safari no desplaza medios píxeles)
+    check('de entrada, los 40 últimos; «Ver los mensajes anteriores» trae los demás sin mover lo que se veía', first['m'][0][1].startswith('Mensaje 31,') and not first['hello'] and a and b and a[0] == b[0] and abs(a[1] - b[1]) <= 1 and len(t['m']) == 71 and t['hello']
           and pg.evaluate("!document.querySelector('.talk-more')"), [a, b, len(t['m']), first['m'][0]])
     PILL = "(e=>[!e.hidden,e.innerText.trim()])(document.getElementById('tkn'))"
     pg.evaluate("document.querySelector('#sh .sheet').scrollTop=300")
