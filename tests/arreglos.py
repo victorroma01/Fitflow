@@ -7,7 +7,8 @@ que cambia en módulos de la app publicada, en pruebas/parches/20-arreglos.json)
 - El botón fijo de abajo, tocado de verdad (en su sitio de la pantalla, no con .click()): en Entreno rápido, «Ver propuesta» estaba
   tapado por otro igual y apagado, y tocarlo no hacía nada; en el temporizador WOD, un segundo «Empezar» subía con la página. (En la
   app publicada, por ahora, «Ver propuesta» sigue sin responder: la prueba lo comprueba.)
-- Con el móvil tumbado, el menú se desplaza y su última opción responde.
+- Con el menú abierto, la página de detrás no se mueve al arrastrar el dedo. Con el móvil tumbado, el menú se desplaza y su última opción
+  responde.
 - Dos toques seguidos en «Enviar» o en «Cambiar contraseña» lo hacen una sola vez.
 - La copia de seguridad como texto: sin permiso para el portapapeles, no dice que se ha copiado ni cambia la fecha de la última
   copia; con él, las dos cosas.
@@ -27,7 +28,7 @@ from playwright.sync_api import sync_playwright
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import nutricion_v5 as nv  # noqa: E402  la página con la cuenta de prueba
-from browser import launch, app_url, context_opts  # noqa: E402
+from browser import ENGINE, launch, app_url, context_opts  # noqa: E402
 from fakefb import FakeFirebase  # noqa: E402
 
 ROOT = os.path.dirname(HERE)
@@ -124,6 +125,16 @@ def main(path, prod):
             pg.touchscreen.tap(*pg.evaluate("([s,n])=>{const r=document.querySelectorAll(s)[n].getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}", [selector, n]))
             pg.wait_for_timeout(600)
 
+        def finger(c, pg, x, y, dy, dx=0):
+            """Un dedo que se arrastra desde (x, y)."""
+            cdp = c.new_cdp_session(pg)
+            cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': x, 'y': y}]})
+            for i in range(1, 13):
+                cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': x + dx * i / 12, 'y': y + dy * i / 12}]})
+                pg.wait_for_timeout(16)
+            cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+            pg.wait_for_timeout(500)
+
         def fast(page_path):
             """Entreno rápido por primera vez: elige un grupo y toca «Ver propuesta». Lo que se ve después."""
             c, pg = phone(page_path)
@@ -191,6 +202,22 @@ def main(path, prod):
         tap(p2, '#sh [data-a=wodGo]')
         check('y al tocarlo empieza', wait(p2, "!!document.querySelector('#f2w,[data-a=wodExit]')", 3000), e2(APP)[:200])
         c2.close()
+
+        if ENGINE == 'chromium':  # (solo Chromium deja arrastrar con un dedo de verdad)
+            print('El menú')
+            c2, p2 = phone(path)
+            e2 = p2.evaluate
+            e2('A.openMenu()')
+            p2.wait_for_timeout(500)
+            moved = []
+            for x in (330, 60):
+                finger(c2, p2, x, 500, -200)
+                moved.append(e2('scrollY'))
+            check('con él abierto, arrastrar el dedo no mueve la página de detrás', moved == [0, 0] and e2("!!document.querySelector('.menu-panel')"), str(moved))
+            x, y = e2("(r=>[r.left+12,r.top+r.height/2])([...document.querySelectorAll('.menu-item')].map(e=>e.getBoundingClientRect()).sort((a,b)=>a.left-b.left)[0])")
+            finger(c2, p2, x, y, 0, 170)
+            check('y deslizar una opción hacia la derecha lo cierra, como antes', e2("!document.querySelector('.menu-panel')"))
+            c2.close()
 
         print('Con el móvil tumbado')
         c2, p2 = phone(path, 844, 390)

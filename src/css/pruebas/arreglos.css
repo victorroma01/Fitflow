@@ -22,10 +22,17 @@
 .exchips .tag {
   margin:0;
 }
+/* con el menú abierto, la página de detrás no se mueve al arrastrar el dedo, como con una ventana (css/77-experience) */
+.menu-backdrop,.menu-panel {
+  touch-action:none;
+}
 /* con el móvil tumbado: el menú no cabía entero, y a las últimas opciones no se llegaba; ni los botones de un aviso largo. Se desplazan.
    De pie, igual que siempre. El menú tiene que recibir los toques para desplazarse: si no, el iPhone movía la página de detrás (un toque
    en un hueco lo cierra: index.js). En los avisos, margin:auto los centra si caben; si no, se ven desde arriba */
 @media(max-height:480px) {
+  .menu-panel {
+    touch-action:pan-y;
+  }
   .menu-items {
     overflow-y:auto;
     overscroll-behavior:contain;

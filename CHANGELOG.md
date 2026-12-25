@@ -52,8 +52,8 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   - Copiar la copia de seguridad como texto decía «Texto copiado» aunque el móvil no lo dejara.
   - Por la mañana, con la app abierta desde el día anterior, Nutrición enseñaba lo de ayer como «Hoy».
   - Dos toques seguidos en «Enviar» mandaban dos avisos, y en «Cambiar contraseña» podían acabar en un error.
-  - La última etiqueta de la ficha de un ejercicio, partida en dos; el menú y los avisos, con el móvil tumbado; y dos filas que no cabían en un
-    móvil estrecho.
+  - La última etiqueta de la ficha de un ejercicio, partida en dos; la página de detrás, que se movía con el menú abierto; el menú y los avisos,
+    con el móvil tumbado; y tres filas que no cabían en un móvil estrecho.
   - Las filas de ejercicios, «Mis alimentos» y la pantalla, para los lectores de pantalla.
 - Versión de pruebas (25-12-2026): una cuenta con correo personal no se podía eliminar (decía que la contraseña no era correcta), y dos toques seguidos en
   «Reenviar» o en «¿Has olvidado la contraseña?» pedían dos correos (`account/correo`; `tests/cuenta_correo.py`).
