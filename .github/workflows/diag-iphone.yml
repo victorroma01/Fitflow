@@ -1,0 +1,52 @@
+# Temporal (rama diag-iphone, se borra al acabar): capturas de la versión de pruebas en el simulador del iPhone, con datos inventados.
+name: Diagnóstico en el simulador del iPhone
+on:
+  push:
+    branches: [diag-iphone]
+permissions:
+  contents: read
+jobs:
+  iphone:
+    name: ${{ matrix.parte }}, iOS ${{ matrix.ios }} (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { ios: '26-2', os: macos-15, parte: toques, previa: '' }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Compilar
+        run: |
+          npm install --no-audit --no-fund
+          python3 build.py | tail -1
+          python3 build.py --pruebas | tail -1
+      - name: Simulador
+        env:
+          IOS: ${{ matrix.ios }}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+          d = json.loads(subprocess.check_output(['xcrun', 'simctl', 'list', 'devices', 'available', '-j']))['devices']
+          rts = sorted((rt for rt, l in d.items() if 'iOS-' in rt and any('Pro' in x['name'] for x in l)), key=lambda r: [int(n) for n in r.split('iOS-')[1].split('-')])
+          print('versiones', [r.split('iOS-')[1] for r in rts])
+          rt = next((r for r in rts if r.endswith('iOS-' + os.environ['IOS'])), rts[-1])
+          x = sorted((x for x in d[rt] if x['name'].startswith('iPhone') and 'Pro' in x['name'] and 'Max' not in x['name']), key=lambda q: q['name'])[-1]
+          print('elegido', rt, x['name'], x['udid'])
+          open('/tmp/udid', 'w').write(x['udid'])
+          PY
+          U=$(cat /tmp/udid); xcrun simctl boot $U; xcrun simctl bootstatus $U -b | tail -1
+      - name: La app de una página
+        run: bash diag/app.sh
+      - name: Capturas
+        env:
+          PARTE: ${{ matrix.parte }}
+        run: bash diag/capturas.sh
+      - name: Enseñarlas en el registro
+        run: |
+          cat /tmp/medidas.txt
+          cd /tmp/cap; for f in *.png; do sips -s format jpeg -s formatOptions 70 -Z 1400 $f --out ${f%.png}.jpg > /dev/null; done
+          for f in *.jpg *.mov; do [ -f $f ] || continue; echo "CAPTURA $f"; base64 -i $f | fold -w 4000 | sed 's/^/B64 /'; done; echo "CAPTURA fin"

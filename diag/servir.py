@@ -1,0 +1,42 @@
+"""Deja en diag/web las páginas compiladas, sin CSP, con la sesión inventada de las pruebas y el guion (driver.js), y las sirve."""
+import http.server, os, re, shutil, sys
+root = os.path.dirname(os.path.abspath(__file__)); web = os.path.join(root, 'web'); port = 8123
+shutil.rmtree(web, ignore_errors=True); shutil.copytree(os.path.join(root, '..', 'dist', 'pruebas'), os.path.join(web, 'pruebas'))
+shutil.copy(os.path.join(root, '..', 'dist', 'stratafit.html'), os.path.join(web, 'publicada.html'))
+if os.path.isdir('/tmp/previa/dist/pruebas'): shutil.copytree('/tmp/previa/dist/pruebas', os.path.join(web, 'previa'))
+ini = open(os.path.join(root, '..', 'tests', 'init.js'), encoding='utf-8').read()
+FAKE = r''';
+/* un Firestore de mentira, solo para la conversación */
+(function(){
+  var enc=function(v){return typeof v=='string'?{stringValue:v}:typeof v=='number'?{integerValue:String(v)}:Array.isArray(v)?{arrayValue:{values:v.map(enc)}}:{mapValue:{fields:Object.fromEntries(Object.entries(v).map(function(e){return[e[0],enc(e[1])]}))}}};
+  var now=Date.now(),D=864e5,m=[['u','Hola, he cambiado de móvil y no me salen los entrenos del mes pasado. ¿Cómo los recupero?',now-3*D],['a','¡Hola, Marta! Entra en Ajustes → Sincronización y mira si pone «Al día».',now-2*D],['a','Si tu móvil anterior sigue teniendo la app, ábrela una vez con conexión: así sube lo que falte.',now-2*D+6e4],['u','Vale, voy',now-D],['u','¡Ya están! Muchas gracias',now-D+3e4],['a','¡Genial! Si necesitas algo más, escríbenos por aquí.',now-36e5]].map(function(x){return{w:x[0],t:x[1],at:x[2]}});
+  var n=1,stamp=function(){return '2026-12-25T10:00:0'+(n++%10)+'.'+String(1000+n)+'Z'};
+  var doc={fields:enc({u:'Prueba',m:m,at:m[m.length-1].at,p:''}).mapValue.fields,updateTime:stamp()};
+  var real=window.fetch,J=function(o,s){return new Response(JSON.stringify(o),{status:s||200})};
+  window.fetch=function(u,o){u=String(u&&u.url||u);
+    if(/content-firebaseappcheck/.test(u))return Promise.resolve(J({token:'t',ttl:'3600s'}));
+    if(/firestore\.googleapis\.com/.test(u)){
+      if(/documents\/chats\//.test(u)&&/e=corto/.test(location.search)&&!window.__hay)return Promise.resolve(J({error:{code:404,status:'NOT_FOUND',message:'no'}},404));
+      if(/documents\/chats\//.test(u)&&(!o||!o.method||o.method=='GET'))return Promise.resolve(J(Object.assign({name:'x/chats/prueba'},doc)));
+      if(/:commit$/.test(u)&&/chats\//.test(String(o.body))){var w=JSON.parse(o.body).writes[0];window.__hay=1;doc={fields:Object.assign({},w.updateMask?doc.fields:{},w.update.fields),updateTime:stamp()};return new Promise(function(r){setTimeout(function(){r(J({writeResults:[{updateTime:doc.updateTime}]}))},350)})}
+      return Promise.reject(new TypeError('sin red'));
+    }
+    return real.apply(this,arguments)};
+  /* reCAPTCHA, sin cargarla */
+  var ap=Node.prototype.appendChild;Node.prototype.appendChild=function(e){if(e&&e.tagName=='SCRIPT'&&/recaptcha/.test(e.src)){window.grecaptcha={enterprise:{ready:function(f){f()},execute:function(){return Promise.resolve('r')}}};setTimeout(function(){e.onload&&e.onload()},0);return e}return ap.apply(this,arguments)};
+})();
+'''
+head = '<script>' + ini + "\ntry{localStorage.setItem('fflang','es')}catch(e){}\n(function(){const f=window.fetch;window.fetch=function(u){return /^https?:/.test(String(u&&u.url||u))&&!String(u&&u.url||u).startsWith(location.origin)?Promise.reject(new TypeError('sin red')):f.apply(this,arguments)}})()" + FAKE + '</script>'
+for f in [x for x in ('pruebas/index.html', 'previa/index.html', 'publicada.html') if os.path.isfile(os.path.join(web, x))]:
+    p = os.path.join(web, f); s = open(p, encoding='utf-8').read(); n = len(s)
+    s = re.sub(r'<meta http-equiv="Content-Security-Policy"[^>]*>', '', s); assert len(s) < n, f
+    assert 'clave-de-relleno-sin-firebase' in s, 'la compilación lleva una clave de verdad'
+    s = s.replace('<head>', '<head>' + head, 1)
+    open(p, 'w', encoding='utf-8').write(s + '<script>' + open(os.path.join(root, 'driver.js'), encoding='utf-8').read() + '</script>')
+if '--solo' not in sys.argv:
+    # una dirección distinta para cada captura (cada puerto, su almacén): si no, la app dice que está abierta en otra ventana
+    import threading
+    os.chdir(web)
+    for n in range(60):
+        srv = http.server.ThreadingHTTPServer(('127.0.0.1', port + n), http.server.SimpleHTTPRequestHandler)
+        threading.Thread(target=srv.serve_forever, daemon=n < 59).start()
