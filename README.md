@@ -543,6 +543,7 @@ solo de la cabecera de cada archivo. También vale buscar en `src/js` un texto q
 | Firestore, `users/{uid}` | El perfil: usuario, preferencias, sexo, tipo de móvil y lo que se aceptó. De los datos de la cuenta, es lo único que ve el administrador. |
 | Firestore, debajo de cada perfil | Los datos, en `data`, `logs`, `hist`, `meals`, `private` (la foto) y `backup` (la copia semanal). Solo los lee su dueño. |
 | Firestore, `reports` y `adminInbox` | Los fallos y sugerencias, que ven quien los envió y el administrador, y las contraseñas temporales, que solo ve el administrador. |
+| Firestore, `chats` | El chat de Contacto, que ven su cuenta y el administrador. **Solo en la versión de pruebas.** |
 
 **Si añades un dato nuevo:** ponle nombre y clave en `core/schema`, su tipo en `src/types/state.d.ts`, su comprobación en `core/repair` y su línea en
 [Estado y datos](docs/tecnica/estado.md). Si va a un documento nuevo de Firestore, también en `firestore.rules` y en su prueba.
@@ -777,6 +778,7 @@ Lo nuevo se prueba en un móvil de verdad, con los datos de siempre, antes de ll
 | Tarea | Dónde |
 | --- | --- |
 | Leer y contestar **fallos y sugerencias** | En la app: Perfil → Administración |
+| Contestar el **chat** de Contacto | En la versión de pruebas, la única que lo tiene: Perfil → Administración → Mensajes |
 | Dar una **contraseña temporal** | GitHub → Actions → *Restablecer contraseña*, con el usuario. Sale en Perfil → Administración durante 24 horas. |
 | Hacer **administrador** a alguien | GitHub → Actions → *Asignar rol* |
 | Comprobar que **Firebase** está bien | GitHub → Actions → *Comprobar Firebase* |

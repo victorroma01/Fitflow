@@ -1,0 +1,230 @@
+{
+  "qué es": "Contacto, en Perfil: el chat con la administración y el correo de la app. Aquí, lo que cambia en otros módulos: la entrada a Mensajes en Administración, el globo del icono y lo que se borra al eliminar la cuenta o entrar con otra; y los textos legales, en borrador.",
+  "código": "src/js/system/contacto",
+  "parches": [
+    {
+      "archivo": "account/admin.js",
+      "para": "Contacto (25-12): el enganche con lo de la versión de pruebas",
+      "busca": "import { html, raw } from '../core/html.js';",
+      "pon": [
+        "import { html, raw } from '../core/html.js';",
+        "const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});"
+      ]
+    },
+    {
+      "archivo": "account/admin.js",
+      "para": "Contacto (25-12): Administración → Mensajes, el chat con los usuarios, debajo de Fallos y sugerencias (system/contacto/administracion, adminTalks)",
+      "busca": "${raw(rp)}",
+      "pon": "${raw(rp)}${ffP.adminTalks ? ffP.adminTalks() : ''}"
+    },
+    {
+      "archivo": "system/phone.js",
+      "para": "Contacto (25-12): el enganche con lo de la versión de pruebas",
+      "busca": "import { html } from '../core/html.js';",
+      "pon": [
+        "import { html } from '../core/html.js';",
+        "const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});"
+      ]
+    },
+    {
+      "archivo": "system/phone.js",
+      "para": "Contacto (25-12): el globo del icono cuenta también los mensajes del chat sin leer (system/contacto, unreadTalks)",
+      "busca": "(weighDue() ? 1 : 0) + reportsUnseen() : 0;",
+      "pon": "(weighDue() ? 1 : 0) + reportsUnseen() + (ffP.unreadTalks ? ffP.unreadTalks() : 0) : 0;"
+    },
+    {
+      "archivo": "system/phone.js",
+      "para": "Contacto (25-12): en Ajustes → Sonido y avisos, el globo cuenta también los mensajes del chat (system/contacto, badgeNote)",
+      "busca": "<small class=\"muted d-block m-n4-0-8\">Al salir de la app, el icono enseña cuántas cosas tienes pendientes: el pesaje de hoy y las respuestas nuevas a tus fallos y sugerencias. En iPhone, la primera vez pide permiso de avisos.</small>",
+      "pon": "${ffP.badgeNote ? ffP.badgeNote() : html`<small class=\"muted d-block m-n4-0-8\">Al salir de la app, el icono enseña cuántas cosas tienes pendientes: el pesaje de hoy y las respuestas nuevas a tus fallos y sugerencias. En iPhone, la primera vez pide permiso de avisos.</small>`}"
+    },
+    {
+      "archivo": "cloud/session.js",
+      "para": "Contacto (25-12): lo que quedó escrito en el chat sin enviar (ffchat) se borra con lo demás de la cuenta en este móvil",
+      "busca": "for (const k of ACCOUNT_KEYS.map(x => Store.K[x]))",
+      "pon": "for (const k of ACCOUNT_KEYS.map(x => Store.K[x]).concat('ffchat'))"
+    },
+    {
+      "archivo": "cloud/erase.js",
+      "para": "Contacto (25-12): «Eliminar cuenta» borra también su conversación con la administración (chats/{uid})",
+      "busca": [
+        "    paths.push('reports/' + d.id);",
+        "  return paths;"
+      ],
+      "pon": [
+        "    paths.push('reports/' + d.id);",
+        "  if (await getDoc('chats/' + uid))",
+        "    paths.push('chats/' + uid);",
+        "  return paths;"
+      ]
+    },
+    {
+      "archivo": "account/privacy.js",
+      "para": "Contacto (25-12): «Eliminar cuenta» dice que también se borra la conversación del chat (system/contacto, eraseNote)",
+      "busca": "También los datos de este dispositivo.</p>",
+      "pon": "También los datos de este dispositivo.</p>${ffP.eraseNote ? ffP.eraseNote() : ''}"
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "Contacto (25-12), con permiso del propietario: Aviso legal 1.0.5, 1: el correo de la app y el chat",
+      "busca": "- Contacto: desde la propia aplicación, en [Ajustes → Fallos y sugerencias](#contact); para lo relativo a datos personales, con el tipo «Privacidad y datos».\n\nLos usuarios pueden utilizar el canal de contacto indicado para",
+      "pon": "- Correo electrónico: stratafit.support@gmail.com.\n- Contacto desde la propia aplicación: por el chat, en Perfil → Contacto, o con un aviso, en [Ajustes → Fallos y sugerencias](#contact); para lo relativo a datos personales, con el tipo «Privacidad y datos».\n\nLos usuarios pueden utilizar los canales de contacto indicados para"
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "Contacto (25-12), con permiso del propietario: Aviso legal 1.0.5, 16: los canales de contacto",
+      "busca": "el usuario puede dirigirse al canal de contacto indicado en este aviso.",
+      "pon": "el usuario puede dirigirse a los canales de contacto indicados en este aviso."
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "Contacto (25-12), con permiso del propietario: Privacidad 1.0.6, 1: el correo de contacto",
+      "busca": "- Contacto de privacidad: desde la propia aplicación, en [Ajustes → Fallos y sugerencias](#contact), con el tipo «Privacidad y datos».",
+      "pon": "- Contacto de privacidad: stratafit.support@gmail.com o, desde la propia aplicación, [Ajustes → Fallos y sugerencias](#contact), con el tipo «Privacidad y datos»."
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "Contacto (25-12), con permiso del propietario: Privacidad 1.0.6, 2: qué se guarda del chat y del correo",
+      "busca": "**Información técnica.** Guardamos la categoría",
+      "pon": "**Chat y correo de contacto.** Si nos escribes por el chat (Perfil → Contacto), guardamos en la nube los mensajes de la conversación, con su fecha y su hora, tu nombre de usuario y si queda alguno sin leer, para poder atenderte y contestarte. Lo que escribas sin conexión espera en tu dispositivo hasta que se envía. Si nos escribes por correo electrónico, tratamos tu dirección, el contenido del mensaje y lo que adjuntes, con el mismo fin. No hace falta que nos cuentes datos de salud, y nunca te pediremos la contraseña.\n\n**Información técnica.** Guardamos la categoría"
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "Contacto (25-12), con permiso del propietario: Privacidad 1.0.6, 3: atender los mensajes",
+      "busca": "atender tus avisos y solicitudes; enviarte",
+      "pon": "atender tus avisos, mensajes y solicitudes; enviarte"
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "Contacto (25-12), con permiso del propietario: Privacidad 1.0.6, 4: la base para atenderlos",
+      "busca": "almacenamiento, sincronización y funcionamiento de las funcionalidades solicitadas.",
+      "pon": "almacenamiento, sincronización, funcionamiento de las funcionalidades solicitadas y atención de tus avisos, mensajes y consultas."
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "Contacto (25-12), con permiso del propietario: Privacidad 1.0.6, 6: quién lee el chat",
+      "busca": "También lee los avisos que envíes desde «Fallos y sugerencias», para contestarlos.",
+      "pon": "También lee los avisos que envíes desde «Fallos y sugerencias» y lo que escribas en el chat de Contacto, para contestarte. Ningún otro usuario puede leer esa conversación."
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "Contacto (25-12), con permiso del propietario: Privacidad 1.0.6, 12: el correo de contacto es de Gmail",
+      "busca": "- **Google reCAPTCHA Enterprise:** evaluación de riesgos",
+      "pon": "- **Gmail (Google):** buzón de contacto de StrataFit. Recibe y guarda los correos que nos envías. [Política de privacidad de Google](https://policies.google.com/privacy?hl=es).\n- **Google reCAPTCHA Enterprise:** evaluación de riesgos"
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "Contacto (25-12), con permiso del propietario: Privacidad 1.0.6, 13: dónde pueden tratarse esos correos",
+      "busca": "no determina por sí sola la localización de todos los demás tratamientos.",
+      "pon": "no determina por sí sola la localización de todos los demás tratamientos. Los correos que nos envías también pueden tratarse fuera del EEE."
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "Contacto (25-12), con permiso del propietario: Privacidad 1.0.6, 15: cuánto se guardan el chat y los correos",
+      "busca": "mientras exista la cuenta; se eliminan con ella.\n",
+      "pon": "mientras exista la cuenta; se eliminan con ella.\n- **Chat de Contacto:** mientras exista la cuenta o hasta que se borre la conversación, que puedes borrar cuando quieras desde el propio chat. Se guardan como máximo los 200 últimos mensajes.\n- **Correos de contacto:** el tiempo necesario para atender tu consulta y las responsabilidades que puedan derivarse de ella; puedes pedirnos que los borremos antes.\n"
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "Contacto (25-12), con permiso del propietario: Privacidad 1.0.6, 16: borrar los datos no borra el chat",
+      "busca": "la constancia de aceptación y consentimiento y los avisos que hayas enviado.",
+      "pon": "la constancia de aceptación y consentimiento, los avisos que hayas enviado y el chat de Contacto, que puedes borrar desde el propio chat."
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "Contacto (25-12), con permiso del propietario: Privacidad 1.0.6, 16: eliminar la cuenta sí lo borra",
+      "busca": "constancia de aceptación y consentimiento y avisos enviados)",
+      "pon": "constancia de aceptación y consentimiento, avisos enviados y chat de Contacto)"
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "Contacto (25-12), con permiso del propietario: Privacidad 1.0.6, 17: también por correo",
+      "busca": "escríbenos por el [contacto de privacidad](#contact). Como el aviso se envía desde tu cuenta, normalmente no necesitamos más información para comprobar que eres su titular; si hiciera falta, pediremos solo la imprescindible.",
+      "pon": "escríbenos por el [contacto de privacidad](#contact) o a stratafit.support@gmail.com. Un aviso enviado desde tu cuenta normalmente nos basta para comprobar que eres su titular; si nos escribes por correo, o si hiciera falta algo más, pediremos solo la información imprescindible."
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "Contacto (25-12), con permiso del propietario: en inglés, Aviso legal 1.0.5, 1",
+      "busca": "- Contact: from within the application, in [Settings → Bugs and suggestions](#contact); for matters concerning personal data, with the type “Privacy and data.”\n\nUsers may use this contact channel to",
+      "pon": "- Email: stratafit.support@gmail.com.\n- Contact from within the application: through the chat, in Profile → Contact, or with a report, in [Settings → Bugs and suggestions](#contact); for matters concerning personal data, with the type “Privacy and data.”\n\nUsers may use these contact channels to"
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "Contacto (25-12), con permiso del propietario: en inglés, Aviso legal 1.0.5, 16",
+      "busca": "the user may use the contact channel indicated in this notice.",
+      "pon": "the user may use the contact channels indicated in this notice."
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "Contacto (25-12), con permiso del propietario: en inglés, Privacidad 1.0.6, 1",
+      "busca": "- Privacy contact: from within the application, in [Settings → Bugs and suggestions](#contact), with the type “Privacy and data.”",
+      "pon": "- Privacy contact: stratafit.support@gmail.com or, from within the application, [Settings → Bugs and suggestions](#contact), with the type “Privacy and data.”"
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "Contacto (25-12), con permiso del propietario: en inglés, Privacidad 1.0.6, 2",
+      "busca": "**Technical information.** We keep the operating system category",
+      "pon": "**Contact chat and email.** If you write to us through the chat (Profile → Contact), we keep the messages of the conversation in the cloud, with their date and time, your username, and whether any of them is unread, so that we can help you and reply to you. What you write while offline waits on your device until it is sent. If you write to us by email, we process your address, the content of the message, and anything you attach, for the same purpose. You do not need to tell us any health data, and we will never ask you for your password.\n\n**Technical information.** We keep the operating system category"
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "Contacto (25-12), con permiso del propietario: en inglés, Privacidad 1.0.6, 3",
+      "busca": "handle your reports and requests; send you",
+      "pon": "handle your reports, messages, and requests; send you"
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "Contacto (25-12), con permiso del propietario: en inglés, Privacidad 1.0.6, 4",
+      "busca": "authentication, storage, syncing, and operation of the requested features.",
+      "pon": "authentication, storage, syncing, operation of the requested features, and handling of your reports, messages, and inquiries."
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "Contacto (25-12), con permiso del propietario: en inglés, Privacidad 1.0.6, 6",
+      "busca": "The administrator also reads the reports you send from “Bugs and suggestions,” in order to reply to them.",
+      "pon": "The administrator also reads the reports you send from “Bugs and suggestions” and what you write in the Contact chat, in order to reply to you. No other user can read that conversation."
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "Contacto (25-12), con permiso del propietario: en inglés, Privacidad 1.0.6, 12",
+      "busca": "- **Google reCAPTCHA Enterprise:** risk assessment",
+      "pon": "- **Gmail (Google):** StrataFit’s contact mailbox. It receives and stores the emails you send us. [Google privacy policy](https://policies.google.com/privacy?hl=en).\n- **Google reCAPTCHA Enterprise:** risk assessment"
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "Contacto (25-12), con permiso del propietario: en inglés, Privacidad 1.0.6, 13",
+      "busca": "Firebase Authentication uses infrastructure located in the United States, and the database region does not by itself determine the location of all other processing.",
+      "pon": "Firebase Authentication uses infrastructure located in the United States, and the database region does not by itself determine the location of all other processing. The emails you send us may also be processed outside the EEA."
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "Contacto (25-12), con permiso del propietario: en inglés, Privacidad 1.0.6, 15",
+      "busca": "for as long as the account exists; they are deleted with it.\n",
+      "pon": "for as long as the account exists; they are deleted with it.\n- **Contact chat:** for as long as the account exists or until the conversation is deleted, which you can do at any time from the chat itself. At most the last 200 messages are kept.\n- **Contact emails:** for the time needed to handle your inquiry and any liabilities that may arise from it; you can ask us to delete them sooner.\n"
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "Contacto (25-12), con permiso del propietario: en inglés, Privacidad 1.0.6, 16: borrar los datos",
+      "busca": "the record of acceptance and consent, and the reports you have sent are kept.",
+      "pon": "the record of acceptance and consent, the reports you have sent, and the Contact chat, which you can delete from the chat itself, are kept."
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "Contacto (25-12), con permiso del propietario: en inglés, Privacidad 1.0.6, 16: eliminar la cuenta",
+      "busca": "record of acceptance and consent, and reports sent)",
+      "pon": "record of acceptance and consent, reports sent, and Contact chat)"
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "Contacto (25-12), con permiso del propietario: en inglés, Privacidad 1.0.6, 17",
+      "busca": "write to us through the [privacy contact](#contact). Because the report is sent from your account, we normally need no further information to check that you are its holder; if it were needed, we would ask only for what is essential.",
+      "pon": "write to us through the [privacy contact](#contact) or at stratafit.support@gmail.com. A report sent from your account is normally enough for us to check that you are its holder; if you write to us by email, or if anything else were needed, we will ask only for the information that is essential."
+    },
+    {
+      "archivo": "cloud/consent.js",
+      "para": "Contacto (25-12): la versión y la fecha del Aviso legal y de la Política de privacidad. Lo aceptado sigue valiendo: solo se añade cómo contactar",
+      "busca": "  terms: { v: '1.0.4', date: '2026-12-24', valid: ['1.0.2', '1.0.3', '1.0.4'] },\n  privacy: { v: '1.0.5', date: '2026-12-24' },",
+      "pon": "  terms: { v: '1.0.5', date: '2026-12-25', valid: ['1.0.2', '1.0.3', '1.0.4', '1.0.5'] },\n  privacy: { v: '1.0.6', date: '2026-12-25' },"
+    }
+  ]
+}

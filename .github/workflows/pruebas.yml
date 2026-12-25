@@ -170,8 +170,8 @@ jobs:
           FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
         run: bash tests/run.sh
 
-  # cuentas y nube: las reglas de Firestore (tests/rules.test.mjs) y la app con el emulador de Firebase (tests/cloud.py), con
-  # firestore.rules de verdad y los scripts de administración (tools/admin)
+  # cuentas y nube: las reglas de Firestore (tests/rules.test.mjs) y la app con el emulador de Firebase (tests/cloud.py y, de la versión
+  # de pruebas, el chat: tests/contacto.py), con firestore.rules de verdad y los scripts de administración (tools/admin)
   nube:
     name: Reglas y nube (emulador de Firebase)
     runs-on: ubuntu-latest
@@ -199,11 +199,11 @@ jobs:
           pip install -r tests/requirements.txt
           python -m playwright install --with-deps chromium
       - name: Compilar con el emulador
-        run: python3 build.py --emulador
+        run: python3 build.py --emulador && python3 build.py --emulador --pruebas
       - name: Reglas y app con el emulador
         env:
           SF_CLOUD: emulador
-        run: npx firebase emulators:exec --only auth,firestore --project demo-stratafit "node --test tests/rules.test.mjs && python3 tests/cloud.py dist/emu/stratafit.html"
+        run: npx firebase emulators:exec --only auth,firestore --project demo-stratafit "node --test tests/rules.test.mjs && python3 tests/cloud.py dist/emu/stratafit.html && python3 tests/contacto.py dist/emu/pruebas/index.html"
 
   equivalencia:
     name: Comparar con la versión anterior

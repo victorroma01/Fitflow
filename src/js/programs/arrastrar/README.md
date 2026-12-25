@@ -59,9 +59,10 @@ nada.
 - `overviewMove` (`index.js`): los bloques del día, en su orden nuevo, con `reblock`: si dos bloques con la misma marca de
   bloque (`b`) quedan seguidos, el segundo pasa a tener una suya, para que no se junten en uno.
 
-El motor (`arrastre.js`) escucha una sola vez en el documento (`touchstart`, que es pasivo; `touchmove`, que no lo es, para
-que la página no se desplace mientras hay una tarjeta levantada; el ratón; `click`, en la fase de captura, para el toque que
-suelta; y el teclado en las tres rayas).
+El motor (`arrastre.js`) escucha una sola vez en el documento (el dedo; el ratón; `click`, en la fase de captura, para el toque que
+suelta; y el teclado en las tres rayas). Con el dedo es todo pasivo, menos una cosa: el `touchmove` que impide que la página se desplace
+mientras hay una tarjeta levantada. Donde hay uno así, el navegador espera a la app cada vez que se empieza a desplazar algo, así que va solo en las
+listas que se pueden ordenar (`holdLists`, al pintar cada una) y no en el documento, donde frenaba todas las páginas (hasta el 25-12-2026).
 
 **Mientras se arrastra, nada cambia de sitio en la página** (rehecho el 16-12-2026, para que vaya más fluido). Las tarjetas de
 la lista han de estar en el mismo contenedor. Al levantar una, se mide una sola vez dónde está cada una dentro de su contenedor,

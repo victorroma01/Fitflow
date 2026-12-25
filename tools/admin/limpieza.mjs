@@ -3,7 +3,8 @@
    Hace lo que la Política de privacidad de la app dice que se hace solo (tools/admin/inactivas.mjs tiene las reglas y las
    cautelas):
    · elimina, con todos sus datos, las cuentas que llevan dos años sin actividad (nunca las de administrador);
-   · borra los datos que quedan en Firestore de cuentas que ya no existen (eliminadas desde la app o desde la consola);
+   · borra los datos que quedan en Firestore de cuentas que ya no existen (eliminadas desde la app o desde la consola), también
+     sus avisos y su chat con la administración (chats: la app publicada, que no lo tiene, no lo borra al eliminar la cuenta);
    · borra las contraseñas temporales caducadas.
    «simulacro» solo cuenta lo que se borraría. «aplicar» lo borra; es lo que hace la pasada mensual. Si sale algo fuera de lo
    normal (demasiadas cuentas, ninguna cuenta en Authentication) no borra nada y falla, para mirarlo a mano.
@@ -67,11 +68,13 @@ const io = {
   async dataOwners() {
     const profiles = await db.collection('users').listDocuments();
     const reports = await db.collection('reports').select('uid').get();
-    return profiles.map(d => d.id).concat(reports.docs.map(d => d.get('uid')).filter(u => typeof u == 'string' && u));
+    const chats = await db.collection('chats').listDocuments();
+    return profiles.concat(chats).map(d => d.id).concat(reports.docs.map(d => d.get('uid')).filter(u => typeof u == 'string' && u));
   },
   async deleteData(uid) {
     await db.recursiveDelete(db.doc('users/' + uid));
     await drop((await reportsOf(uid)).docs);
+    await db.doc('chats/' + uid).delete();
   },
   deleteAccount: uid => auth.deleteUser(uid),
   async inbox(at, apply) {

@@ -105,8 +105,10 @@ class Phone:
         self.quiet()
 
     def sync(self):
-        """Sincroniza ahora y dice cómo ha quedado."""
-        return self.pg.evaluate("syncNow({full:1}).then(() => syncState().st)")
+        """Sincroniza ahora y dice cómo ha quedado. (Después, la app mira si hay mensajes nuevos en el chat: también se espera a eso.)"""
+        st = self.pg.evaluate("syncNow({full:1}).then(() => syncState().st)")
+        self.pg.wait_for_timeout(300)
+        return st
 
     def noted(self):
         return [x['m'] for x in self.pg.evaluate('errorLog()') if x['w'] == 'App Check']

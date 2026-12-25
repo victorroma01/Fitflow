@@ -51,7 +51,7 @@ const changeEmail = async (who, email) => {
   const r = await call(AUTH + '/identitytoolkit.googleapis.com/v1/projects/' + P + '/accounts:update', { method: 'POST', token: 'owner', body: { localId: who.uid, email, emailVerified: true } });
   assert.equal(r.status, 200, JSON.stringify(r.j));
 };
-const enc = v => typeof v == 'string' ? { stringValue: v } : typeof v == 'boolean' ? { booleanValue: v } : Number.isInteger(v) ? { integerValue: String(v) } : typeof v == 'number' ? { doubleValue: v } : v && typeof v == 'object' ? { mapValue: { fields: fields(v) } } : { nullValue: null };
+const enc = v => typeof v == 'string' ? { stringValue: v } : typeof v == 'boolean' ? { booleanValue: v } : Number.isInteger(v) ? { integerValue: String(v) } : typeof v == 'number' ? { doubleValue: v } : Array.isArray(v) ? { arrayValue: { values: v.map(enc) } } : v && typeof v == 'object' ? { mapValue: { fields: fields(v) } } : { nullValue: null };
 const fields = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, enc(v)]));
 const get = (path, token) => call(DOCS + '/' + path, { token });
 const commit = (token, writes) => call(DOCS + ':commit', { method: 'POST', token, body: { writes } });
@@ -343,6 +343,113 @@ test('«Eliminar cuenta»: cada cuenta encuentra y borra sus avisos, y solo los 
     assert.ok(allowed(await del('reports/' + id, ana.t)), 'borra cada uno de los suyos');
   assert.deepEqual(found(await reportsOf(ana.uid, ana.t)), [], 'y no le queda ninguno');
   assert.ok(allowed(await get('reports/' + idb, bea.t)), 'el de la otra cuenta sigue');
+});
+
+// el chat de Contacto (versión de pruebas, desde el 25-12-2026: src/js/system/contacto). La conversación `m` ([quién, texto, cuándo]…), con
+// lo último de `m` al final
+const talk = (u, m, extra = {}) => {
+  const [w, , at] = m[m.length - 1];
+  return Object.assign({ u, m: m.map(([w, t, at]) => ({ w, t, at })), at, p: w == 'u' ? 'a' : 'u' }, extra);
+};
+const FIRST = { pre: { exists: false } };
+test('chat de Contacto: lo empieza su cuenta, con un mensaje suyo y con su usuario', async () => {
+  const id = 'chats/' + ana.uid;
+  const hi = [['u', 'Hola, tengo una duda', 1]];
+  assert.equal((await get(id, ana.t)).status, 404, 'sin conversación: no encontrada, no denegada (la app lo pregunta)');
+  for (const [d, why] of [
+    [talk('bea', hi), 'con el usuario de otra cuenta'],
+    [talk('Ana_1', [['a', 'Hola', 1]]), 'con un mensaje de la administración'],
+    [talk('Ana_1', hi, { p: 'u' }), 'como si lo que falta por leer fuera suyo'],
+    [talk('Ana_1', hi, { at: 2 }), 'con otra hora'],
+    [talk('Ana_1', hi, { x: 1 }), 'con un campo de más'],
+    [talk('Ana_1', [...hi, ['u', 'Y otra', 2]]), 'con dos mensajes de golpe'],
+    [talk('Ana_1', hi, { m: [] }), 'sin ninguno'],
+    [talk('Ana_1', hi, { m: 'H' }), 'con otra cosa en lugar de los mensajes'],
+    [talk('Ana_1', [['u', '', 1]]), 'con un mensaje vacío'],
+    [talk('Ana_1', [['u', 'x'.repeat(1001), 1]]), 'con uno de más de 1000 letras'],
+    [talk('Ana_1', hi, { m: [{ w: 'u', t: 'Hola', at: 1, y: 1 }] }), 'con un mensaje con algo de más']
+  ])
+    assert.ok(denied(await set(id, d, ana.t, FIRST)), why);
+  assert.ok(denied(await set(id, talk('Ana_1', hi), bea.t, FIRST)), 'otra cuenta no la empieza');
+  assert.ok(denied(await set(id, talk('Ana_1', hi), adm.t, FIRST)), 'el admin, tampoco');
+  assert.ok(denied(await set(id, talk('Ana_1', hi), ext.t, FIRST)), 'ni una cuenta sin usuario');
+  assert.ok(denied(await set(id, talk('Ana_1', hi), undefined, FIRST)), 'ni nadie sin sesión');
+  assert.ok(allowed(await set(id, talk('Ana_1', [['u', 'á'.repeat(1000), 1]]), ana.t, FIRST)), 'la suya, sí, también con el mensaje más largo');
+  assert.ok(allowed(await del(id, ana.t)), 'y la borra');
+});
+test('chat de Contacto: cada parte añade los suyos, de uno en uno, y ninguna toca lo ya escrito', async () => {
+  const id = 'chats/' + bea.uid;
+  const m = [['u', 'Hola', 1]];
+  assert.ok(allowed(await set(id, talk('bea', m), bea.t, FIRST)));
+  assert.ok(denied(await get(id, ana.t)), 'otra cuenta no la lee');
+  assert.ok(denied(await get('chats', bea.t)), 'ni nadie lista las de todos');
+  assert.ok(allowed(await get(id, bea.t)) && allowed(await get(id, adm.t)), 'la leen su cuenta y el admin');
+  assert.ok(allowed(await get(id + '?mask.fieldPaths=p', bea.t)), 'también solo quién tiene algo sin leer');
+  const bad = [
+    [talk('bea', [...m, ['a', 'Soy la administración', 2]]), bea.t, 'el usuario no escribe como la administración'],
+    [talk('bea', [...m, ['u', 'Soy bea', 2]]), adm.t, 'ni la administración como el usuario'],
+    [talk('bea', [...m, ['u', 'Yo también', 2]]), ana.t, 'otra cuenta no escribe'],
+    [talk('bea', [['u', 'No he dicho eso', 1], ['u', 'Otra cosa', 2]]), bea.t, 'el usuario no cambia lo que escribió'],
+    [talk('bea', [['u', 'Me rindo', 1], ['a', 'Vale', 2]]), adm.t, 'ni la administración lo del usuario'],
+    [talk('bea', [['u', 'Solo queda este', 2]]), bea.t, 'ni quita los de antes'],
+    [talk('bea', [...m, ['u', 'Uno', 2], ['u', 'Dos', 3]]), bea.t, 'ni dos de golpe'],
+    [talk('Ana_1', [...m, ['u', 'Con otro nombre', 2]]), bea.t, 'ni cambia el usuario'],
+    [talk('bea', [...m, ['a', 'Hola', 2]], { p: '' }), adm.t, 'ni se da por leído lo que se acaba de escribir'],
+    [talk('bea', m, { p: '' }), bea.t, 'el usuario no marca como leído lo de la administración']
+  ];
+  for (const [d, t, why] of bad)
+    assert.ok(denied(await set(id, d, t)), why);
+  assert.ok(allowed(await set(id, { p: '' }, adm.t, { mask: ['p'], pre: { exists: true } })), 'el admin lo ha leído');
+  assert.ok(denied(await set(id, { p: 'a' }, adm.t, { mask: ['p'] })), 'y no lo vuelve a poner sin leer');
+  m.push(['a', 'Hola, bea. ¿Qué necesitas?', 2]);
+  assert.ok(allowed(await set(id, talk('bea', m), adm.t)), 'y contesta');
+  assert.ok(denied(await set(id, { p: '' }, adm.t, { mask: ['p'] })), 'lo que ha escrito él lo marca el usuario');
+  assert.ok(denied(await set(id, { p: '', at: 9 }, bea.t, { mask: ['p', 'at'] })), 'que al leer no cambia nada más');
+  assert.ok(allowed(await set(id, { p: '' }, bea.t, { mask: ['p'] })), 'leído');
+  m.push(['u', 'Cambiar de programa', 3]);
+  assert.ok(allowed(await set(id, talk('bea', m), bea.t)), 'y sigue');
+  m.push(['u', 'Y ya está', 4]);
+  assert.ok(allowed(await set(id, talk('bea', m), bea.t)), 'dos seguidos, de uno en uno');
+  assert.ok(denied(await del(id, ana.t)), 'otra cuenta no la borra');
+  assert.ok(allowed(await del(id, adm.t)), 'el admin, sí');
+});
+test('chat de Contacto: con 200 mensajes, los más antiguos dejan sitio; y si la conversación ha cambiado, no se pisa', async () => {
+  const id = 'chats/' + bea.uid;
+  const m = Array.from({ length: 199 }, (x, i) => [i % 2 ? 'a' : 'u', 'x'.repeat(1000), i + 1]);
+  assert.ok(allowed(await ownerSet(id, talk('bea', m))));
+  m.push(['u', 'El 200', 200]);
+  assert.ok(allowed(await set(id, talk('bea', m), bea.t)), 'hasta 200 caben');
+  assert.ok(denied(await set(id, talk('bea', [...m, ['u', 'Uno más', 201]]), bea.t)), 'el 201, no');
+  assert.ok(denied(await set(id, talk('bea', [...m.slice(-50), ['u', 'Uno más', 201]]), bea.t)), 'ni quitar más de la mitad');
+  assert.ok(denied(await set(id, talk('bea', [...m.slice(0, 150), ['u', 'Uno más', 201]]), bea.t)), 'ni quitar los últimos');
+  assert.ok(allowed(await set(id, talk('bea', [...m.slice(-150), ['u', 'Uno más', 201]]), bea.t)), 'los 150 últimos y el nuevo');
+  // dos a la vez: el segundo parte de una versión que ya no es la de la nube, y la app la vuelve a leer (addMessage)
+  const now = (await get(id, bea.t)).j;
+  const L = [...m.slice(-150), ['u', 'Uno más', 201]];
+  assert.ok(allowed(await set(id, talk('bea', [...L, ['a', 'Dime', 202]]), adm.t, { pre: { updateTime: now.updateTime } })));
+  const late = await set(id, talk('bea', [...L, ['u', 'Y otra cosa', 203]]), bea.t, { pre: { updateTime: now.updateTime } });
+  assert.ok(late.status != 200, 'con la versión de antes, no');
+  assert.match(late.j.error.status, /^(FAILED_PRECONDITION|PERMISSION_DENIED|ABORTED)$/, 'y lo dice con uno de los códigos que la app entiende: ' + JSON.stringify(late.j).slice(0, 300));
+  assert.ok(allowed(await del(id, bea.t)));
+});
+// las que esperan respuesta, como las pide la app para el admin
+const waiting = token => call(DOCS + ':runQuery', { method: 'POST', token, body: { structuredQuery: { from: [{ collectionId: 'chats' }], where: { fieldFilter: { field: { fieldPath: 'p' }, op: 'EQUAL', value: { stringValue: 'a' } } }, limit: 500 } } });
+test('chat de Contacto: el admin ve las de todos y cuáles esperan; una cuenta de correo firma con su arroba', async () => {
+  const cam = await named('cam@example.com', 'Cam_6');
+  assert.ok(denied(await set('chats/' + cam.uid, talk('@Cam_6', [['u', 'Hola', 1]]), cam.t, FIRST)), 'antes de tener perfil, no');
+  assert.ok(allowed(await set('users/' + cam.uid, { u: '@Cam_6', ca: 1, m: 1 }, cam.t, FIRST)));
+  assert.ok(denied(await set('chats/' + cam.uid, talk('Cam_6', [['u', 'Hola', 1]]), cam.t, FIRST)), 'sin la arroba, parecería una cuenta de usuario');
+  assert.ok(allowed(await set('chats/' + cam.uid, talk('@Cam_6', [['u', 'Hola', 1]]), cam.t, FIRST)));
+  assert.ok(allowed(await set('chats/' + lia.uid, talk('Lia_5', [['u', 'Hola', 1]]), lia.t, FIRST)));
+  const all = await get('chats', adm.t);
+  assert.ok(allowed(all) && all.j.documents.length >= 2, 'la lista');
+  const r = await waiting(adm.t);
+  assert.ok(!refused(r) && found(r).includes(cam.uid) && found(r).includes(lia.uid), 'las que esperan');
+  assert.ok(refused(await waiting(cam.t)), 'una cuenta no las pide');
+  assert.ok(allowed(await set('chats/' + cam.uid, { p: '' }, adm.t, { mask: ['p'] })));
+  assert.deepEqual(found(await waiting(adm.t)).filter(x => [cam.uid, lia.uid].includes(x)), [lia.uid], 'leída, ya no espera');
+  assert.ok(allowed(await del('chats/' + cam.uid, cam.t)) && allowed(await del('chats/' + lia.uid, lia.t)));
+  assert.ok(allowed(await del('chats/' + lia.uid, lia.t)), 'borrar una que ya no está no falla: «Eliminar cuenta» se puede repetir');
 });
 
 test('el dominio anterior ya no vale: con él, nadie lleva el usuario de otra cuenta', async () => {

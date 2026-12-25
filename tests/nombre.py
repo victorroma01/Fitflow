@@ -4,7 +4,7 @@ legales, en pruebas/parches/17-nombre.json).
   del nombre nuevo en su código.
 - La versión de pruebas, con el nombre completo:
   · el título de la página, la pantalla de «no ha podido iniciarse» y el nombre con el que se instala;
-  · los tres textos legales (Aviso legal 1.0.4, Política de privacidad 1.0.5 y consentimiento 1.0.2, del 24-12-2026): en el título o en la
+  · los tres textos legales (Aviso legal 1.0.5 y Política de privacidad 1.0.6, que desde el 25-12-2026 llevan también el chat de Contacto, y consentimiento 1.0.2, del 24-12-2026): en el título o en la
     primera frase, que dice que se abrevia «StrataFit», y donde identifican la app; en lo demás no cambia ni una palabra (se compara con lo
     que decían antes de los parches del nombre, en español y en inglés);
   · la bienvenida del recorrido, Privacidad, los avisos de la cuenta, y lo que se comparte: el PDF del análisis (su título), la imagen de un
@@ -133,11 +133,11 @@ def main(path, prod):
         check('debajo del icono, «StrataFit»', ev("(m => m && m.content)(document.querySelector('meta[name=apple-mobile-web-app-title]'))") == 'StrataFit')
 
         print('Los textos legales')
-        want = {'terms': ('Aviso legal y condiciones de uso', '1.0.4'), 'privacy': ('Política de privacidad de ' + NAME, '1.0.5'), 'consent': ('Consentimiento informado para el tratamiento de datos de salud', '1.0.2')}
+        want = {'terms': ('Aviso legal y condiciones de uso', '1.0.5', 25), 'privacy': ('Política de privacidad de ' + NAME, '1.0.6', 25), 'consent': ('Consentimiento informado para el tratamiento de datos de salud', '1.0.2', 24)}
         now = {v: ev(LEGAL, v) for v in want}
-        for v, (title, ver) in want.items():
+        for v, (title, ver, day) in want.items():
             d = now[v]
-            check('%s: su título, su versión (%s) y su fecha' % (title, ver), d['h'] == title and '24 de diciembre de 2026 · Versión %s ' % ver in d['t'], d['h'] + ' ' + d['t'][:200])
+            check('%s: su título, su versión (%s) y su fecha' % (title, ver), d['h'] == title and '%d de diciembre de 2026 · Versión %s ' % (day, ver) in d['t'], d['h'] + ' ' + d['t'][:200])
             first = d['t'].find(NAME + ' (en adelante, «StrataFit»)')
             plain = d['t'].replace(NAME, '#')
             check('  lo primero, el nombre completo, que se abrevia «StrataFit»; después, la abreviatura', first > 0 and 'StrataFit' not in d['t'][:first] and plain.count('StrataFit') > 1, d['t'][max(0, first - 60):first + 120])
@@ -190,7 +190,7 @@ def main(path, prod):
         ev = pg.evaluate
         now = {v: ev(LEGAL, v) for v in want}
         check('los tres textos legales, con el nombre completo, su abreviatura, su versión y su fecha', now['privacy']['h'] == NAME + ' privacy policy'
-              and all('December 24, 2026 · Version %s ' % want[v][1] in now[v]['t'] and NAME + ' (hereinafter, “StrataFit”)' in now[v]['t'] for v in want), str({k: v['t'][:200] for k, v in now.items()}))
+              and all('December %d, 2026 · Version %s ' % (want[v][2], want[v][1]) in now[v]['t'] and NAME + ' (hereinafter, “StrataFit”)' in now[v]['t'] for v in want), str({k: v['t'][:200] for k, v in now.items()}))
         check('el responsable y las últimas líneas', 'Application: %s.' % NAME in now['privacy']['t'] and NAME + ' — Training, nutrition, and personal progress.' in now['privacy']['t'] and '© 2026 V. M. Rodriguez Mazuelas — %s.' % NAME in now['terms']['t'])
         check('y Privacidad', 'This is how we protect your information in %s.' % NAME in now['privacy']['t'])
         ev("A.closeSheet && A.closeSheet()")

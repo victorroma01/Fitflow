@@ -58,6 +58,17 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   un cambio de ejemplo de principio a fin, y 28 capturas de la versión publicada en lugar de las seis antiguas. Las hace `tools/capturas.py`, con una
   cuenta inventada. `tests/readme.test.mjs` falla si lo que cuenta deja de ser verdad (la versión, cuántos ejercicios hay, los módulos que nombra) o si
   las capturas son de otra versión. Y puestos al día los documentos que se habían quedado atrás.
+- Versión de pruebas (25-12-2026), sin cambios en la app publicada: **Contacto**, en Perfil, entre Información y «Cerrar sesión», como pidió el propietario.
+  Tiene un chat con la administración de la app, que contesta desde Administración → Mensajes, y el correo de la app, `stratafit.support@gmail.com`, que
+  abre la app de correo o se copia. El chat dice «Enviado» y «Visto», guarda lo que se escribe sin conexión y lo envía al volver la red, y avisa en Perfil y en el
+  globo del icono si hay algo nuevo. Se abre ya pintado, y lo que se escribe y los mensajes suben y bajan a la vez que el teclado, en el iPhone y en Android. Cada conversación es un solo documento de Firestore (`chats/{uid}`), con reglas nuevas que solo se añaden a las que había: cada
+  parte puede añadir mensajes suyos y nada más. La borran las dos partes, «Eliminar cuenta» y la limpieza mensual. Los textos legales, en borrador, lo cuentan
+  (Aviso legal 1.0.5 y Política de privacidad 1.0.6), sin tener que aceptarlos otra vez. El recorrido, con un paso más: 32 (`src/js/system/contacto`,
+  `pruebas/parches/20-contacto.json`; `tests/contacto.py`, también con el emulador de Firebase, y `tests/rules.test.mjs`).
+- Versión de pruebas (25-12-2026): una página que se estaba yendo podía volver a abrirse sola encima de la nueva, si justo entonces le llegaba algo de la nube (al
+  pasar deprisa de Cuenta a «Eliminar cuenta», por ejemplo). `$` ya no encuentra lo que se va ([por qué](src/js/core/pantallas/README.md); `tests/pantallas.py`).
+- Versión de pruebas (25-12-2026): desplazar cualquier página ya no espera a la app. Lo que impide que la página se mueva mientras se arrastra una tarjeta
+  estaba puesto en toda la app; ahora, solo en las listas que se pueden ordenar (`src/js/programs/arrastrar`).
 - `tests/arreglos.py` lo comprueba todo en las dos versiones, tocando los botones donde se ven. `tests/layout.py` mira también en la app publicada el
   móvil tumbado, las etiquetas partidas y lo que se toca (que se llegue y que nada lo tape), y ocho pantallas más, las que salen tocando algo dentro
   de otra (`INNER_SCR`, en `tests/shots.py`).

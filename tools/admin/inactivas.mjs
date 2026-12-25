@@ -5,8 +5,8 @@
    · Cuentas sin actividad: las que llevan dos años sin entrar ni renovar su sesión (lo que hace la app cada vez que se abre
      con conexión) se eliminan con todos sus datos. Nunca la de un administrador, ni una de la que no se sepa ninguna fecha, ni
      una que tenga datos escritos después (aunque Authentication diga que no ha entrado: gana la duda).
-   · Restos: datos y avisos que quedan en Firestore de una cuenta que ya no existe (se eliminó desde la app con otro
-     dispositivo aún abierto, o desde la consola). Antes de borrar los de una, se pregunta otra vez por ella, una a una.
+   · Restos: datos, avisos y el chat de Contacto que quedan en Firestore de una cuenta que ya no existe (se eliminó desde la app
+     con otro dispositivo aún abierto, o desde la consola). Antes de borrar los de una, se pregunta otra vez por ella, una a una.
    · Contraseñas temporales caducadas (adminInbox), que solo se borraban al crear la siguiente.
    Cautelas: en «simulacro» solo cuenta; si Authentication no devuelve ninguna cuenta no se borra nada; y si salen más
    cuentas o más restos de los que caben en una pasada normal (MAX_ACCOUNTS, MAX_LEFTOVERS), no se borra ninguno y falla, para
@@ -38,8 +38,8 @@ export const lastSeen = a => Math.max(+a.created || 0, +a.lastSignIn || 0, +a.la
       accounts()         → [{ uid, created, lastSignIn, lastRefresh, admin }] (fechas en ms; 0 si no hay)
       exists(uid)        → ¿existe esa cuenta ahora mismo?
       lastWrite(uid)     → cuándo se escribió por última vez algo de esa cuenta en Firestore (ms; 0 si no tiene nada)
-      dataOwners()       → uids con datos en Firestore (users/…) o con avisos (reports)
-      deleteData(uid)    → borra todo lo de esa cuenta en Firestore (sus documentos y sus avisos)
+      dataOwners()       → uids con datos en Firestore (users/…), con avisos (reports) o con un chat (chats)
+      deleteData(uid)    → borra todo lo de esa cuenta en Firestore (sus documentos, sus avisos y su chat)
       deleteAccount(uid) → elimina la cuenta de Authentication
       inbox(now, apply)  → cuántas contraseñas temporales han caducado; con `apply`, además las borra
     `mode`: 'simulacro' o 'aplicar'. `now`: el momento de la pasada (ms). `max`: los topes, { accounts, leftovers }.

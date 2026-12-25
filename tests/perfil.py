@@ -6,10 +6,10 @@ Ajustes → Estilo (src/js/profile/tema). En el navegador, con datos sintéticos
   biométricos, con el gasto diario (o que faltan datos), y Medidas, con la fecha de la última; las filas, sus cifras y sus avisos. Todo lleva a su sitio, también lo del admin, que solo ve él. El plan no
   sale, ni con programa ni sin él: se ve y se cambia en Workout.
 - Desde el 23-12-2026: Ajustes, solo con su icono (y su nombre para quien no lo ve), con un punto si hay una respuesta nueva;
-  abajo del todo, Información (Privacidad y Aviso legal, que al cerrarse vuelven a Perfil) y, al final, «Cerrar sesión», que
-  pregunta antes. En Ajustes, Soporte, con «Informar de un fallo», «Fallos y sugerencias» y «Diagnóstico», cuyas «←» vuelven a
+  abajo del todo, Información (Privacidad y Aviso legal, que al cerrarse vuelven a Perfil), Contacto (desde el 25-12: tests/contacto.py) y, al
+  final, «Cerrar sesión», que pregunta antes. En Ajustes, Soporte, con «Informar de un fallo», «Fallos y sugerencias» y «Diagnóstico», cuyas «←» vuelven a
   Ajustes, y ni Información ni «Cerrar sesión», tampoco en Cuenta.
-- El Aviso legal (1.0.4) y la Política de privacidad (1.0.5) dicen que el contacto está en Ajustes → Fallos y sugerencias, y su enlace
+- El Aviso legal (1.0.5) y la Política de privacidad (1.0.6) dicen que el contacto está en Perfil → Contacto (tests/contacto.py) y en Ajustes → Fallos y sugerencias, y su enlace
   abre el aviso de «Privacidad y datos».
 - La foto: sin ella, el consentimiento de siempre y el selector del móvil; con ella, se pregunta si cambiarla o quitarla.
 - Datos biométricos: el gasto diario, con la barra en proporción; los datos, con su unidad; la actividad, en cinco barras, con lo que
@@ -67,7 +67,7 @@ SECTIONS = """(A.openSettings(),new Promise(r=>setTimeout(()=>r([...document.que
   [...h.nextElementSibling.querySelectorAll('.setting-row')].map(b=>[b.dataset.a,b.querySelector('.setting-label').textContent.replace(/\\s+/g,' ').trim(),(b.querySelector('.setting-value')||{textContent:''}).textContent.trim()])])),400)))"""
 # un texto legal: su fecha y su versión, dónde dice que está el contacto y qué abre el enlace
 CONTACT = """(v=>(A.openLegal(0,{dataset:{v}}),new Promise(r=>setTimeout(()=>{const s=document.querySelector('#sh .sheet'),t=s.textContent.replace(/\\s+/g,' '),l=[...s.querySelectorAll('[data-a=openPrivacyContact]')].filter(b=>b.textContent.includes('→'));
-  const out={v:(t.match(/\\d+ de \\S+ de \\d{4} · Versión [\\d.]+|\\S+ \\d+, \\d{4} · Version [\\d.]+/)||[''])[0],path:l.map(b=>b.textContent.trim()),old:/(Perfil|Profile) →/.test(t)};if(l[0])l[0].click();
+  const out={v:(t.match(/\\d+ de \\S+ de \\d{4} · Versión [\\d.]+|\\S+ \\d+, \\d{4} · Version [\\d.]+/)||[''])[0],path:l.map(b=>b.textContent.trim()),old:/(Perfil|Profile) → (?!Contact)/.test(t)};if(l[0])l[0].click();
   setTimeout(()=>{out.kind=[...document.querySelectorAll('#rpp [data-a=reportChooseKind].on')].map(b=>b.textContent.trim()).join();r(out)},700)},700))))"""
 STYLE_PAGE = """(A.openSettingsPage(0,{dataset:{v:'tema'}}),new Promise(r=>setTimeout(()=>r({title:[...document.querySelectorAll('h1,h2,.page-title')].map(h=>h.textContent.trim()).filter(Boolean),
   labels:[...document.querySelectorAll('#app label, #sh label')].map(l=>l.textContent.trim()),glass:document.querySelectorAll('[data-a=glassToggle]').length,
@@ -137,8 +137,8 @@ def main(path, prod):
         name = ev("PROGRAM_NAMES[S.program]")
         check('sin el plan, que se ve y se cambia en Workout', s['plan'] == 0 and name and name not in ev("document.getElementById('app').textContent"), str([s['plan'], name]))
         check('las filas: el análisis mensual, sin Administración; los logros ya no (están en el Dashboard)', s['rows'] == [['openAnalysis', 'Análisis mensual', '']], str(s['rows']))
-        check('abajo del todo, Información y, al final, «Cerrar sesión»; debajo, solo la marca',
-              s['end'][:3] == ['# Información', 'openLegal:privacy Privacidad | openLegal:terms Aviso legal', 'signOut Cerrar sesión'] and s['end'][3:] == ['STRATAFIT'], str(s['end']))
+        check('abajo del todo, Información, Contacto y, al final, «Cerrar sesión»; debajo, solo la marca',
+              s['end'] == ['# Información', 'openLegal:privacy Privacidad | openLegal:terms Aviso legal', '# Contacto', s['end'][3], 'signOut Cerrar sesión', 'STRATAFIT'] and s['end'][3].startswith('openChat Chat'), str(s['end']))
         for sel, title in [('.page-head [data-a=openSettings]', 'Ajustes'),
                            ('.pf-rows [data-a=openAnalysis]', 'Análisis mensual'), ('.pf-card [data-a=openBody]', 'Datos biométricos'), ('.pf-card [data-a=openMeasures]', 'Medidas'),
                            ('[data-a=openLegal][data-v=privacy]', 'Política de privacidad de STRATAFIT Training & Nutrition'), ('[data-a=openLegal][data-v=terms]', 'Aviso legal')]:
@@ -158,7 +158,7 @@ def main(path, prod):
         check('el aviso nuevo dice dónde se verá la respuesta', 'en Ajustes → Fallos y sugerencias' in ev("document.getElementById('rpp').textContent"), ev("document.getElementById('rpp').textContent")[:300])
         texts = [ev(CONTACT + "('%s')" % v) for v in ('terms', 'privacy')]
         check('el Aviso legal y la Política de privacidad, al día: el contacto, en Ajustes → Fallos y sugerencias, y su enlace abre el aviso de privacidad',
-              [x['v'] for x in texts] == ['24 de diciembre de 2026 · Versión 1.0.4', '24 de diciembre de 2026 · Versión 1.0.5']
+              [x['v'] for x in texts] == ['25 de diciembre de 2026 · Versión 1.0.5', '25 de diciembre de 2026 · Versión 1.0.6']
               and all(x['path'] == ['Ajustes → Fallos y sugerencias'] and not x['old'] and x['kind'] == 'Privacidad y datos' for x in texts), str(texts))
         off = ev("""[...document.querySelectorAll('.report-kinds .chip')].map(c=>{const g=document.createRange();g.selectNodeContents(c);
           const t=g.getBoundingClientRect(),r=c.getBoundingClientRect();return Math.round((t.left-r.left)-(r.right-t.right))})""")
@@ -324,7 +324,7 @@ def main(path, prod):
         ev("A.closeSheet()")
         pg.wait_for_timeout(400)
         s7 = ev(PROFILE)
-        check('con Clásico, Perfil es igual', s7['folds'] == 0 and s7['settings'][:4] == ['Ajustes', '', 44, 44] and len(s7['end']) == 4, str(s7))
+        check('con Clásico, Perfil es igual', s7['folds'] == 0 and s7['settings'][:4] == ['Ajustes', '', 44, 44] and len(s7['end']) == 6, str(s7))
         check('sin errores de página', not errs, str(errs[:5]))
         pg.context.close()
 
@@ -335,7 +335,7 @@ def main(path, prod):
         s = profile(pg)
         check('Perfil, traducido', s['h1'] == 'Profile' and s['settings'][:2] == ['Settings', ''] and s['line'] == '42 workouts since October 2025' and s['figures'] == ['34years', '178cm', '79.5kg'] and [r[1:] for r in s['card']][1] == ['Measurements', 'Dec 15'] and s['card'][0][1] == 'Body data' and ',' in s['card'][0][2]
               and [r[1] for r in s['rows']] == ['Monthly analysis']
-              and s['end'][:3] == ['# Information', 'openLegal:privacy Privacy | openLegal:terms Legal notice', 'signOut Sign out'], str(s))
+              and s['end'][:3] == ['# Information', 'openLegal:privacy Privacy | openLegal:terms Legal notice', '# Contact'] and s['end'][4] == 'signOut Sign out', str(s))
         ev("A.openBody()")
         pg.wait_for_timeout(400)
         i = ev(BODY)
@@ -351,7 +351,7 @@ def main(path, prod):
         pg.wait_for_timeout(400)
         check('y dónde se ve la respuesta', 'in Settings → Bugs and suggestions' in ev("document.getElementById('rpp').textContent"), ev("document.getElementById('rpp').textContent")[:300])
         texts = [ev(CONTACT + "('%s')" % v) for v in ('terms', 'privacy')]
-        check('y los textos legales, el contacto en Settings', [x['v'] for x in texts] == ['December 24, 2026 · Version 1.0.4', 'December 24, 2026 · Version 1.0.5']
+        check('y los textos legales, el contacto en Settings', [x['v'] for x in texts] == ['December 25, 2026 · Version 1.0.5', 'December 25, 2026 · Version 1.0.6']
               and all(x['path'] == ['Settings → Bugs and suggestions'] and not x['old'] and x['kind'] == 'Privacy and data' for x in texts), str(texts))
         ev("S.biometrics={};S.logs=[];S.measures=[];S.noProgram=1;S.tab=3;A.closeSheet();R()")
         pg.wait_for_timeout(400)

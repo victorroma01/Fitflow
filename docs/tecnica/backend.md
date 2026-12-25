@@ -23,6 +23,7 @@ gimnasio sin cobertura (*offline-first*).
 | Aviso de pesaje | Dentro de la app, al abrirla o volver a ella (M5: `dashboard/reminder`). Una notificación con la app cerrada desde el servidor necesitaría Cloud Functions (plan Blaze); en su lugar, la app crea un evento de calendario que se repite con su aviso (archivo .ics). |
 | Copia de seguridad | En la nube (M5: `cloud/backup`): una sola por usuario, que se sustituye entera; semanal y a mano. El archivo del móvil, siempre con el mismo nombre. |
 | Fallos y sugerencias | En Firestore (M5: `system/report`, `account/reports`): cada usuario crea los suyos y lee solo los suyos; el admin los lee todos y solo cambia el estado y la respuesta. Sin consultas ni índices: el usuario lee los suyos por id (los guarda en `S.rp`) y el admin lista la colección. |
+| Chat con la administración | Solo en la versión de pruebas, desde el 25-12-2026 ([su README](../../src/js/system/contacto/README.md)): una conversación por cuenta, en un solo documento, para que abrirla sea una lectura y cada mensaje una escritura. No hay avisos con la app cerrada (harían falta Cloud Functions, plan Blaze): se pregunta con el chat abierto y, de vez en cuando, tras sincronizar. |
 | Análisis mensual | Se calcula y se hace el PDF en el móvil (M5: `profile/analysis`, `system/pdf`), sin servidor ni bibliotecas. |
 | Datos de la serie de prueba (1.24 y anteriores) | No se migran: al entrar por primera vez se borran del móvil. |
 
@@ -47,7 +48,7 @@ gimnasio sin cobertura (*offline-first*).
 | `account/admin` | Perfil → Administración. |
 | `account/reports` | Administración → Fallos y sugerencias: estado y respuesta. |
 | `cloud/backup` | Copia de seguridad en la nube: escribir, leer, la semanal y borrarla. |
-| `cloud/hooks` | Tareas tras cada sincronización correcta (`afterSync`): la copia semanal y los avisos pendientes. |
+| `cloud/hooks` | Tareas tras cada sincronización correcta (`afterSync`): la copia semanal y los avisos pendientes; en la versión de pruebas, también los mensajes del chat ([system/contacto](../../src/js/system/contacto/README.md)). |
 | `core/repair` | Deja `S` válido al arrancar y tras juntar lo que llega de la nube. |
 
 ## Datos en Firestore
@@ -69,6 +70,7 @@ en el campo `j` (Firestore no admite listas dentro de listas, y el historial las
 | `users/{uid}/backup/meta` | La copia de seguridad: `at` cuándo, `v` versión, `n` trozos (1-24), `z` si va comprimida (gzip en base64), `sz` tamaño, `h` huella, `lg` entrenos y `md` días de comidas que tiene | Su dueño | Su dueño |
 | `users/{uid}/backup/c0` … `c23` | Los trozos de la copia (`j`, de hasta 300.000 caracteres, e `i`, su orden): se escriben con la meta en una sola operación | Su dueño | Su dueño |
 | `reports/{uid}-{ms}` | Un fallo o sugerencia: `uid`, `u` usuario, `k` tipo (`f` fallo, `s` sugerencia, `p` privacidad y datos), `a` dónde, `t` texto, `dx` datos técnicos, `v` versión, `ca` cuándo, `st` estado (`p` pendiente, `v` vista, `a` arreglada), `rp` respuesta, `ra` cuándo se contestó, `sa` cuándo cambió el estado, `m` último cambio | Quien lo envió y el admin | Quien lo envía lo crea (pendiente, sin respuesta); el admin cambia `st`, `rp`, `ra`, `sa` y `m`, y lo borra; quien lo envió busca los suyos y los borra al eliminar su cuenta |
+| `chats/{uid}` | El chat de Contacto (versión de pruebas): `u` usuario, `m` los mensajes (`w` quién, `u` el usuario o `a` la administración; `t` texto, de hasta 1000 letras; `at` cuándo), 200 como mucho, `at` cuándo fue el último y `p` quién tiene algo sin leer (`u`, `a` o vacío) | Su cuenta y el admin | Lo empieza su cuenta; después, cada parte añade un mensaje suyo al final o quita la marca de lo que tenía sin leer, y nada más; lo borran las dos |
 
 Fuera de Firebase, en el código de la app: el catálogo de ejercicios con sus tips y explicaciones (T-05) y la nota de cada versión,
 que sale del `CHANGELOG.md` (T-20). No se sincronizan el entreno en curso, el registro de errores ni las copias automáticas del
@@ -177,9 +179,9 @@ volvería a bajar):
 
 | Qué | Borra | Deja |
 | --- | --- | --- |
-| «Borrar todos los datos» (`wipeRecords` + `wipeDevice`) | Los documentos de `data`, `logs`, `hist`, `meals`, `private` y `backup`, el sexo del perfil y, en el dispositivo, los datos y las copias automáticas (`ffsnap`) | La cuenta, las preferencias, lo aceptado y los avisos enviados |
+| «Borrar todos los datos» (`wipeRecords` + `wipeDevice`) | Los documentos de `data`, `logs`, `hist`, `meals`, `private` y `backup`, el sexo del perfil y, en el dispositivo, los datos y las copias automáticas (`ffsnap`) | La cuenta, las preferencias, lo aceptado, los avisos enviados y el chat de Contacto |
 | «Retirar el consentimiento» | Lo mismo, y anota la retirada | La cuenta, sin consentimiento: no guarda nada hasta que se vuelva a dar |
-| «Eliminar cuenta» (`eraseAccount`) | Todo: lo anterior, los avisos de la cuenta (`reports`, buscados por `uid`), el perfil y la cuenta de Authentication | Nada |
+| «Eliminar cuenta» (`eraseAccount`) | Todo: lo anterior, los avisos de la cuenta (`reports`, buscados por `uid`), el perfil y la cuenta de Authentication; en la versión de pruebas, también su chat (`chats/{uid}`). La app publicada no lo conoce: si se elimina desde ella, lo borra la [limpieza](#limpieza-de-cuentas) | Nada |
 
 `eraseAccount` pide la contraseña y entra otra vez con ella (Firebase solo deja borrar una cuenta con una sesión reciente),
 para la sincronización, borra los documentos en lotes de 400, deja el perfil para el final, comprueba que no queda nada y solo
@@ -201,11 +203,12 @@ después, como cualquier cambio hecho sin conexión.
 
 - **Reglas** (`firestore.rules`): cada cuenta lee y escribe solo lo suyo, con la forma y el tamaño que usa la app (sin campos de más,
   sin documentos con otros nombres, [un tope por documento](#el-tope-de-cada-cuenta)); el admin lee además
-  los perfiles, `adminInbox` y los fallos y sugerencias, nunca los datos ni la copia de nadie; un aviso solo lo crea su dueño (id con
+  los perfiles, `adminInbox`, los fallos y sugerencias y el chat de Contacto, nunca los datos ni la copia de nadie; un aviso solo lo crea su dueño (id con
   su uid, su usuario, pendiente y sin respuesta) y el admin solo le cambia el estado y la respuesta; en el perfil, solo las
   preferencias que conoce la app (el color propio como `#rrggbb`, la pestaña al abrir de 0 a 3, el recorrido y las animaciones 0 o 1)
   y lo aceptado con su forma (`cs`: versión, momento y estado, sin campos de más); cada cuenta borra su perfil y busca y borra
-  sus avisos, nunca los de otra (V1.0.4, para «Eliminar cuenta»);
+  sus avisos, nunca los de otra (V1.0.4, para «Eliminar cuenta»); en el chat, cada parte solo añade mensajes suyos, de uno en uno
+  (las reglas comparan los de antes con los que había), así que ninguna escribe en nombre de la otra ni cambia lo ya escrito;
   valen las cuentas con correo técnico ([con el dominio del proyecto](#el-dominio-de-las-cuentas): uno que solo se le parezca no
   entra en nada) y, desde el 14-12-2026 (el correo personal de la versión de pruebas:
   [su README](../../src/js/account/correo/README.md)), las de correo personal que llevan su usuario como nombre de la cuenta
@@ -348,12 +351,12 @@ Los flujos manuales solo aparecen en Actions cuando están en `main`, y el que v
 Desde la V1.0.4 (`tools/admin/limpieza.mjs`; la lógica, pura y con sus pruebas, en `tools/admin/inactivas.mjs` y
 `tests/limpieza.test.mjs`). El día 3 de cada mes, de madrugada, y a mano cuando se quiera. Hace tres cosas:
 
-1. **Cuentas sin uso.** Elimina (datos, avisos, perfil y cuenta de Authentication) las que llevan dos años sin actividad. La
+1. **Cuentas sin uso.** Elimina (datos, avisos, chat, perfil y cuenta de Authentication) las que llevan dos años sin actividad. La
    actividad es lo último de: la última vez que entró, la última vez que renovó la sesión (Authentication anota las dos) y la
    última escritura en su perfil o en su índice. Una app abierta de vez en cuando renueva la sesión, así que basta abrirla
    para que la cuenta siga.
 2. **Restos.** Documentos de un `uid` que ya no tiene cuenta de Authentication: lo que deja una eliminación cortada a medias o
-   una cuenta borrada desde la consola.
+   una cuenta borrada desde la consola; y el chat de una eliminada desde la app publicada, que no lo conoce.
 3. **Contraseñas temporales caducadas** de `adminInbox` que nadie marcó como entregadas.
 
 Frenos: nunca toca a un administrador ni una cuenta sin fechas; no borra nada si Authentication no devuelve ninguna cuenta (un

@@ -98,6 +98,9 @@ INNER_SCR={
  'elegir':"S.tab=0;R();A.openPicker()",
  'bloque':"A.routineEditorBack();"+then('#sh [data-a=routineNew]','#sh [data-a=routineAddBlock]'),
 }
+def chat(text):
+    """Escribe y envía un mensaje en el chat abierto."""
+    return "(e=>{e.value=%s;e.dispatchEvent(new Event('input',{bubbles:true}));A.talkSend()})(document.getElementById('tkt'))"%json.dumps(text)
 # las que solo tiene la versión de pruebas (pruebas/README.md), cuando se les da esa compilación
 TEST_SCR={
  'n5_mas':"S.tab=1;R();A.n5FabOpen()",
@@ -116,6 +119,9 @@ TEST_SCR={
  'recorrido_nuevo':"S.tab=0;R();A.tourReplay();A.rcStart&&A.rcStart()",
  'supabase':"S.tab=0;R();A.openSupabaseDiag()",
  'medalla':"A.openAchievements();A.openMedal(0,{dataset:{v:'nav26'}})",
+ # el chat de Contacto, sin red: con un mensaje que espera
+ 'contacto_chat':"S.tab=3;R();A.openChat();"+chat('Hola, ¿cómo cambio de programa sin perder lo que llevo?'),
+ 'contacto_mensajes':"S.tab=3;R();A.openTalks()",
 }
 def screens(path):
     """Las pantallas de una compilación: las de la app y, si es la versión de pruebas, también las suyas."""

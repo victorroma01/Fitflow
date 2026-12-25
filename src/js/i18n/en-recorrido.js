@@ -65,6 +65,7 @@ addEnglish({
   "Tu privacidad": "Your privacy",
   "¿Algo falla o se te ocurre una mejora? Cuéntanoslo aquí: te contestamos en «Fallos y sugerencias».": "Is something not working, or do you have an idea to improve it? Tell us here: we reply in “Bugs and suggestions”.",
   "Cómo tratamos tus datos. En Privacidad puedes retirar tu consentimiento para los datos de salud cuando quieras.": "How we handle your data. In Privacy you can withdraw your consent for health data at any time.",
+  "¿Tienes una duda? Escríbenos por el chat y te contestamos en la propia app, o mándanos un correo.": "Have a question? Write to us in the chat and we'll reply right in the app, or send us an email.",
   "Vuelve a verlo": "See it again",
   "Este recorrido está aquí, en Ajustes, siempre que quieras verlo otra vez.": "This tour is here in Settings whenever you want to see it again."
 });

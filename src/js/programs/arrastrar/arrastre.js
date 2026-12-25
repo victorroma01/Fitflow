@@ -8,8 +8,8 @@
    deja que otra ocupe su sitio (un día ya hecho, el EMOM o el AMRAP del final).
    - Con el dedo: se mantiene pulsada en cualquier parte (HOLD_MS); si antes se mueve, es desplazar la página y no se levanta.
      Mientras se mantiene, se hunde un poco (se ve que va a pasar algo); al levantarse, crece y lleva sombra. Sobre su asa
-     (.drag-handle, las tres rayas) se levanta al momento. Levantada, la página no se desplaza con el dedo (touchmove, que no
-     es pasivo, lo impide) y, cuando el dedo la lleva cerca del borde, se desplaza sola, más deprisa cuanto más cerca.
+     (.drag-handle, las tres rayas) se levanta al momento. Levantada, la página no se desplaza con el dedo (holdPage lo
+     impide) y, cuando el dedo la lleva cerca del borde, se desplaza sola, más deprisa cuanto más cerca.
    - Con el ratón, igual (pulsar y mantener, o el asa).
    - Con el teclado: en el asa, las flechas arriba y abajo la mueven un sitio.
    Fluidez (rehecho el 16-12-2026 a petición del propietario): mientras se arrastra, nada cambia de sitio en la página. La
@@ -22,7 +22,7 @@
    corto (si puede y está activado en Ajustes: profile/feedback, buzz). Con «Reducir animaciones», todo va sin deslizarse.
    El clic que sigue a soltar no hace nada (no abre «Cambiar» ni ningún botón de la tarjeta), y lo que se escribe (campos,
    selectores) no levanta la tarjeta.
-   Define: HOLD_MS, PRESS_MS, SLOP, EDGE, MAX_SPEED, SLIDE_MS, HYST, SPLIT, press, drag, settling, quietUntil, lastTouch, itemOf, isField, listOf, isFixed, still, setY, origin, noEntry, scroller, cancelPress, layout, begin, frame, dropCard, keyMove, startPress, setup, validOrder, LINES, dragHandle
+   Define: HOLD_MS, PRESS_MS, SLOP, EDGE, MAX_SPEED, SLIDE_MS, HYST, SPLIT, press, drag, settling, quietUntil, lastTouch, itemOf, isField, listOf, isFixed, still, setY, origin, noEntry, scroller, cancelPress, layout, begin, frame, dropCard, keyMove, startPress, holdPage, holdSoon, holdLists, setup, validOrder, LINES, dragHandle
 */
 import { A } from '../../core/registry.js';
 import { say } from '../../core/i18n.js';
@@ -300,6 +300,18 @@ const startPress = (t, x, y) => {
   if (t instanceof Element && t.closest('.drag-handle'))
     begin();
 };
+/* Con una tarjeta levantada, el dedo no desplaza la página. Eso lo hace un touchmove que no es pasivo, y donde hay uno el navegador espera a la app
+   cada vez que se empieza a desplazar algo. Por eso va solo en las listas que se pueden ordenar, y no en todo el documento (hasta el 25-12-2026) */
+const holdPage = (/** @type {TouchEvent} */ e) => {
+  if (drag && e.cancelable)
+    e.preventDefault();
+};
+/* las listas recién pintadas: cada una lo recibe una vez (repetirlo en la misma no hace nada) */
+let holdSoon = false;
+const holdLists = () => {
+  holdSoon = false;
+  new Set([...document.querySelectorAll('[data-drag][data-i]')].map(x => x.parentElement)).forEach(box => box && box.addEventListener('touchmove', holdPage, { passive: false }));
+};
 /* lo que escucha, una vez: en el documento, para todas las listas que se pinten */
 const setup = () => {
   /* mientras se mantiene: si el dedo se aleja, es desplazar la página; si no, se apunta dónde está */
@@ -319,14 +331,11 @@ const setup = () => {
   }, { passive: true });
   document.addEventListener('touchmove', e => {
     const t = e.touches[0];
-    if (drag) {
-      if (e.cancelable)
-        e.preventDefault();
+    if (drag)
       drag.y = t.clientY;
-    }
     else if (far(t.clientX, t.clientY))
       cancelPress();
-  }, { passive: false });
+  }, { passive: true });
   const end = () => {
     lastTouch = Date.now();
     if (drag)
@@ -391,7 +400,14 @@ const LINES = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" strok
 /** El asa de una tarjeta: las tres rayas a la derecha. No hace falta pulsar en ella (toda la tarjeta se puede mantener pulsada),
     pero con ella se levanta al momento y, con el teclado, se mueve con las flechas. @param {string} what lo que se mueve, para
     leerlo en voz alta («Día 2 · Pecho», «Sentadilla») */
-export const dragHandle = what => html`
-  <button type="button" class="drag-handle touch-target" aria-label="${say `Mover ${what}`}" aria-keyshortcuts="ArrowUp ArrowDown">
-    ${raw(LINES)}
-  </button>`;
+export const dragHandle = what => {
+  /* se está pintando una lista: en cuanto esté puesta, holdLists */
+  if (!holdSoon) {
+    holdSoon = true;
+    queueMicrotask(holdLists);
+  }
+  return html`
+    <button type="button" class="drag-handle touch-target" aria-label="${say `Mover ${what}`}" aria-keyshortcuts="ArrowUp ArrowDown">
+      ${raw(LINES)}
+    </button>`;
+};
