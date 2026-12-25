@@ -3,7 +3,8 @@
    en la variable de entorno del mismo nombre, nunca se escribe en el repositorio ni en el registro.
    Con el emulador de Firebase (FIREBASE_AUTH_EMULATOR_HOST y FIRESTORE_EMULATOR_HOST, en las pruebas de la CI) no hace
    falta clave y el proyecto es «demo-stratafit», que no existe en la nube.
-   Necesita «npm install --no-save firebase-admin@13» (lo hace cada flujo). */
+   Necesita firebase-admin, con la versión y las huellas de tools/admin/package-lock.json: «npm ci --ignore-scripts --prefix
+   tools/admin» (lo hace cada flujo). */
 import { readFileSync } from 'node:fs';
 import { cert, initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
@@ -49,11 +50,11 @@ export function connect() {
 }
 
 /** Comprueba un nombre de usuario con las mismas reglas que la app (cloud/auth) y devuelve su correo técnico, con el dominio de
-    ahora o con `domain`. */
+    ahora o con `domain`. El usuario no se repite en el mensaje: el registro es público. */
 export function techEmail(user, domain = TECH_DOMAIN) {
   const u = String(user || '').trim();
   if (u.length < 3 || u.length > 20 || !/^[A-Za-z0-9._-]+$/.test(u) || /^\.|\.$|\.\./.test(u))
-    fail('«' + u + '» no es un usuario válido: de 3 a 20 caracteres, letras sin tilde, números, punto, guion y guion bajo.');
+    fail('Eso no es un usuario válido: de 3 a 20 caracteres, letras sin tilde, números, punto, guion y guion bajo.');
   return u.toLowerCase() + '@' + domain;
 }
 
@@ -68,7 +69,7 @@ export async function findUser(auth, user) {
       if (!e || e.code !== 'auth/user-not-found')
         throw e;
     }
-  return fail('No existe ninguna cuenta con el usuario «' + String(user).trim() + '».');
+  return fail('No existe ninguna cuenta con ese usuario.');
 }
 
 /** Las reglas de Firestore publicadas: { source, when } (null si el proyecto aún no tiene ninguna). Se leen con el token de la

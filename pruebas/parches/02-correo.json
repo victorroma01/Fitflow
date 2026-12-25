@@ -96,6 +96,21 @@
       "pon": "export const authMessage = e => (ffP.authMessage && ffP.authMessage(e)) || AUTH_MESSAGES[e && e.code] ||"
     },
     {
+      "archivo": "cloud/erase.js",
+      "para": "correo personal: lo que llama a account/correo",
+      "busca": "/* las colecciones de cada cuenta, bajo users/{uid} (firestore.rules) */",
+      "pon": [
+        "const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});",
+        "/* las colecciones de cada cuenta, bajo users/{uid} (firestore.rules) */"
+      ]
+    },
+    {
+      "archivo": "cloud/erase.js",
+      "para": "correo personal: «Eliminar cuenta» comprueba la contraseña con el correo, si la cuenta lo tiene (con el usuario, esa cuenta no entra y no se podía eliminar)",
+      "busca": "  const s = await signIn(a.u, password);",
+      "pon": "  const s = await (ffP.relogin ? ffP.relogin(password) : signIn(a.u, password));"
+    },
+    {
       "archivo": "data/legal.js",
       "para": "correo personal, textos legales de la versión de pruebas (1.0.1): Aviso legal, 5: el correo, propio y al día",
       "busca": "Se recomienda utilizar una contraseña segura y diferente de las utilizadas en otros servicios.",

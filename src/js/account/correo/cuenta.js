@@ -221,6 +221,9 @@ A.ffMailResend = async () => {
     toast('Espera un minuto antes de pedir otro enlace');
     return;
   }
+  /* desde ya cuenta como pedido (dos toques seguidos no mandan dos), salvo si al final no sale */
+  const was = resentAt;
+  resentAt = Date.now();
   const s = mailState();
   try {
     if (s.pe)
@@ -229,6 +232,7 @@ A.ffMailResend = async () => {
       await sendVerify();
   }
   catch (e) {
+    resentAt = was;
     /* para el correo pedido, Firebase quiere una sesión recién abierta: se vuelve a pedir con la contraseña */
     if (e.code == 'CREDENTIAL_TOO_OLD_LOGIN_AGAIN') {
       A.ffMailForm();
@@ -237,7 +241,6 @@ A.ffMailResend = async () => {
     toast(authMessage(e));
     return;
   }
-  resentAt = Date.now();
   toast(say `Enlace enviado a ${s.pe || s.m}`);
 };
 A.ffMailCheck = async () => {

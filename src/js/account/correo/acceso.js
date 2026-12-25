@@ -118,6 +118,9 @@ A.ffForgotSend = async () => {
     return;
   }
   forgotOut('Enviando…');
+  /* desde ya cuenta como pedido (dos toques seguidos no mandan dos), salvo si al final no sale */
+  const was = forgotAt;
+  forgotAt = Date.now();
   try {
     await sendReset(m);
   }
@@ -125,11 +128,11 @@ A.ffForgotSend = async () => {
     /* sin conexión, sin App Check o con demasiados intentos, se dice; lo demás, como si hubiera ido bien: no se cuenta si hay
        una cuenta con ese correo */
     if (['NETWORK', 'APP_CHECK', 'TOO_MANY_ATTEMPTS_TRY_LATER', 'RESET_PASSWORD_EXCEED_LIMIT'].includes(e.code)) {
+      forgotAt = was;
       forgotOut(e.code == 'RESET_PASSWORD_EXCEED_LIMIT' ? 'Hoy ya se han pedido muchos enlaces. Vuelve a probar mañana.' : authMessage(e));
       return;
     }
   }
-  forgotAt = Date.now();
   sheet(html`
     <h3>Mira tu correo</h3>
     <p class="muted m-0-0-10">

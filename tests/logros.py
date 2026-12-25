@@ -23,12 +23,15 @@ pruebas/parches/19-logros.json), en el navegador, con la cuenta sintética de la
 
   python3 build.py && python3 build.py --pruebas && python3 tests/logros.py [dist/pruebas/index.html] [dist/stratafit.html]
 """
+import base64
 import datetime
+import io
 import json
 import os
 import re
 import sys
 
+from PIL import Image
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -67,17 +70,29 @@ DRAWN = """()=>{globalThis.drawn=0;const p=(globalThis.WebGL2RenderingContext||{
 # pide que pinte y, si ya no está, otra vez
 LOOK = """const d=document.querySelector('#dg .party'),c=d.querySelector('canvas'),r=d.querySelector('.party-stage').getBoundingClientRect(),k=c.width/c.clientWidth,i=[...d.querySelectorAll('.medal img')].pop();await i.decode();
   const read=(x,n,...box)=>{const q=document.createElement('canvas');q.width=q.height=n;const g=q.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(x,...box,0,0,n,n);return g.getImageData(0,0,n,n).data};
-  const look=async n=>{let D;for(let t=0;t<12;t++){document.dispatchEvent(new Event('visibilitychange'));await new Promise(ok=>requestAnimationFrame(ok));D=read(c,n,r.left*k,r.top*k,r.width*k,r.height*k);if(D[(n*n/2+n/2)*4]+D[(n*n/2+n/2)*4+1]>8)break}return [D,read(i,n,0,0,i.naturalWidth,i.naturalHeight)]};"""
+  const look=async n=>{let D;for(let t=0;t<90;t++){document.dispatchEvent(new Event('visibilitychange'));await new Promise(ok=>requestAnimationFrame(ok));D=read(c,n,r.left*k,r.top*k,r.width*k,r.height*k);if(D[(n*n/2+n/2)*4]+D[(n*n/2+n/2)*4+1]>8)break}return [D,read(i,n,0,0,i.naturalWidth,i.naturalHeight)]};"""
 # lo que se diferencian (de 0 a 255), de media y por trozos, el centro de la medalla de la escena y el de su imagen
 SAME = """async()=>{""" + LOOK + """const n=240,m=(await look(n)).map(D=>{const m=Array(300).fill(0);for(let y=0;y<120;y++)for(let x=0;x<120;x++)for(let j=0;j<3;j++)m[((y/12|0)*10+(x/12|0))*3+j]+=D[((y+40)*n+x+60)*4+j]/144;return m});
   return m[0].reduce((s,v,n)=>s+Math.abs(v-m[1][n]),0)/m[0].length}"""
 # girada `a` grados, cada punto de la foto tiene que estar donde estaría en un disco rígido visto desde 1000 puntos: lo que se diferencia de media su tono (la
 # luz cambia al girar; el tono, no) en una cuadrícula de puntos de la cara, y lo mismo si se buscara un poco más arriba, para comparar
-RIGID = """async a=>{""" + LOOK + """const n=300,[A,B]=await look(n);
+RIGID = """async([a,photo])=>{""" + LOOK + """const n=300,[A,B]=photo?[Uint8Array.from(atob(photo),c=>c.charCodeAt(0)),read(i,n,0,0,i.naturalWidth,i.naturalHeight)]:await look(n);
   const tone=(D,x,y)=>{let s=[0,0,0];for(let v=-3;v<=3;v++)for(let u=-3;u<=3;u++){const o=((Math.round(y)+v)*n+Math.round(x)+u)*4;s=s.map((t,j)=>t+D[o+j])}const all=s[0]+s[1]+s[2]+1;return [s[0]/all,s[1]/all]};
   const t=a*Math.PI/180,z=r.width*.0375,far=up=>{let sum=0,m=0;for(let v=-.34;v<=.341;v+=.04)for(let u=-.34;u<=.341;u+=.04){if(u*u+v*v>.13)continue;const X=u*r.width,Y=v*r.width,px=X*Math.cos(t)+z*Math.sin(t),pz=-X*Math.sin(t)+z*Math.cos(t)-z,w=1-pz/1000;
     const p=tone(A,n/2+px/w/r.width*n,n/2+(Y/w/r.width-up)*n),q=tone(B,n/2+u*n,n/2+v*n);sum+=Math.abs(p[0]-q[0])+Math.abs(p[1]-q[1]);m++}return sum/m};
   return [far(0),far(.04)]}"""
+
+
+def rigid(pg, angle, photo=False):
+    """RIGID, leyendo el lienzo; o con una captura de la medalla, si el lienzo se lee en blanco (en Safari pasa a veces mientras el dedo la sujeta:
+    en blanco, las dos medidas salen iguales)."""
+    bent = None if photo else pg.evaluate(RIGID, [angle, None])
+    if bent and bent[0] != bent[1]:
+        return bent
+    r = pg.evaluate("(r=>({x:r.left,y:r.top,width:r.width,height:r.height}))(document.querySelector('.party-stage').getBoundingClientRect())")
+    im = Image.open(io.BytesIO(pg.screenshot(clip=r))).convert('RGBA').resize((300, 300), Image.LANCZOS)
+    return pg.evaluate(RIGID, [angle, base64.b64encode(im.tobytes()).decode()])
+
 
 # lo que hace la app al acabar un entreno, sin pasar por él: comprobar los logros (también, al abrir su página)
 FOUND = "A.openAchievements();sheet()"
@@ -296,7 +311,7 @@ def main(path, prod):
             pg.mouse.down()
             pg.mouse.move(x + 20, y, steps=6)  # (0,62 grados por punto)
             pg.wait_for_timeout(400)
-            bent = pg.evaluate(RIGID, 60 * .62)
+            bent = rigid(pg, 60 * .62)
             check('es un disco rígido: al girar no se dobla ni se estira', bent[0] < .06 and bent[0] < bent[1] * .5, str(bent))
             pg.mouse.move(x + 60, y, steps=6)
             pg.wait_for_timeout(400)

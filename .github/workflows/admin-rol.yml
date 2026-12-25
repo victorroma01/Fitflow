@@ -1,6 +1,7 @@
 # Cambiar el rol de una cuenta de StrataFit (Actions → Asignar rol → Run workflow): admin o usuario.
 # El rol va en el token de la sesión (custom claim), así que la app no lo puede cambiar, y las reglas de Firestore lo exigen.
-# Tiene efecto la próxima vez que la persona abra la app. Código: tools/admin/rol.mjs.
+# Tiene efecto la próxima vez que la persona abra la app. El registro es público: no sale en él de quién es la cuenta.
+# Código: tools/admin/rol.mjs.
 name: Asignar rol
 
 on:
@@ -27,20 +28,25 @@ concurrency:
 
 jobs:
   rol:
-    name: ${{ inputs.usuario }} → ${{ inputs.rol }}
+    name: Cambiar el rol
+    # solo desde main: lo que se ejecuta es lo publicado
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           package-manager-cache: false
           node-version: 22
       - name: firebase-admin
-        run: npm install --no-save --no-audit --no-fund firebase-admin@13
+        run: npm ci --ignore-scripts --no-audit --no-fund --prefix tools/admin
       - name: Asignar
+        # el usuario no va en el nombre del trabajo ni en una variable de entorno, que quedan escritos en el registro: con «-», el
+        # script lo lee del archivo del evento (tools/admin/usuario.mjs)
         env:
-          USUARIO: ${{ inputs.usuario }}
           ROL: ${{ inputs.rol }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-        run: node tools/admin/rol.mjs "$USUARIO" "$ROL"
+        run: node tools/admin/rol.mjs - "$ROL"

@@ -43,6 +43,26 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   escribiéndolos, y la cuenta atrás se elige con un toque.
 
 ### Interno
+- Versión de pruebas (25-12-2026), sin cambios en la app publicada: los fallos que salieron al analizar la app entera, como pidió el propietario. Casi todos
+  están también en la app publicada, y ahí siguen hasta que lo autorice (`src/js/system/arreglos`, `pruebas/parches/20-arreglos.json`; lo comprueba
+  `tests/arreglos.py`, con toques de verdad):
+  - Entreno rápido: la primera vez, «Ver propuesta» no respondía al tocarlo, porque lo tapaba el de antes, apagado. En el temporizador WOD salía un
+    segundo «Empezar».
+  - Un mensaje de «Privacidad y datos» se borraba de la lista al volver a abrir la app: no se veía la respuesta y, escrito sin conexión, no se enviaba.
+  - Copiar la copia de seguridad como texto decía «Texto copiado» aunque el móvil no lo dejara.
+  - Por la mañana, con la app abierta desde el día anterior, Nutrición enseñaba lo de ayer como «Hoy».
+  - Dos toques seguidos en «Enviar» mandaban dos avisos, y en «Cambiar contraseña» podían acabar en un error.
+  - La última etiqueta de la ficha de un ejercicio, partida en dos; la página de detrás, que se movía con el menú abierto; el menú y los avisos,
+    con el móvil tumbado; y tres filas que no cabían en un móvil estrecho.
+  - Las filas de ejercicios, «Mis alimentos» y la pantalla, para los lectores de pantalla.
+- Versión de pruebas (25-12-2026): una cuenta con correo personal no se podía eliminar (decía que la contraseña no era correcta), y dos toques seguidos en
+  «Reenviar» o en «¿Has olvidado la contraseña?» pedían dos correos (`account/correo`; `tests/cuenta_correo.py`).
+- `tests/layout.py` solo medía de verdad las primeras pantallas: el menú se quedaba abierto y tapaba las demás. Ya no; las 61 de la app publicada
+  están bien. En la versión de pruebas mira además, también con el móvil tumbado, que no se parta ninguna etiqueta, que se llegue a todo lo que se
+  toca y que nada lo tape. Y `tests/memoria.py`, nueva, comprueba que la memoria no crece con el uso.
+- GitHub Actions, más cerrado: las acciones, fijadas a su código exacto; `firebase-admin`, con su versión y sus huellas (`tools/admin/package-lock.json`);
+  cada flujo, con el permiso justo y sin guardar su token; y «Restablecer contraseña» y «Asignar rol» ya no dejan escrito el usuario en su registro,
+  que es público ([GitHub Actions](docs/tecnica/desarrollo.md#github-actions); `tests/flujos.test.mjs`).
 - Versión de pruebas (24-12-2026), sin cambios en la app publicada: los logros, en el Dashboard y ya no en Perfil, como pidió el propietario. Debajo de
   las cuatro cifras, la última medalla, con su día y cuántas se llevan, y «Ver todos», que abre su página. Hay catorce logros exclusivos, uno por cada
   día señalado (Navidad, Año Nuevo, Reyes, el aniversario del primer entreno…): solo se consiguen entrenando ese día, y cada año trae el suyo. Se dan

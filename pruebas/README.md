@@ -42,6 +42,7 @@ cómo volver atrás y qué hay que hacer para llevarla a la app publicada.
 | **Los mapas musculares** (la ficha de un ejercicio, «Cómo se hace», los grupos), con el cuerpo ya dibujado: se ven igual y todo eso se abre antes | 24-12-2026 | `mapa.js` | [extras/mapa](../src/js/extras/mapa/README.md) | `18-mapa` | `mapa.py` |
 | **El nombre nuevo**, STRATAFIT Training & Nutrition: en los textos legales y donde la app se presenta | 24-12-2026 | `nombre.js` | [system/nombre](../src/js/system/nombre/README.md) | `17-nombre` | `nombre.py` |
 | **El estilo Cristal**, como el Liquid Glass del iPhone: el vidrio, solo en la barra de abajo, con una gota que va con el dedo; y sin niveles | 23-12-2026 (sin niveles, 24-12) | `cristal.js` | [profile/cristal](../src/js/profile/cristal/README.md) | `16-cristal` | `cristal.py`, `gota.py` |
+| **Los arreglos del análisis técnico**: lo que fallaba también en la app publicada (Entreno rápido, los mensajes de privacidad, el cambio de día…) | 25-12-2026 | `arreglos.js` | [system/arreglos](../src/js/system/arreglos/README.md) | `20-arreglos` | `arreglos.py`, `layout.py` |
 
 Quien abre la dirección ve la app de siempre con lo nuevo y una cinta, «Versión de prueba», sobre la barra de pestañas. Entra con la
 **misma cuenta** que en la app publicada, y lo que haga aquí se ve también allí: los datos son los mismos. Lo de la Librería sale con sus
@@ -93,6 +94,7 @@ la copia que compila, en el orden del número de su nombre (uno puede cambiar lo
 - **El código que ponen no importa nada.** Llama a un enganche: algo que el módulo nuevo deja en `globalThis.ffPruebas` (en los parches,
   `ffP`). Si el enganche no está, el parche tiene que dejar la app como estaba: ``${ffP.odHero ? ffP.odHero(d) : html`…lo de antes…`}``.
   Así `tools/check.js` y `tools/types.js`, que no ven los parches, siguen comprobando todo lo demás.
+  Los de `20-arreglos` son la excepción: corrigen fallos de la app publicada y llevan el arreglo entero, que es lo que irá al módulo.
 - **Cada enganche lo pone un solo módulo** y lo usa alguien: lo comprueba `tests/enganches.test.mjs`, sin compilar.
 - `node tools/parches.js` dice qué módulos cambia cada cosa, y `node tools/parches.js core/util`, qué parches tiene ese módulo. Conviene
   mirarlo antes de tocar uno de la app.

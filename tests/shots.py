@@ -83,6 +83,9 @@ SCR={
  'rapido_vista':"A.openFast&&(S.fastPrefs={m:35,g:[['Hombros',70],['Bíceps',15],['Tríceps',15]],l:'gym',t:'db'},A.openFast(),A.fastShow())",
  'rapido_entreno':"A.fastStart&&(S.fastPrefs={m:35,g:[['Hombros',70],['Bíceps',15],['Tríceps',15]],l:'gym',t:'db'},A.openFast(),A.fastShow(),A.fastStart())",
 }
+def then(*what):
+    """Toca, uno detrás de otro, esos elementos en cuanto salen: algunas páginas se descargan la primera vez que se abren (core/lazy)."""
+    return "(l=>{const go=()=>{while(l.length){const e=document.querySelector(l[0]);if(!e)return;l.shift();e.click()}o.disconnect()};const o=new MutationObserver(go);o.observe(document,{childList:true,subtree:true});go()})(%s)"%json.dumps(what)
 # las que solo tiene la versión de pruebas (pruebas/README.md): las recorren también tests/a11y.py, tests/layout.py y
 # tests/contrast.py cuando se les da esa compilación (screens)
 TEST_SCR={
@@ -101,6 +104,16 @@ TEST_SCR={
  'correo':"S.tab=3;R();A.openSettings();A.openSettingsPage(0,{dataset:{v:'cuenta'}});A.ffMailForm()",
  'recorrido_nuevo':"S.tab=0;R();A.tourReplay();A.rcStart&&A.rcStart()",
  'supabase':"S.tab=0;R();A.openSupabaseDiag()",
+ # las que salen tocando algo dentro de otra (desde el 25-12-2026: ahí estaban los fallos que las de arriba no enseñaban)
+ 'ficha':"A.openLibrary();A.exerciseDetailByName(0,{dataset:{n:'Pájaros mancuernas'}})",
+ 'rutina_opciones':"A.routineEditorBack();"+then('#sh [data-a=routineMenu]'),
+ 'equipo':"A.openLibrary();(e=>{e.value='Press';e.dispatchEvent(new Event('input',{bubbles:true}))})(document.querySelector('#sh input'));"+then('#sh [data-a=filterToggleOpen]'),
+ 'rapido_grupo':"S.fastPrefs=null;S.tab=0;R();A.openFast();"+then('#sh [data-a=fastGroup]'),
+ 'wod_otro':"S.tab=0;R();S.wodConfig={m:'amrap'};A.openWod();"+then('#sh [data-a=wodMode][data-v=emom]'),
+ 'medalla':"A.openAchievements();A.openMedal(0,{dataset:{v:'nav26'}})",
+ 'cambiar':"S.tab=0;R();A.openSwap(0)",
+ 'elegir':"S.tab=0;R();A.openPicker()",
+ 'bloque':"A.routineEditorBack();"+then('#sh [data-a=routineNew]','#sh [data-a=routineAddBlock]'),
 }
 def screens(path):
     """Las pantallas de una compilación: las de la app y, si es la versión de pruebas, también las suyas."""

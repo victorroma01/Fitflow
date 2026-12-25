@@ -460,7 +460,7 @@ def main(path, prod):
         ev("const i=document.querySelector('#n5body input[data-u=foodSearch]');i.value='pechuga de pollo';i.dispatchEvent(new Event('input',{bubbles:true}))")
         pg.wait_for_timeout(200)
         name = ev("document.querySelector('#rs .item span').textContent.trim()")
-        ev("document.querySelector('#rs .item').click()")
+        ev("(e=>(e.closest('[data-a]')||e.querySelector('[data-a=pickFood]')).click())(document.querySelector('#rs .item'))")
         pg.wait_for_timeout(300)
         check('elegir un alimento de la lista: su ficha en esta hoja (gramos y lo que lleva), con «Volver»',
               ev("!!document.querySelector('#sh .n5-sheet #gr')") and ev("document.querySelector('#n5body .n5-title').textContent.trim()") == name
@@ -986,7 +986,7 @@ def main(path, prod):
             ev("document.getElementById('n5meal').value='1';document.getElementById('n5meal').dispatchEvent(new Event('change',{bubbles:true}))")
             ev("const i=document.querySelector('#n5body input[data-u=foodSearch]');i.value=%s;i.dispatchEvent(new Event('input',{bubbles:true}))" % json.dumps(nm))
             pg.wait_for_timeout(200)
-            ev("document.querySelector('#rs .item').click()")
+            ev("(e=>(e.closest('[data-a]')||e.querySelector('[data-a=pickFood]')).click())(document.querySelector('#rs .item'))")
             pg.wait_for_timeout(200)
             l0 = len(lib.of('lookup_food_v1'))
             ev("document.querySelector('[data-a=n5AddFood]').click()")

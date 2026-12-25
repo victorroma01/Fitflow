@@ -25,6 +25,8 @@ Firebase). El propietario autorizó el cambio el 14-12-2026, con los textos lega
   en otro que entraba con el usuario, «Vuelve a entrar» pide también el correo. Lo que hay en cada móvil no se pierde.
 - **Cuenta** (Ajustes): «Tu cuenta» (usuario, correo y tipo), el correo (añadirlo, confirmarlo con «Reenviar» y «Ya lo he
   abierto», o cambiarlo), «Sincronización», «Seguridad» (contraseña y correo) y «Eliminar cuenta». «Cerrar sesión» está al final de Perfil (23-12-2026).
+  Eliminar la cuenta comprueba antes la contraseña con el correo personal, si lo tiene: hasta el 25-12-2026 lo hacía siempre con el técnico, y una
+  cuenta con correo no se podía eliminar («La contraseña no es correcta»).
 - **La app publicada entra solo con usuario** (con el correo técnico). Una cuenta con correo personal, nueva o de antes, no
   entra en ella hasta que la app publicada lo admita: lo dicen el registro y el formulario de añadir el correo.
 
@@ -97,7 +99,7 @@ versión de pruebas:
 `tests/cuenta_correo.py`, con el Firebase de prueba (`tests/fakefb.py`: sus correos se «abren» con `open_link`, y no deja
 entrar en Firestore a una cuenta que las reglas no admiten): la app publicada, igual; crear una cuenta con correo; Cuenta y
 confirmar el correo; entrar con el correo y con el usuario; una cuenta de antes que añade su correo, también desde otro móvil;
-recuperar la contraseña; los textos legales (la app publicada, la 1.0; aquí, los suyos, con el correo, también en inglés, y la app
+recuperar la contraseña; eliminar una cuenta con correo; que dos toques seguidos pidan un solo correo; los textos legales (la app publicada, la 1.0; aquí, los suyos, con el correo, también en inglés, y la app
 publicada no los vuelve a pedir); y el inglés. Las reglas, en `tests/rules.test.mjs`.
 
 ## Para llevarlo a la app publicada

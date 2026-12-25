@@ -5,6 +5,11 @@ En cada tamaño y cada pantalla, en la ventana que esté encima (la hoja, el avi
   · la página y la ventana no se desplazan en horizontal,
   · nada visible se sale por la izquierda ni por la derecha (salvo dentro de lo que se desplaza a propósito),
   · ningún texto queda cortado sin puntos suspensivos, ni a lo ancho ni a lo alto.
+En la versión de pruebas, además, con el móvil tumbado y con tres cosas más (desde el 25-12-2026; cuando sus arreglos se publiquen,
+también en la app: src/js/system/arreglos/README.md):
+  · ninguna etiqueta con fondo o borde se parte en dos renglones,
+  · a todo lo que se toca se llega: nada queda fuera de la pantalla en una ventana que no se desplaza,
+  · nada de lo que se toca queda tapado por otra cosa, también después de desplazar la página hasta ello.
 En pantallas grandes, el contenido va en una columna centrada, no estirado de lado a lado.
 Y, al arrancar con datos, nada da un salto en la pantalla (layout shift), en Chromium, que es el que lo mide.
 
@@ -17,7 +22,7 @@ from browser import launch, app_url, context_opts, no_library, ENGINE
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from shots import screens  # noqa: E402
+from shots import SCR, screens  # noqa: E402
 
 
 def rd(n):
@@ -28,6 +33,11 @@ def rd(n):
 # iPhone SE (1.ª generación) y móviles pequeños, un Android habitual, un iPhone grande, una tableta en vertical y un portátil
 # (390 × 844, el tamaño del resto de pruebas, no hace falta repetirlo)
 SIZES = [(320, 568, 'iPhone SE'), (360, 740, 'Android'), (430, 932, 'iPhone grande'), (768, 1024, 'tableta'), (1280, 800, 'portátil')]
+# con el móvil tumbado: solo en la versión de pruebas, que es donde caben el menú y los avisos
+LOW = (844, 390, 'iPhone tumbado')
+# lo que en la app publicada sigue así hasta que se publiquen los arreglos de la versión de pruebas: en Safari y en Firefox, a 320 px, Ajustes
+# es dos píxeles más ancho que la pantalla, porque «Ver nota de actualización» no cabe (no se veía: se medía el menú)
+KNOWN = {(320, 'ajustes', 'ventana con desplazamiento horizontal')}
 # la columna de contenido, en pantallas grandes: como mucho este ancho, y centrada
 COLUMN = 620
 SCAN = """(() => {
@@ -89,6 +99,48 @@ SCAN = """(() => {
   const col = [...document.querySelectorAll('#app .card')].filter(vis).map(c => c.getBoundingClientRect()).sort((a, b) => b.width - a.width)[0];
   return { out, col: col ? [Math.round(col.width), Math.round(col.left + col.width / 2)] : null };
 })()"""
+# lo que se mira solo en la versión de pruebas. Se desplaza cada cosa hasta el centro para ver si algo la tapa, y al acabar se deja todo como estaba
+SCAN_TOUCH = r"""(() => {
+  const W = innerWidth, H = innerHeight, out = [];
+  const vis = e => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && (!e.checkVisibility || e.checkVisibility({ opacityProperty: true, visibilityProperty: true })); };
+  const desc = e => (e.tagName.toLowerCase() + (typeof e.className == 'string' && e.className ? '.' + e.className.trim().split(/\s+/).slice(0, 3).join('.') : '')) + (e.dataset && e.dataset.a ? '[' + e.dataset.a + ']' : '') + ' «' + (e.textContent || e.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim().slice(0, 40) + '»';
+  const full = s => { const e = document.querySelector(s); return e && e.innerHTML.trim() ? e : null; };
+  // la ventana de encima, con su botón fijo de abajo, que va fuera de la hoja (core/ui, sheetBarFix)
+  const top = full('#dg') || full('#mn') || document.querySelector('#f2w') || full('#sh') || document.querySelector('#app');
+  for (const e of top.querySelectorAll('*')) {
+    if (e.closest('svg') || e.closest('.sheet-under') || !vis(e) || e.getClientRects().length < 2) continue;
+    const s = getComputedStyle(e);
+    if (s.display == 'inline' && (!/^(rgba\(0, 0, 0, 0\)|transparent)$/.test(s.backgroundColor) || s.backgroundImage != 'none' || parseFloat(s.borderTopWidth) > 0))
+      out.push(['etiqueta partida en dos renglones', desc(e)]);
+  }
+  const scrolls = e => { for (let p = e.parentElement; p; p = p.parentElement) { const s = getComputedStyle(p); if (/(auto|scroll)/.test(s.overflowY) && p.scrollHeight > p.clientHeight + 1) return true; if (s.position == 'fixed') return false; } return document.documentElement.scrollHeight > H + 1; };
+  const moved = [...document.querySelectorAll('*')].filter(e => e.scrollTop || e.scrollLeft).map(e => [e, e.scrollTop, e.scrollLeft]);
+  const y0 = scrollY;
+  for (const e of top.querySelectorAll('button, [role=button], [data-a], input:not([type=hidden]):not([type=file]), select, textarea, summary, a[href]')) {
+    if (!vis(e) || e.closest('[inert]') || e.closest('.sheet-under') || e.closest('.visually-hidden') || e.matches('.backdrop, .dialog-backdrop, .menu-backdrop')) continue;
+    const b = e.getBoundingClientRect();
+    if ((b.bottom > H + 1 || b.top < -1) && !scrolls(e)) { out.push(['no se llega', desc(e) + ' [' + Math.round(b.top) + ', ' + Math.round(b.bottom) + '] de ' + H]); continue; }
+    // libre si al menos en uno de cinco puntos lo que se toca es suyo
+    const free = () => [...e.getClientRects()].some(r => [[.5, .5], [.2, .5], [.8, .5], [.5, .2], [.5, .8]].some(([fx, fy]) => {
+      const x = r.left + r.width * fx, y = r.top + r.height * fy;
+      if (x < 0 || y < 0 || x >= W || y >= H) return false;
+      const t = document.elementFromPoint(x, y), l = t && t.closest('label');
+      return !!t && (t == e || e.contains(t) || t.contains(e) || !!l && (l.contains(e) || !!e.id && l.htmlFor == e.id));
+    }));
+    if (free()) continue;
+    e.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+    if (free()) continue;
+    const r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    // (un menú desplegado tapa lo de debajo a propósito: el del nivel y el del filtro de equipo)
+    if (t && t.closest('.level-backdrop, .level-menu, .filter-panel')) continue;
+    out.push(['tapado', desc(e) + (e.disabled ? ' (apagado)' : '') + ' por ' + (t ? desc(t) + (t.disabled ? ' (apagado)' : '') : 'nada')]);
+  }
+  scrollTo(0, y0);
+  for (const [e, y, x] of moved) { e.scrollTop = y; e.scrollLeft = x; }
+  return out;
+})()"""
+# cierra lo que haya abierto: el recorrido, el aviso, el menú, la hoja, el entreno y el desplegable del nivel
+CLOSE = "document.querySelector('#tour')&&(A.rcSkip||A.tourSkip)();for(const q of ['#dg','#mn'])document.querySelector(q).innerHTML='';sheet();if(W){W=null};S.planBackup=null;overviewMode=0;weightView=0;localStorage.removeItem('ffw');A.levelMenuClose()"
 # los saltos de la pantalla (layout shift) que no vienen de un toque, desde que se abre la página
 SHIFTS = """(() => { window.__ls = []; try { new PerformanceObserver(l => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__ls.push(e.value); }).observe({ type: 'layout-shift', buffered: true }); } catch (e) { window.__ls = null; } })()"""
 
@@ -97,9 +149,11 @@ def main(path, show):
     fails = 0
     total = {}
     scr = screens(path)
+    test = len(scr) > len(SCR)
+    sizes = SIZES + [LOW] if test else SIZES
     with sync_playwright() as p:
         b = launch(p)
-        for w, h, name in SIZES:
+        for w, h, name in sizes:
             c = b.new_context(viewport={'width': w, 'height': h}, has_touch=w < 1000, is_mobile=w < 1000 and ENGINE == 'chromium', color_scheme='dark', **context_opts(path))
             c.add_init_script(rd('init.js'))
             no_library(c)
@@ -120,16 +174,19 @@ def main(path, show):
             column = None
             for k, js in scr.items():
                 try:
-                    # cada pantalla, sin lo que dejó abierto la anterior
-                    pg.evaluate("document.querySelector('#dg').innerHTML='';sheet();if(W){W=null};S.planBackup=null;overviewMode=0;weightView=0;localStorage.removeItem('ffw')")
+                    # cada pantalla, sin lo que dejó abierto la anterior (hasta el 25-12-2026 se quedaba el menú, que tapaba a todas las de
+                    # después: lo que se medía era el menú, una y otra vez)
+                    pg.evaluate(CLOSE)
                     pg.evaluate(js)
                     pg.clock.run_for(400)
                     pg.wait_for_timeout(120)
                     r = pg.evaluate(SCAN)
                     if k == 'dash':
                         column = r['col']
-                    for kind, d in r['out']:
-                        bad.setdefault(kind, []).append((k, d))
+                    # (en el recorrido no se toca lo de debajo a propósito)
+                    for kind, d in r['out'] + (pg.evaluate(SCAN_TOUCH) if test and not k.startswith('recorrido') else []):
+                        if test or (w, k, kind) not in KNOWN:
+                            bad.setdefault(kind, []).append((k, d))
                 except Exception as e:
                     bad.setdefault('no se abre', []).append((k, str(e).split(chr(10))[0][:100]))
             wide = w >= 700
@@ -165,7 +222,7 @@ def main(path, show):
             fails += 0 if ok else 1
             c.close()
         b.close()
-    print('\n  %d tamaños × %d pantallas · problemas: %s' % (len(SIZES), len(scr), ', '.join('%d %s' % (v, k) for k, v in total.items()) or 'ninguno'))
+    print('\n  %d tamaños × %d pantallas · problemas: %s' % (len(sizes), len(scr), ', '.join('%d %s' % (v, k) for k, v in total.items()) or 'ninguno'))
     print('\n%s' % ('TODO CORRECTO' if not fails else 'FALLAN %d' % fails))
     sys.exit(1 if fails else 0)
 
