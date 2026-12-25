@@ -37,6 +37,8 @@
     overflow-y:auto;
     overscroll-behavior:contain;
     pointer-events:auto;
+    /* sin esto, el iPhone no avisa de un toque en lo que no parece un botón */
+    cursor:pointer;
   }
   .dialog-backdrop:not(.party) {
     overflow-y:auto;
