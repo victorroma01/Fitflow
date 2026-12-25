@@ -18,7 +18,7 @@ from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import nutricion_v5 as nv  # noqa: E402  la página con la cuenta de prueba
-from browser import launch  # noqa: E402
+from browser import capture, launch  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # el mapa de la página abierta: sus imágenes y sus músculos en color (y el cuerpo, si va dibujado)
@@ -72,15 +72,9 @@ def main(path, prod):
             return pg.evaluate(MAP)
 
         def photo(pg, errs, sel='#sh .anatomy-full'):
-            """Lo que se ve ahí. En WebKit, Playwright pone y quita un <style> en cada captura y la CSP lo rechaza: ese aviso no es de la página
-            (tests/figures.py, capture)."""
+            """Lo que se ve ahí."""
             r = pg.evaluate("s => (r => ({ x: r.left, y: r.top, width: r.width, height: r.height }))(document.querySelector(s).getBoundingClientRect())", sel)
-            n = len(errs)
-            k = pg.evaluate("(window.__csp || []).length")
-            png = pg.screenshot(clip=r, caret='initial')
-            pg.wait_for_timeout(80)
-            errs[n:] = [e for e in errs[n:] if 'Refused to apply a stylesheet' not in e]
-            pg.evaluate("k => { const c = window.__csp || []; window.__csp = c.slice(0, k).concat(c.slice(k).filter(x => !/^style-src(-elem)? inline/.test(x))); }", k)
+            png = capture(pg, errs, lambda: pg.screenshot(clip=r, caret='initial'))
             return Image.open(io.BytesIO(png)).convert('RGB')
 
         def same(name, a, b, most=1.5):

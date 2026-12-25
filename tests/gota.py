@@ -24,7 +24,7 @@ from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import nutricion_v5 as nv  # noqa: E402  la página con la cuenta de prueba
-from browser import ENGINE, launch  # noqa: E402
+from browser import ENGINE, capture, launch  # noqa: E402
 from cristal import SEED  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -164,14 +164,10 @@ def main(path):
             clip = box('nav')
 
             def shot(js):
-                """Una captura de la barra, con lo que diga `js`. En WebKit, cada captura deja un aviso en la consola, que no es de la
-                app (docs/tecnica/pruebas.md)."""
+                """Una captura de la barra, con lo que diga `js`."""
                 ev(js)
                 still(pg)
-                n = len(errs)
-                png = pg.screenshot(clip=clip, caret='initial')
-                pg.wait_for_timeout(80)
-                errs[n:] = [e for e in errs[n:] if 'Refused to apply a stylesheet' not in e]
+                png = capture(pg, errs, lambda: pg.screenshot(clip=clip, caret='initial'))
                 return np.asarray(Image.open(io.BytesIO(png)).convert('RGB')).astype(int)
 
             # (sin nada detrás de la barra, que la captura es de ella) la barra; y la misma sin sus iconos ni su marca, que es donde pinta el lienzo

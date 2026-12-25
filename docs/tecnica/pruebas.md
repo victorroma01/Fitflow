@@ -205,7 +205,7 @@ lee en el registro del trabajo (las pruebas dicen qué ven al fallar).
 Una rareza de WebKit al escribir pruebas: en cada captura (`screenshot`), Playwright mete y quita una hoja de estilos vacía para
 acompasar las animaciones, y la política de seguridad de la app la rechaza con un aviso en la consola. Una prueba que capture en
 WebKit y vigile la consola tiene que descartar ese aviso mientras captura, y también su bloqueo, que queda apuntado en
-`window.__csp` (`capture` en `tests/figures.py`); por lo mismo, las demás solo capturan si se les pide una carpeta de capturas.
+`window.__csp`: lo hace `capture`, en `tests/browser.py`. Las demás solo capturan si se les pide una carpeta de capturas.
 Y esas capturas no sacan ni lo que se desenfoca (`backdrop-filter`) ni lo que pinta la tarjeta gráfica (WebGL): la gota de la barra se
 lee de su propio lienzo, justo después de pintarla (`look` en `tests/gota.py`).
 
