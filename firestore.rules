@@ -6,10 +6,14 @@ rules_version = '2';
 //   todas las cuentas y las contraseñas temporales (adminInbox), y borra estas al entregarlas. Nunca ve los entrenos, las
 //   comidas, las medidas ni la foto de nadie.
 // · Valen dos clases de cuenta. Las de usuario, con correo técnico: usuario@stratafit-960ec.firebaseapp.com, el dominio del
-//   propio proyecto, o, mientras las cuentas se pasan a él (tools/admin/dominio.mjs), el anterior, usuario@stratafit.app. Y las
-//   de correo personal (src/js/account/correo, desde el 14-12-2026): entran con su correo y su usuario va como nombre de la
-//   cuenta (displayName: name en el token), que tiene que tener la forma de un usuario. Una cuenta con otro correo y sin ese
-//   nombre (creada a mano) no entra en nada.
+//   propio proyecto. Y las de correo personal (src/js/account/correo, desde el 14-12-2026): entran con su correo y su usuario va
+//   como nombre de la cuenta (displayName: name en el token), que tiene que tener la forma de un usuario. Una cuenta con otro
+//   correo y sin ese nombre (creada a mano) no entra en nada.
+// · Nadie puede hacerse pasar por otro ante el admin. El usuario de una cuenta de usuario es el de su correo técnico, que no se
+//   repite. El de una de correo lo elige su móvil, así que en el perfil y en los avisos va con una @ delante («@ana»), que ningún
+//   usuario puede llevar: no se confunde con la cuenta «ana».
+// · Una sola cuenta no puede llenar el espacio, que en el plan gratuito es de todas (1 GB): cada documento tiene su tope, y los de
+//   años y meses en los que la app no puede tener casi nada, uno muy bajo. En total, unos 100 MB por cuenta como mucho.
 // · La copia de seguridad (users/{uid}/backup: meta y trozos c0…c23) es solo de su dueño, como el resto de sus datos.
 // · Fallos y sugerencias (reports/{uid}-{ms}): cada cuenta crea los suyos, pendientes y con su usuario, y lee solo los suyos;
 //   el admin los lee todos y solo cambia el estado (pendiente, vista, arreglada) y la respuesta.
@@ -23,7 +27,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function techUser() {
       return request.auth != null && request.auth.token.email is string
-        && request.auth.token.email.matches('^[a-z0-9._-]{3,20}@(stratafit-960ec[.]firebaseapp[.]com|stratafit[.]app)$');
+        && request.auth.token.email.matches('^[a-z0-9._-]{3,20}@stratafit-960ec[.]firebaseapp[.]com$');
     }
     // una cuenta de correo personal: otro correo, con el usuario como nombre de la cuenta
     function mailUser() {
@@ -33,12 +37,16 @@ service cloud.firestore {
     function appUser() {
       return techUser() || mailUser();
     }
-    // ¿es `u` el usuario de la cuenta? En una de usuario, su correo técnico es ese usuario, en minúsculas, con uno de los dos
-    // dominios; en una de correo personal, es su nombre, tal cual
+    // ¿es `u` el usuario de la cuenta? En una de usuario, su correo técnico es ese usuario, en minúsculas, con el dominio del
+    // proyecto; en una de correo personal, es su nombre, tal cual, con una @ delante
     function ownName(u) {
       return u is string && (u.lower() + '@stratafit-960ec.firebaseapp.com' == request.auth.token.email
-        || u.lower() + '@stratafit.app' == request.auth.token.email
-        || mailUser() && u == request.auth.token.name);
+        || mailUser() && u == '@' + request.auth.token.name);
+    }
+    // ¿firma `u` un aviso con el usuario de quien lo envía? Una cuenta de correo, con el de su perfil: «@ana» o, si antes era de
+    // usuario y se pasó a su correo, el de siempre
+    function signedBy(u) {
+      return techUser() ? ownName(u) : u == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.u;
     }
     function isOwner(uid) {
       return appUser() && request.auth.uid == uid;
@@ -71,6 +79,18 @@ service cloud.firestore {
     function validConsent(c) {
       return c is map && c.keys().hasOnly(['t', 'h']) && (!('t' in c) || validMark(c.t)) && (!('h' in c) || validMark(c.h));
     }
+    // cuánto puede ocupar la parte de un año (entrenos e historial) o de un mes (comidas). Enteras, las de 2026, cuando nació la
+    // app, hasta el año que viene. Las demás, lo justo: un cardio se puede apuntar con una fecha antigua y un móvil puede tener el
+    // reloj mal, y nada de eso debe parar la sincronización de quien le pase
+    function recent(when) {
+      return when >= '2026' && when < string(request.time.year() + 2);
+    }
+    function yearMax(year) {
+      return recent(year) ? 1000000 : year.matches('^(19[5-9][0-9]|20[0-4][0-9]|otros)$') ? 100000 : 1000;
+    }
+    function monthMax(month) {
+      return recent(month) ? 1000000 : 50000;
+    }
     // una parte del estado: su contenido en texto JSON (j), cuándo y desde qué dispositivo se escribió, y su versión
     function validPart(d, max) {
       return d.keys().hasOnly(['j', 'm', 'r', 'v', 'd']) && d.j is string && d.j.size() <= max && d.m is int
@@ -81,7 +101,7 @@ service cloud.firestore {
       return d.keys().hasOnly(['p', 'm', 'd']) && d.p is map && d.p.size() <= 2000 && d.m is int && d.d is string && d.d.size() <= 24;
     }
     function writesPart(uid, max) {
-      return isOwner(uid) && (request.method == 'delete' || validPart(request.resource.data, max));
+      return isOwner(uid) && validPart(request.resource.data, max);
     }
     // copia de seguridad: cuándo, versión, trozos (1-24), si va comprimida, tamaño, huella, entrenos y días de comidas
     function validBackupMeta(d) {
@@ -92,11 +112,11 @@ service cloud.firestore {
     function validBackupChunk(d) {
       return d.keys().hasOnly(['j', 'i']) && d.j is string && d.j.size() <= 300000 && d.i is int;
     }
-    // un aviso nuevo: de quien lo crea (uid y usuario de su correo técnico), fallo, sugerencia o consulta de privacidad (p),
-    // pendiente y sin respuesta
+    // un aviso nuevo: de quien lo crea (su uid y su usuario), fallo, sugerencia o consulta de privacidad (p), pendiente y sin
+    // respuesta
     function validReport(d) {
       return d.keys().hasOnly(['uid', 'u', 'k', 'a', 't', 'dx', 'v', 'ca', 'st', 'm'])
-        && d.uid == request.auth.uid && ownName(d.u)
+        && d.uid == request.auth.uid && signedBy(d.u)
         && d.k in ['f', 's', 'p'] && d.a is string && d.a.size() <= 60 && d.t is string && d.t.size() >= 10 && d.t.size() <= 1500
         && d.dx is string && d.dx.size() <= 1500 && d.v is string && d.v.size() <= 20 && d.ca is int && d.st == 'p' && d.m is int;
     }
@@ -108,7 +128,7 @@ service cloud.firestore {
 
     match /users/{uid} {
       allow read: if isOwner(uid) || isAdmin();
-      // al registrarse: el usuario tiene que ser el del correo técnico de la cuenta
+      // al registrarse: el usuario tiene que ser el de la cuenta (ownName)
       allow create: if isOwner(uid) && request.resource.data.keys().hasOnly(['u', 'sx', 'pr', 'ca', 'm'])
         && ownName(request.resource.data.u)
         && validProfile(request.resource.data);
@@ -127,21 +147,21 @@ service cloud.firestore {
           || doc == 'core' && validPart(request.resource.data, 1000000));
       }
       match /logs/{year} {
-        allow read: if isOwner(uid);
-        allow write: if year.matches('^([0-9]{4}|otros)$') && writesPart(uid, 1000000);
+        allow read, delete: if isOwner(uid);
+        allow create, update: if year.matches('^([0-9]{4}|otros)$') && writesPart(uid, yearMax(year));
       }
       match /hist/{year} {
-        allow read: if isOwner(uid);
-        allow write: if year.matches('^([0-9]{4}|otros)$') && writesPart(uid, 1000000);
+        allow read, delete: if isOwner(uid);
+        allow create, update: if year.matches('^([0-9]{4}|otros)$') && writesPart(uid, yearMax(year));
       }
       match /meals/{month} {
-        allow read: if isOwner(uid);
-        allow write: if month.matches('^([0-9]{4}-[0-9]{2}|otros)$') && writesPart(uid, 1000000);
+        allow read, delete: if isOwner(uid);
+        allow create, update: if month.matches('^((1970|20[0-4][0-9])-(0[1-9]|1[0-2])|otros)$') && writesPart(uid, monthMax(month));
       }
       // la foto de perfil, solo con consentimiento (lo pide la app) y de 150 KB como mucho
       match /private/{doc} {
-        allow read: if isOwner(uid);
-        allow write: if doc == 'avatar' && writesPart(uid, 150000);
+        allow read, delete: if isOwner(uid);
+        allow create, update: if doc == 'avatar' && writesPart(uid, 150000);
       }
       // la copia de seguridad en la nube (cloud/backup): una por cuenta, que se sustituye entera en cada copia
       match /backup/{doc} {
