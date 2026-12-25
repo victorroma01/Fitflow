@@ -41,9 +41,10 @@ Los parches de `pruebas/parches/09-tema.json` (once):
 - `profile/settings` (tres): trae `globalThis.ffPruebas`; la página, «Estilo», sin elegir el tema; y la fila, «Estilo», con
   «Cristal» o «Clásico».
 - `profile/appearance` (tres): el aviso del color de acento, de `accentNote`, y la página Estilo sin la etiqueta «Estilo».
-- `system/updates` (tres): en el archivo único, el icono de la app y su manifiesto se hacen al vuelo. Ahora, con el logo que
-  da `appIcon`, y se rehacen si el móvil cambia de tema, sin dejar los de antes. Lo pide cuando ya se ha cargado todo, porque
-  `system/updates` puede cargarse antes que este módulo.
+- `system/updates` (tres): en el archivo único, el icono de la app se hace al vuelo. Ahora, con el logo que
+  da `appIcon`, y se rehace si el móvil cambia de tema, sin dejar el de antes. Lo pide cuando ya se ha cargado todo, porque
+  `system/updates` puede cargarse antes que este módulo. (El manifiesto, que es lo que mira Android, ya lo lleva la página:
+  [system/android](../../system/android/README.md).)
 
 El CSS no cambia: con `data-theme="dark"` ya se ven los colores, el logo y el resto del tema oscuro.
 

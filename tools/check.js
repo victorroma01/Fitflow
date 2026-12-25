@@ -425,7 +425,8 @@ const BORDER = {
   Notification: ['system/phone.js'], 'navigator.setAppBadge': ['system/phone.js'], 'navigator.clearAppBadge': ['system/phone.js'],
   'navigator.wakeLock': ['workout/wake.js', 'system/supabase/carga.js'],
   'navigator.vibrate': ['profile/feedback.js'], AudioContext: ['profile/feedback.js'], webkitAudioContext: ['profile/feedback.js'],
-  history: ['core/back.js', 'system/phone.js'], 'evento popstate': ['core/back.js'],
+  // (el de system/android es «atrás» en la versión de pruebas, mientras no pase a core/back)
+  history: ['core/back.js', 'system/phone.js', 'system/android/atras.js'], 'evento popstate': ['core/back.js', 'system/android/atras.js'],
   'navigator.mediaDevices': ['extras/foods-online.js'], BarcodeDetector: ['extras/foods-online.js'],
   grecaptcha: ['cloud/appcheck.js'],
   'navigator.userAgent': ['core/platform.js'], 'navigator.maxTouchPoints': ['core/platform.js'], 'navigator.onLine': ['core/platform.js'],

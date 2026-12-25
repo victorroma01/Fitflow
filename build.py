@@ -939,6 +939,21 @@ def manifest_en():
     return json.dumps(m, ensure_ascii=False, indent=2) + '\n'
 
 
+def pruebas_install():
+    """Lo que hace que la versión de pruebas se pueda instalar en Android como una app (src/js/system/android): su manifiesto, en los
+    dos idiomas, y los iconos que nombra. Son los de la app publicada, con otro nombre para distinguirlas en el móvil. Devuelve
+    {archivo: contenido}, para ponerlos al lado de la página."""
+    out = {}
+    for name, text, kind in (('manifest.webmanifest', read(os.path.join(ROOT, 'static', 'manifest.webmanifest')), 'pruebas'), ('manifest.en.webmanifest', manifest_en(), 'test')):
+        m = json.loads(text)
+        m['name'], m['short_name'] = '%s · %s' % (PRUEBAS_NAME, kind), 'SF ' + kind
+        out[name] = (json.dumps(m, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
+        for icon in m['icons'] + [i for s in m.get('shortcuts', []) for i in s['icons']]:
+            with open(os.path.join(ROOT, 'static', icon['src']), 'rb') as f:
+                out[icon['src']] = f.read()
+    return out
+
+
 def static_checks(js, html):
     """Comprobaciones baratas, sin dependencias externas."""
     if len(re.findall(r'window\.__ffok\s*=\s*1\b', js)) != 1:
@@ -1017,7 +1032,8 @@ def main():
             tpl = tpl.replace("'StrataFit%s'" % t, "'%s%s'" % (PRUEBAS_NAME, t))
         html = page(tpl, pcss, js, emu=a.emulador, connect=PRUEBAS_CONNECT)
         # que no salga en los buscadores, y que se vea en la pestaña que es la de pruebas
-        html = html.replace('<title>StrataFit</title>', '<title>%s · pruebas</title>\n<meta name="robots" content="noindex, nofollow">' % PRUEBAS_NAME.replace('&', '&amp;'), 1)
+        # y que se pueda instalar en Android, como la publicada (pruebas_install)
+        html = html.replace('<title>StrataFit</title>', '<title>%s · pruebas</title>\n<meta name="robots" content="noindex, nofollow">\n<link rel="manifest" href="manifest.webmanifest">\n<link rel="icon" type="image/png" href="icon-192.png">' % PRUEBAS_NAME.replace('&', '&amp;'), 1)
         # su huella (PRUEBAS_ID): las 10 primeras cifras del SHA-256 de la página, la misma si no cambia nada. Va en la página y
         # en version.json, que GitHub Pages publica a su lado: si no coinciden, la que se ve es una copia vieja (la que guarda el
         # service worker de la app publicada, o el navegador) y el panel lo avisa (src/js/system/supabase/version.js)
@@ -1028,6 +1044,9 @@ def main():
         for rel, p in sorted(mp['files'] + anim):
             with open(p, 'rb') as f:
                 hid.update(b'\0' + rel.encode('utf-8') + b'\0' + f.read())
+        install = pruebas_install()
+        for rel, data in sorted(install.items()):
+            hid.update(b'\0' + rel.encode('utf-8') + b'\0' + data)
         pid = hid.hexdigest()[:10]
         robots = '<meta name="robots" content="noindex, nofollow">'
         if html.count(robots) != 1 or ('<meta name="%s"' % PRUEBAS_ID) in html:
@@ -1040,6 +1059,9 @@ def main():
         os.makedirs(out)
         write(os.path.join(out, 'index.html'), html)
         write(os.path.join(out, 'version.json'), json.dumps({'id': pid}) + '\n')
+        for rel, data in install.items():
+            with open(os.path.join(out, rel), 'wb') as f:
+                f.write(data)
         size = asize = 0
         for rel, p in mp['files'] + anim:
             os.makedirs(os.path.dirname(os.path.join(out, rel)), exist_ok=True)

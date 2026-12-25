@@ -73,7 +73,7 @@
       "para": "solo el tema oscuro (16-12): el icono de la app, que se vuelve a hacer si el móvil cambia de tema: sin el de antes",
       "busca": "          mk('link', { rel: 'apple-touch-icon', href: ic });",
       "pon": [
-        "          hd.querySelectorAll('link[rel=\"apple-touch-icon\"],link[rel=\"manifest\"]').forEach(l => l.remove());",
+        "          hd.querySelectorAll('link[rel=\"apple-touch-icon\"]').forEach(l => l.remove());",
         "          mk('link', { rel: 'apple-touch-icon', href: ic });"
       ]
     },

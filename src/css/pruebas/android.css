@@ -1,0 +1,10 @@
+/* ═══ css/pruebas/android ═══ Versión de pruebas: lo que solo hace falta en Android (src/js/system/android, 25-12-2026) */
+/* Bajar el dedo arriba del todo no recarga la app: en medio de un entreno se hacía sin querer. El estirón del final se queda. (Chrome lo mira en
+   body; la norma dice que en html) */
+html.android,html.android body {
+  overscroll-behavior-y:contain;
+}
+/* con el teclado abierto, lo que va fijo abajo se quedaba encima de él, tapando lo que se escribe (system/android/teclado) */
+html.typing nav,html.typing .player-bar,html.typing .pruebas-cinta {
+  visibility:hidden;
+}
