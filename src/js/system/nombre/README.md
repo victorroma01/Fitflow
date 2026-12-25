@@ -23,7 +23,8 @@ Cambian el nombre y nada más, por eso lo aceptado sigue valiendo y no se vuelve
 | Política de privacidad | 1.0.5 | 24-12-2026 |
 | Consentimiento para los datos de salud | 1.0.2 | 24-12-2026 |
 
-Siguen siendo borradores, como todos los de la versión de pruebas ([account/privacidad](../../account/privacidad/README.md)).
+Siguen siendo borradores, como todos los de la versión de pruebas ([account/privacidad](../../account/privacidad/README.md)). Al día siguiente, los dos
+primeros subieron otra vez, a la 1.0.5 y la 1.0.6, por [Contacto](../contacto/README.md#los-textos-legales).
 
 ## Cómo funciona por dentro
 

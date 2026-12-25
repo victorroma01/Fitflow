@@ -1,5 +1,5 @@
 /* ═══ system/recorrido/pasos ═══
-   Versión de pruebas: qué enseña el recorrido (system/recorrido), en seis apartados y treinta y un pasos.
+   Versión de pruebas: qué enseña el recorrido (system/recorrido), en seis apartados y treinta y dos pasos.
    - RC_CHAPTERS: los apartados, en su orden, con su icono.
    - RC_STEPS: cada paso: su apartado (ch), la pestaña que abre (tab; -1, la que esté), la página que abre (page: una de
      RC_PAGES), qué ilumina (el: un elemento o varios; si no hay ninguno, la tarjeta sale sin foco), su título y su texto (p,
@@ -65,6 +65,7 @@ export const RC_STEPS = [
   { ch: 4, tab: 3, el: () => rcQ('#app .pf-card [data-a=openBody]'), t: 'Datos biométricos', p: 'Tu edad, altura, peso, actividad y objetivo: con ellos se calculan tu gasto diario y tus objetivos de nutrición. Debajo, en Medidas, lo que mide cada parte de tu cuerpo y cómo cambia.' },
   { ch: 4, tab: 3, el: () => rcQ('#app .pf-rows'), t: 'Análisis mensual', p: 'Un resumen de cada mes, con tus entrenos, tu nutrición y tu peso. El primero sale cuando termina tu primer mes.' },
   { ch: 4, tab: 3, el: () => rcCardWith('#app [data-a=openLegal][data-v=privacy]', '.setting-group'), t: 'Tu privacidad', p: 'Cómo tratamos tus datos. En Privacidad puedes retirar tu consentimiento para los datos de salud cuando quieras.' },
+  { ch: 4, tab: 3, el: () => rcCardWith('#app [data-a=openChat]', '.setting-group'), t: 'Contacto', p: '¿Tienes una duda? Escríbenos por el chat y te contestamos en la propia app, o mándanos un correo.' },
   /* Ajustes */
   { ch: 5, tab: -1, page: 'settings', el: () => rcQ('#sh .setting-group'), t: 'Tu cuenta', p: 'Ajustes se abre con la rueda de arriba, en Perfil. Aquí están tu usuario, tu correo y tu contraseña, y la sincronización: tus datos se guardan en el móvil y en tu cuenta.' },
   { ch: 5, tab: -1, page: 'settings', el: () => rcCardWith('#sh [data-a=openSettingsPage][data-v=tema]', '.setting-group'), t: 'Estilo, color e idioma', p: 'Elige el estilo, Cristal o Clásico, tu color de acento y el idioma.' },

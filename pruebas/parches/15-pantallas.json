@@ -309,6 +309,15 @@
         "    ffP.pageOpen(s);",
         "};"
       ]
+    },
+    {
+      "archivo": "core/util.js",
+      "para": "fluidez entre pantallas (25-12): lo que se va sigue un momento a la vista, pero para la app ya no está: $ no lo encuentra (core/pantallas, pick)",
+      "busca": "export const $ = q => document.querySelector(q);",
+      "pon": [
+        "const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});",
+        "export const $ = q => ffP.pick ? ffP.pick(q) : document.querySelector(q);"
+      ]
     }
   ]
 }

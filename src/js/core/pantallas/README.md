@@ -107,6 +107,11 @@ leía detrás de Datos biométricos. El vidrio queda para lo que flota: la barra
 lo hace) se ve como un solo cambio, el de la página. Si el navegador no avisa del final, porque la app pasa a segundo plano a medias, un
 temporizador lo acaba igual.
 
+**Lo que se va, para la app ya no está** (`pick`, desde el 25-12-2026). La app publicada da por hecho que la página que se cierra o que deja su sitio a otra
+desaparece en el momento. Muchas piden algo a la nube y, al llegar, se pintan otra vez solo si aún se encuentran (`if ($('#adm')) sheet(…)`). Aquí siguen a la vista
+un tercio de segundo, y si la respuesta llegaba justo entonces, la página volvía a salir encima de la nueva: pasaba al ir deprisa de Cuenta a «Eliminar cuenta».
+Por eso `$` (`core/util`, con un parche) no encuentra nada de lo que se va. Quien lo busque de otra forma (`document.querySelector`) sí lo ve.
+
 **Los botones fijos de abajo.** El de Overview («Empezar entreno») está dentro de `#app`, y un elemento fijo dentro de una capa que se
 mueve deja de serlo: mientras se desliza se queda en su sitio dentro de la página (`pinFixed`) y después vuelve a quedar fijo. Los de las
 páginas los pone `core/ui` fuera de ellas, en `#sh`, y al cambiar de página los quita: `pageWill` los guarda antes, y se mueven con la suya,

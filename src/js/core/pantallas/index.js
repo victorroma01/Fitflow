@@ -15,7 +15,7 @@
    Lo llaman los parches (pruebas/parches/15-pantallas.json) de core/render (paintScreen), core/ui (sheetWill, pageOpen, pageWill, pageNew,
    pageReady, pageAtTop, pageIn, pageBack, pageStep) y core/swipe (settle, screenGrab, byFinger). El menú y los avisos, sin parches: aquí se
    amplían A.menuItem y A.dialogAnswer, que son de core/ui.
-   Define: ptHooks, ptRoot, PT_EASE, PT_PAGE, PT_BACK, PT_FADE, PT_MENU, PT_ASK, RIGHT, LEFT, HERE, ptNow, ptFinger, ptTour, ptWide, ptStill, ptSettle, ptRun, ptLayer, ptStage, ptShow, AWAY, offStage, listRows, rowSizes, keepRows, screenLayer, ptTab, ptHow, seenAt, barAt, scrollNow, pinFixed, screenMoves, screenVeil, pageBtns, PAGE_Z, PAGE_Z_TOP, pageZ, setZ, ptOld, ptFresh, ptWas, pageRows, hasStep, STEP_HTML, dropPage, pageApart, oldPage, ptSlideIn, ptSlideOut, ptCopy, ptWrap
+   Define: ptHooks, ptRoot, PT_EASE, PT_PAGE, PT_BACK, PT_FADE, PT_MENU, PT_ASK, RIGHT, LEFT, HERE, ptNow, ptFinger, ptTour, ptWide, ptStill, ptSettle, ptRun, ptLayer, ptStage, ptShow, AWAY, offStage, listRows, rowSizes, keepRows, screenLayer, ptTab, ptHow, seenAt, barAt, scrollNow, pinFixed, screenMoves, screenVeil, pageBtns, PAGE_Z, PAGE_Z_TOP, pageZ, setZ, ptOld, LEAVING, ptFresh, ptWas, pageRows, hasStep, STEP_HTML, dropPage, pageApart, oldPage, ptSlideIn, ptSlideOut, ptCopy, ptWrap
 */
 import { $ } from '../util.js';
 import { A } from '../registry.js';
@@ -249,6 +249,15 @@ const setZ = (/** @type {HTMLElement} */ p, /** @type {number} */ z) => {
     @typedef {{ el: HTMLElement, btns: HTMLElement[], sizes: number[], nodes: DocumentFragment | null, used?: boolean }} PageOld */
 /** @type {PageOld | null} */
 let ptOld = null;
+/* lo que se va: la pestaña o la página que se cierra (en su capa) y la que deja su sitio a otra (en #sh, con aria-hidden) */
+const LEAVING = '.pt-stage, .pt-screen, .pt-gone, .sheet[aria-hidden]';
+/** Lo que encuentra `$` (core/util). La app da por hecho que lo que ha cerrado ya no está: cuando le llega algo de la nube, pinta otra vez la página
+    solo si aún encuentra lo suyo. Lo que se va sigue a la vista un tercio de segundo; si lo encontrara, esa página volvería a salir encima de la nueva.
+    @param {string} q */
+ptHooks.pick = q => {
+  const e = document.querySelector(q);
+  return !e || !ptNow && !ptOld || !e.closest(LEAVING) ? e : [...document.querySelectorAll(q)].find(x => !x.closest(LEAVING)) || null;
+};
 /* la página que se acaba de poner en un elemento nuevo, hasta que acabe lo que la está pintando */
 /** @type {HTMLElement | null} */
 let ptFresh = null;

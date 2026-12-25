@@ -1,0 +1,266 @@
+/* ═══ css/pruebas/contacto ═══ Versión de pruebas: Contacto, en Perfil, y el chat con la administración (src/js/system/contacto) */
+/* ── Perfil → Contacto: la fila del correo es un enlace, con el botón de copiar la dirección al lado ── */
+.contact-mail {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  border-top:1px solid var(--ln);
+}
+.contact-mail .setting-row {
+  flex:1;
+  min-width:0;
+  text-decoration:none;
+}
+.contact-copy,html.glass .contact-copy {
+  display:grid;
+  place-items:center;
+  flex:none;
+  width:44px;
+  height:44px;
+  padding:0;
+  border:0;
+  border-radius:50%;
+  color:var(--mu);
+  background:none;
+}
+/* ── el chat ── */
+/* con el teclado abierto (teclado.js), --kb es lo que tapa por abajo: la página sigue de arriba abajo, con su fondo detrás de él, que en el iPhone se
+   transparenta, y los mensajes acaban antes. --tb, lo que mide la barra donde se escribe. Y --kt, lo que se ha corrido la pantalla hacia arriba, si
+   lo ha hecho: el título baja con ella, y lo de encima, del color del fondo */
+#sh.full .sheet:has(>#talk),html.glass #sh.full .sheet:has(>#talk) {
+  top:var(--kt,0px);
+  padding-bottom:calc(var(--kb,0px) + var(--tb,56px) + max(14px,env(safe-area-inset-bottom,0px)) + 18px);
+  box-shadow:0 calc(0px - var(--kt,0px)) 0 var(--bg);
+}
+html:not(.glass) #sh.full .sheet:has(>#talk) {
+  box-shadow:-12px 0 32px rgba(0,0,0,.3),0 calc(0px - var(--kt,0px)) 0 var(--bg);
+}
+#sh.full .sheet:has(>#talk):has(~.talk-bar.up),html.glass #sh.full .sheet:has(>#talk):has(~.talk-bar.up) {
+  padding-bottom:calc(var(--kb,0px) + var(--tb,56px) + 26px);
+}
+/* siempre se puede desplazar, aunque sea un píxel: así el dedo mueve la conversación y nunca la pantalla entera, que con el teclado abierto se
+   corre */
+#sh .sheet:has(>#talk)::after {
+  content:"";
+  position:absolute;
+  top:0;
+  left:0;
+  width:1px;
+  height:calc(100% + 1px);
+  pointer-events:none;
+}
+/* el botón de borrar, a la derecha de la fila de volver */
+.talk-drop,html.glass .talk-drop {
+  display:grid;
+  place-items:center;
+  flex:none;
+  width:44px;
+  height:44px;
+  margin-left:auto;
+  padding:0;
+  border:0;
+  border-radius:50%;
+  color:var(--mu);
+  background:none;
+}
+.talk-drop[hidden] {
+  display:none!important;
+}
+.talk {
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+  margin-top:4px;
+}
+/* un mensaje: el que recibes, a la izquierda y en gris; el tuyo, a la derecha y en tu color. La esquina del último de los que van juntos señala
+   a quien lo escribe */
+.talk-msg {
+  position:relative;
+  align-self:flex-start;
+  max-width:82%;
+  padding:9px 13px 8px;
+  border-radius:20px;
+  font-size:16px;
+  line-height:1.36;
+  overflow-wrap:anywhere;
+  color:var(--tx);
+  background:color-mix(in srgb,var(--tx) 13%,var(--bg));
+  -webkit-user-select:text;
+  user-select:text;
+}
+.talk-msg.own {
+  align-self:flex-end;
+  color:var(--ft);
+  background:var(--a2);
+}
+.talk-msg.end {
+  margin-bottom:9px;
+  border-bottom-left-radius:6px;
+}
+.talk-msg.own.end {
+  border-bottom-left-radius:20px;
+  border-bottom-right-radius:6px;
+}
+.talk-text {
+  white-space:pre-wrap;
+}
+/* la hora, al final de la última línea si cabe y, si no, debajo */
+.talk-msg time {
+  float:right;
+  margin:5px 0 -2px 10px;
+  font-size:11.5px;
+  line-height:16px;
+  font-variant-numeric:tabular-nums;
+}
+/* (el reloj, en lo que aún no ha salido) */
+.talk-msg time svg {
+  margin-right:3px;
+  vertical-align:-2px;
+}
+.talk-day {
+  align-self:center;
+  margin:12px 0 9px;
+  color:var(--mu);
+  font-size:13px;
+  font-weight:600;
+}
+.talk-day::first-letter {
+  text-transform:uppercase;
+}
+/* las líneas pequeñas, con «Reintentar» al lado o, si no cabe, debajo */
+.talk-note,.talk-status {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  column-gap:4px;
+  color:var(--mu);
+  font-size:13px;
+}
+.talk-note {
+  align-self:center;
+  justify-content:center;
+  max-width:300px;
+  margin:4px 0 6px;
+  text-align:center;
+  text-wrap:balance;
+}
+.talk-status {
+  align-self:flex-end;
+  justify-content:flex-end;
+  margin:-4px 4px 0;
+  text-align:right;
+}
+.talk-note button,.talk-status button,html.glass .talk-note button,html.glass .talk-status button {
+  min-height:34px;
+  margin-right:-6px;
+  padding:0 6px;
+  border:0;
+  color:var(--at);
+  background:none;
+  box-shadow:none;
+  font-size:13px;
+  font-weight:600;
+}
+/* «Cargando…» solo si tarda */
+.talk-note.late {
+  animation:talk-late .2s .6s both;
+}
+@keyframes talk-late {
+  from {
+    opacity:0;
+  }
+}
+/* ── donde se escribe ── */
+#sh .talk-bar,html.glass #sh .talk-bar {
+  display:flex;
+  align-items:flex-end;
+  gap:6px;
+  bottom:calc(var(--kb,0px) + max(14px,env(safe-area-inset-bottom,0px)));
+  padding:5px;
+  border-radius:27px!important;
+  background:var(--cd);
+}
+html.glass #sh .talk-bar {
+  background:var(--vu);
+  box-shadow:0 8px 24px rgba(0,0,0,.4),var(--vt);
+}
+/* (en ella el dedo no mueve la pantalla: solo lo escrito, si no cabe) */
+#sh .talk-bar {
+  touch-action:none;
+}
+#sh .talk-bar textarea {
+  touch-action:pan-y;
+  overscroll-behavior:contain;
+}
+/* con el teclado abierto no hay borde de la pantalla que respetar */
+#sh .talk-bar.up,html.glass #sh .talk-bar.up {
+  bottom:calc(var(--kb,0px) + 8px);
+}
+.talk-bar textarea,html.glass .talk-bar textarea {
+  flex:1;
+  min-width:0;
+  height:44px;
+  min-height:44px;
+  max-height:142px;
+  margin:0;
+  padding:11px 6px 11px 14px;
+  border:0;
+  outline:0;
+  resize:none;
+  font-family:inherit;
+  font-size:16px;
+  line-height:22px;
+  color:var(--tx);
+  background:none;
+  box-shadow:none;
+}
+.talk-bar .talk-send,html.glass .talk-bar .talk-send {
+  display:grid;
+  place-items:center;
+  flex:none;
+  width:44px;
+  height:44px;
+  padding:0;
+  border-radius:50%!important;
+  transition:opacity .16s,transform .32s var(--spring,ease);
+}
+.talk-send svg {
+  stroke-width:2.3;
+}
+.talk-send:disabled {
+  opacity:.35;
+}
+/* el fundido de detrás de la barra (css/pruebas/cristal) sube con ella */
+html.glass #sh.full:has(>.talk-bar)::after {
+  bottom:var(--kb,0px);
+}
+/* ── Administración → Mensajes ── */
+.talk-row {
+  display:block;
+  width:100%;
+  padding:13px 14px;
+  text-align:left;
+}
+.talk-row .row+.row {
+  margin-top:3px;
+  gap:10px;
+}
+.talk-row b {
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.talk-row small {
+  flex:none;
+}
+.talk-last {
+  flex:1;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  color:var(--mu);
+  font-size:14.5px;
+  font-weight:400;
+}

@@ -18,6 +18,9 @@ rules_version = '2';
 // · La copia de seguridad (users/{uid}/backup: meta y trozos c0…c23) es solo de su dueño, como el resto de sus datos.
 // · Fallos y sugerencias (reports/{uid}-{ms}): cada cuenta crea los suyos, pendientes y con su usuario, y lee solo los suyos;
 //   el admin los lee todos y solo cambia el estado (pendiente, vista, arreglada) y la respuesta.
+// · El chat de Contacto (chats/{uid}, desde el 25-12-2026: src/js/system/contacto): una conversación por cuenta, que solo leen ella
+//   y el admin. Cada parte añade sus mensajes, de uno en uno, y marca lo que ha leído; ninguna cambia ni quita lo ya escrito. La
+//   pueden borrar entera las dos.
 // · «Eliminar cuenta» (cloud/erase): cada cuenta puede borrar su perfil y sus avisos, además de sus datos; para dar con sus
 //   avisos puede listarlos, pero solo pidiendo los suyos (where uid == el suyo).
 // · La constancia de la aceptación de las condiciones y del consentimiento (cs, en el perfil: cloud/consent) la escribe su
@@ -127,6 +130,31 @@ service cloud.firestore {
         && (!('ra' in d) || d.ra is int) && (!('sa' in d) || d.sa is int) && d.m is int;
     }
 
+    // un mensaje del chat, de quien lo escribe: 'u', el usuario, o 'a', la administración
+    function validMessage(x, who) {
+      return x is map && x.keys().hasOnly(['w', 't', 'at']) && x.w == who && x.at is int
+        && x.t is string && x.t.size() >= 1 && x.t.size() <= 1000;
+    }
+    // la conversación con un mensaje de `who` recién añadido: el último es suyo y es la otra parte la que tiene algo sin leer
+    function endsWith(d, who) {
+      return d.keys().hasOnly(['u', 'm', 'at', 'p']) && d.m is list && validMessage(d.m[d.m.size() - 1], who)
+        && d.at == d.m[d.m.size() - 1].at && d.p == (who == 'u' ? 'a' : 'u');
+    }
+    // `who` añade uno y nada más: los de antes (`old`) quedan como estaban. Con 200, los más antiguos dejan sitio a los nuevos
+    function addsMessage(d, old, who) {
+      let o = old.m.size();
+      let n = d.m.size() - 1;
+      return endsWith(d, who) && d.u == old.u
+        && (o < 200 ? n == o && d.m[0:n] == old.m : n >= 100 && n < 200 && d.m[0:n] == old.m[o - n:o]);
+    }
+    // `who` ha leído lo que tenía sin leer, y no cambia nada más
+    function readsTalk(d, old, who) {
+      return d.diff(old).affectedKeys().hasOnly(['p']) && old.p == who && d.p == '';
+    }
+    function changesTalk(d, old, who) {
+      return addsMessage(d, old, who) || readsTalk(d, old, who);
+    }
+
     match /users/{uid} {
       allow read: if isOwner(uid) || isAdmin();
       // al registrarse: el usuario tiene que ser el de la cuenta (ownName)
@@ -188,6 +216,18 @@ service cloud.firestore {
         && validReview(request.resource.data);
       // los borra el admin y, al eliminar su cuenta, quien los envió
       allow delete: if isAdmin() || appUser() && resource.data.uid == request.auth.uid;
+    }
+
+    // el chat de Contacto: el id es el uid de la cuenta. La empieza el usuario, con su primer mensaje; el admin contesta
+    match /chats/{uid} {
+      allow get: if isOwner(uid) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isOwner(uid) && request.resource.data.m.size() == 1 && endsWith(request.resource.data, 'u')
+        && signedBy(request.resource.data.u);
+      allow update: if isOwner(uid) && changesTalk(request.resource.data, resource.data, 'u')
+        || isAdmin() && changesTalk(request.resource.data, resource.data, 'a');
+      // la borra quien la empezó (también al eliminar su cuenta) o el admin
+      allow delete: if isOwner(uid) || isAdmin();
     }
   }
 }

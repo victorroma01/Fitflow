@@ -46,6 +46,27 @@ interface RemoteDoc {
   ut: string;
   id?: string;
 }
+/** Un mensaje del chat de Contacto (versión de pruebas: system/contacto/mensajes): quién lo escribe ('u', el usuario; 'a', la
+    administración), su texto y cuándo (ms). */
+interface TalkMessage {
+  w: string;
+  t: string;
+  at: number;
+}
+/** La conversación de una cuenta con la administración, como está en la nube (chats/{uid}), y su versión. */
+interface Talk {
+  /** el usuario, como firma sus avisos */
+  u: string;
+  /** del más antiguo al más nuevo */
+  m: TalkMessage[];
+  /** cuándo fue el último */
+  at: number;
+  /** quién tiene algo sin leer: 'u', 'a' o '' (nadie) */
+  p: string;
+  ut: string;
+  /** en la lista de la administración, la cuenta */
+  uid?: string;
+}
 /** La sesión de la cuenta en este dispositivo (cloud/session; Store.K.acct). */
 interface Account {
   uid: string;

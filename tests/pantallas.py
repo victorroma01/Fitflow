@@ -7,6 +7,7 @@ acabar (no queda nada de la de antes).
   botón «Empezar entreno» va con su página y vuelve a quedar fijo.
 - Las pestañas cambian al momento, sin capas ni nada que se mueva (24-12-2026; hasta entonces se fundían); con la barra, cada una sigue donde
   se dejó, y una nueva se abre arriba.
+- La página que se va sigue a la vista un momento, pero la app ya no la encuentra (25-12-2026: lo que llegaba entonces de la nube la volvía a abrir).
 - Las páginas entran y se cierran por la derecha, lisas y sin animar cada tarjeta; con Cristal, tapan del todo la pestaña de la que
   salen, también al llegar (23-12-2026: en el iPhone se leía detrás). Las subpáginas y los grupos de la Librería, igual, con la de
   antes debajo. El botón fijo de una página va con ella. Al volver de la ficha de un
@@ -163,6 +164,17 @@ def main(path, prod):
         n, m, e, clean = go(pg, "A.closeSheet()")
         check('al cerrarla, ya no está (#sh vacío) y lo que se ve se va por la derecha, donde estaba', not n['page'] and n['gone'] and n['gone']['full'] and n['gone']['y'] == 400 and 0 < m['gone']['x'] < 390, str([n, m['gone']]))
         check('y no queda nada', clean and not e['page'] and not e['gone'], str([clean, e]))
+        # lo que llega de la nube mientras una página se va: la app mira si sigue abierta ($, core/util) para pintarla otra vez, y si la encontrara volvería a
+        # salir, encima de la nueva o, si se ha cerrado, como una ventana de abajo
+        there = "q=>[!!document.querySelector(q),!!ffPruebas.pick(q)]"
+        ev("A.openSettings();A.openMyReports()")
+        pg.wait_for_timeout(750)
+        ev("window.__there=%s;window.__a=__there('#rpl');A.reportNew();window.__b=__there('#rpl').concat(__there('#rpp'))" % there)
+        pg.wait_for_timeout(750)
+        ev("A.closeSheet();window.__c=__there('#rpp')")
+        pg.wait_for_timeout(750)
+        gone = [ev('__a'), ev('__b'), ev('__c'), ev("__there('#rpp')")]
+        check('la página que se va, aunque se vea, para la app ya no está: lo que llegue tarde no la vuelve a abrir', gone == [[True, True], [True, False, True, True], [True, False], [False, False]], str(gone))
 
         n, m, e, clean = go(pg, "A.routineEditorBack()")
         check('«Workout personalizado» también entra así, con «Crear workout»', 0 < m['page']['x'] < 390 and m['page']['btn'] == m['page']['x'] + 14 and e['page']['btn'] == 14 and clean, str([m['page'], e['page'], clean]))

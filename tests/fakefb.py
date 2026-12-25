@@ -9,8 +9,9 @@ correos, el correo no se cambia con accounts:update y pedir un enlace para un co
 Las reglas de verdad (firestore.rules) se prueban aparte con el emulador (tests/rules.test.mjs); aquí solo se aplica lo
 esencial: cada cuenta lo suyo, con su usuario (con una @ delante si es de correo) y el tope de cada documento; el admin además los
 perfiles y adminInbox; y los avisos (reports): cada cuenta crea los suyos (id con su uid, y el usuario de su perfil), los lee, los
-busca (runQuery, solo pidiendo los suyos) y los borra; el admin los lista, los cambia y los borra. Una cuenta se puede eliminar a sí misma (accounts:delete), como en Firebase. `set_offline(contexto, True)` corta la
-red de un móvil (como sin cobertura).
+busca (runQuery, solo pidiendo los suyos) y los borra; el admin los lista, los cambia y los borra; y el chat de Contacto (chats): cada parte
+añade un mensaje suyo al final o marca lo que ha leído, y nada más. Una cuenta se puede eliminar a sí misma (accounts:delete), como en
+Firebase. `set_offline(contexto, True)` corta la red de un móvil (como sin cobertura).
 """
 import json, base64, secrets, time, re
 from urllib.parse import urlparse, parse_qs, unquote
@@ -61,6 +62,7 @@ class FakeFirebase:
         self.calls = []          # (método, ruta corta) de cada petición, para las comprobaciones
         self.exchanges = []      # (dirección, cuerpo) de cada token de reCAPTCHA cambiado por uno de App Check
         self.no_delete = False   # True: el proyecto no deja que una cuenta se elimine a sí misma (ADMIN_ONLY_OPERATION)
+        self.lose = 0            # cuántas respuestas a un guardado (commit) se pierden: lo escrito queda, pero el móvil no se entera
         self.fail_delete = set() # rutas de documentos que no se dejan borrar (para probar un borrado que falla a medias)
         self.enforce = False     # True: App Check exigido, como en el proyecto desde el 28-11-2026 (lo que no lleva el token se rechaza)
         self.ac_token = 'ac-tok' # el token de App Check que se da al pedirlo, que es también el único que vale con enforce
@@ -219,6 +221,9 @@ class FakeFirebase:
                 status, out = self._auth(url.netloc, url.path, body, req.headers.get('x-firebase-locale', ''))
         except _Fail as f:
             status, out = f.status, {'error': {'code': f.status, 'message': f.msg, 'status': f.st}}
+        if self.lose and url.path.endswith(':commit'):
+            self.lose -= 1
+            return route.abort('connectionreset')
         route.fulfill(status=status, content_type='application/json', body=json.dumps(out),
                       headers={'access-control-allow-origin': '*'})
 
@@ -334,6 +339,33 @@ class FakeFirebase:
                 return d is None or mine
             # crea los suyos (id con su uid) y, al eliminar su cuenta, los borra
             return mine if delete else d is None and parts[1].startswith(who['user_id'] + '-')
+        if parts[0] == 'chats' and len(parts) == 2:
+            return admin or parts[1] == who['user_id']
+        return False
+
+    def _valid_chat(self, who, path, w):
+        """Como endsWith, addsMessage y readsTalk: la conversación la empieza su cuenta, con un mensaje suyo; después, cada parte ('u', el usuario;
+        'a', la administración) añade uno al final sin tocar los de antes, o quita la marca de lo que tenía sin leer."""
+        f = w['update'].get('fields', {})
+        old = self.docs.get(path)
+        d = {k: _dec(v) for k, v in (dict(old['fields'], **f) if old and 'updateMask' in w else f).items()}
+        o = {k: _dec(v) for k, v in old['fields'].items()} if old else None
+        mine = path.split('/')[1] == who['user_id']
+
+        def ends(side):
+            m = d.get('m')
+            x = m[-1] if isinstance(m, list) and m else None
+            return (set(d) == {'u', 'm', 'at', 'p'} and isinstance(x, dict) and set(x) == {'w', 't', 'at'} and x['w'] == side and 1 <= len(x['t']) <= 1000
+                    and d['at'] == x['at'] and d['p'] == ('a' if side == 'u' else 'u'))
+        if o is None:
+            me = self.docs.get('users/' + who['user_id'], {'fields': {}})['fields'].get('u', {'nullValue': None})
+            return mine and ends('u') and len(d['m']) == 1 and (_own_name(who, d['u']) if TECH_RE.match(str(who.get('email', ''))) else d['u'] is not None and d['u'] == _dec(me))
+        for side in (['u'] if mine else []) + (['a'] if who.get('role') == 'admin' else []):
+            n, k = len(d.get('m') or []) - 1, len(o['m'])
+            if ends(side) and d['u'] == o['u'] and (n == k and d['m'][:n] == o['m'] if k < 200 else 100 <= n < 200 and d['m'][:n] == o['m'][k - n:]):
+                return True
+            if o['p'] == side and d == dict(o, p=''):
+                return True
         return False
 
     def _valid(self, who, path, fields):
@@ -372,7 +404,7 @@ class FakeFirebase:
                 p = (w.get('update') or {}).get('name', w.get('delete', ''))[len(DB) + 1:]
                 if not self._can(who, p, True, 'delete' in w):
                     raise _Fail(403, 'Missing or insufficient permissions.', 'PERMISSION_DENIED')
-                if 'update' in w and not self._valid(who, p, w['update'].get('fields', {})):
+                if 'update' in w and not (self._valid_chat(who, p, w) if p.startswith('chats/') else self._valid(who, p, w['update'].get('fields', {}))):
                     raise _Fail(403, 'Missing or insufficient permissions.', 'PERMISSION_DENIED')
                 pre = w.get('currentDocument')
                 if pre and 'exists' in pre and pre['exists'] != (p in self.docs):
@@ -392,19 +424,20 @@ class FakeFirebase:
                 res.append({'updateTime': self._put(p, f)})
             return 200, {'writeResults': res, 'commitTime': self._stamp()}
         if rest == ':runQuery':
-            # buscar en una colección por un campo: lo justo que usa la app (sus avisos, por uid). Como las reglas, solo deja a
-            # cada cuenta pedir lo suyo; el admin, lo de cualquiera
+            # buscar en una colección por un campo: lo justo que usa la app (sus avisos, por uid, y las conversaciones que esperan a la
+            # administración). Como las reglas, solo deja a cada cuenta pedir sus avisos; el admin, lo de cualquiera
             q = b.get('structuredQuery', {})
             coll = (q.get('from') or [{}])[0].get('collectionId')
             f = (q.get('where') or {}).get('fieldFilter') or {}
             field, value = (f.get('field') or {}).get('fieldPath'), _dec(f.get('value') or {})
-            if coll != 'reports' or f.get('op') != 'EQUAL' or field != 'uid' or (value != who['user_id'] and who.get('role') != 'admin'):
+            mine = coll == 'reports' and field == 'uid' and value == who['user_id']
+            if coll not in ('reports', 'chats') or f.get('op') != 'EQUAL' or not mine and who.get('role') != 'admin':
                 raise _Fail(403, 'Missing or insufficient permissions.', 'PERMISSION_DENIED')
             found = [self._doc(k) for k in sorted(self.docs) if k.rsplit('/', 1)[0] == coll and _dec(self.docs[k]['fields'].get(field, {})) == value]
             return 200, ([{'document': d, 'readTime': self._stamp()} for d in found] or [{'readTime': self._stamp()}])
         p = rest.lstrip('/')
         if req.method == 'GET' and p.count('/') % 2 == 0:     # colección
-            if p == 'reports' and who.get('role') != 'admin' or not self._can(who, p + '/x' if p != 'users' else 'users', False):
+            if p in ('reports', 'chats') and who.get('role') != 'admin' or not self._can(who, p + '/x' if p != 'users' else 'users', False):
                 raise _Fail(403, 'Missing or insufficient permissions.', 'PERMISSION_DENIED')
             docs = [self._doc(k) for k in sorted(self.docs) if k.rsplit('/', 1)[0] == p]
             return 200, ({'documents': docs} if docs else {})
@@ -413,7 +446,9 @@ class FakeFirebase:
         if req.method == 'GET':
             if p not in self.docs:
                 raise _Fail(404, 'Document not found', 'NOT_FOUND')
-            return 200, self._doc(p)
+            d = self._doc(p)
+            # ?mask.fieldPaths=…: solo esos campos
+            return 200, dict(d, fields={k: v for k, v in d['fields'].items() if k in q['mask.fieldPaths']}) if 'mask.fieldPaths' in q else d
         if req.method == 'DELETE':
             self.docs.pop(p, None)
             return 200, {}

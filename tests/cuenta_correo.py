@@ -21,7 +21,7 @@ tests/fakefb.py (sus enlaces, en `mails`, se «abren» con open_link).
 - Dos toques seguidos en «Reenviar» o en «¿Has olvidado la contraseña?» piden un solo correo. Una cuenta con correo se puede eliminar: con
   una contraseña que no es no se borra nada; con la buena, sus datos y la cuenta.
 - Los textos legales: la app publicada, los de siempre (1.0); la versión de pruebas, con el correo (también en inglés): el Aviso
-  legal, que lo lleva desde la 1.0.1 (hoy, la 1.0.4), y la Política de privacidad, también desde la 1.0.1 (hoy, la 1.0.5:
+  legal, que lo lleva desde la 1.0.1 (hoy, la 1.0.5), y la Política de privacidad, también desde la 1.0.1 (hoy, la 1.0.6:
   tests/privacidad.py y tests/nombre.py), que acepta quien crea la cuenta en ella, con el consentimiento 1.0.2; y la app publicada no los pide
   otra vez a quien los aceptó allí.
 - En inglés, todo traducido; y sin errores de página.
@@ -164,14 +164,14 @@ def main(path, prod):
         print('Los textos legales de la versión de pruebas (el correo, desde la 1.0.1)')
         c, pg = device(path)
         t, t2 = legal(pg, 'privacy'), legal(pg, 'terms')
-        check('la Política de privacidad dice que se pide el correo, para qué y dónde se guarda (en su versión 1.0.5, del 24-12)',
+        check('la Política de privacidad dice que se pide el correo, para qué y dónde se guarda (en su versión 1.0.6, del 25-12)',
               'Para registrarte necesitas un correo electrónico, un nombre de usuario y una contraseña.' in t and 'Las cuentas creadas antes de que se pidiera el correo pueden añadirlo' in t
               and 'no se usa para enviarte comunicaciones comerciales' in t and 'no se guardan en la base de datos de tus registros' in t
               and 'enviarte los mensajes necesarios de tu cuenta' in t and 'gestión de la cuenta (también su correo electrónico)' in t
               and 'la contraseña que tú eliges, tu correo electrónico' in t and 'autenticación (también el envío de los correos de la cuenta)' in t
               and 'se conservan tu usuario, tu correo y tu contraseña' in t and 'El correo electrónico es un dato personal' in t
-              and 'Correo, usuario y contraseña, sin tu nombre real ni teléfono.' in t and 'Versión 1.0.5' in t and '24 de diciembre de 2026' in t, t[:400])
-        check('y el Aviso legal, que el correo sea propio y esté al día', 'Si la cuenta tiene correo electrónico, debe ser uno propio y al que el usuario tenga acceso' in t2 and 'Versión 1.0.4' in t2, t2[:300])
+              and 'Correo, usuario y contraseña, sin tu nombre real ni teléfono.' in t and 'Versión 1.0.6' in t and '25 de diciembre de 2026' in t, t[:400])
+        check('y el Aviso legal, que el correo sea propio y esté al día', 'Si la cuenta tiene correo electrónico, debe ser uno propio y al que el usuario tenga acceso' in t2 and 'Versión 1.0.5' in t2, t2[:300])
         c.close()
 
         print('Crear una cuenta con correo')
@@ -211,7 +211,7 @@ def main(path, prod):
         check('con correo, usuario y contraseña se crea: el correo en minúsculas, el usuario como su nombre y el enlace para confirmarlo, en español',
               ok and u.get('name') == 'Ana_1' and u.get('pw') == 'contraseña-1' and not u.get('verified') and len(m) == 1 and m[0]['locale'] == 'es', str([ok, u, m]))
         check('la sesión: el usuario y el correo, sin confirmar', ev(ACCT) == json.dumps({'u': 'Ana_1', 'em': 'ana@example.com', 'ev': 0, 'pe': '', 'x': 0}, separators=(',', ':')), ev(ACCT))
-        check('acepta las condiciones de la versión de pruebas (1.0.4) y su consentimiento (1.0.2)', ev("account.cs.t.v+'|'+account.cs.h.v") == '1.0.4|1.0.2', ev("JSON.stringify(account.cs)"))
+        check('acepta las condiciones de la versión de pruebas (1.0.5) y su consentimiento (1.0.2)', ev("account.cs.t.v+'|'+account.cs.h.v") == '1.0.5|1.0.2', ev("JSON.stringify(account.cs)"))
         tok = claims(ev('account.it'))
         check('y su token ya lleva el usuario como nombre de la cuenta (las reglas de Firestore lo piden)', tok.get('name') == 'Ana_1' and tok.get('email') == 'ana@example.com', str(tok))
         pg.wait_for_timeout(500)
@@ -422,14 +422,14 @@ def main(path, prod):
               and 'your account' in page.lower() and 'Add your email' in page and 'security' in page.lower() and 'Your password' in page and not miss, str([login_en, notice, page[:300], miss]))
         t = legal(pg, 'privacy')
         check('y los textos legales en inglés, con el correo', 'To sign up, you need an email address, a username, and a password.' in t
-              and 'Email, username, and password, without your real name or phone number.' in t and 'Version 1.0.5' in t, t[:400])
+              and 'Email, username, and password, without your real name or phone number.' in t and 'Version 1.0.6' in t, t[:400])
         check('sin errores de página en inglés', not errs and not errs2, str(errs[:5]))
         c.close()
         c, pg = device(prod)
         login(pg, 'eva', 'clave-eva-1')
         wait(pg, "!!document.querySelector('[data-a=consentAccept]') || (window.__ffok && !document.getElementById('lgw'))", 15000)
         pg.wait_for_timeout(800)
-        check('la app publicada da por buenos las condiciones 1.0.4 y el consentimiento 1.0.2 aceptados en la versión de pruebas: no los pide otra vez',
+        check('la app publicada da por buenos las condiciones 1.0.5 y el consentimiento 1.0.2 aceptados en la versión de pruebas: no los pide otra vez',
               not pg.evaluate("!!document.querySelector('[data-a=consentAccept]')") and not pg.evaluate("!!document.getElementById('lgw')"))
         c.close()
         b.close()

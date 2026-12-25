@@ -19,6 +19,8 @@ el código, y typescript, con el que tools/templates.js lee las plantillas html`
                                      publicada no lleva nada de eso (pruebas/README.md). Con ella, dist/pruebas/version.json: su
                                      huella (la de la página y sus fotos), que también lleva la página (<meta name="ff-pruebas">),
                                      para avisar de que hay una nueva (system/supabase/version.js)
+  python3 build.py --emulador      → solo el archivo único, en dist/emu/, conectado al emulador de Firebase de este ordenador, para las
+                                     pruebas de la nube; con --pruebas, la versión de pruebas, en dist/emu/pruebas/
 
 La clave web de Firebase (cloud/config, FIREBASE.apiKey) no está en el repositorio: el código lleva su marca y cada compilación
 pone la de verdad, de la variable de entorno FIREBASE_API_KEY (en GitHub Actions, el secreto del mismo nombre) o del archivo
@@ -962,7 +964,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--check', action='store_true', help='comprobaciones estáticas adicionales (tools/check.js, necesita node + typescript)')
     ap.add_argument('--only', choices=['app', 'single'])
-    ap.add_argument('--emulador', action='store_true', help='solo el archivo único, en dist/emu/, conectado al emulador de Firebase (pruebas)')
+    ap.add_argument('--emulador', action='store_true', help='solo el archivo único, en dist/emu/, conectado al emulador de Firebase (pruebas); con --pruebas, la versión de pruebas, en dist/emu/pruebas/')
     ap.add_argument('--appcheck', action='store_true', help='solo el archivo único, en dist/appcheck/, con App Check configurado con valores de prueba y su CSP (pruebas)')
     ap.add_argument('--pruebas', action='store_true', help='solo la versión de pruebas: el archivo único con lo de pruebas/, en dist/pruebas/ (pruebas/README.md)')
     ap.add_argument('--version', action='store_true', help='escribe la versión de la app y termina')
@@ -986,7 +988,7 @@ def main():
     ver = app_version(read(os.path.join(SRC, 'js', 'core', 'util.js')))
     rel_js = release_js(release_for(entries, ver))
     m3 = motor3d_js()
-    if a.emulador:
+    if a.emulador and not a.pruebas:
         st = stage({MEDIA_MODULE: media_js(m, inline=True), RELEASE_MODULE: rel_js, FIG3D_MODULE: m3}, deploy=False, emu=True)
         try:
             js = bundle_single(st)
@@ -1000,7 +1002,7 @@ def main():
         # las fotos y los iconos, aparte (img/…, al lado de la página), como en el paquete: incrustados, la página pesaba el
         # doble (3,8 MB; 2 MB comprimida) y se descargaba entera cada vez, también las fotos que no se ven
         mp = pruebas_media(m)
-        st = stage({MEDIA_MODULE: media_js(mp, inline=False), RELEASE_MODULE: rel_js, FIG3D_MODULE: m3}, deploy=False, pruebas=True)
+        st = stage({MEDIA_MODULE: media_js(mp, inline=False), RELEASE_MODULE: rel_js, FIG3D_MODULE: m3}, deploy=False, emu=a.emulador, pruebas=True)
         try:
             js = bundle_single(st)
         finally:
@@ -1013,7 +1015,7 @@ def main():
             if tpl.count("'StrataFit%s'" % t) != 1:
                 die('src/index.html debe tener una vez «StrataFit%s»' % t)
             tpl = tpl.replace("'StrataFit%s'" % t, "'%s%s'" % (PRUEBAS_NAME, t))
-        html = page(tpl, pcss, js, connect=PRUEBAS_CONNECT)
+        html = page(tpl, pcss, js, emu=a.emulador, connect=PRUEBAS_CONNECT)
         # que no salga en los buscadores, y que se vea en la pestaña que es la de pruebas
         html = html.replace('<title>StrataFit</title>', '<title>%s · pruebas</title>\n<meta name="robots" content="noindex, nofollow">' % PRUEBAS_NAME.replace('&', '&amp;'), 1)
         # su huella (PRUEBAS_ID): las 10 primeras cifras del SHA-256 de la página, la misma si no cambia nada. Va en la página y
@@ -1033,7 +1035,7 @@ def main():
         html = html.replace(robots, robots + '\n<meta name="%s" content="%s">' % (PRUEBAS_ID, pid), 1)
         static_checks(js, html)
         node_check(js, 'versión de pruebas')
-        out = os.path.join(DIST, 'pruebas')
+        out = os.path.join(DIST, 'emu', 'pruebas') if a.emulador else os.path.join(DIST, 'pruebas')
         shutil.rmtree(out, ignore_errors=True)
         os.makedirs(out)
         write(os.path.join(out, 'index.html'), html)
@@ -1046,9 +1048,9 @@ def main():
                 asize += os.path.getsize(p)
             else:
                 size += os.path.getsize(p)
-        print('  dist/pruebas/index.html  %d bytes (versión de pruebas: el código, con lo de pruebas/) + %d fotos en img/ y assets/ (%d KB) + %d archivos de las animaciones en media/ (%d KB); GitHub Pages la publica en /pruebas/' % (
+        print('  ' + os.path.relpath(out, ROOT) + '/index.html  %d bytes (versión de pruebas: el código, con lo de pruebas/) + %d fotos en img/ y assets/ (%d KB) + %d archivos de las animaciones en media/ (%d KB); GitHub Pages la publica en /pruebas/' % (
             len(html.encode('utf-8')), len(mp['files']), size // 1024, len(anim), asize // 1024))
-        print('  dist/pruebas/version.json  (su huella: %s)' % pid)
+        print('  %s/version.json  (su huella: %s)' % (os.path.relpath(out, ROOT), pid))
         return
     if a.appcheck:
         st = stage({MEDIA_MODULE: media_js(m, inline=True), RELEASE_MODULE: rel_js, FIG3D_MODULE: m3}, deploy=False, appcheck=True)
