@@ -30,6 +30,7 @@ python -m playwright install chromium webkit
 | `node tools/i18n.js --check` | El inglés: qué frases faltan en el diccionario, cuáles sobran y qué no se traduciría. Con `--todo`, `--apply` y `--prune` se añaden y se quitan ([Idiomas](idiomas.md#añadir-o-cambiar-una-frase)). |
 | `bash tests/run.sh` | Formato, reglas, tipos, mapa de módulos y todas las pruebas. |
 | `python3 tools/capturas.py` | Rehace las capturas del README y de la documentación (`docs/img`) con la app publicada y una cuenta inventada (`tools/capturas.js`), en un par de minutos. Con nombres detrás (`python3 tools/capturas.py wod logros`), solo esas. |
+| `node tools/qr.js https://…` | Cambia la dirección de la app que enseña Perfil → Compartir App (versión de pruebas), con su código QR. Con `--check`, comprueba que el código es el de su dirección. |
 | `python3 tests/syncfuzz.py dist/stratafit.html 20-200 80` | Pruebas al azar del guardado y la sincronización con otras semillas que las de la batería ([cómo son](pruebas.md#pruebas-al-azar-del-guardado-y-la-sincronización)). |
 | `bash tests/compare.sh vieja.html nueva.html` | Compara el comportamiento y la imagen de dos compilaciones. |
 | `npx firebase emulators:exec --only auth,firestore --project demo-stratafit "node --test tests/rules.test.mjs"` | Prueba las reglas de Firestore con el emulador (necesita Java y `npm install --no-save firebase-tools@15`). |

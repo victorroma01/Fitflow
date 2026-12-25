@@ -7,12 +7,12 @@ omitirlo en todo momento; el 22-12-2026, optimizarlo. La app publicada sigue con
 ## Qué se ve
 
 Sale una vez por cuenta, como el de antes: la primera vez que se entra, cuando la app está libre, con una bienvenida
-(«¿Te enseñamos la app? Son 32 pasos en seis apartados, unos 4 minutos. Puedes omitirlo cuando quieras.»), los seis apartados
+(«¿Te enseñamos la app? Son 33 pasos en seis apartados, unos 4 minutos. Puedes omitirlo cuando quieras.»), los seis apartados
 y dos botones, «Empezar el recorrido» y «Omitir». En una cuenta nueva, tras la bienvenida con sus datos, empieza directamente.
 Contestar lo da por visto (`S.tourSeen`, en las preferencias de la cuenta: no vuelve a salir, tampoco en otro móvil), y se
 vuelve a ver en **Ajustes → Ver el recorrido**.
 
-Son seis apartados y treinta y dos pasos (`pasos.js`). Cada paso ilumina una parte de la app y la explica:
+Son seis apartados y treinta y tres pasos (`pasos.js`). Cada paso ilumina una parte de la app y la explica:
 
 | Apartado | Pasos |
 | --- | --- |
@@ -20,7 +20,7 @@ Son seis apartados y treinta y dos pasos (`pasos.js`). Cada paso ilumina una par
 | Programas (3) | Los predefinidos y el «Plan actual» · el Híbrido ondulante · crear, importar y compartir un programa |
 | Nutrición (6) | El día y «Mi nutrición» · lo que se lleva del día · el botón + y sus cuatro pestañas (con la Librería) · las comidas · plantilla y agua · la semana de comidas |
 | Dashboard (6) | Los números · los logros, con los exclusivos · las rachas · el progreso y los récords · el calendario · el peso |
-| Perfil (5) | La foto y el nombre · Datos biométricos, con las medidas · el análisis mensual · la privacidad y el consentimiento de los datos de salud · Contacto, el chat y el correo (desde el 25-12-2026) |
+| Perfil (6) | La foto y el nombre · Datos biométricos, con las medidas · el análisis mensual · la privacidad y el consentimiento de los datos de salud · Contacto, el chat y el correo, y Compartir App, el enlace y el código QR (los dos, desde el 25-12-2026) |
 | Ajustes (5) | La cuenta y la sincronización · estilo, color e idioma · la copia de seguridad y exportar los datos · Soporte, para contar un fallo o una mejora · volver a ver el recorrido |
 
 Lo que no vale para una cuenta no sale: sin programa, ni la semana ni Overview, y el entreno del día explica cómo elegir uno;
@@ -100,7 +100,7 @@ queda debajo de su capa oscura, sin poder tocarse, para que su paso lo ilumine.
 
 - la app publicada, con su recorrido de 5 pasos;
 - la bienvenida, con los seis apartados y los pasos; «Omitir» y «atrás» lo dan por visto y dejan la pestaña donde estaba;
-- los treinta y dos pasos con «Siguiente»: su apartado y su número, su título y su texto, «Omitir» y «Atrás»; lo iluminado existe,
+- los treinta y tres pasos con «Siguiente»: su apartado y su número, su título y su texto, «Omitir» y «Atrás»; lo iluminado existe,
   se ve entero y la tarjeta no lo tapa; la pestaña o la página que toca, y cerrada después; la barra de pestañas, usable solo
   en su paso; el botón +, iluminado en el suyo; «¡Listo!» y de vuelta a Workout, sin nada abierto;
 - las marcas, las flechas, «Atrás» (que vuelve a abrir la página del paso) y deslizar; Escape, «atrás» y «Omitir» en cualquier
