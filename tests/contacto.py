@@ -3,7 +3,7 @@ pruebas/parches/20-contacto.json): el chat con la administración de la app y su
 administración, y el Firebase de prueba de tests/fakefb.py, que aplica al chat lo que dicen las reglas (chats, en firestore.rules).
 - La app publicada, igual: ni Contacto en Perfil ni Mensajes en Administración, y no pide nada del chat ni toca lo que la versión de pruebas
   dejó sin enviar.
-- Perfil: Contacto va entre Información y «Cerrar sesión». El correo es un enlace que abre la app de correo con la dirección y el asunto; el botón de
+- Perfil: Contacto va debajo de Información y, detrás de él, Compartir App (tests/compartir.py) y «Cerrar sesión». El correo es un enlace que abre la app de correo con la dirección y el asunto; el botón de
   al lado copia la dirección y, si el móvil no deja, la enseña.
 - El chat, sin conversación: el saludo, sin botón de borrar y con «Enviar» apagado. Al escribir se enciende y el campo crece, hasta seis líneas. Al
   enviar, el mensaje sale a la derecha y llega a la nube con la forma que piden las reglas; el campo se vacía y sigue con el foco. Lo que se
@@ -352,7 +352,7 @@ def profile_page(k, mia):
     c, pg = k.phone(mia, extra="window.__copied=[];Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:t=>window.__denied?Promise.reject(new Error('no')):(window.__copied.push(t),Promise.resolve())}});")
     k.profile(pg)
     order = pg.evaluate("[...document.querySelectorAll('#app .section-label,#app .pf-signout')].map(e=>e.innerText.trim())")
-    check('Contacto, entre Información y «Cerrar sesión»', order == ['Información', 'Contacto', 'Cerrar sesión'], order)
+    check('Contacto, debajo de Información', order == ['Información', 'Contacto', 'Compartir App', 'Cerrar sesión'], order)
     rows = pg.evaluate("[...document.querySelectorAll('#app [data-a=openChat],#app .contact-mail a')].map(e=>e.innerText.replace(/\\s+/g,' ').trim())")
     check('con el chat y el correo', rows == ['Chat Escríbenos y te contestamos aquí', 'Correo electrónico ' + MAIL], rows)
     link = pg.evaluate("document.querySelector('.contact-mail a').getAttribute('href')")

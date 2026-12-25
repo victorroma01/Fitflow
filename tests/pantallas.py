@@ -169,11 +169,11 @@ def main(path, prod):
         there = "q=>[!!document.querySelector(q),!!ffPruebas.pick(q)]"
         ev("A.openSettings();A.openMyReports()")
         pg.wait_for_timeout(750)
-        ev("window.__there=%s;window.__a=__there('#rpl');A.reportNew();window.__b=__there('#rpl').concat(__there('#rpp'))" % there)
+        ev("window.__there=%s;window.__a=__there('#rpl');A.openDiagnostics();window.__b=__there('#rpl').concat(__there('#diagt'))" % there)
         pg.wait_for_timeout(750)
-        ev("A.closeSheet();window.__c=__there('#rpp')")
+        ev("A.closeSheet();window.__c=__there('#diagt')")
         pg.wait_for_timeout(750)
-        gone = [ev('__a'), ev('__b'), ev('__c'), ev("__there('#rpp')")]
+        gone = [ev('__a'), ev('__b'), ev('__c'), ev("__there('#diagt')")]
         check('la página que se va, aunque se vea, para la app ya no está: lo que llegue tarde no la vuelve a abrir', gone == [[True, True], [True, False, True, True], [True, False], [False, False]], str(gone))
 
         n, m, e, clean = go(pg, "A.routineEditorBack()")

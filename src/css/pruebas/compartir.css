@@ -1,0 +1,16 @@
+/* ═══ css/pruebas/compartir ═══ Versión de pruebas: el código QR de Perfil → Compartir App (src/js/system/compartir) */
+/* siempre oscuro sobre blanco, con cualquier color de acento: es lo que mejor leen las cámaras */
+.app-code {
+  display:block;
+  width:100%;
+  max-width:400px;
+  margin:20px auto 0;
+  border-radius:28px;
+  fill:#0b0b0d;
+  background:#fff;
+}
+.app-address {
+  margin:16px 0 0;
+  text-align:center;
+  overflow-wrap:anywhere;
+}

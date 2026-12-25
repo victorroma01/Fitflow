@@ -231,7 +231,7 @@ def main(path):
 
         print('Dos toques seguidos')
         n = len(sent())
-        ev("A.openReport();A.reportChooseKind(0,{dataset:{v:'s'}})")
+        ev("(A.openReport||A.openMyReports)();A.reportChooseKind(0,{dataset:{v:'s'}})")
         pg.wait_for_timeout(300)
         pg.fill('#rpx', 'Que el descanso se pueda alargar')
         ev("A.reportSend();A.reportSend()")
@@ -248,12 +248,13 @@ def main(path):
         pg.wait_for_timeout(600)
         check('en «Cambiar contraseña», un solo cambio, y sin decir que la de antes no es correcta', fb.users['leo' + TECH]['pw'] == 'clave-leo-2'
               and len([x for x in fb.calls if x == ('auth', 'update')]) == 1 and 'no es correcta' not in ev("document.querySelector('#sh').innerText"), str(fb.calls))
-        ev("A.closeSheet();A.openReport();A.reportSend()")
-        pg.wait_for_timeout(200)
-        t1 = ev(TOAST)
-        ev("A.reportChooseKind(0,{dataset:{v:'f'}});A.reportSend()")
-        pg.wait_for_timeout(200)
-        check('y si falta algo por rellenar, se puede volver a tocar', t1 == 'Elige el tipo de aviso' and 'Explícalo un poco más' in ev(TOAST), str([t1, ev(TOAST)]))
+        said = []
+        ev("A.closeSheet();(A.openReport||A.openMyReports)();A.reportChooseKind(0,{dataset:{v:'f'}})")
+        for _ in range(2):
+            ev("document.querySelector('#tt').innerHTML='';A.reportSend()")
+            pg.wait_for_timeout(200)
+            said.append(ev(TOAST))
+        check('y si falta algo por rellenar, se puede volver a tocar', len(said) == 2 and all('Explícalo un poco más' in x for x in said), str(said))
         c.close()
 
         print('La copia de seguridad como texto')

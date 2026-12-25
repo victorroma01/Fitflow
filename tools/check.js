@@ -419,7 +419,8 @@ const BORDER = {
   sessionStorage: ['core/persist.js', 'system/supabase/comun.js'],
   indexedDB: ['core/idb.js'],
   'navigator.storage': ['system/space.js'],
-  'navigator.share': ['system/files.js'], 'navigator.canShare': ['system/files.js'], 'navigator.clipboard': ['system/files.js'],
+  // (el de system/compartir es el del enlace de la app, en la versión de pruebas, mientras no pase a system/files)
+  'navigator.share': ['system/files.js', 'system/compartir/index.js'], 'navigator.canShare': ['system/files.js'], 'navigator.clipboard': ['system/files.js'],
   'navigator.standalone': ['system/files.js'], 'descarga (a.download)': ['system/files.js'],
   'navigator.serviceWorker': ['system/updates.js', 'system/supabase/version.js'],
   Notification: ['system/phone.js'], 'navigator.setAppBadge': ['system/phone.js'], 'navigator.clearAppBadge': ['system/phone.js'],
