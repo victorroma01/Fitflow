@@ -41,6 +41,7 @@ if [ "$parte" != pruebas ]; then
   run python3 tests/changelog.py
   run node --test --test-reporter=dot tests/claves.test.mjs
   run node --test --test-reporter=dot tests/enlaces.test.mjs
+  run node --test --test-reporter=dot tests/flujos.test.mjs
   run node --test --test-reporter=dot tests/aviso.test.mjs
   run node --test --test-reporter=dot tests/templates.test.mjs
   run node --test --test-reporter=dot tests/classes.test.mjs
@@ -135,6 +136,9 @@ if [ "$parte" != app ]; then
   run python3 tests/mapa.py dist/pruebas/index.html dist/stratafit.html
   run python3 tests/carta.py dist/pruebas/index.html dist/stratafit.html
   run python3 tests/appcheck_guardado.py dist/pruebas/index.html dist/stratafit.html
+  run python3 tests/arreglos.py dist/pruebas/index.html dist/stratafit.html
+  # (solo se mide en Chromium)
+  if [ "${SF_BROWSER:-chromium}" = chromium ]; then run python3 tests/memoria.py dist/pruebas/index.html 6; fi
 fi
 echo
 echo "La batería entera: $(( (SECONDS - inicio_bateria) / 60 )) min $(( (SECONDS - inicio_bateria) % 60 )) s"

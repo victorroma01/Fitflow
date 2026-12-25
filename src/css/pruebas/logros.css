@@ -223,7 +223,8 @@
   text-align:center;
 }
 .medal-box .medal {
-  --m:200px;
+  /* con el móvil tumbado, más pequeña, para que quepan los textos y el botón */
+  --m:min(200px,max(64px,calc(100vh - 276px)));
   margin:0 auto 14px;
   animation:medal-in .62s cubic-bezier(.2,.9,.25,1);
 }

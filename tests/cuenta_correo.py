@@ -18,6 +18,8 @@ tests/fakefb.py (sus enlaces, en `mails`, se «abren» con open_link).
   sesión caduca y «Vuelve a entrar» pide el correo; con él, entra en la misma cuenta. Cambiar la contraseña sigue funcionando.
 - «¿Has olvidado la contraseña?»: el enlace al correo, la misma respuesta haya o no una cuenta con él, uno por minuto; con él,
   otra contraseña, y se entra con ella.
+- Dos toques seguidos en «Reenviar» o en «¿Has olvidado la contraseña?» piden un solo correo. Una cuenta con correo se puede eliminar: con
+  una contraseña que no es no se borra nada; con la buena, sus datos y la cuenta.
 - Los textos legales: la app publicada, los de siempre (1.0); la versión de pruebas, con el correo (también en inglés): el Aviso
   legal, que lo lleva desde la 1.0.1 (hoy, la 1.0.4), y la Política de privacidad, también desde la 1.0.1 (hoy, la 1.0.5:
   tests/privacidad.py y tests/nombre.py), que acepta quien crea la cuenta en ella, con el consentimiento 1.0.2; y la app publicada no los pide
@@ -209,8 +211,9 @@ def main(path, prod):
         check('Cuenta: «Tu cuenta» con el correo sin confirmar, cómo confirmarlo, Sincronización, Seguridad y Eliminar cuenta («Cerrar sesión», al final de Perfil)',
               'Usuario Ana_1 Correo ana@example.com (sin confirmar) Tipo de cuenta Usuario Confirma tu correo' in s and 'Sincronizar ahora' in s and 'Cambiar contraseña' in s
               and 'Cambiar el correo' in s and 'Cerrar sesión' not in s and 'Eliminar cuenta' in s, s)
-        ev("document.querySelector('#sh [data-a=ffMailResend]').click()")
-        pg.wait_for_timeout(600)
+        # (dos toques seguidos mandan uno: con el del registro, dos en total)
+        ev("(b=>{b.click();b.click()})(document.querySelector('#sh [data-a=ffMailResend]'))")
+        wait(pg, TOAST + "=='Enlace enviado a ana@example.com'", 8000)
         t1 = ev(TOAST)
         ev("document.querySelector('#sh [data-a=ffMailResend]').click()")
         pg.wait_for_timeout(300)
@@ -343,7 +346,7 @@ def main(path, prod):
         pg.wait_for_timeout(300)
         check('«¿Has olvidado la contraseña?» abre la hoja con el correo escrito', ev("document.getElementById('ffrm').value") == 'pepe@example.com' and 'Recuperar la contraseña' in ev(SHEET))
         n0 = len(mails('PASSWORD_RESET'))
-        ev("A.ffForgotSend()")
+        ev("A.ffForgotSend();A.ffForgotSend()")
         wait(pg, "/Mira tu correo/.test(document.querySelector('#sh').innerText)", 8000)
         s1 = ev(SHEET)
         ev("A.ffForgotOpen()")
@@ -360,6 +363,29 @@ def main(path, prod):
         login(pg, 'pepe@example.com', 'clave-nueva-3')
         check('con el enlace, otra contraseña, y se entra con ella', signed_in(pg))
         check('sin errores de página', not errs, str(errs[:5]))
+        c.close()
+
+        print('Eliminar una cuenta con correo')
+        errs[:] = []
+        fb.users['iris@example.com'] = {'uid': 'uiris', 'pw': 'clave-iris-1', 'claims': {}, 'valid_after': 0, 'name': 'Iris', 'verified': True}
+        c, pg = device(path)
+        ev = pg.evaluate
+        login(pg, 'iris@example.com', 'clave-iris-1')
+        ok = signed_in(pg)
+        wait(pg, "/al día/.test(syncLine())", 15000)
+        had = [d for d in fb.docs if 'uiris' in d]
+        ev("A.closeSheet();A.openSettings();A.openSettingsPage(0,{dataset:{v:'cuenta'}});A.openDeleteAccount()")
+        pg.wait_for_timeout(400)
+        pg.fill('#dlp', 'no-es-la-clave')
+        ev("A.deleteAccountConfirmed()")
+        bad = wait(pg, "/La contraseña no es correcta/.test(document.querySelector('#sh').innerText)", 8000)
+        check('con una contraseña que no es, no se borra nada', ok and had and bad and fb.has_email('iris@example.com') and [d for d in fb.docs if 'uiris' in d] == had, str([ok, bad, had]))
+        pg.fill('#dlp', 'clave-iris-1')
+        ev("A.deleteAccountConfirmed()")
+        out = wait(pg, "window.__ffok && !!document.getElementById('lgw')", 15000)
+        check('con la buena (se comprueba con el correo), se borran sus datos y la cuenta, y la app vuelve al inicio de sesión', out and not fb.has_email('iris@example.com')
+              and not [d for d in fb.docs if 'uiris' in d], str([out, fb.has_email('iris@example.com'), [d for d in fb.docs if 'uiris' in d]]))
+        check('sin errores de página al eliminarla', not errs, str(errs[:5]))
         c.close()
 
         print('En inglés')
