@@ -23,24 +23,21 @@ const flows = Object.fromEntries(readdirSync(DIR).filter(f => /\.ya?ml$/.test(f)
 const code = f => flows[f].split('\n').filter(l => !/^\s*#/.test(l)).join('\n');
 /* las órdenes de cada paso: las de una línea y las de varias («run: |») */
 const steps = t => [...t.matchAll(/^( *)(?:- )?run: (?:\|\n((?:\1 {2,}.*\n|\s*\n)+)|(.+)$)/gm)].map(m => m[2] || m[3]);
-/* «Desplegar reglas» aún va como antes: cambiar su archivo vuelve a desplegar las reglas de Firestore al fusionar en main
-   (pruebas.yml), así que se pone al día junto con el próximo cambio de las reglas */
-const LATER = ['firebase-reglas.yml'];
-const all = Object.keys(flows), now = all.filter(f => !LATER.includes(f));
+const all = Object.keys(flows);
 
 test('se ven los flujos', () => {
-  assert.ok(all.length >= 8 && flows['pruebas.yml'] && LATER.every(f => flows[f]), all.join());
+  assert.ok(all.length >= 7 && flows['pruebas.yml'] && flows['firebase-reglas.yml'], all.join());
 });
 
 test('cada acción va fijada a su commit, con su versión al lado', () => {
-  for (const f of now)
+  for (const f of all)
     for (const [, ref] of code(f).matchAll(/^\s*(?:- )?uses: (.+)$/gm))
       assert.match(ref, /^(\.\/\S+|[\w./-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+)$/, f + ': ' + ref);
 });
 
 test('una misma acción, la misma versión en todos los flujos', () => {
   const seen = new Map();
-  for (const f of now)
+  for (const f of all)
     for (const [, name, sha] of code(f).matchAll(/uses: ([\w.-]+\/[\w.-]+)[\w./-]*@([0-9a-f]{40})/g))
       seen.set(name, (seen.get(name) || new Set()).add(sha));
   assert.ok(seen.size >= 6);
@@ -56,7 +53,7 @@ test('cada flujo dice qué puede hacer su token, y solo publicar pide escribir',
 });
 
 test('el token no se queda guardado con el código que se baja', () => {
-  for (const f of now) {
+  for (const f of all) {
     const n = (code(f).match(/uses: actions\/checkout@/g) || []).length;
     const m = (code(f).match(/uses: actions\/checkout@[^\n]+\n {8}with:\n {10}persist-credentials: false\n/g) || []).length;
     assert.equal(m, n, f);
@@ -64,7 +61,7 @@ test('el token no se queda guardado con el código que se baja', () => {
 });
 
 test('los paquetes, con versión exacta; con la cuenta de servicio, con sus huellas y sin ejecutar nada al instalarse', () => {
-  for (const f of now) {
+  for (const f of all) {
     for (const [, line] of code(f).matchAll(/^\s*(?:- )?(?:run: )?(npm (?:install|i) --no-save .+)$/gm))
       for (const p of line.split(/\s+/).slice(2).filter(x => !x.startsWith('-')))
         assert.match(p, /@\d+\.\d+\.\d+$/, f + ': ' + p);

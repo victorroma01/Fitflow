@@ -16,7 +16,7 @@ OWN = ('data', 'logs', 'hist', 'meals', 'private', 'backup')
 import os, re, sys, json, time, base64, subprocess, urllib.request
 from playwright.sync_api import sync_playwright
 from browser import launch, app_url, context_opts, RECAPTCHA, recaptcha_route
-from fakefb import FakeFirebase, DOMAIN, OLD_DOMAIN
+from fakefb import FakeFirebase, DOMAIN
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -66,11 +66,10 @@ class EmuFirebase:
         self._req('%s/emulator/v1/projects/%s/accounts' % (self.AUTH, self.P), method='DELETE')
 
     def _account(self, user):
-        """La cuenta de un usuario, esté en el dominio de ahora o en el anterior."""
-        for d in (DOMAIN, OLD_DOMAIN):
-            r = self._req('%s/identitytoolkit.googleapis.com/v1/projects/%s/accounts:lookup' % (self.AUTH, self.P), {'email': [user.lower() + '@' + d]})
-            if r.get('users'):
-                return r['users'][0]
+        """La cuenta de un usuario, por su correo técnico."""
+        r = self._req('%s/identitytoolkit.googleapis.com/v1/projects/%s/accounts:lookup' % (self.AUTH, self.P), {'email': [user.lower() + '@' + DOMAIN]})
+        if r.get('users'):
+            return r['users'][0]
         raise KeyError(user)
 
     def uid_of(self, user):
@@ -78,11 +77,6 @@ class EmuFirebase:
 
     def domain_of(self, user):
         return self._account(user)['email'].split('@')[1]
-
-    def to_old_domain(self, user):
-        """Deja la cuenta como las de antes de la V1.0.32, con el dominio anterior: una que aún no se ha pasado."""
-        self._req('%s/identitytoolkit.googleapis.com/v1/projects/%s/accounts:update' % (self.AUTH, self.P),
-                  {'localId': self.uid_of(user), 'email': user.lower() + '@' + OLD_DOMAIN})
 
     def _tool(self, *args):
         """Un script de administración de verdad (tools/admin, con firebase-admin) contra el emulador: (código de salida, salida)."""
@@ -93,24 +87,6 @@ class EmuFirebase:
     def tool_finds(self, user):
         """¿Encuentran la cuenta los scripts de administración? («Asignar rol», que la deja como estaba: usuario)."""
         return self._tool('rol.mjs', user, 'usuario')[0] == 0
-
-    def dry_run(self):
-        """El simulacro de pasar las cuentas: (¿ha ido bien?, cuántas dice que quedan por pasar, ¿dice que las sesiones
-        abiertas se conservan?)."""
-        code, out = self._tool('dominio.mjs', 'simulacro')
-        m = re.search(r'Por pasar \| (\d+)', out)
-        return code == 0, int(m.group(1)) if m else -1, bool(re.search(r'Las sesiones abiertas se conservan \| Sí', out))
-
-    def move_accounts(self, keep=True):
-        """Pasa las cuentas con el script de verdad (tools/admin/dominio.mjs): «aplicar», que solo las pasa si las sesiones se
-        conservan, o, sin `keep`, «aplicar-todo». Devuelve cuántas ha pasado."""
-        code, out = self._tool('dominio.mjs', 'aplicar' if keep else 'aplicar-todo')
-        if code:
-            raise RuntimeError(out)
-        m = re.search(r'Pasadas ahora \| (\d+)', out)
-        if not m:
-            raise RuntimeError('tools/admin/dominio.mjs no dice cuántas cuentas ha pasado:\n' + out)
-        return int(m.group(1))
 
     def set_role(self, user, role):
         self._req('%s/identitytoolkit.googleapis.com/v1/projects/%s/accounts:update' % (self.AUTH, self.P),
@@ -329,7 +305,7 @@ def main(path):
         check('y se suben el índice y el núcleo', fb.data('users/%s/data/index' % uid) is not None and fb.part('users/%s/data/core' % uid) is not None)
         check('Perfil enseña el usuario', 'Ana_1' in p1.inner_text('#app') or p1.evaluate("(S.tab=3,R(),document.querySelector('.profile-name').textContent)") == 'Ana_1')
         check('la cuenta nueva se crea con el dominio de ahora (el del proyecto de Firebase)', fb.domain_of('Ana_1') == DOMAIN, fb.domain_of('Ana_1'))
-        check('el correo técnico no aparece en la app', '@' + DOMAIN not in p1.content() and '@' + OLD_DOMAIN not in p1.content())
+        check('el correo técnico no aparece en la app', '@' + DOMAIN not in p1.content())
 
         # ── cuenta nueva (I-23, I-24): sin programa y, tras la primera sincronización, la bienvenida con sus datos; después, el
         #    recorrido de la primera vez (F-36). Visto en un móvil, no vuelve a salir en otro ──
@@ -923,70 +899,11 @@ def main(path):
         p4.wait_for_timeout(800)
         check('«Entregada» la borra de Administración', temp not in p4.inner_text('#sh'))
 
-        # ── el dominio de las cuentas (V1.0.32): se registran con el del proyecto de Firebase. Una de antes, con el dominio
-        #    anterior, entra igual; cuando se pasa (tools/admin/dominio.mjs), su sesión sigue abierta y el móvil no nota nada. Si
-        #    las sesiones no se pudieran conservar, vuelve a entrar una vez y no pierde nada ──
-        c6, p6 = device()
-        login(p6, 'Dora_7', 'clave-dora-7', new=True)
-        wait(p6, "!!document.getElementById('wlc')", 30000)
-        new_account_bio(p6, 'F')
-        p6.click('#tour [data-a=tourSkip]')
-        p6.evaluate("S.logs.push({d:'%s',n:'Espalda',v:3600,s:14,m:50,q:7});saveState()" % today)
-        sync(p6)
-        dora = fb.uid_of('Dora_7')
-        check('otra cuenta nueva, con un entreno en la nube', fb.domain_of('Dora_7') == DOMAIN and len(fb.part('users/%s/logs/2026' % dora) or []) == 1)
-        # (como estaban todas las cuentas al publicarse la V1.0.32)
-        fb.to_old_domain('Dora_7')
-        p6.evaluate('A.signOut()')
-        wait(p6, "!!document.querySelector('#dg [data-v=signOutConfirmed]')", 30000)
-        with p6.expect_navigation():
-            p6.evaluate("document.querySelector('#dg [data-v=signOutConfirmed]').click()")
-        wait(p6, 'window.__ffok')
-        tries = len([c for c in fb.calls if c == ('auth', 'signInWithPassword')]) if not EMU else 0
-        login(p6, 'Dora_7', 'clave-dora-7')
-        check('una cuenta que sigue con el dominio anterior entra igual, con su usuario y su contraseña', p6.evaluate('account.uid') == dora and fb.domain_of('Dora_7') == OLD_DOMAIN, str(p6.evaluate('account.uid')))
-        check('y baja sus datos y sincroniza', p6.evaluate('S.logs.length') == 1 and sync(p6) == 'ok', str(p6.evaluate('S.logs.length')))
-        if not EMU:
-            check('la app prueba primero el dominio de ahora y después el anterior', len([c for c in fb.calls if c == ('auth', 'signInWithPassword')]) - tries == 2)
         if EMU:
-            # (con los scripts de verdad de tools/admin, contra el emulador)
-            check('«Asignar rol» y «Restablecer contraseña» encuentran una cuenta que sigue con el dominio anterior', fb.tool_finds('Dora_7'))
-            dry = fb.dry_run()
-            check('el simulacro va bien, dice que queda una por pasar y que las sesiones se conservan, y no la pasa', dry == (True, 1, True) and fb.domain_of('Dora_7') == OLD_DOMAIN, str(dry))
-        # un entreno hecho antes de que la cuenta se pase, sin subir todavía
-        p6.evaluate("stopSync();S.logs.push({d:'2026-11-05',n:'Pierna',v:5200,s:18,m:60,q:8});saveState();flushState()")
-        moved = fb.move_accounts()
-        check('pasar las cuentas mueve la que quedaba al dominio de ahora, con su mismo identificador', moved == 1 and fb.domain_of('Dora_7') == DOMAIN and fb.uid_of('Dora_7') == dora, '%s %s' % (moved, fb.domain_of('Dora_7')))
-        check('y no toca las que ya estaban en él', fb.uid_of('Ana_1') == uid and fb.domain_of('VictorAdmin_') == DOMAIN)
-        p6.reload()
-        wait(p6, 'window.__ffok')
-        st = sync(p6)
-        check('la sesión del móvil sigue abierta: ni aviso ni contraseña, y lo que no se había subido llega a la nube',
-              st == 'ok' and p6.evaluate("!document.querySelector('#dg [data-v=reloginShow]') && !account.x") and p6.evaluate('account.uid') == dora and p6.evaluate('S.logs.length') == 2
-              and len(fb.part('users/%s/logs/2026' % dora) or []) == 2, '%s %s' % (st, p6.evaluate('S.logs.length')))
-        check('y sigue sincronizando después, ya con el dominio de ahora', sync(p6) == 'ok' and fb.domain_of('Dora_7') == DOMAIN)
-        # si las sesiones no se pudieran conservar («aplicar-todo»): el móvil vuelve a entrar una vez, con la contraseña de siempre
-        fb.to_old_domain('Dora_7')
-        p6.evaluate("stopSync();S.logs.push({d:'2026-11-06',n:'Hombro',v:2800,s:12,m:45,q:7});saveState();flushState()")
-        moved = fb.move_accounts(keep=False)
-        p6.reload()
-        wait(p6, 'window.__ffok')
-        st = sync(p6)
-        if not EMU:
-            check('sin poder conservarlas, la sesión de su móvil caduca y la app lo avisa', moved == 1 and st == 'dead' and p6.evaluate("!!document.querySelector('#dg [data-v=reloginShow]')"), '%s %s' % (moved, st))
-        if st == 'dead':
-            wait(p6, "!!document.querySelector('#dg [data-v=reloginShow]')")
-            check('con lo hecho todavía en el móvil', p6.evaluate('S.logs.length') == 3, str(p6.evaluate('S.logs.length')))
-            p6.evaluate("document.querySelector('#dg [data-v=reloginShow]').click()")
-            p6.fill('#lrp', 'clave-dora-7')
-            p6.click('[data-a=reloginSubmit]')
-            wait(p6, "!document.querySelector('#sh #lrp')", 15000)
-        check('se vuelve a entrar con la contraseña de siempre y lo que no se había subido llega a la nube',
-              p6.evaluate('account.uid') == dora and p6.evaluate('S.logs.length') == 3 and sync(p6) == 'ok' and len(fb.part('users/%s/logs/2026' % dora) or []) == 3 and fb.domain_of('Dora_7') == DOMAIN,
-              '%s %s' % (p6.evaluate('S.logs.length'), len(fb.part('users/%s/logs/2026' % dora) or [])))
-        p6.evaluate('S.tab=3;R();A.openSettings()')
-        check('el correo técnico no aparece en la app, ni con el dominio de ahora ni con el anterior', '@' + DOMAIN not in p6.content() and '@' + OLD_DOMAIN not in p6.content() and 'firebaseapp' not in p6.inner_text('body'))
-        close(c6, p6)
+            check('«Asignar rol» y «Restablecer contraseña» encuentran la cuenta de un usuario (con los scripts de verdad, contra el emulador)', fb.tool_finds('Ana_1'))
+        p2.evaluate('S.tab=3;R();A.openSettings()')
+        check('el correo técnico tampoco aparece en Ajustes', '@' + DOMAIN not in p2.content() and 'firebaseapp' not in p2.inner_text('body'))
+        p2.evaluate('A.closeSheet()')
 
         # ── fallos y sugerencias (M5, F-27): los envía el usuario; el admin los ve, los marca y los contesta ──
         sync(p2)
@@ -996,7 +913,7 @@ def main(path):
         rid = p2.evaluate('S.reports[0].id')
         rdoc = fb.data('reports/' + rid) or {}
         check('el aviso llega a la nube: pendiente, con el usuario y el id de la cuenta', rdoc.get('st') == 'p' and rdoc.get('u') == 'Ana_1' and rdoc.get('uid') == uid and rid.startswith(uid + '-') and rdoc.get('k') == 'f' and rdoc.get('a') == 'Algo se ve mal', str(rdoc))
-        check('con los datos técnicos (versión y navegador; nada personal)', ('StrataFit ' + p2.evaluate('APPV')) in (rdoc.get('dx') or '') and 'Navegador' in (rdoc.get('dx') or '') and '@' + DOMAIN not in json.dumps(rdoc) and '@' + OLD_DOMAIN not in json.dumps(rdoc))
+        check('con los datos técnicos (versión y navegador; nada personal)', ('StrataFit ' + p2.evaluate('APPV')) in (rdoc.get('dx') or '') and 'Navegador' in (rdoc.get('dx') or '') and '@' + DOMAIN not in json.dumps(rdoc))
         fb.set_offline(c2, True)
         p2.evaluate("A.openReport();document.querySelector('[data-a=reportChooseKind][data-v=s]').click()")
         p2.evaluate("document.getElementById('rpx').value='Poder exportar el análisis también en Excel';A.reportSend()")

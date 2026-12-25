@@ -9,7 +9,7 @@
    - Lo que se sabe del correo va en la sesión (cloud/session: account): em, el correo personal con el que se entra; ev, 1 si
      está confirmado; pe, el que se ha pedido y aún no se ha confirmado. El correo no se guarda en Firestore.
    - Los correos de Firebase salen en el idioma de la app (X-Firebase-Locale).
-   Define: EMAIL_RE, isTechEmail, emailProblem, claimsOf, authPost, sessionOf, signUpWithEmail, signInAny, NO_SUCH, badLogin, nameFrom, reloginAny, sendVerify, sendReset, requestEmailChange, setDisplayName, refreshEmail
+   Define: EMAIL_RE, isTechEmail, emailProblem, claimsOf, authPost, sessionOf, signUpWithEmail, signInAny, NO_SUCH, badLogin, nameFrom, reloginAny, sendVerify, sendReset, requestEmailChange, setDisplayName, profileName, reportName, noteProfile, refreshEmail
 */
 import { LANG } from '../../core/util.js';
 import { AUTH_URL, FIREBASE, OLD_TECH_DOMAIN, TECH_DOMAIN } from '../../cloud/config.js';
@@ -192,6 +192,23 @@ const setDisplayName = async (it) => {
   const a = /** @type {Account} */ (account);
   if (String(claimsOf(it).name || '') != a.u)
     await authPost('update', { idToken: it, displayName: a.u, returnSecureToken: false });
+};
+/** El usuario de la cuenta como va en su perfil de Firestore. El de una cuenta de correo lo elige su móvil, y podría ser el de otra
+    persona: lleva una arroba delante, que ningún usuario puede llevar. Así, en Administración, no se confunde con la cuenta de usuario
+    del mismo nombre. Lo exigen las reglas (firestore.rules, ownName); en la app sigue viéndose sin ella. */
+export const profileName = () => {
+  const a = /** @type {Account} */ (account);
+  return a.em ? '@' + a.u : a.u;
+};
+/** El usuario con el que firma sus avisos: el de su perfil (firestore.rules, signedBy). Una cuenta de antes que añadió su correo
+    sigue con el de siempre, sin la arroba. */
+export const reportName = () => /** @type {Account} */ (account).pu || profileName();
+/** Anota en la sesión (pu) el usuario del perfil, si no es el que le toca por su correo. @param {any} u */
+export const noteProfile = u => {
+  const a = /** @type {Account} */ (account);
+  const pu = typeof u == 'string' && u && u != profileName() ? u : undefined;
+  if (pu !== a.pu)
+    acctSave({ ...a, pu });
 };
 /** Mira en Firebase el correo de la cuenta (con un token de sesión nuevo, que lo trae) y lo anota en la sesión: el personal (em,
     y ev si está confirmado) y, si ya se confirmó el pedido, lo quita de pendiente. A una cuenta de correo sin su usuario como

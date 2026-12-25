@@ -1,10 +1,10 @@
 /* StrataFit · «Comprobar Firebase» (GitHub Actions): que el secreto, Authentication y Firestore están bien configurados,
    sin cambiar nada. Escribe una tabla en el resumen del flujo y termina con error si falla algo imprescindible.
      node tools/admin/comprobar.mjs
-   Comprueba: el secreto FIREBASE_SERVICE_ACCOUNT (y que es de stratafit-960ec), Authentication (cuántas cuentas hay, con
-   qué dominio tienen el correo técnico y si el acceso con correo y contraseña está activo), que existe la base de datos de
-   Firestore y en qué ubicación, y que la cuenta de servicio puede desplegar las reglas. Del dominio solo escribe recuentos:
-   el registro de GitHub es público. */
+   Comprueba: el secreto FIREBASE_SERVICE_ACCOUNT (y que es de stratafit-960ec), Authentication (cuántas cuentas hay, de qué
+   clase y si el acceso con correo y contraseña está activo), que existe la base de datos de Firestore y en qué ubicación, y
+   que la cuenta de servicio puede desplegar las reglas. De las cuentas solo escribe recuentos: el registro de GitHub es
+   público. */
 import { appendFileSync, readFileSync } from 'node:fs';
 import { allAccounts, sortAccounts } from './cuentas.mjs';
 import { connect, liveRules, PROJECT } from './firebase.mjs';
@@ -25,11 +25,9 @@ try {
   const users = await allAccounts(auth);
   const n = users.length;
   row('Authentication', true, n + (n == 1 ? ' cuenta' : ' cuentas'));
-  /* el dominio del correo técnico: el de ahora o, hasta que se pasen (Actions → «Pasar las cuentas al dominio nuevo»), el anterior */
   const by = sortAccounts(users);
-  const old = by.move.length + by.clash.length;
-  row('Dominio de las cuentas', !old, by.done.length + ' con el de ahora' + (old ? ' · ' + old + ' con el anterior, por pasar (Actions → «Pasar las cuentas al dominio nuevo»)' : '')
-    + (by.other.length ? ' · ' + by.other.length + ' con correo personal' : ''), false);
+  row('Clases de cuenta', !by.old.length, by.tech.length + ' de usuario · ' + by.mail.length + ' con correo personal'
+    + (by.old.length ? ' · ' + by.old.length + ' con el dominio anterior, que las reglas no dejan entrar en nada: no las ha creado la app' : ''), false);
 }
 catch (e) {
   row('Authentication', false, why(e));

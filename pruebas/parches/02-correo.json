@@ -111,6 +111,37 @@
       "pon": "  const s = await (ffP.relogin ? ffP.relogin(password) : signIn(a.u, password));"
     },
     {
+      "archivo": "cloud/sync.js",
+      "para": "correo personal: lo que llama a account/correo",
+      "busca": "/* paso 1: el perfil. Si no existe (cuenta recién creada), se crea con el usuario; las preferencias se juntan como el núcleo */",
+      "pon": [
+        "const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});",
+        "/* paso 1: el perfil. Si no existe (cuenta recién creada), se crea con el usuario; las preferencias se juntan como el núcleo */"
+      ]
+    },
+    {
+      "archivo": "cloud/sync.js",
+      "para": "correo personal: en su perfil, el usuario de una cuenta de correo lleva una @ delante, como piden las reglas (account/correo/auth, profileName)",
+      "busca": "{ u: /** @type {Account} */ (account).u, sx:",
+      "pon": "{ u: ffP.profileName ? ffP.profileName() : account.u, sx:"
+    },
+    {
+      "archivo": "cloud/sync.js",
+      "para": "correo personal: el usuario de su perfil, para firmar los avisos (account/correo/auth, noteProfile)",
+      "busca": "  await syncDeviceOS(rd);",
+      "pon": [
+        "  if (rd && ffP.noteProfile)",
+        "    ffP.noteProfile(rd.u);",
+        "  await syncDeviceOS(rd);"
+      ]
+    },
+    {
+      "archivo": "system/report.js",
+      "para": "correo personal: los avisos, con el usuario de su perfil (account/correo/auth, reportName). El ffP de este módulo lo pone 11-perfil",
+      "busca": "u: acctName(), k: x.k",
+      "pon": "u: ffP.reportName ? ffP.reportName() : acctName(), k: x.k"
+    },
+    {
       "archivo": "data/legal.js",
       "para": "correo personal, textos legales de la versión de pruebas (1.0.1): Aviso legal, 5: el correo, propio y al día",
       "busca": "Se recomienda utilizar una contraseña segura y diferente de las utilizadas en otros servicios.",

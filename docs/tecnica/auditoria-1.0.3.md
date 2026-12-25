@@ -221,7 +221,7 @@ fondo del inicio de sesión (F-33), que estaba pospuesto.
 | 9 | Las filas de la lista de alimentos miden 35 px de alto: cumplen el mínimo de accesibilidad (24 px), no los 44 px que recomienda Apple. | Subirlas a 44 px deja ver menos alimentos por pantalla (de unos 14 a 11): es un cambio de diseño, decisión del propietario. |
 | 10 | Quedan 24 líneas de más de 800 caracteres en las vistas. | Son texto de la app o dibujos SVG en una sola línea: partirlas no las hace más claras. |
 | 11 | `tests/deploy.py`: de tarde en tarde, una recarga con service worker no termina en Chromium (I-13); la prueba vuelve a abrir la dirección y lo anota. | Sin reproducir a voluntad: salió una vez en esta auditoría, en un guion aparte. No se ha visto en la app de verdad. |
-| 12 | Quitar de las reglas de Firestore y de la app el dominio anterior del correo técnico de las cuentas (`stratafit.app`). | Hasta que todas las cuentas estén pasadas al de ahora ([cómo](backend.md#el-dominio-de-las-cuentas)), las que queden entran con él. |
+| 12 | Quitar de las reglas de Firestore y de la app el dominio anterior del correo técnico de las cuentas (`stratafit.app`). | De las reglas, quitado el 25-12-2026, con todas las cuentas [en el de ahora](backend.md#el-dominio-de-las-cuentas). De la app, con la próxima versión: ya no encuentra a nadie. |
 
 ## Limitaciones técnicas
 

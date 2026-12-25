@@ -7,9 +7,9 @@ confirmado o no, y los enlaces que Firebase manda (sendOobCode: confirmar el cor
 correo), que quedan en `mails` y se «abren» con `open_link`. Como en Firebase con la protección contra la enumeración de
 correos, el correo no se cambia con accounts:update y pedir un enlace para un correo que no es de nadie responde igual.
 Las reglas de verdad (firestore.rules) se prueban aparte con el emulador (tests/rules.test.mjs); aquí solo se aplica lo
-esencial: cada cuenta lo suyo, el admin además los perfiles y adminInbox, y los avisos (reports): cada cuenta crea los suyos
-(id con su uid), los lee, los busca (runQuery, solo pidiendo los suyos) y los borra; el admin los lista, los cambia y los
-borra. Una cuenta se puede eliminar a sí misma (accounts:delete), como en Firebase. `set_offline(contexto, True)` corta la
+esencial: cada cuenta lo suyo, con su usuario (con una @ delante si es de correo) y el tope de cada documento; el admin además los
+perfiles y adminInbox; y los avisos (reports): cada cuenta crea los suyos (id con su uid, y el usuario de su perfil), los lee, los
+busca (runQuery, solo pidiendo los suyos) y los borra; el admin los lista, los cambia y los borra. Una cuenta se puede eliminar a sí misma (accounts:delete), como en Firebase. `set_offline(contexto, True)` corta la
 red de un móvil (como sin cobertura).
 """
 import json, base64, secrets, time, re
@@ -18,18 +18,32 @@ from urllib.parse import urlparse, parse_qs, unquote
 PROJECT = 'stratafit-960ec'
 DB = 'projects/%s/databases/(default)/documents' % PROJECT
 DOMAIN = 'stratafit-960ec.firebaseapp.com'  # el del correo técnico de las cuentas (cloud/config: TECH_DOMAIN)
-OLD_DOMAIN = 'stratafit.app'                # el de antes de la V1.0.32 (OLD_TECH_DOMAIN)
 
 
 # como firestore.rules (appUser): una cuenta de usuario, con su correo técnico, o una de correo personal con su usuario como
 # nombre (name en el token); otra no entra en nada
-TECH_RE = re.compile(r'^[a-z0-9._-]{3,20}@(stratafit-960ec\.firebaseapp\.com|stratafit\.app)$')
+TECH_RE = re.compile(r'^[a-z0-9._-]{3,20}@stratafit-960ec\.firebaseapp\.com$')
 NAME_RE = re.compile(r'^[A-Za-z0-9._-]{3,20}$')
 
 
 def _app_user(c):
     e = str(c.get('email', ''))
     return bool(TECH_RE.match(e)) or (bool(e) and bool(NAME_RE.match(str(c.get('name', '')))))
+
+
+def _own_name(c, u):
+    """Como ownName: el usuario de la cuenta. El de una de correo, que lo elige su móvil, lleva una @ delante."""
+    e = str(c.get('email', ''))
+    return str(u).lower() + '@' + DOMAIN == e if TECH_RE.match(e) else u == '@' + str(c.get('name', ''))
+
+
+def _part_max(kind, when):
+    """Como yearMax y monthMax: cuánto puede ocupar la parte de un año o de un mes (0: ese documento no puede existir)."""
+    if kind == 'meals' and not re.match(r'^((1970|20[0-4][0-9])-(0[1-9]|1[0-2])|otros)$', when) or not re.match(r'^([0-9]{4}(-[0-9]{2})?|otros)$', when):
+        return 0
+    if '2026' <= when < str(time.gmtime().tm_year + 2):
+        return 1000000
+    return 50000 if kind == 'meals' else 100000 if re.match(r'^(19[5-9][0-9]|20[0-4][0-9]|otros)$', when) else 1000
 
 
 def _b64(o):
@@ -69,10 +83,9 @@ class FakeFirebase:
         (self.off.add if on else self.off.discard)(ctx)
 
     def _email(self, user):
-        """El correo técnico de un usuario, esté su cuenta en el dominio de ahora o en el anterior."""
-        for d in (DOMAIN, OLD_DOMAIN):
-            if user.lower() + '@' + d in self.users:
-                return user.lower() + '@' + d
+        """El correo técnico de un usuario."""
+        if user.lower() + '@' + DOMAIN in self.users:
+            return user.lower() + '@' + DOMAIN
         raise KeyError(user)
 
     def uid_of(self, user):
@@ -80,25 +93,6 @@ class FakeFirebase:
 
     def domain_of(self, user):
         return self._email(user).split('@')[1]
-
-    def to_old_domain(self, user):
-        """Deja la cuenta como las de antes de la V1.0.32, con el dominio anterior: una que aún no se ha pasado."""
-        self.users[user.lower() + '@' + OLD_DOMAIN] = self.users.pop(self._email(user))
-
-    def move_accounts(self, keep=True):
-        """Lo que hace tools/admin/dominio.mjs: cada cuenta del dominio anterior pasa al de ahora, con su uid, su contraseña y
-        su rol. Firebase da por caducadas sus sesiones al cambiar el correo; con `keep` («aplicar») se les devuelve la validez
-        que tenían y siguen abiertas, y sin él («aplicar-todo», cuando no se pueden conservar) se cierran. Devuelve cuántas ha
-        pasado."""
-        old = [e for e in self.users if e.endswith('@' + OLD_DOMAIN)]
-        for e in old:
-            u = self.users.pop(e)
-            before = u['valid_after']
-            u['valid_after'] = self._now()
-            if keep:
-                u['valid_after'] = before
-            self.users[e.split('@')[0] + '@' + DOMAIN] = u
-        return len(old)
 
     def has_email(self, email):
         return email.lower() in self.users
@@ -342,6 +336,21 @@ class FakeFirebase:
             return mine if delete else d is None and parts[1].startswith(who['user_id'] + '-')
         return False
 
+    def _valid(self, who, path, fields):
+        """¿Admiten las reglas ese documento nuevo o cambiado? Solo el usuario (perfil y avisos) y el tamaño de cada parte."""
+        parts = path.split('/')
+        if who.get('role') == 'admin' and (parts[0] != 'users' or parts[1] != who['user_id']):
+            return True
+        u = _dec(fields.get('u', {'nullValue': None}))
+        if parts[0] == 'users' and len(parts) == 2 and path not in self.docs:
+            return _own_name(who, u)
+        if parts[0] == 'reports' and path not in self.docs:
+            mine = self.docs.get('users/' + who['user_id'], {'fields': {}})['fields'].get('u', {'nullValue': None})
+            return _own_name(who, u) if TECH_RE.match(str(who.get('email', ''))) else u is not None and u == _dec(mine)
+        if len(parts) == 4 and parts[2] in ('logs', 'hist', 'meals'):
+            return len(_dec(fields.get('j', {'stringValue': ''}))) <= _part_max(parts[2], parts[3]) > 0
+        return True
+
     def _firestore(self, req, path, q, b):
         who = self._who(req)
         if not who:
@@ -362,6 +371,8 @@ class FakeFirebase:
             for w in writes:
                 p = (w.get('update') or {}).get('name', w.get('delete', ''))[len(DB) + 1:]
                 if not self._can(who, p, True, 'delete' in w):
+                    raise _Fail(403, 'Missing or insufficient permissions.', 'PERMISSION_DENIED')
+                if 'update' in w and not self._valid(who, p, w['update'].get('fields', {})):
                     raise _Fail(403, 'Missing or insufficient permissions.', 'PERMISSION_DENIED')
                 pre = w.get('currentDocument')
                 if pre and 'exists' in pre and pre['exists'] != (p in self.docs):

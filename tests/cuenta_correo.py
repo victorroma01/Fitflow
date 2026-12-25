@@ -121,6 +121,17 @@ def main(path, prod):
         def mails(kind=None, to=None):
             return [m for m in fb.mails if (not kind or m['type'] == kind) and (not to or m['to'] == to)]
 
+        def signed(pg, uid):
+            """Envía un aviso y dice con qué usuario ha llegado a la nube ('' si no ha llegado)."""
+            pg.evaluate("A.closeSheet();A.openReport();A.reportChooseKind(0,{dataset:{v:'s'}})")
+            pg.wait_for_timeout(300)
+            pg.fill('#rpx', 'Que el descanso se pueda alargar')
+            pg.evaluate('A.reportSend()')
+            wait(pg, "/^Enviado|Sin conexión|No se/.test(%s)" % TOAST, 8000)
+            pg.evaluate('A.closeSheet()')
+            sent = sorted(d for d in fb.docs if d.startswith('reports/%s-' % uid))
+            return fb.data(sent[-1])['u'] if sent else ''
+
         print('La app publicada, igual')
         fb.users['leo' + TECH] = {'uid': 'u-leo', 'pw': 'clave-leo-1', 'claims': {}, 'valid_after': 0}
         c, pg = device(prod)
@@ -205,7 +216,9 @@ def main(path, prod):
         check('y su token ya lleva el usuario como nombre de la cuenta (las reglas de Firestore lo piden)', tok.get('name') == 'Ana_1' and tok.get('email') == 'ana@example.com', str(tok))
         pg.wait_for_timeout(500)
         prof = fb.data('users/' + u.get('uid', '')) or {}
-        check('el perfil de Firestore no lleva el correo', prof.get('u') == 'Ana_1' and 'ana@example.com' not in json.dumps(prof), str(prof))
+        check('el perfil de Firestore no lleva el correo, y su usuario va con una @: quien administra no lo confunde con la cuenta de usuario del mismo nombre', prof.get('u') == '@Ana_1' and 'ana@example.com' not in json.dumps(prof), str(prof))
+        by = signed(pg, u['uid'])
+        check('sus avisos van firmados igual, y en la app su usuario se sigue viendo sin la @', by == '@Ana_1' and ev('account.u') == 'Ana_1' and '@Ana_1' not in ev('document.body.innerText'), by)
         open_account(pg)
         s = ev(SHEET)
         check('Cuenta: «Tu cuenta» con el correo sin confirmar, cómo confirmarlo, Sincronización, Seguridad y Eliminar cuenta («Cerrar sesión», al final de Perfil)',
@@ -316,6 +329,8 @@ def main(path, prod):
         p2.wait_for_timeout(300)
         check('con el correo vuelve a entrar en la misma cuenta, sin perder lo del móvil', e2(ACCT) == json.dumps({'u': 'pepe', 'em': 'pepe@example.com', 'ev': 1, 'pe': '', 'x': 0}, separators=(',', ':'))
               and e2("!document.querySelector('#sh #lrp')"), e2(ACCT))
+        by = signed(p2, fb.user_by_email('pepe@example.com')['uid'])
+        check('sigue con el usuario de siempre, sin la @: su perfil es de cuando entraba con él', by == 'pepe' and (fb.data('users/' + fb.user_by_email('pepe@example.com')['uid']) or {}).get('u') == 'pepe', by)
         c2.close()
         open_account(pg)
         ev("A.openSettingsPage(0,{dataset:{v:'clave'}})")

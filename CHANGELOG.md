@@ -49,6 +49,11 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   `core/morph`; `core/repair` y `system/report` guardan también los avisos de tipo «p», y los que se perdieron vuelven de la nube; `system/newday`
   (nuevo) pinta el día nuevo al volver a la app; `oneAtATime` (`core/registry`), para las acciones que tardan; y `core/boot` quita al arrancar la
   pantalla de error de `index.html`, si salió por tardar más de 7 s.
+- Las reglas de Firestore, más estrictas (25-12-2026, a petición del propietario; la app no cambia). [Un tope por
+  cuenta](docs/tecnica/backend.md#el-tope-de-cada-cuenta), de unos 100 MB: antes, una sola podía llenar a propósito el espacio gratuito, que es de
+  todas. El usuario de una cuenta de correo personal, que elige su móvil, va con una @ delante en el perfil y en los avisos, para que nadie se haga
+  pasar por otra persona ante quien administra. Y el dominio anterior de las cuentas (`stratafit.app`) deja de valer: todas están en el del
+  proyecto. Con ello se quitan el flujo y las herramientas que las pasaron, y «Desplegar reglas» queda con las mismas protecciones que los demás.
 - `tests/arreglos.py` lo comprueba todo en las dos versiones, tocando los botones donde se ven. `tests/layout.py` mira también en la app publicada el
   móvil tumbado, las etiquetas partidas y lo que se toca (que se llegue y que nada lo tape), y ocho pantallas más, las que salen tocando algo dentro
   de otra (`INNER_SCR`, en `tests/shots.py`).

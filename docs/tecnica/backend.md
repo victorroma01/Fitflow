@@ -200,16 +200,22 @@ después, como cualquier cambio hecho sin conexión.
 ## Seguridad
 
 - **Reglas** (`firestore.rules`): cada cuenta lee y escribe solo lo suyo, con la forma y el tamaño que usa la app (sin campos de más,
-  sin documentos con otros nombres, 1 MB por parte, 150 KB la foto, 24 trozos de 300.000 caracteres la copia); el admin lee además
+  sin documentos con otros nombres, [un tope por documento](#el-tope-de-cada-cuenta)); el admin lee además
   los perfiles, `adminInbox` y los fallos y sugerencias, nunca los datos ni la copia de nadie; un aviso solo lo crea su dueño (id con
   su uid, su usuario, pendiente y sin respuesta) y el admin solo le cambia el estado y la respuesta; en el perfil, solo las
   preferencias que conoce la app (el color propio como `#rrggbb`, la pestaña al abrir de 0 a 3, el recorrido y las animaciones 0 o 1)
   y lo aceptado con su forma (`cs`: versión, momento y estado, sin campos de más); cada cuenta borra su perfil y busca y borra
   sus avisos, nunca los de otra (V1.0.4, para «Eliminar cuenta»);
-  valen las cuentas con correo técnico (con el dominio de ahora o, mientras [se pasan](#el-dominio-de-las-cuentas), con el
-  anterior; un correo que solo se les parezca no entra en nada) y, desde el 14-12-2026 (el correo personal de la versión de
-  pruebas: [su README](../../src/js/account/correo/README.md)), las de correo personal que llevan su usuario como nombre de la
-  cuenta (`mailUser`: `name` en el token; `u` del perfil y de los avisos es ese nombre); lo demás está denegado.
+  valen las cuentas con correo técnico ([con el dominio del proyecto](#el-dominio-de-las-cuentas): uno que solo se le parezca no
+  entra en nada) y, desde el 14-12-2026 (el correo personal de la versión de pruebas:
+  [su README](../../src/js/account/correo/README.md)), las de correo personal que llevan su usuario como nombre de la cuenta
+  (`mailUser`: `name` en el token); lo demás está denegado.
+- **Nadie se hace pasar por otro ante quien administra.** El usuario de una cuenta de usuario es el de su correo técnico, y no se
+  repite. El de una de correo lo elige su móvil, así que podría ser el de otra persona: alguien podría escribir «he olvidado la
+  contraseña» como «ana» y quedarse con la temporal de Ana. Desde el 25-12-2026, en el perfil y en los avisos lleva una @ delante
+  («@ana»), que ningún usuario puede llevar, y las reglas no admiten otra cosa (`ownName`, `signedBy`). Una cuenta de antes que
+  añadió su correo sigue con su usuario de siempre, el de su perfil. **En Administración, «@ana» no es la cuenta «ana»**: a una con
+  @ no se le pone una contraseña temporal («Restablecer contraseña» no la encuentra); la recupera ella, con su correo.
 - **Pruebas**: `tests/rules.test.mjs` las comprueba con el emulador en cada cambio (CI, «Reglas y nube»), junto con la app entera
   contra el emulador (`tests/cloud.py`). Se despliegan desde GitHub Actions al fusionar en `main` («Desplegar reglas»), antes de publicar la app.
 - La clave de administrador (cuenta de servicio) solo existe como secreto de GitHub, `FIREBASE_SERVICE_ACCOUNT`: nunca en el código,
@@ -257,8 +263,6 @@ después, como cualquier cambio hecho sin conexión.
     para publicar. Lo que se publica (en `pruebas.yml`, el paquete de GitHub Pages y la versión de pruebas) se compila con
     `FIREBASE_KEY_REQUIRED=1`: sin el secreto, la compilación para y no se publica nada.
   - Con el secreto, la app compilada es la misma, byte a byte, que cuando la clave estaba en el código.
-  - `tools/admin/firebase.mjs`, en el ensayo de *Pasar las cuentas al dominio nuevo*, la toma del mismo secreto
-    (`admin-dominio.yml`).
   - `tests/claves.test.mjs` falla si un archivo del repositorio vuelve a llevar una clave de API de Google o una clave privada.
 - La clave sigue en el historial de git, que no se borra, y en la app publicada, donde tiene que estar. Por eso lo que de verdad
   importa es cómo está restringida en Google Cloud.
@@ -297,9 +301,8 @@ con la autorización del propietario:
 
 Estado a 28-11-2026: hechos los pasos 1 a 4. Las métricas de los siete días anteriores daban en Cloud Firestore 732 de 733
 peticiones verificadas y en Authentication 11 de 13, ninguna de clientes desactualizados; las dos de Authentication sin token
-seguramente fueron del ensayo del paso de las cuentas al dominio nuevo (27-11), que entra como un móvil. El propietario lo exigió
-en los dos el 28-11, hacia las 23:54. Desde entonces, ese ensayo no puede entrar (las cuentas ya están pasadas). El paso 5 es
-opcional.
+seguramente fueron del ensayo del paso de las cuentas al dominio nuevo (27-11), que entraba como un móvil. El propietario lo exigió
+en los dos el 28-11, hacia las 23:54. El paso 5 es opcional.
 
 1. **Clave de reCAPTCHA Enterprise.** En la consola de Google Cloud, con el proyecto de Firebase (`stratafit-960ec`), la página de
    reCAPTCHA, que ahora se llama *Fraud Defense* (<https://console.cloud.google.com/security/recaptcha>; activa la API si lo
@@ -334,9 +337,8 @@ Uno se lanza además solo, cada mes: la limpieza de cuentas. El último de la ta
 | Restablecer contraseña | `admin-contrasena.yml` | Se escribe el usuario. Le pone una contraseña temporal, cierra sus sesiones y marca `mc` en su perfil; la contraseña solo se guarda en `adminInbox`, que el admin ve en Perfil → Administración durante 24 h. Ni ella ni el usuario aparecen en el registro, que es público. |
 | Asignar rol | `admin-rol.yml` | Usuario y rol (admin o usuario). Vale la próxima vez que esa persona abra la app. En el registro no sale de quién es la cuenta. |
 | Desplegar reglas | `firebase-reglas.yml` | Reglas de Firestore (`tools/admin/reglas.mjs`, con la API de reglas de Firebase; sin firebase-tools, que pide a la cuenta de servicio un permiso más). Al publicar, `pruebas.yml` lo llama tras las pruebas si cambian las reglas o el flujo, y la app no se publica hasta que termina bien (T-24). También a mano, desde `main`. |
-| Comprobar Firebase | `firebase-comprobar.yml` | Sin cambiar nada: el secreto, Authentication (cuántas cuentas hay, cuántas tienen el correo técnico con el dominio de ahora y cuántas con el anterior, y el acceso con correo y contraseña), la base de datos y su ubicación, y las reglas. Resultado en el resumen del flujo. |
+| Comprobar Firebase | `firebase-comprobar.yml` | Sin cambiar nada: el secreto, Authentication (cuántas cuentas hay, cuántas son de usuario y cuántas de correo personal, y el acceso con correo y contraseña), la base de datos y su ubicación, y las reglas. Resultado en el resumen del flujo. |
 | Limpieza de cuentas | `admin-limpieza.yml` | Cada mes, sola, y a mano (`simulacro`, que es lo que sale puesto, o `aplicar`): [Limpieza de cuentas](#limpieza-de-cuentas). Solo desde `main`. Solo escribe recuentos. |
-| Pasar las cuentas al dominio nuevo | `admin-dominio.yml` | `simulacro`, `aplicar` (solo si nadie lo va a notar) o `aplicar-todo` ([El dominio de las cuentas](#el-dominio-de-las-cuentas)). Solo desde `main`. No escribe usuarios ni correos, solo recuentos: el registro es público. |
 | Supabase activo | `supabase-activo.yml` | Cada día, solo, y a mano: una llamada mínima a cada función de la Librería de alimentos, para que Supabase no ponga el proyecto en pausa ([cómo](../../src/js/nutrition/v5/README.md#que-el-proyecto-no-se-pare)). Sin secretos. |
 
 Los flujos manuales solo aparecen en Actions cuando están en `main`, y el que va con fecha solo se lanza desde ella.
@@ -363,77 +365,48 @@ Antes de la primera pasada de verdad conviene lanzar un `simulacro` a mano y mir
 
 ## El dominio de las cuentas
 
-Firebase identifica cada cuenta por un correo. El de StrataFit es técnico, `usuario@dominio`: nadie lo ve y nunca se le envía
-nada. Hasta la V1.0.31 el dominio fue `stratafit.app`; desde la V1.0.32 es `stratafit-960ec.firebaseapp.com`, el del propio
-proyecto de Firebase, que es de la app y no tiene buzones. Las cuentas que ya existían se pasan de uno a otro sin que cambie
-nada más: el mismo identificador (uid), la misma contraseña, el mismo rol y los mismos datos.
+Firebase identifica cada cuenta por un correo. El de una cuenta de usuario es técnico, `usuario@stratafit-960ec.firebaseapp.com`:
+nadie lo ve y nunca se le envía nada. Su dominio es el del propio proyecto de Firebase, que es de la app y no tiene buzones
+(`cloud/config`, `TECH_DOMAIN`).
 
-**Publicar la V1.0.32 no cambia nada para nadie**: las cuentas siguen como estaban y la app entra con ellas igual. Lo único
-que podría notarse es el paso de las cuentas, y está hecho para que no se note.
+Hasta la V1.0.31 fue `stratafit.app`. Las cuentas se pasaron al de ahora el 27-11-2026, con la V1.0.32 y sin que nadie tuviera que
+volver a entrar (cómo se hizo está en el historial de git: `tools/admin/dominio.mjs`). El 25-12-2026, con todas pasadas, el
+dominio anterior **dejó de valer en las reglas**: quien creara una cuenta con él podía llevar el usuario de otra persona. Se
+quitaron también el flujo y las herramientas del paso. En la app queda un segundo intento de entrar con él (`cloud/auth`, `signIn`;
+`OLD_TECH_DOMAIN`), que ya no encuentra a nadie: se quita con la próxima versión.
 
-| Pieza | Durante el cambio |
-| --- | --- |
-| La app (`cloud/auth`, `cloud/config`) | Registra con el dominio de ahora. Al entrar prueba el de ahora y, si no hay tal cuenta, el anterior: una cuenta que aún no se ha pasado entra igual, con su usuario y su contraseña. |
-| Las reglas (`firestore.rules`) | Admiten los dos (`techUser`, `ownName`), y ninguno que solo se les parezca. |
-| `tools/admin` | «Restablecer contraseña» y «Asignar rol» buscan la cuenta con los dos (`findUser`). «Comprobar Firebase» dice cuántas hay con cada uno. |
-| «Pasar las cuentas al dominio nuevo» (`tools/admin/dominio.mjs`, `cuentas.mjs`, `web.mjs`) | Cambia el correo de cada cuenta que sigue con el anterior, conservando sus sesiones abiertas. Antes comprueba que las reglas publicadas ya admiten el de ahora y ensaya con una cuenta de prueba, que entra y renueva su sesión por la API pública como la app (`web.mjs`: diciendo venir de la app publicada, como un navegador: solo el origen y, si la clave no lo admite, la dirección entera): si algo de eso falla, no toca ninguna, y el resumen dice el código y el motivo que da Google. |
-
-### Las sesiones abiertas
-
-Firebase da por caducadas las sesiones de una cuenta cuando cambia su correo: apunta el momento en «válidas desde»
-(`validSince`, que firebase-admin enseña como `tokensValidAfterTime`) y ya no renueva las que se abrieron antes. Dejado así,
-cada móvil tendría que volver a entrar, y uno con una versión anterior a la 1.0.32, que no conoce el dominio nuevo, no podría
-hasta actualizar.
-
-Por eso, al pasar una cuenta se le devuelve ese dato a su valor de antes (`moveOne`), en la misma petición que cambia el
-correo, y después se lee la cuenta para comprobarlo. Si Firebase no lo respeta ahí, o no admite las dos cosas juntas, va en
-otra petición justo después: entonces, durante unas décimas de segundo, esa cuenta no podría renovar su sesión (un móvil la
-renueva una vez por hora; si cayese justo en ese momento, pediría volver a entrar). El ensayo averigua cuál de las dos
-maneras funciona, y las cuentas de verdad se pasan de esa. Las sesiones que valían siguen valiendo, las que ya no valían
-siguen sin valer y el móvil no nota nada: sigue sincronizando, ahora con el correo nuevo, tenga la versión que tenga.
-
-Como esto depende de cómo se porte Firebase de verdad, **antes de tocar ninguna cuenta se ensaya** con una de prueba
-(`rehearse`): se crea con el dominio anterior, entra por la API pública como entraría un móvil, se pasa como las de verdad y se
-intenta renovar su sesión. El resumen lo dice en «Las sesiones abiertas se conservan». La cuenta de prueba se borra; su nombre
-tiene más de 20 caracteres, así que no puede ser la de ningún usuario ni entrar en nada.
-
-### Pasar las cuentas
-
-Con la V1.0.32 ya publicada (al publicarse, las reglas nuevas se despliegan antes que la app). En GitHub, Actions → **Pasar
-las cuentas al dominio nuevo** → *Run workflow*, con uno de estos modos:
-
-| Modo | Qué hace |
-| --- | --- |
-| `simulacro` | No cambia ninguna cuenta. Comprueba las reglas publicadas, hace el ensayo y cuenta. El resumen dice si las sesiones se conservan y cuántas cuentas quedan «Por pasar». |
-| `aplicar` | Pasa las cuentas **solo si el ensayo dice que las sesiones se conservan**. Si no, no pasa ninguna y lo dice. |
-| `aplicar-todo` | Las pasa aunque las sesiones no se conserven: en cada móvil sale **Tu sesión ha caducado** y hay que volver a entrar una vez, con la contraseña de siempre (lo que haya en el móvil se conserva y se sube al entrar). Un móvil con una versión anterior a la 1.0.32 tiene que actualizar antes. |
-
-1. `simulacro`. Tienen que salir «Reglas de Firestore publicadas: Correcto», «Ensayo con una cuenta de prueba: Correcto» y
-   «Las sesiones abiertas se conservan: Sí».
-2. `aplicar`. En el resumen: «Pasadas ahora», las que había por pasar, y «Quedan en el dominio anterior: 0». Nadie tiene que
-   hacer nada.
-3. «Comprobar Firebase» confirma el final: «Dominio de las cuentas», todas con el de ahora.
-
-Se puede lanzar las veces que haga falta: las cuentas ya pasadas no se tocan. Lo que puede salir en el resumen:
-
-- **Las sesiones abiertas se conservan: No** (o «Sin comprobar»): Firebase no deja devolver la validez de las sesiones, o no se
-  ha podido entrar con la cuenta de prueba (por ejemplo, con App Check exigido: el ensayo no lleva su token). `aplicar` no pasa
-  ninguna. Queda decidir entre dejarlas como están o pasarlas con `aplicar-todo`, avisando antes a quien use la app.
-- **Las reglas publicadas aún no aceptan el dominio nuevo**: la versión no está publicada, o el despliegue de las reglas falló
-  (Actions → «Pruebas», el trabajo «Desplegar reglas de Firestore»). No se pasa ninguna cuenta.
-- **Con el usuario ya ocupado en el dominio nuevo**: alguien se registró con ese nombre entre la publicación y el paso. Esa
-  cuenta no se pasa sola (sigue entrando con el dominio anterior); el resumen da su identificador para decidir en la consola de
-  Firebase (Authentication → Usuarios) cuál de las dos se queda, borrar la otra y volver a lanzarlo.
-- **Pasadas, pero con la sesión cerrada**: en esas cuentas no se pudo devolver la validez; en sus móviles hay que volver a
-  entrar una vez.
-- **La cuenta de prueba no se ha podido borrar**: se borra a mano en la consola, por el identificador que da el resumen.
-
-### Después
-
-Con todas las cuentas pasadas, el dominio anterior ya no hace falta: una versión posterior lo quita de las reglas y de la
-app (`OLD_TECH_DOMAIN`), y «Comprobar Firebase» avisa si aparece alguna cuenta con él.
+«Comprobar Firebase» dice cuántas cuentas hay de cada clase, y avisa si aparece alguna con el dominio anterior: no la habría creado
+la app y no entra en nada.
 
 ## Límites del plan Spark
+
+### El tope de cada cuenta
+
+El espacio gratuito, 1 GiB, es de todas las cuentas. Hasta el 25-12-2026 las reglas ponían 1 MB por documento, pero admitían un
+documento por cada año y por cada mes imaginables: una sola cuenta, a propósito, podía llenarlo y dejar a las demás sin sincronizar.
+Desde entonces sus datos no pasan de unos 100 MB, doscientas veces lo que ocupa un año de uso intenso (y de unos 250 si alguien los
+llena a propósito con caracteres que ocupan tres bytes: las reglas cuentan caracteres):
+
+| Documento | Tope |
+| --- | --- |
+| `logs` y `hist` de 2026 al año que viene; `meals` de esos meses | 1.000.000 de caracteres, como antes (la app no sube más de 900.000) |
+| `logs` y `hist` de 1950 a 2049, y `otros` | 100.000: un cardio se puede apuntar con una fecha antigua |
+| `logs` y `hist` de cualquier otro año | 1.000: una fecha mal escrita no para la sincronización de nadie |
+| `meals` de 1970 y de 2000 a 2049, y `otros` | 50.000: un móvil puede tener el reloj mal |
+| `meals` de otro mes | No se admite |
+| `private/avatar` | 150.000 |
+| `backup` | 24 trozos de 300.000 |
+
+El año que viene entra solo: las reglas miran la fecha del servidor. Lo que ya esté guardado se puede leer y borrar siempre.
+
+**Lo que las reglas no pueden evitar:**
+
+- Que una cuenta gaste a propósito las 20.000 escrituras o las 50.000 lecturas de un día, que también son de todas: se recuperan al
+  día siguiente. Lo dificulta App Check (hay que hacerlo desde la propia app) y lo resuelve el plan de pago.
+- Que envíe muchos fallos y sugerencias. Cada uno ocupa unos 3 KB como mucho, pero las reglas no saben contar documentos: solo los
+  frena ese mismo cupo diario. Se verían en Administración, que los borra.
+
+### Lo que da de sí
 
 - Cada día, 50.000 lecturas y 20.000 escrituras de Firestore sin coste, para todas las cuentas. Una sincronización sin cambios
   cuesta una lectura (el índice; el perfil se vuelve a leer cada 10 minutos o al volver a la app) y una con cambios, una escritura
@@ -443,8 +416,7 @@ app (`OLD_TECH_DOMAIN`), y «Comprobar Firebase» avisa si aparece alguna cuenta
 - 1 GiB guardado en total. Un año de uso ocupa unos 450 KB con uso intenso (5 entrenos por semana; 12 alimentos, agua y peso cada
   día) y unos 265 KB con uso normal (medido en la app, noviembre de 2026); con lo que añade Firestore (nombres de campos, índices y
   la copia semanal), unos 0,6 y 0,37 MB: da para unos 1.800-2.900 años de uso en total (por ejemplo, 500 usuarios intensos durante
-  unos 3,5 años). Por usuario no hay un tope alcanzable: un documento admite 1 MB y el más lleno, el historial de un año, ocupa unos
-  126 KB con uso intenso.
+  unos 3,5 años). El documento más lleno, el historial de un año, ocupa unos 126 KB con uso intenso; admite 1 MB.
 - Si un día se superase, Firestore dejaría de responder hasta el día siguiente (la app seguiría en local); no hay cobro posible
   porque no hay tarjeta.
 - Notificaciones con la app cerrada o fotos en Cloud Storage necesitarían pasar a Blaze.

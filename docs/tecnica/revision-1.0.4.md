@@ -198,7 +198,7 @@ Del propietario, en las consolas (no se puede hacer desde el código):
 3. **GitHub → Settings → General → «Automatically delete head branches»**, para que las ramas fusionadas se borren solas.
 4. **La lista de comprobación en el iPhone** con la versión publicada ([pruebas](pruebas.md), del 30 al 46).
 5. **Después de publicar, en GitHub → Actions → «Pasar las cuentas al dominio nuevo»**: `simulacro` y, si dice que las
-   sesiones se conservan, `aplicar`; después, «Comprobar Firebase» ([cómo](backend.md#pasar-las-cuentas)). Faltaba en esta lista.
+   sesiones se conservan, `aplicar`; después, «Comprobar Firebase» ([cómo](backend.md#el-dominio-de-las-cuentas)). Faltaba en esta lista.
 
 El propietario tiene estos pasos, detallados y en el orden de hacerlos, en un documento aparte.
 
