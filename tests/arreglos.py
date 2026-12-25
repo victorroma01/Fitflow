@@ -201,6 +201,11 @@ def main(path, prod):
         low = e2(last + '.getBoundingClientRect().bottom')
         tap(p2, '.menu-item', e2("document.querySelectorAll('.menu-item').length") - 1)
         check('el menú no cabe entero, pero se desplaza, y su última opción responde', low > 390 and e2("!document.querySelector('.menu-panel')") and 'Semana reiniciada' in e2(TOAST), str([low, e2(TOAST)]))
+        e2('A.openMenu()')
+        p2.wait_for_timeout(500)
+        p2.touchscreen.tap(*e2("(r=>[r.left+30,r.top+200])(document.querySelector('.menu-items').getBoundingClientRect())"))
+        p2.wait_for_timeout(500)
+        check('y un toque en un hueco lo cierra', e2("!document.querySelector('.menu-panel')"))
         c2.close()
 
         print('Dos toques seguidos')

@@ -17,7 +17,7 @@ publicada seguirá igual hasta que él lo autorice. Lo que solo fallaba en cosas
 | **Dos toques seguidos, dos veces.** Con mala conexión, «Enviar» mandaba dos veces el mismo aviso, y «Cambiar contraseña» podía decir que la de antes no era correcta cuando ya se había cambiado. | `system/report`, `account/account` | `toques.js`: no empieza otra vez hasta que acaba. |
 | **La etiqueta partida.** En la mitad de las fichas de ejercicio, la última etiqueta (el tipo) se partía en dos renglones. | `library/browse` | Pasa entera al renglón de abajo. |
 | **Con el móvil tumbado**, el menú no cabía y no se llegaba a sus últimas opciones; ni a los botones de un aviso largo. | `css/50-dialogs-menus` | Se desplazan. De pie, igual que siempre. |
-| **En un móvil estrecho** (360 px), «Borrar», en las opciones de un workout personalizado, se salía por la derecha; en 320 px, además, se cortaban los números del filtro de equipo. | `css/60-exercise-library`, `css/99-utilities` | Caben. |
+| **En un móvil estrecho** (360 px), «Borrar», en las opciones de un workout personalizado, se salía por la derecha; en 320 px, además, se cortaban los números del filtro de equipo y, en Safari, Ajustes se movía de lado, porque «Ver nota de actualización» no cabía por dos píxeles. | `css/60-exercise-library`, `css/99-utilities`, `css/99-profile` | Caben. |
 | **Con un lector de pantalla**, las filas de ejercicios (al buscar en la Librería, al cambiar uno o al añadirlo) se leían como texto, sin decir que se pueden tocar, y con el teclado no se llegaba a ellas; el botón de borrar de «Mis alimentos» iba dentro de otro botón; y la página no decía cuál es su parte principal. | `library/model`, `library/picker`, `library/swap`, `routines/builder`, `nutrition/add`, `src/index.html` | Las filas son botones (`role="button"`). El de borrar va al lado del otro, y toda la fila sigue eligiendo el alimento. `#app` lleva `role="main"`. |
 
 ## Cómo funciona por dentro
@@ -25,7 +25,7 @@ publicada seguirá igual hasta que él lo autorice. Lo que solo fallaba en cosas
 | Archivo | Qué |
 | --- | --- |
 | `pruebas/arreglos.js` | La entrada de la versión de pruebas. |
-| `index.js` | Carga los otros dos y le da su papel a la pantalla (`role="main"`). |
+| `index.js` | Carga los otros dos, le da su papel a la pantalla (`role="main"`) y, con el móvil tumbado, cierra el menú al tocar un hueco. |
 | `dia.js` | El cambio de día. Recuerda con qué día se pintó la app; al volver a ella (`visibilitychange`, `pageshow`, `focus`) y un segundo después de medianoche, mira si ha cambiado. El día que enseña Nutrición se cuenta desde hoy (`nutriDayOffset`): si era otro, lo corrige para que siga siendo la misma fecha. |
 | `toques.js` | `oneAtATime(acción)`: mientras la anterior no ha acabado, otro toque no empieza nada. |
 | `pruebas/parches/20-arreglos.json` | Lo que cambia dentro de módulos de la app publicada: la copia como texto, los mensajes de privacidad, las filas para los lectores de pantalla y el botón fijo de abajo. |
@@ -41,6 +41,8 @@ que el que hay, lo quita; si no, lo pone en su sitio. Quien pinte una página co
 - `tests/arreglos.py`, en el navegador y con un Firebase de prueba (`tests/fakefb.py`). Toca los botones **en su sitio de la pantalla**, no con
   `.click()`: así se nota si algo los tapa. De la app publicada comprueba que lo de Entreno rápido y lo de los mensajes de privacidad siguen
   fallando; al arreglarlo allí, esas dos comprobaciones avisan de que hay que cambiarlas.
+- Que el menú se desplace con el dedo se comprobó en el simulador del iPhone, con toques de verdad (XCUITest): un navegador automático lo desplaza
+  también cuando el iPhone no lo haría.
 - `tests/layout.py` mira en todas las pantallas de la versión de pruebas, también con el móvil tumbado, que ninguna etiqueta se parta, que se
   llegue a todo lo que se toca y que nada lo tape. `tests/a11y.py`, que todo lo que se toca se anuncie como un botón.
 
@@ -52,4 +54,5 @@ solo en la versión de pruebas (`SCAN_TOUCH` y `LOW`).
 ## Para llevarlo a la app publicada
 
 Con autorización: lo que dicen los parches, en sus módulos; `dia.js` y `toques.js`, importados desde `src/js/main.js`; `role="main"`, en
-`src/index.html`; los estilos, en sus hojas; y en `tests/arreglos.py` y `tests/layout.py`, que las comprobaciones valgan para las dos.
+`src/index.html`; los estilos, en sus hojas; y en `tests/arreglos.py` y `tests/layout.py`, que las comprobaciones valgan para las dos (en
+`layout.py`, sin `KNOWN`).

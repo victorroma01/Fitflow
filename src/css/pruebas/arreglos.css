@@ -23,10 +23,13 @@
   margin:0;
 }
 /* con el móvil tumbado: el menú no cabía entero, y a las últimas opciones no se llegaba; ni los botones de un aviso largo. Se desplazan.
-   De pie, igual que siempre (margin:auto lo centra si cabe; si no, se ve desde arriba) */
+   De pie, igual que siempre. El menú tiene que recibir los toques para desplazarse: si no, el iPhone movía la página de detrás (un toque
+   en un hueco lo cierra: index.js). En los avisos, margin:auto los centra si caben; si no, se ven desde arriba */
 @media(max-height:480px) {
   .menu-items {
     overflow-y:auto;
+    overscroll-behavior:contain;
+    pointer-events:auto;
   }
   .dialog-backdrop:not(.party) {
     overflow-y:auto;
@@ -54,5 +57,9 @@
   .filter-option {
     padding-inline:6px!important;
     gap:6px!important;
+  }
+  /* en Safari, «Ver nota de actualización» no cabía por dos píxeles, y Ajustes se movía de lado */
+  .setting-row {
+    gap:9px;
   }
 }

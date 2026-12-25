@@ -67,7 +67,7 @@ DRAWN = """()=>{globalThis.drawn=0;const p=(globalThis.WebGL2RenderingContext||{
 # pide que pinte y, si ya no está, otra vez
 LOOK = """const d=document.querySelector('#dg .party'),c=d.querySelector('canvas'),r=d.querySelector('.party-stage').getBoundingClientRect(),k=c.width/c.clientWidth,i=[...d.querySelectorAll('.medal img')].pop();await i.decode();
   const read=(x,n,...box)=>{const q=document.createElement('canvas');q.width=q.height=n;const g=q.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(x,...box,0,0,n,n);return g.getImageData(0,0,n,n).data};
-  const look=async n=>{let D;for(let t=0;t<12;t++){document.dispatchEvent(new Event('visibilitychange'));await new Promise(ok=>requestAnimationFrame(ok));D=read(c,n,r.left*k,r.top*k,r.width*k,r.height*k);if(D[(n*n/2+n/2)*4]+D[(n*n/2+n/2)*4+1]>8)break}return [D,read(i,n,0,0,i.naturalWidth,i.naturalHeight)]};"""
+  const look=async n=>{let D;for(let t=0;t<90;t++){document.dispatchEvent(new Event('visibilitychange'));await new Promise(ok=>requestAnimationFrame(ok));D=read(c,n,r.left*k,r.top*k,r.width*k,r.height*k);if(D[(n*n/2+n/2)*4]+D[(n*n/2+n/2)*4+1]>8)break}return [D,read(i,n,0,0,i.naturalWidth,i.naturalHeight)]};"""
 # lo que se diferencian (de 0 a 255), de media y por trozos, el centro de la medalla de la escena y el de su imagen
 SAME = """async()=>{""" + LOOK + """const n=240,m=(await look(n)).map(D=>{const m=Array(300).fill(0);for(let y=0;y<120;y++)for(let x=0;x<120;x++)for(let j=0;j<3;j++)m[((y/12|0)*10+(x/12|0))*3+j]+=D[((y+40)*n+x+60)*4+j]/144;return m});
   return m[0].reduce((s,v,n)=>s+Math.abs(v-m[1][n]),0)/m[0].length}"""

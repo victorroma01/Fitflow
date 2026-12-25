@@ -4,9 +4,16 @@
    lo que se puede añadir por fuera, en esta carpeta.
    Define: appMain
 */
+import { A } from '../../core/registry.js';
 import './dia.js';
 import './toques.js';
 /* la pantalla (#app) es lo principal de la página: así los lectores de pantalla saltan a ella sin pasar por la barra de pestañas */
 const appMain = document.getElementById('app');
 if (appMain)
   appMain.setAttribute('role', 'main');
+/* el menú con el móvil tumbado: su columna recibe los toques para poder desplazarse (css/pruebas/arreglos). Uno en un hueco lo cierra, como
+   de pie, cuando pasa a lo que hay detrás */
+document.addEventListener('click', e => {
+  if (e.target instanceof Element && e.target.matches('.menu-items, .menu-title'))
+    A.closeMenu();
+});

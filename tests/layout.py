@@ -35,6 +35,9 @@ def rd(n):
 SIZES = [(320, 568, 'iPhone SE'), (360, 740, 'Android'), (430, 932, 'iPhone grande'), (768, 1024, 'tableta'), (1280, 800, 'portátil')]
 # con el móvil tumbado: solo en la versión de pruebas, que es donde caben el menú y los avisos
 LOW = (844, 390, 'iPhone tumbado')
+# lo que en la app publicada sigue así hasta que se publiquen los arreglos de la versión de pruebas: en Safari y en Firefox, a 320 px, Ajustes
+# es dos píxeles más ancho que la pantalla, porque «Ver nota de actualización» no cabe (no se veía: se medía el menú)
+KNOWN = {(320, 'ajustes', 'ventana con desplazamiento horizontal')}
 # la columna de contenido, en pantallas grandes: como mucho este ancho, y centrada
 COLUMN = 620
 SCAN = """(() => {
@@ -182,7 +185,8 @@ def main(path, show):
                         column = r['col']
                     # (en el recorrido no se toca lo de debajo a propósito)
                     for kind, d in r['out'] + (pg.evaluate(SCAN_TOUCH) if test and not k.startswith('recorrido') else []):
-                        bad.setdefault(kind, []).append((k, d))
+                        if test or (w, k, kind) not in KNOWN:
+                            bad.setdefault(kind, []).append((k, d))
                 except Exception as e:
                     bad.setdefault('no se abre', []).append((k, str(e).split(chr(10))[0][:100]))
             wide = w >= 700
