@@ -67,6 +67,10 @@ test('están todas las carpetas de src/js y todos los flujos de GitHub', () => {
   assert.deepEqual(dirs.filter(d => !README.includes(`| \`${d}/\` |`)), [], 'carpetas de src/js sin su fila en «El repositorio»');
   const rows = [...README.matchAll(/^\| `([a-z0-9]+)\/` \|/gm)].map(m => m[1]);
   assert.deepEqual(rows.filter(d => !dirs.includes(d)), [], 'filas de carpetas que ya no existen');
+  /* «Para empezar a leer», la última columna de cada carpeta */
+  const first = [...README.matchAll(/^\| `([a-z0-9]+)\/` \|.*\| (.+) \|$/gm)].flatMap(m => [...m[2].matchAll(/`([\w-]+\.js)`/g)].map(x => m[1] + '/' + x[1]));
+  assert.ok(first.length >= dirs.length, 'cada carpeta dice por dónde empezar a leer');
+  assert.deepEqual(first.filter(f => !existsSync(join(ROOT, 'src/js', f))), [], 'módulos para empezar a leer que ya no existen');
   const flows = readdirSync(join(ROOT, '.github/workflows')).filter(f => f.endsWith('.yml'));
   assert.deepEqual(flows.filter(f => !README.includes('(`' + f + '`)')), [], 'flujos sin su fila en «Publicar»');
   assert.deepEqual([...README.matchAll(/\(`([a-z-]+\.yml)`\)/g)].map(m => m[1]).filter(f => !flows.includes(f)), [], 'flujos que ya no existen');

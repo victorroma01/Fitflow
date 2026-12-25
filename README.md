@@ -229,8 +229,8 @@ Tres ideas la explican casi toda:
 
 1. **El móvil manda.** La app lee y escribe siempre en el móvil. La nube es una copia, y el sitio donde se encuentran los móviles de una misma
    cuenta.
-2. **Un solo estado y un solo pintado.** Todo lo que la app recuerda está en un objeto, `S`. Una acción lo cambia, lo guarda y llama a `R()`,
-   que pinta la pantalla.
+2. **Un solo estado y un solo pintado.** Lo que la app recuerda está en un objeto, `S`. Una acción lo cambia, lo guarda y llama a `R()`, que
+   pinta la pantalla.
 3. **Nada sobra.** Las comprobaciones fallan si queda código, una acción, un icono o una clase CSS sin usar.
 
 ### Tecnologías
@@ -394,7 +394,7 @@ Clave a clave: [Estado y datos](docs/tecnica/estado.md).
 
 ### Entrar y la sesión
 
-- Firebase solo entiende de correos, y la app no los pide. Por eso `cloud/auth` convierte cada usuario en uno **técnico**
+- Firebase solo entiende de correos, y la app publicada no los pide. Por eso `cloud/auth` convierte cada usuario en un correo **técnico**
   (`usuario@` y el dominio del proyecto), que nadie ve y al que nunca se escribe.
 - La sesión son dos claves: una dura una hora y la otra la renueva sola. Se guardan en el móvil, aparte de los datos, y no salen en ninguna copia.
 - **Lo que hay en el móvil es de una sola cuenta.** Si entra otra, se borra lo de la anterior y se baja lo suyo.
@@ -568,7 +568,7 @@ Las claves no están en el repositorio. Hay dos secretos en GitHub: `FIREBASE_AP
 
 ## Ponerla en marcha
 
-Hace falta **Python 3.10**, **Node 18** y, para las pruebas y las capturas, los navegadores de Playwright.
+Hacen falta **Python 3.10** y **Node 18**, o posteriores, y, para las pruebas y las capturas, los navegadores de Playwright.
 
 ```bash
 git clone https://github.com/victorroma01/Fitflow.git && cd Fitflow
