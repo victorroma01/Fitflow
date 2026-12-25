@@ -26,6 +26,31 @@ revisión y, debajo, los de la versión que revisa (y los de sus revisiones ante
 El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y la numeración sigue
 [versionado semántico](https://semver.org/lang/es/).
 
+## [1.0.4.3] — 2026-12-25
+
+> Corrección de errores
+>
+> Arreglos en Entreno rápido, en los mensajes de privacidad y en Nutrición.
+
+### Correcciones
+- Entreno rápido: la primera vez, «Ver propuesta» no respondía al tocarlo.
+- Los mensajes de «Privacidad y datos» ya no se borran de la lista al volver a abrir la app: ves la respuesta y, si lo escribiste sin
+  conexión, se envía al volver la red.
+- Nutrición: por la mañana, con la app abierta desde el día anterior, enseñaba lo de ayer como «Hoy».
+- Copia de seguridad: dice «Texto copiado» solo si el móvil lo ha copiado.
+- Con mala conexión, tocar dos veces «Enviar» o «Cambiar contraseña» ya no lo hace dos veces.
+- Con el móvil tumbado y en pantallas estrechas se llega a todas las opciones, y las etiquetas de los ejercicios salen enteras.
+- Con un lector de pantalla, los ejercicios de las listas se anuncian como botones.
+
+### Interno
+- Los fallos que salieron en el análisis técnico del 25-12-2026, arreglados primero en la versión de pruebas ([qué pasaba y cómo
+  queda](docs/tecnica/revision-1.0.4.md#la-1043)). `core/ui` pone el botón fijo de una página en el sitio del de antes cuando se pinta otra vez con
+  `core/morph`; `core/repair` y `system/report` guardan también los avisos de tipo «p», y los que se perdieron vuelven de la nube; `system/newday`
+  (nuevo) pinta el día nuevo al volver a la app; `oneAtATime` (`core/registry`), para las acciones que tardan.
+- `tests/arreglos.py` lo comprueba todo en las dos versiones, tocando los botones donde se ven. `tests/layout.py` mira también en la app publicada el
+  móvil tumbado, las etiquetas partidas y lo que se toca (que se llegue y que nada lo tape), y ocho pantallas más, las que salen tocando algo dentro
+  de otra (`INNER_SCR`, en `tests/shots.py`).
+
 ## [1.0.4.2] — 2026-11-28
 
 > Entreno rápido
@@ -43,18 +68,8 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   escribiéndolos, y la cuenta atrás se elige con un toque.
 
 ### Interno
-- Versión de pruebas (25-12-2026), sin cambios en la app publicada: los fallos que salieron al analizar la app entera, como pidió el propietario. Casi todos
-  están también en la app publicada, y ahí siguen hasta que lo autorice (`src/js/system/arreglos`, `pruebas/parches/20-arreglos.json`; lo comprueba
-  `tests/arreglos.py`, con toques de verdad):
-  - Entreno rápido: la primera vez, «Ver propuesta» no respondía al tocarlo, porque lo tapaba el de antes, apagado. En el temporizador WOD salía un
-    segundo «Empezar».
-  - Un mensaje de «Privacidad y datos» se borraba de la lista al volver a abrir la app: no se veía la respuesta y, escrito sin conexión, no se enviaba.
-  - Copiar la copia de seguridad como texto decía «Texto copiado» aunque el móvil no lo dejara.
-  - Por la mañana, con la app abierta desde el día anterior, Nutrición enseñaba lo de ayer como «Hoy».
-  - Dos toques seguidos en «Enviar» mandaban dos avisos, y en «Cambiar contraseña» podían acabar en un error.
-  - La última etiqueta de la ficha de un ejercicio, partida en dos; la página de detrás, que se movía con el menú abierto; el menú y los avisos,
-    con el móvil tumbado; y tres filas que no cabían en un móvil estrecho.
-  - Las filas de ejercicios, «Mis alimentos» y la pantalla, para los lectores de pantalla.
+- Versión de pruebas (25-12-2026): los fallos que salieron al analizar la app entera, como pidió el propietario. Casi todos estaban también en la app
+  publicada, donde los arregla la [1.0.4.3](#1043--2026-12-25).
 - Versión de pruebas (25-12-2026): una cuenta con correo personal no se podía eliminar (decía que la contraseña no era correcta), y dos toques seguidos en
   «Reenviar» o en «¿Has olvidado la contraseña?» pedían dos correos (`account/correo`; `tests/cuenta_correo.py`).
 - `tests/layout.py` solo medía de verdad las primeras pantallas: el menú se quedaba abierto y tapaba las demás. Ya no; las 61 de la app publicada

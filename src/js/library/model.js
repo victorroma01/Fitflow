@@ -67,7 +67,9 @@ export const exCellHtml = (e, row) => html`
   <span class="exercise-text"><b>${e.n}</b><br><small>${raw(exSubtitle(e))}</small><br>${raw(exMusclesHtml(e))}</span>`;
 export const exRowHtml = (o, btn, act, row) => html`
   <div class="item item-split">
-    <span class="exercise-cell" data-a="${act || 'exerciseDetail'}" data-i="${o.i}">${exCellHtml(o.e, row)}</span>
+    <span class="exercise-cell" data-a="${act || 'exerciseDetail'}" data-i="${o.i}" role="button" tabindex="0">
+      ${exCellHtml(o.e, row)}
+    </span>
     ${raw(btn)}
   </div>`;
 export const exCompare = (a, b) => GROUPS.indexOf(groupOf(a)) - GROUPS.indexOf(groupOf(b)) || exOrder(a) - exOrder(b);

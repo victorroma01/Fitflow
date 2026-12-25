@@ -334,10 +334,19 @@ html.glass .goals-value input {
 #rs .item {
   grid-template-columns:1fr auto;
 }
+/* en esos, el botón de elegir es el nombre, que ocupa toda la fila; el de borrar va al lado, por encima, y no dentro de él: un lector de
+   pantalla no llega a un botón metido en otro */
 #rs .item.own-food {
+  position:relative;
   grid-template-columns:1fr auto auto;
 }
+.own-food>[data-a=pickFood]::before {
+  content:"";
+  position:absolute;
+  inset:0;
+}
 .own-food-delete {
+  position:relative;
   min-width:36px;
   min-height:36px;
   padding:0;

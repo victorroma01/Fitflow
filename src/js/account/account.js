@@ -7,7 +7,7 @@ import { say, tr } from '../core/i18n.js';
 import { $ } from '../core/util.js';
 import { Store } from '../core/store.js';
 import { lockSaves, reloadApp } from '../core/persist.js';
-import { A } from '../core/registry.js';
+import { A, oneAtATime } from '../core/registry.js';
 import { toast } from '../core/toast.js';
 import { confirmDialog } from '../core/ui.js';
 import { plural } from '../system/backup.js';
@@ -57,7 +57,7 @@ A.accountSyncNow = async () => {
   await syncNow();
   toast(syncState().st == 'ok' ? 'Todo al día' : say `No se pudo: ${syncLine()}`);
 };
-A.accountChangePassword = async () => {
+A.accountChangePassword = oneAtATime(async () => {
   const v = id => ($('#' + id) || {}).value || '';
   const out = t => {
     pwMsg = t;
@@ -88,7 +88,7 @@ A.accountChangePassword = async () => {
   pwMsg = '';
   toast('Contraseña cambiada');
   A.openSettings();
-};
+});
 A.signOut = async () => {
   /* en la pantalla de la aceptación (account/login) no se sube nada: lo que haya solo en este dispositivo se queda sin subir */
   const gate = consentPending();

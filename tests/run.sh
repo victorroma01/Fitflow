@@ -85,6 +85,7 @@ if [ "$parte" != pruebas ]; then
   run python3 tests/experience.py dist/stratafit.html
   run python3 tests/ux.py dist/stratafit.html
   run python3 tests/safety.py dist/stratafit.html
+  run python3 tests/arreglos.py dist/stratafit.html
   run python3 tests/storage.py dist/stratafit.html
   run python3 tests/calc.py dist/stratafit.html
   run python3 tests/dashboard.py dist/stratafit.html
@@ -136,7 +137,7 @@ if [ "$parte" != app ]; then
   run python3 tests/mapa.py dist/pruebas/index.html dist/stratafit.html
   run python3 tests/carta.py dist/pruebas/index.html dist/stratafit.html
   run python3 tests/appcheck_guardado.py dist/pruebas/index.html dist/stratafit.html
-  run python3 tests/arreglos.py dist/pruebas/index.html dist/stratafit.html
+  run python3 tests/arreglos.py dist/pruebas/index.html
   # (solo se mide en Chromium)
   if [ "${SF_BROWSER:-chromium}" = chromium ]; then run python3 tests/memoria.py dist/pruebas/index.html 6; fi
 fi

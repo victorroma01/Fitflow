@@ -425,3 +425,40 @@ misma ejecución.
 
 No es un fallo de la app: lo que se ve está bien, y la app no lee `innerText`. El arreglo va en cómo leen el texto las pruebas
 en Firefox (`tests/browser.py`, `GECKO_TEXT_JS`), y `tests/fast.py` lo repite ahora seis veces seguidas.
+
+## La 1.0.4.3
+
+El 25 de diciembre, el propietario pidió analizar la app y el código, y arreglar lo que se pudiera. Lo que fallaba en la app publicada se arregló primero
+en la versión de pruebas y se publicó después como la **1.0.4.3**, sin nada de lo nuevo que lleva esa versión.
+
+### Qué fallaba
+
+| Qué pasaba | Dónde | Cómo queda |
+| --- | --- | --- |
+| **Entreno rápido no enseñaba la propuesta.** La primera vez no hay ningún grupo elegido y «Ver propuesta» sale apagado. Al elegir uno, la página se pinta otra vez y salía un botón encendido debajo del de antes, que seguía apagado y lo tapaba: tocarlo no hacía nada. | `core/ui`, `routines/fast` | El botón nuevo ocupa el sitio del de antes. |
+| **En el temporizador WOD, lo mismo**: un segundo «Empezar» al cambiar cualquier cosa, que coincidía con el otro. | `core/ui`, `extras/wod` | El mismo arreglo. |
+| **Un mensaje de «Privacidad y datos» se perdía.** Es el contacto de privacidad de los textos legales. Al repasar los datos solo valían los fallos y las sugerencias, así que se borraba al volver a abrir la app o al sincronizar: no se veía la respuesta y, escrito sin conexión, no llegaba a enviarse. | `core/repair`, `system/report` | Se guarda y se envía como los demás. Los que se borraron, si llegaron a la nube, vuelven con su respuesta al abrir «Fallos y sugerencias». |
+| **«Texto copiado» sin haberse copiado.** Al copiar la copia de seguridad como texto no se esperaba a saber si el portapapeles la aceptaba, y se daba por hecha también la fecha de la última copia. | `system/files` | Lo dice, y cambia la fecha, solo si se ha copiado; si no, deja el texto seleccionado. |
+| **El día de ayer, por la mañana.** Si el iPhone dejaba la app en segundo plano toda la noche, Nutrición seguía enseñando como «Hoy» la comida y el agua del día anterior hasta que se tocaba algo. | `system/newday`, nuevo | Al volver a la app, y a medianoche si se está viendo, se pinta el día nuevo. Quien miraba otro día sigue en esa fecha, y con un entreno en marcha no se toca nada. |
+| **Dos toques seguidos, dos veces.** Con mala conexión, «Enviar» mandaba dos veces el mismo aviso, y «Cambiar contraseña» podía decir que la de antes no era correcta cuando ya se había cambiado. | `system/report`, `account/account` | `oneAtATime` (`core/registry`): no empieza otra vez hasta que acaba. |
+| **La etiqueta partida.** En una de cada tres fichas de ejercicio, la última etiqueta (el tipo) se partía en dos renglones. | `css/60-exercise-library` | Pasa entera al renglón de abajo. |
+| **Con el menú abierto**, al arrastrar el dedo se movía la página de detrás. | `css/77-experience` | Se queda quieta, como con una ventana. Deslizar hacia la derecha lo sigue cerrando. |
+| **Con el móvil tumbado**, el menú no cabía en un iPhone pequeño y no se llegaba a su última opción; ni a los botones de un aviso largo. | `css/50-dialogs-menus`, `core/ui` | Se desplazan. De pie, igual que siempre. |
+| **En un móvil estrecho** (360 px), «Borrar», en las opciones de un workout personalizado, se salía por la derecha; en 320 px, además, se cortaban los números del filtro de equipo y, en Safari, Ajustes se movía de lado, porque «Ver nota de actualización» no cabía por dos píxeles. | `css/60-exercise-library`, `css/99-profile` | Caben. |
+| **Con un lector de pantalla**, las filas de ejercicios (al buscar en la Librería, al cambiar uno o al añadirlo) se leían como texto, sin decir que se pueden tocar, y con el teclado no se llegaba a ellas; el botón de borrar de «Mis alimentos» iba dentro de otro botón; y la página no decía cuál es su parte principal. | `library/model`, `library/picker`, `library/swap`, `routines/builder`, `nutrition/add`, `src/index.html` | Las filas son botones (`role="button"`). El de borrar va al lado del otro, y toda la fila sigue eligiendo el alimento. `#app` lleva `role="main"`. |
+
+### El botón fijo de abajo
+
+Una página con un botón fijo (`.sticky-btn`) lo lleva fuera de la hoja: `core/ui` lo saca de ella al pintarla (`sheetBarFix`). Entreno rápido y el
+temporizador WOD vuelven a pintar su página cambiando solo lo distinto (`core/morph`), sin pasar por ahí: como el botón ya no estaba en la hoja,
+`morph` creaba otro. Ahora `sheetDialog`, que se llama siempre después de `morph`, hace lo que falta: si el nuevo es igual que el que hay, lo quita; si
+no, lo pone en su sitio. Quien pinte una página con `morph` no tiene que hacer nada más.
+
+### Comprobado
+
+- `tests/arreglos.py`, en las dos versiones, con un Firebase de prueba. Toca los botones **en su sitio de la pantalla**, no con `.click()`: así se nota si
+  algo los tapa. Por eso no lo vio `tests/fast.py`, que pasa por las mismas pantallas.
+- `tests/layout.py`, ahora con el móvil tumbado, las etiquetas partidas y lo que se toca (que se llegue y que nada lo tape) también en la app publicada: 69
+  pantallas en seis tamaños.
+- En el simulador del iPhone, con toques de verdad (XCUITest), en la versión de pruebas: «Ver propuesta», el temporizador WOD y el menú, de pie y tumbado.
+  Que el menú se desplace con el dedo solo se ve ahí: un navegador automático lo desplaza también cuando el iPhone no lo haría.

@@ -362,7 +362,7 @@ const repairFollowUp = () => {
     /* fallos y sugerencias enviados (system/report): forma, tipos y tamaños como los admiten las reglas */
     const txt = (/** @type {any} */ v, /** @type {number} */ a, /** @type {number} */ b) => typeof v == 'string' && v.length >= a && v.length <= b;
     if (S.reports != null)
-      S.reports = (Array.isArray(S.reports) ? S.reports : []).filter(x => x && typeof x == 'object' && typeof x.id == 'string' && /^[A-Za-z0-9]{1,128}-\d{13}$/.test(x.id) && (x.k == 'f' || x.k == 's') && txt(x.a, 0, 60) && txt(x.t, 10, REPORT_MAX) && +x.ca > 0 && (x.s === 0 || x.s === 1) && (x.st == null || ['p', 'v', 'a'].includes(x.st)) && (x.rp == null || txt(x.rp, 0, REPORT_MAX)) && (x.dx == null || txt(x.dx, 0, REPORT_MAX))).slice(0, 30);
+      S.reports = (Array.isArray(S.reports) ? S.reports : []).filter(x => x && typeof x == 'object' && typeof x.id == 'string' && /^[A-Za-z0-9]{1,128}-\d{13}$/.test(x.id) && ['f', 's', 'p'].includes(x.k) && txt(x.a, 0, 60) && txt(x.t, 10, REPORT_MAX) && +x.ca > 0 && (x.s === 0 || x.s === 1) && (x.st == null || ['p', 'v', 'a'].includes(x.st)) && (x.rp == null || txt(x.rp, 0, REPORT_MAX)) && (x.dx == null || txt(x.dx, 0, REPORT_MAX))).slice(0, 30);
   }
   catch (e) {
     logError('reparar recordatorio y copia', e);

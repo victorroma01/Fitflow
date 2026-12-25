@@ -23,7 +23,7 @@ export const routineExRows = () => {
   const bq = exAll().filter(e => !q || exSearchText(e).includes(q));
   const base = bq.filter(e => groupMatch(routineState.gs, e));
   return filterRow(groupDropdown('crg', routineState.gs, bq), equipDropdown('cr', routineState.eq, equipIn(base), base, 1)) + base.filter(e => equipMatch(routineState.eq, e)).sort(exCompare).slice(0, 100).map((e, row) => html`
-    <div class="item item-split cur-pointer" data-a="routinePickExercise" data-n="${e.n}">
+    <div class="item item-split cur-pointer" data-a="routinePickExercise" data-n="${e.n}" role="button" tabindex="0">
       <span class="exercise-cell">${exCellHtml(e, row)}</span>
       <small class="muted">Añadir +</small>
     </div>
