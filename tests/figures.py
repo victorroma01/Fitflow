@@ -10,7 +10,7 @@ import io, os, re, sys, datetime
 import numpy as np
 from PIL import Image
 from playwright.sync_api import sync_playwright
-from browser import launch, app_url, context_opts, ENGINE
+from browser import launch, app_url, capture, context_opts, ENGINE
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -98,19 +98,9 @@ def main(path, shots=None):
             pg.clock.run_for(300)
             settle("!!document.querySelector('#sh .howto-text') && (!!document.querySelector('#sh .figure-stage.on, #sh .figure-stage svg.on') || !document.querySelector('#sh .figure-stage'))")
 
-        def capture(loc):
-            """Captura de un elemento, para mirar lo pintado. En WebKit, Playwright mete y quita una hoja de estilos vacía en
-            cada captura (para acompasar las animaciones) y la política de seguridad de la app la rechaza con un aviso en la
-            consola: ese aviso, y solo ese, se descarta si llega durante la captura, y también su bloqueo, que tests/init.js
-            apunta en window.__csp («style-src-elem inline»). Lo que la app pinte con estilos en línea lo sigue viendo
-            tests/security.py."""
-            n = len(errs)
-            k = ev("(window.__csp || []).length")
-            png = loc.screenshot(caret='initial')
-            pg.wait_for_timeout(80)
-            errs[n:] = [e for e in errs[n:] if 'Refused to apply a stylesheet' not in e]
-            ev("k => { const c = window.__csp || []; window.__csp = c.slice(0, k).concat(c.slice(k).filter(x => !/^style-src(-elem)? inline/.test(x))); }", k)
-            return png
+        def photo(loc):
+            """Lo pintado en un elemento."""
+            return capture(pg, errs, lambda: loc.screenshot(caret='initial'))
 
         def settled():
             """Espera a que la hoja termine de entrar (y la figura, de aparecer): sus animaciones van con el reloj de verdad, y
@@ -344,12 +334,12 @@ def main(path, shots=None):
         # lo pintado de verdad (también en Safari y Firefox): los músculos que trabajan en rojo y naranja, el resto del
         # cuerpo en su gris azulado; y, de frente, los brazos abiertos del todo, con las mancuernas en los extremos
         settled()
-        red, orange, slate, _, _ = painted(capture(pg.locator('#sh .figure-stage')))
+        red, orange, slate, _, _ = painted(photo(pg.locator('#sh .figure-stage')))
         print('        pintado (rojo, naranja, gris azulado): sentadilla %.4f %.4f %.4f' % (red, orange, slate))
         check('sentadilla: se ven los músculos principales, los secundarios y el resto del cuerpo', red > .003 and orange > .0025 and slate > .02, '%.4f %.4f %.4f' % (red, orange, slate))
         how('Press banca')
         settled()
-        red, orange, slate, _, _ = painted(capture(pg.locator('#sh .figure-stage figure').nth(1)))
+        red, orange, slate, _, _ = painted(photo(pg.locator('#sh .figure-stage figure').nth(1)))
         print('        pintado: press banca %.4f %.4f %.4f' % (red, orange, slate))
         check('press banca: se ven el pectoral, los secundarios y el cuerpo', red > .0005 and orange > .001 and slate > .02, '%.4f %.4f %.4f' % (red, orange, slate))
         # un gesto con su propio reloj: sus posturas más distintas, sin rótulo; una postura que se mantiene: una sola
@@ -370,7 +360,7 @@ def main(path, shots=None):
         pg.clock.run_for(500)
         settle(IS_PICTURE + "(document.querySelector('#sh .item-split .exercise-thumb'))")
         settled()
-        red, orange, slate, _, _ = painted(capture(pg.locator('#sh .item-split .exercise-thumb').first))
+        red, orange, slate, _, _ = painted(photo(pg.locator('#sh .item-split .exercise-thumb').first))
         print('        pintado: miniatura de la sentadilla %.4f %.4f %.4f' % (red, orange, slate))
         # (el rojo, de unos pocos píxeles a este tamaño, depende de cómo reduce la imagen cada motor: 0,0009 en Chromium,
         # 0,0004 en WebKit y 0,0017 en Firefox; el naranja y el cuerpo salen iguales en los tres)

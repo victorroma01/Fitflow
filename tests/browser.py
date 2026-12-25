@@ -12,7 +12,7 @@ Día: SF_DAYS=3 abre la app como si hoy fuera dentro de 3 días (también con n�
 cambia con el día, y una prueba no puede depender de en cuál se pasa. Para las pruebas que no comparan con la fecha de Python.
 
 Errores de página: en WebKit, el aviso de una lectura de Blob cortada por una recarga no llega a quien los escucha
-(BLOB_NOISE).
+(BLOB_NOISE); y el que deja cada captura lo descarta capture.
 
 Idioma: las pruebas abren la app con el navegador en español (new_context lo pone si la prueba no pide otro). La del inglés
 (tests/english.py) lo pide en inglés. SF_LOCALE=en-US abre en inglés cualquier prueba que no mire los textos: la de los tamaños
@@ -67,6 +67,20 @@ def context_opts(path):
     if HTTP and not is_package(path):
         return {'service_workers': 'block'}
     return {}
+
+
+def capture(page, errs, take):
+    """La captura que hace `take` (una función), para mirar lo pintado con la consola vigilada (`errs`). En WebKit, Playwright mete y quita una
+    hoja de estilos vacía en cada captura (para acompasar las animaciones) y la política de seguridad de la app la rechaza con un aviso en
+    la consola: ese aviso, y solo ese, se descarta si llega durante la captura, y también su bloqueo, que tests/init.js apunta en
+    window.__csp («style-src-elem inline»). Lo que la app pinte con estilos en línea lo sigue viendo tests/security.py."""
+    n = len(errs)
+    k = page.evaluate("(window.__csp || []).length")
+    png = take()
+    page.wait_for_timeout(80)
+    errs[n:] = [e for e in errs[n:] if 'Refused to apply a stylesheet' not in e]
+    page.evaluate("k => { const c = window.__csp || []; window.__csp = c.slice(0, k).concat(c.slice(k).filter(x => !/^style-src(-elem)? inline/.test(x))); }", k)
+    return png
 
 
 def _quiet(page, expr):

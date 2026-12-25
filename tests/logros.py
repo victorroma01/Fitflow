@@ -36,7 +36,7 @@ from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import nutricion_v5 as nv  # noqa: E402  la página con la cuenta de prueba
-from browser import launch  # noqa: E402
+from browser import capture, launch  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 passes, fails = [], []
@@ -83,14 +83,15 @@ RIGID = """async([a,photo])=>{""" + LOOK + """const n=300,[A,B]=photo?[Uint8Arra
   return [far(0),far(.04)]}"""
 
 
-def rigid(pg, angle, photo=False):
+def rigid(pg, errs, angle, photo=False):
     """RIGID, leyendo el lienzo; o con una captura de la medalla, si el lienzo se lee en blanco (en Safari pasa a veces mientras el dedo la sujeta:
     en blanco, las dos medidas salen iguales)."""
     bent = None if photo else pg.evaluate(RIGID, [angle, None])
     if bent and bent[0] != bent[1]:
         return bent
+    print('  (con una captura: el lienzo se lee en blanco)')
     r = pg.evaluate("(r=>({x:r.left,y:r.top,width:r.width,height:r.height}))(document.querySelector('.party-stage').getBoundingClientRect())")
-    im = Image.open(io.BytesIO(pg.screenshot(clip=r))).convert('RGBA').resize((300, 300), Image.LANCZOS)
+    im = Image.open(io.BytesIO(capture(pg, errs, lambda: pg.screenshot(clip=r, caret='initial')))).convert('RGBA').resize((300, 300), Image.LANCZOS)
     return pg.evaluate(RIGID, [angle, base64.b64encode(im.tobytes()).decode()])
 
 
@@ -311,7 +312,7 @@ def main(path, prod):
             pg.mouse.down()
             pg.mouse.move(x + 20, y, steps=6)  # (0,62 grados por punto)
             pg.wait_for_timeout(400)
-            bent = rigid(pg, 60 * .62)
+            bent = rigid(pg, errs1, 60 * .62)
             check('es un disco rígido: al girar no se dobla ni se estira', bent[0] < .06 and bent[0] < bent[1] * .5, str(bent))
             pg.mouse.move(x + 60, y, steps=6)
             pg.wait_for_timeout(400)
