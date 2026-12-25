@@ -1,15 +1,14 @@
-/* ═══ system/arreglos/dia ═══
-   Solo en la versión de pruebas (pruebas/arreglos.js; README.md). El cambio de día con la app abierta. El iPhone puede dejar la app en
-   segundo plano toda la noche: al volver por la mañana seguía pintada como la noche anterior, con lo que se comió ayer y su agua
-   como «Hoy», hasta que se tocaba algo que la repintara.
+/* ═══ system/newday ═══
+   El cambio de día con la app abierta. El iPhone puede dejar la app en segundo plano toda la noche: al volver por la mañana seguía
+   pintada como la noche anterior, con lo que se comió ayer y su agua como «Hoy», hasta que se tocaba algo que la repintara.
    Al volver a la app, y a medianoche si se está viendo, se mira si ha cambiado el día; si es así, se pinta otra vez. Nutrición
    enseña el día nuevo; quien miraba otro (ayer, por ejemplo) sigue viendo esa misma fecha. Con un entreno en marcha no se toca
    nada: al acabarlo, la app se pinta sola.
    Define: shownDay, midnight, dayStart, newDay, waitMidnight
 */
-import { dayKey } from '../../core/util.js';
-import { R } from '../../core/render.js';
-import { nutriDayOffset, setNutriDayOffset, W } from '../../core/state.js';
+import { dayKey } from '../core/util.js';
+import { R } from '../core/render.js';
+import { nutriDayOffset, setNutriDayOffset, W } from '../core/state.js';
 /* el día con el que se pintó la app */
 let shownDay = dayKey(new Date());
 /** @type {ReturnType<typeof setTimeout> | undefined} */

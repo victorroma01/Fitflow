@@ -16,6 +16,7 @@ el [CHANGELOG](../../CHANGELOG.md). La serie de prueba anterior a la V1.0.0 est�
 | **V1.0.4 · Revisión de la aplicación** | Cada ejercicio con su figura en 3D, haciéndolo con su material y sus músculos; entrenos a la carta; la app también en inglés; Aviso legal y Política de privacidad nuevos, con exportar los datos, borrarlos y eliminar la cuenta; la librería revisada ejercicio a ejercicio, y lo que iba a ser la V1.0.32. Publicado el 27-11-2026. |
 | **V1.0.4.1 · Corrección de errores** | Lo que salió al usar la V1.0.4. Publicado el 27-11-2026. |
 | **V1.0.4.2 · Entreno rápido** | Un entreno a la medida del tiempo que tienes (de 10 a 90 min) y un temporizador WOD más claro. Publicado el 28-11-2026; esa noche el propietario exigió App Check ([cómo](backend.md#activar-app-check)). |
+| **V1.0.4.3 · Corrección de errores** | Los fallos de la app publicada que salieron en el análisis técnico que pidió el propietario ([cuáles](revision-1.0.4.md#la-1043)): Entreno rápido no respondía la primera vez, los mensajes de privacidad se perdían y Nutrición enseñaba por la mañana lo de ayer. Publicado el 25-12-2026. |
 | App móvil · Ideas futuras | Lo que necesita una app de tienda (vibración en iPhone, recordatorio directo al calendario y notificaciones) y las interfaces de entrenador y nutricionista. Sin fecha. |
 
 ## El nombre

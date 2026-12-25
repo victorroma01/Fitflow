@@ -83,9 +83,12 @@ function foodList(q) {
     b.disabled = !!ws.length;
   });
   const own = FOODS_SRC.length;
+  /* lo que se toca para elegir uno: la fila; en los de «Mis alimentos», el nombre, que la ocupa toda (css/98-nutrition): su botón de borrar no
+     puede ir dentro de otro, porque un lector de pantalla no llegaría a él */
+  const pick = (/** @type {{i:number}} */ o) => raw(` data-a="pickFood" data-i="${o.i}" role="button" tabindex="0"`);
   e.innerHTML = L.slice(0, ws.length ? 80 : 1000).map(o => html`
-    <div class="item${o.i >= own ? ' own-food' : ''}" data-a="pickFood" data-i="${o.i}" role="button" tabindex="0">
-      <span>${o.f.n}${raw(nutriScoreBadge(o.f.ns))}</span>
+    <div class="item${o.i >= own ? ' own-food' : ''}"${o.i >= own ? '' : pick(o)}>
+      <span${o.i >= own ? pick(o) : ''}>${o.f.n}${raw(nutriScoreBadge(o.f.ns))}</span>
       <small>${o.f.b[0]} kcal/100 g</small>
       ${o.i >= own ? html`
         <button class="own-food-delete" data-a="ownFoodDeleteAsk" data-i="${o.i - own}"

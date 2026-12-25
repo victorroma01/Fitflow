@@ -181,7 +181,7 @@ nav.tour-live {
   z-index:19;
 }
 /* deslizar para volver (core/swipe): el gesto de lado es de la app; el vertical, del desplazamiento normal */
-#app,.sheet,.menu-panel {
+#app,.sheet {
   touch-action:pan-y pinch-zoom;
 }
 /* lo que está detrás de una ventana no se mueve con el dedo: ni arrastrando en su fondo oscuro (que, por llevar data-a, tendría
@@ -189,6 +189,15 @@ nav.tour-live {
    (overscroll-behavior, en .sheet de css/10-components) */
 #sh .backdrop {
   touch-action:none;
+}
+/* con el menú ☰ abierto, tampoco; con el móvil tumbado, lo que se desplaza es el menú (css/50-dialogs-menus) */
+#mn .menu-backdrop,#mn .menu-panel {
+  touch-action:none;
+}
+@media(max-height:480px) {
+  #mn .menu-panel {
+    touch-action:pan-y;
+  }
 }
 /* el borde de arriba en el iPhone y el iPad (core/ui pone #edge y la clase «ios»). Desde iOS 26, el sistema dibuja sobre la app
    instalada, bajo la barra de estado, un difuminado que entra unos 40 pt en la página: el título, el nivel y los botones de

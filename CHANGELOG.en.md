@@ -9,6 +9,23 @@ the same sections in the same order (**What's new**, **Improvements**, **Fixes**
 If it doesn't, or if the current version has no entry here, the build stops. Versions before 1.0.4, which had no English,
 have no entry: the app shows them in Spanish.
 
+## [1.0.4.3] — 2026-12-25
+
+> Bug fixes
+>
+> Fixes for Fast Workout, privacy messages and Nutrition.
+
+### Fixes
+- Fast Workout: the first time, “See the proposal” didn't respond when you tapped it.
+- “Privacy and data” messages no longer disappear from the list when you reopen the app: you can see the reply and, if you wrote it
+  offline, it is sent once you are back online.
+- Nutrition: in the morning, with the app open since the day before, it showed yesterday's food as “Today”.
+- Backup: it says “Text copied” only if your phone has copied it.
+- On a slow connection, tapping “Send” or “Change password” twice no longer does it twice.
+- In landscape and on narrow screens you can reach every option, and exercise tags are shown whole.
+- With a screen reader, exercises in lists are announced as buttons.
+- If your phone takes a while to open the app, the “StrataFit couldn't start” message goes away by itself once it is ready.
+
 ## [1.0.4.2] — 2026-11-28
 
 > Fast Workout

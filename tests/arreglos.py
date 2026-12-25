@@ -1,12 +1,10 @@
-"""Versión de pruebas (25-12-2026): los fallos que salieron en el análisis técnico y de seguridad (src/js/system/arreglos, README.md; lo
-que cambia en módulos de la app publicada, en pruebas/parches/20-arreglos.json). Con el Firebase de prueba de tests/fakefb.py.
+"""Los fallos que salieron en el análisis técnico y de seguridad del 25-12-2026, arreglados en la versión 1.0.4.3 (docs/tecnica/revision-1.0.4.md):
+en la app publicada y en la versión de pruebas, la que se le pase. Con el Firebase de prueba de tests/fakefb.py.
 - Un aviso de «Privacidad y datos», que es el contacto de privacidad de los textos legales: escrito sin conexión, sigue en la lista al
   volver a abrir la app y llega a la nube al volver la red; la respuesta se ve, y sigue ahí al abrirla otra vez. Uno que ya se había
-  borrado de la lista vuelve de la nube, con su respuesta. (En la app publicada, por ahora, se borra al volver a abrirla: la prueba lo
-  comprueba, para que se note cuando allí se arregle.)
+  borrado de la lista vuelve de la nube, con su respuesta.
 - El botón fijo de abajo, tocado de verdad (en su sitio de la pantalla, no con .click()): en Entreno rápido, «Ver propuesta» estaba
-  tapado por otro igual y apagado, y tocarlo no hacía nada; en el temporizador WOD, un segundo «Empezar» subía con la página. (En la
-  app publicada, por ahora, «Ver propuesta» sigue sin responder: la prueba lo comprueba.)
+  tapado por otro igual y apagado, y tocarlo no hacía nada; en el temporizador WOD, un segundo «Empezar» subía con la página.
 - Con el menú abierto, la página de detrás no se mueve al arrastrar el dedo. Con el móvil tumbado, el menú se desplaza y su última opción
   responde.
 - Dos toques seguidos en «Enviar» o en «Cambiar contraseña» lo hacen una sola vez.
@@ -15,9 +13,11 @@ que cambia en módulos de la app publicada, en pruebas/parches/20-arreglos.json)
 - El cambio de día con la app abierta: al volver a ella por la mañana, y a medianoche si se está viendo, Nutrición enseña el día nuevo; quien
   miraba el día anterior sigue viendo esa fecha; con un entreno en marcha no se toca nada, y al acabarlo se ve el día nuevo.
 - «Mis alimentos»: el botón de borrar no va dentro de otro botón, y tocar en cualquier parte de la fila sigue eligiendo el alimento.
+- Un arranque lento (más de 7 s en leer lo guardado): sale la pantalla de error, y se quita sola en cuanto la app arranca.
 - La pantalla es lo principal de la página (role="main") para los lectores de pantalla. Sin errores de página.
 
-  python3 build.py && python3 build.py --pruebas && python3 tests/arreglos.py [dist/pruebas/index.html] [dist/stratafit.html]
+  python3 build.py && python3 tests/arreglos.py [dist/stratafit.html]
+  python3 build.py --pruebas && python3 tests/arreglos.py dist/pruebas/index.html
 """
 import datetime
 import os
@@ -37,6 +37,10 @@ TOAST = "document.querySelector('#tt').innerText"
 APP = "document.querySelector('#app').innerText.replace(/\\s+/g,' ')"
 SHEET = "(s=>s?s.innerText.replace(/\\s+/g,' ').trim():'')(document.querySelector('#sh .sheet'))"
 MINE = "JSON.stringify((S.reports||[]).map(x=>[x.k,x.s,x.rp||'']))"
+# lo guardado en IndexedDB tarda esos milisegundos en llegar; y se apunta lo que diga la pantalla de error y si la app ya había arrancado
+SLOW = """(()=>{const open=IDBFactory.prototype.open;IDBFactory.prototype.open=function(...a){const r=open.apply(this,a);
+  Object.defineProperty(r,'onsuccess',{set(f){r.addEventListener('success',e=>setTimeout(()=>f.call(r,e),%d))},configurable:true});return r};
+  new MutationObserver(()=>{const e=document.getElementById('ffem');if(e&&!window.__late)window.__late=[e.textContent,!!window.__ffok]}).observe(document,{childList:true,subtree:true})})()"""
 passes, fails = [], []
 
 
@@ -57,7 +61,7 @@ def wait(pg, expr, ms=20000):
     return False
 
 
-def main(path, prod):
+def main(path):
     errs = []
     with sync_playwright() as p:
         b = launch(p)
@@ -149,16 +153,6 @@ def main(path, prod):
 
         sent = lambda: [d for d in fb.docs if d.startswith('reports/uleo-')]
 
-        print('La app publicada, por ahora igual')
-        off, seen = fast(prod)
-        check('en Entreno rápido, tocar «Ver propuesta» no hace nada: la tapa la de antes, apagada (cuando se arregle allí, esta comprobación cambia)',
-              off and 'Dime cuánto tiempo tienes' in seen, seen[:200])
-        c, pg = device(prod)
-        said = ask(c, pg, 'Quiero una copia de mis datos')
-        check('un aviso de privacidad escrito sin conexión se pierde al volver a abrirla (cuando se arregle allí, esta comprobación cambia)',
-              'Sin conexión' in said and pg.evaluate(MINE) == '[]', pg.evaluate(MINE))
-        c.close()
-
         print('El contacto de privacidad')
         c, pg = device(path)
         ev = pg.evaluate
@@ -220,14 +214,14 @@ def main(path, prod):
             c2.close()
 
         print('Con el móvil tumbado')
-        c2, p2 = phone(path, 844, 390)
+        c2, p2 = phone(path, 667, 375)  # un iPhone SE
         e2 = p2.evaluate
         last = "[...document.querySelectorAll('.menu-item')].pop()"
         e2('A.openMenu()')
         p2.wait_for_timeout(500)
         low = e2(last + '.getBoundingClientRect().bottom')
         tap(p2, '.menu-item', e2("document.querySelectorAll('.menu-item').length") - 1)
-        check('el menú no cabe entero, pero se desplaza, y su última opción responde', low > 390 and e2("!document.querySelector('.menu-panel')") and 'Semana reiniciada' in e2(TOAST), str([low, e2(TOAST)]))
+        check('el menú no cabe entero, pero se desplaza, y su última opción responde', low > 375 and e2("!document.querySelector('.menu-panel')") and 'Semana reiniciada' in e2(TOAST), str([low, e2(TOAST)]))
         e2('A.openMenu()')
         p2.wait_for_timeout(500)
         p2.touchscreen.tap(*e2("(r=>[r.left+30,r.top+200])(document.querySelector('.menu-items').getBoundingClientRect())"))
@@ -278,7 +272,7 @@ def main(path, prod):
               and ev('Date.now()-S.lastBackupDate') < 60000, str([ev(TOAST), ev('S.lastBackupDate')]))
 
         print('«Mis alimentos» y la pantalla, para los lectores de pantalla')
-        ev("S.myFoods=[{n:'Batido casero',b:[120,10,9,4,1,.1]}];saveState();A.closeSheet();S.tab=1;R();A.n5FabAdd()")
+        ev("S.myFoods=[{n:'Batido casero',b:[120,10,9,4,1,.1]}];saveState();A.closeSheet();S.tab=1;R();A.n5FabAdd?A.n5FabAdd():A.openAddFood(0)")
         wait(pg, "!!document.querySelector('#rs .own-food')", 8000)
         pg.wait_for_timeout(500)
         ev("document.querySelector('#rs .own-food').scrollIntoView({block:'center',behavior:'instant'})")
@@ -293,7 +287,7 @@ def main(path, prod):
               and where == ['pickFood', 'pickFood', 'pickFood', 'ownFoodDeleteAsk'], str([nested, name, where]))
         pg.mouse.click(*mid(at['kcal']))
         pg.wait_for_timeout(500)
-        check('al tocarla se abre ese alimento', ev("(document.querySelector('.n5-food-name')||{}).textContent") == 'Batido casero', ev(SHEET)[:200])
+        check('al tocarla se abre ese alimento', ev("(document.querySelector('.n5-food-name')||document.querySelector('#gr')&&document.querySelector('#sh h3')||{}).textContent") == 'Batido casero', ev(SHEET)[:200])
         check('la pantalla es lo principal de la página', ev("document.querySelectorAll('[role=main]').length") == 1 and ev("document.getElementById('app').getAttribute('role')") == 'main')
         pg.context.close()
 
@@ -350,6 +344,20 @@ def main(path, prod):
         pg.clock.run_for(300)
         check('con un entreno en marcha no se toca nada, y al acabarlo se ve el día nuevo', going and 'Hoy' in ev(APP)[:12] and ev("dayKey(new Date())") == '2026-12-29', str([going, ev(APP)[:80]]))
         c.close()
+
+        print('Un arranque lento')
+        c = b.new_context(viewport={'width': 390, 'height': 844}, locale='es-ES', **context_opts(path))
+        c.add_init_script(nv.rd('init.js'))
+        c.add_init_script(SLOW % 8500)
+        pg = c.new_page()
+        pg.on('pageerror', lambda e: errs.append(str(e)[:300]))
+        pg.goto(app_url(path), wait_until='commit')
+        started = wait(pg, 'window.__ffok', 20000)
+        pg.wait_for_timeout(300)
+        said = pg.evaluate('window.__late') or ['', True]
+        check('a los 7 s dice que no ha terminado de arrancar; al arrancar, esa pantalla se quita sola', 'tiempo agotado' in said[0] and not said[1] and started
+              and pg.evaluate("!document.getElementById('ffe') && !!document.querySelector('#app [data-a=openMenu]')"), str([said, started, pg.evaluate("!!document.getElementById('ffe')")]))
+        c.close()
         check('sin errores de página', not errs, str(errs[:5]))
         b.close()
     print(f'\n{len(passes)} correctas, {len(fails)} fallan')
@@ -359,4 +367,4 @@ def main(path, prod):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'dist', 'pruebas', 'index.html'), sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, 'dist', 'stratafit.html'))
+    main(sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'dist', 'stratafit.html'))

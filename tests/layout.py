@@ -1,12 +1,10 @@
 """Tamaños de pantalla (auditoría de la V1.0.3, fases 6 y 7): las pantallas de tests/shots.py (en la versión de pruebas, también las
-suyas), del iPhone SE (320 px de ancho) a un portátil (1280 px), sin desbordes, sin nada que se salga por un lado y sin textos cortados.
+suyas), del iPhone SE (320 px de ancho) a un portátil (1280 px) y con el móvil tumbado, sin desbordes, sin nada que se salga por un lado y sin textos cortados.
 
 En cada tamaño y cada pantalla, en la ventana que esté encima (la hoja, el aviso, el menú o la pestaña):
   · la página y la ventana no se desplazan en horizontal,
   · nada visible se sale por la izquierda ni por la derecha (salvo dentro de lo que se desplaza a propósito),
-  · ningún texto queda cortado sin puntos suspensivos, ni a lo ancho ni a lo alto.
-En la versión de pruebas, además, con el móvil tumbado y con tres cosas más (desde el 25-12-2026; cuando sus arreglos se publiquen,
-también en la app: src/js/system/arreglos/README.md):
+  · ningún texto queda cortado sin puntos suspensivos, ni a lo ancho ni a lo alto,
   · ninguna etiqueta con fondo o borde se parte en dos renglones,
   · a todo lo que se toca se llega: nada queda fuera de la pantalla en una ventana que no se desplaza,
   · nada de lo que se toca queda tapado por otra cosa, también después de desplazar la página hasta ello.
@@ -22,7 +20,7 @@ from browser import launch, app_url, context_opts, no_library, ENGINE
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from shots import SCR, screens  # noqa: E402
+from shots import screens  # noqa: E402
 
 
 def rd(n):
@@ -32,12 +30,7 @@ def rd(n):
 
 # iPhone SE (1.ª generación) y móviles pequeños, un Android habitual, un iPhone grande, una tableta en vertical y un portátil
 # (390 × 844, el tamaño del resto de pruebas, no hace falta repetirlo)
-SIZES = [(320, 568, 'iPhone SE'), (360, 740, 'Android'), (430, 932, 'iPhone grande'), (768, 1024, 'tableta'), (1280, 800, 'portátil')]
-# con el móvil tumbado: solo en la versión de pruebas, que es donde caben el menú y los avisos
-LOW = (844, 390, 'iPhone tumbado')
-# lo que en la app publicada sigue así hasta que se publiquen los arreglos de la versión de pruebas: en Safari y en Firefox, a 320 px, Ajustes
-# es dos píxeles más ancho que la pantalla, porque «Ver nota de actualización» no cabe (no se veía: se medía el menú)
-KNOWN = {(320, 'ajustes', 'ventana con desplazamiento horizontal')}
+SIZES = [(320, 568, 'iPhone SE'), (360, 740, 'Android'), (430, 932, 'iPhone grande'), (768, 1024, 'tableta'), (1280, 800, 'portátil'), (844, 390, 'iPhone tumbado')]
 # la columna de contenido, en pantallas grandes: como mucho este ancho, y centrada
 COLUMN = 620
 SCAN = """(() => {
@@ -99,7 +92,7 @@ SCAN = """(() => {
   const col = [...document.querySelectorAll('#app .card')].filter(vis).map(c => c.getBoundingClientRect()).sort((a, b) => b.width - a.width)[0];
   return { out, col: col ? [Math.round(col.width), Math.round(col.left + col.width / 2)] : null };
 })()"""
-# lo que se mira solo en la versión de pruebas. Se desplaza cada cosa hasta el centro para ver si algo la tapa, y al acabar se deja todo como estaba
+# lo que se toca: se desplaza cada cosa hasta el centro para ver si algo la tapa, y al acabar se deja todo como estaba
 SCAN_TOUCH = r"""(() => {
   const W = innerWidth, H = innerHeight, out = [];
   const vis = e => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && (!e.checkVisibility || e.checkVisibility({ opacityProperty: true, visibilityProperty: true })); };
@@ -149,11 +142,9 @@ def main(path, show):
     fails = 0
     total = {}
     scr = screens(path)
-    test = len(scr) > len(SCR)
-    sizes = SIZES + [LOW] if test else SIZES
     with sync_playwright() as p:
         b = launch(p)
-        for w, h, name in sizes:
+        for w, h, name in SIZES:
             c = b.new_context(viewport={'width': w, 'height': h}, has_touch=w < 1000, is_mobile=w < 1000 and ENGINE == 'chromium', color_scheme='dark', **context_opts(path))
             c.add_init_script(rd('init.js'))
             no_library(c)
@@ -184,9 +175,8 @@ def main(path, show):
                     if k == 'dash':
                         column = r['col']
                     # (en el recorrido no se toca lo de debajo a propósito)
-                    for kind, d in r['out'] + (pg.evaluate(SCAN_TOUCH) if test and not k.startswith('recorrido') else []):
-                        if test or (w, k, kind) not in KNOWN:
-                            bad.setdefault(kind, []).append((k, d))
+                    for kind, d in r['out'] + (pg.evaluate(SCAN_TOUCH) if not k.startswith('recorrido') else []):
+                        bad.setdefault(kind, []).append((k, d))
                 except Exception as e:
                     bad.setdefault('no se abre', []).append((k, str(e).split(chr(10))[0][:100]))
             wide = w >= 700
@@ -222,7 +212,7 @@ def main(path, show):
             fails += 0 if ok else 1
             c.close()
         b.close()
-    print('\n  %d tamaños × %d pantallas · problemas: %s' % (len(sizes), len(scr), ', '.join('%d %s' % (v, k) for k, v in total.items()) or 'ninguno'))
+    print('\n  %d tamaños × %d pantallas · problemas: %s' % (len(SIZES), len(scr), ', '.join('%d %s' % (v, k) for k, v in total.items()) or 'ninguno'))
     print('\n%s' % ('TODO CORRECTO' if not fails else 'FALLAN %d' % fails))
     sys.exit(1 if fails else 0)
 

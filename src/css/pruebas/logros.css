@@ -269,7 +269,9 @@
   padding:0;
   background:radial-gradient(circle at 50% 37%,color-mix(in srgb,var(--day) 52%,#000),color-mix(in srgb,var(--day) 24%,#000) 38%,#000 96%);
   animation:none;
+  /* no se desplaza, tampoco con el móvil tumbado (css/50-dialogs-menus) */
   overflow:hidden;
+  align-items:center;
   /* al girar la medalla con el dedo, que no se seleccione el texto */
   -webkit-user-select:none;
   user-select:none;

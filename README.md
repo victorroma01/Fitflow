@@ -30,7 +30,7 @@
 - **Nombre:** desde el 24 de diciembre de 2026 la app se llama **STRATAFIT Training & Nutrition**. «StrataFit» es su abreviatura, y lo que
   llevan el logo y el número de versión. La app publicada aún dice «StrataFit» en todas partes: el nombre nuevo está, por ahora, en la
   versión de pruebas ([dónde sale cada uno](src/js/system/nombre/README.md)).
-- **Publicada:** la **V1.0.4.2**, del 28 de noviembre de 2026 ([novedades](CHANGELOG.md)). Solo cambia con la confirmación del
+- **Publicada:** la **V1.0.4.3**, del 25 de diciembre de 2026 ([novedades](CHANGELOG.md)). Solo cambia con la confirmación del
   propietario.
 - **En pruebas:** lo siguiente que llegará a ella (Nutrición V5 con su catálogo de alimentos, el correo personal en las cuentas, las
   animaciones de los ejercicios…), en la [versión de pruebas](pruebas/README.md#qué-lleva-hoy), que se abre

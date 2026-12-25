@@ -78,6 +78,16 @@ const openers = {};
 /** La hoja o página abierta, como ventana: su título (el primero que lleve) le da nombre; con focus, el foco va a ella. Quien
     vuelve a pintar su contenido sin pasar por sheet() (profile/settings, con core/morph) la llama después. */
 export const sheetDialog = (p, focus) => {
+  /* al pintarla otra vez cambiando solo lo distinto (core/morph), su botón de abajo sale otra vez dentro: ocupa el sitio del de antes; si
+     es igual, sobra */
+  const bars = [...p.querySelectorAll('.sticky-btn')];
+  if (bars.length && p.parentElement && p.parentElement.id == 'sh') {
+    const old = [...p.parentElement.children].filter(c => c.classList.contains('sticky-btn'));
+    if (bars.length == old.length && bars.every((b, i) => b.outerHTML == old[i].outerHTML))
+      bars.forEach(b => b.remove());
+    else
+      sheetBarFix();
+  }
   const t = p.querySelector('h1,h2,h3');
   if (t) {
     t.id = t.id || 'sht';
@@ -316,6 +326,12 @@ A.closeMenu = () => {
     $('#mn').innerHTML = '';
   }, 240);
 };
+/* con el móvil tumbado, la columna del menú recibe los toques para poder desplazarse (css/50-dialogs-menus): uno en un hueco lo cierra,
+   como de pie, cuando pasa a lo que hay detrás */
+document.addEventListener('click', e => {
+  if (e.target instanceof Element && e.target.matches('.menu-items, .menu-title'))
+    A.closeMenu();
+});
 export const segmented = (a, cur, list) => html`
   <div class="segmented${list.length == 2 ? ' seg-2' : ''}">
     ${list.map(x => html`<button class="${cur == x[0] ? 'on' : ''}" data-a="${a}" data-v="${x[0]}">${raw(x[1])}</button>`)}

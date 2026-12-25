@@ -8,21 +8,22 @@
    Cada usuario ve los suyos en Perfil → Fallos y sugerencias, con su estado (pendiente, vista o contestada) y la respuesta.
    Sin conexión, el aviso se guarda en el móvil y se envía solo tras la siguiente sincronización (cloud/sync: afterSync); su id
    va puesto desde el principio, así nunca llega dos veces.
-   Estado: S.reports = [{ id, k: 'f' | 's', a: área del fallo, t: texto, dx: datos técnicos (hasta enviarlo), ca: cuándo, s: 1 si
+   Uno que esté en la nube y no en la lista (hasta la 1.0.4.3, los de «Privacidad y datos» se borraban de ella) vuelve al abrirla.
+   Estado: S.reports = [{ id, k: 'f' | 's' | 'p', a: área del fallo, t: texto, dx: datos técnicos (hasta enviarlo), ca: cuándo, s: 1 si
    ya se envió, st: 'p' | 'v' | 'a', rp: respuesta, ra: cuándo se contestó, sn: 1 si la respuesta ya se vio }], los más nuevos
    primero (los 30 últimos).
-   Define: REPORT_KINDS, REPORT_AREAS, REPORT_MAX, REPORT_KEEP, REFRESH_EVERY, reportKind, reportArea, reportBack, refreshedAt, reportTech, reportKindChips, reportAreaChips, reportTextField, reportTechField, reportPage, reportStatus, reportDoc, sendReport, flushReports, refreshReports, reportsUnseen, reportsLine, reportListPage, reportListSync  · acciones/registros: 8
+   Define: REPORT_KINDS, REPORT_AREAS, REPORT_MAX, REPORT_KEEP, REFRESH_EVERY, reportKind, reportArea, reportBack, refreshedAt, reportTech, reportKindChips, reportAreaChips, reportTextField, reportTechField, reportPage, reportStatus, reportDoc, sendReport, flushReports, refreshReports, reportsUnseen, reportsLine, reportListPage, reportListSync, recoverReports  · acciones/registros: 8
 */
 import { say } from '../core/i18n.js';
 import { $, APPV, dayKey, fmtDateShort } from '../core/util.js';
 import { toast } from '../core/toast.js';
 import { logError } from '../core/errors.js';
-import { A, U } from '../core/registry.js';
+import { A, oneAtATime, U } from '../core/registry.js';
 import { S, saveState } from '../core/state.js';
 import { fullPage, pgHead, sheet } from '../core/ui.js';
 import { R } from '../core/render.js';
 import { account, acctName } from '../cloud/session.js';
-import { batchGet, commitWrites, setWrite } from '../cloud/firestore.js';
+import { batchGet, commitWrites, queryDocs, setWrite } from '../cloud/firestore.js';
 import { afterSync } from '../cloud/hooks.js';
 import { diagnosticsText } from './diagnostics.js';
 import { html, raw } from '../core/html.js';
@@ -266,7 +267,7 @@ U.reportText = v => {
   if (e)
     e.textContent = String(v).length + ' / ' + REPORT_MAX;
 };
-A.reportSend = async () => {
+A.reportSend = oneAtATime(async () => {
   const x = $('#rpx');
   const t = String((x || {}).value || '').trim().slice(0, REPORT_MAX);
   if (!reportKind) {
@@ -303,9 +304,30 @@ A.reportSend = async () => {
   }
   fullPage(reportListPage());
   R();
+});
+/* los de esta cuenta que están en la nube y no en la lista (cada cuenta solo puede pedir los suyos: firestore.rules) */
+const recoverReports = async () => {
+  if (!account)
+    return;
+  try {
+    const docs = await queryDocs('reports', 'uid', account.uid);
+    const have = new Set((S.reports || []).map(x => x.id));
+    /** @type {Report[]} */
+    const lost = docs.filter(d => !have.has(d.id) && REPORT_KINDS.some(k => k[0] == d.data.k) && typeof d.data.t == 'string' && +d.data.ca > 0).map(d => ({ id: d.id, k: d.data.k, a: String(d.data.a || '').slice(0, 60), t: d.data.t.slice(0, REPORT_MAX), ca: +d.data.ca, s: 1, st: 'p' }));
+    const all = lost.concat(S.reports || []).sort((x, y) => y.ca - x.ca).slice(0, REPORT_KEEP);
+    if (!all.some(x => !have.has(x.id)))
+      return;
+    S.reports = all;
+    saveState();
+    reportListSync();
+  }
+  catch (e) {
+    if (e.code != 'NETWORK')
+      logError('avisos de la nube', e);
+  }
 };
 A.openMyReports = () => {
   fullPage(reportListPage());
   reportListSync();
-  refreshReports(1);
+  recoverReports().then(() => refreshReports(1));
 };

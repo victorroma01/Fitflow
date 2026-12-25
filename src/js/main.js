@@ -106,6 +106,7 @@ import './system/diagnostics.js';
 import './system/report.js';
 import './system/updates.js';
 import './system/phone.js';
+import './system/newday.js';
 import './system/iconnotice.js';
 import './system/space.js';
 import './system/welcome.js';

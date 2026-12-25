@@ -95,6 +95,12 @@ html.glass .setting-row {
 .setting-row+.setting-row {
   border-top:1px solid var(--ln);
 }
+/* en Safari, en 320 px, «Ver nota de actualización» no cabía por dos píxeles, y Ajustes se movía de lado */
+@media(max-width:340px) {
+  .setting-row {
+    gap:9px;
+  }
+}
 .setting-row:active {
   transform:none;
   opacity:.7;

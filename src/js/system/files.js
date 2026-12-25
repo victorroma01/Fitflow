@@ -113,13 +113,13 @@ export const copyText = async (t, el) => {
     return false;
   }
 };
-A.backupCopyText = () => {
+A.backupCopyText = async () => {
   const e = $('#bk');
-  try {
-    navigator.clipboard.writeText(e.value);
-  }
-  catch (x) {
-    e.select();
+  if (!e)
+    return;
+  if (!await copyText(e.value, e)) {
+    toast('Selecciona el texto y cópialo');
+    return;
   }
   S.lastBackupDate = Date.now();
   saveState();

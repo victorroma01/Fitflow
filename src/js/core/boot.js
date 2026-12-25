@@ -262,6 +262,10 @@ const start = () => {
   launchAction();
   R();
   window.__ffok = 1;
+  /* si el móvil ha tardado más de la cuenta, index.html ya ha dicho que la app no arranca (a los 7 s): ha arrancado, así que fuera */
+  const slow = document.getElementById('ffe');
+  if (slow)
+    slow.remove();
   /* recién eliminada la cuenta en este dispositivo (account/privacy), se dice */
   deletedNotice();
   /* sin los datos de este móvil, solo el aviso: ni guardar, ni sincronizar, ni copias, ni otros avisos */

@@ -155,3 +155,33 @@
 .filter-foot button:disabled {
   opacity:.4;
 }
+/* las etiquetas de la ficha de un ejercicio (library/browse, exDetailHead): la que no cabe en el renglón pasa entera al siguiente.
+   Antes se partía en dos, media en cada renglón, en una de cada tres fichas */
+.exchips {
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+}
+.exchips .tag {
+  margin:0;
+}
+/* en un móvil estrecho: las tres opciones de un workout personalizado («Empezar», «Editar» y «Borrar», al tocar sus puntos) no cabían en
+   360 px, y «Borrar» se salía por la derecha; y en 320 px se cortaba el número de la segunda columna del filtro de equipo */
+@media(max-width:380px) {
+  .exercise-row>.minw-0>.cols-3 {
+    grid-template-columns:repeat(3,auto)!important;
+    gap:6px;
+  }
+  .exercise-row>.minw-0>.cols-3 button {
+    padding-inline:4px;
+  }
+}
+@media(max-width:340px) {
+  .exercise-row>.minw-0>.cols-3 button {
+    font-size:13px;
+  }
+  .filter-option {
+    padding-inline:6px!important;
+    gap:6px!important;
+  }
+}

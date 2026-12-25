@@ -86,8 +86,19 @@ SCR={
 def then(*what):
     """Toca, uno detrás de otro, esos elementos en cuanto salen: algunas páginas se descargan la primera vez que se abren (core/lazy)."""
     return "(l=>{const go=()=>{while(l.length){const e=document.querySelector(l[0]);if(!e)return;l.shift();e.click()}o.disconnect()};const o=new MutationObserver(go);o.observe(document,{childList:true,subtree:true});go()})(%s)"%json.dumps(what)
-# las que solo tiene la versión de pruebas (pruebas/README.md): las recorren también tests/a11y.py, tests/layout.py y
-# tests/contrast.py cuando se les da esa compilación (screens)
+# las que salen tocando algo dentro de otra (desde el 25-12-2026: ahí estaban los fallos que las de arriba no enseñaban). Las recorren
+# tests/a11y.py, tests/layout.py y tests/contrast.py (screens)
+INNER_SCR={
+ 'ficha':"A.openLibrary();A.exerciseDetailByName(0,{dataset:{n:'Pájaros mancuernas'}})",
+ 'rutina_opciones':"A.routineEditorBack();"+then('#sh [data-a=routineMenu]'),
+ 'equipo':"A.openLibrary();(e=>{e.value='Press';e.dispatchEvent(new Event('input',{bubbles:true}))})(document.querySelector('#sh input'));"+then('#sh [data-a=filterToggleOpen]'),
+ 'rapido_grupo':"S.fastPrefs=null;S.tab=0;R();A.openFast();"+then('#sh [data-a=fastGroup]'),
+ 'wod_otro':"S.tab=0;R();S.wodConfig={m:'amrap'};A.openWod();"+then('#sh [data-a=wodMode][data-v=emom]'),
+ 'cambiar':"S.tab=0;R();A.openSwap(0)",
+ 'elegir':"S.tab=0;R();A.openPicker()",
+ 'bloque':"A.routineEditorBack();"+then('#sh [data-a=routineNew]','#sh [data-a=routineAddBlock]'),
+}
+# las que solo tiene la versión de pruebas (pruebas/README.md), cuando se les da esa compilación
 TEST_SCR={
  'n5_mas':"S.tab=1;R();A.n5FabOpen()",
  'n5_alimentos':"S.tab=1;R();A.n5FabAdd()",
@@ -104,21 +115,12 @@ TEST_SCR={
  'correo':"S.tab=3;R();A.openSettings();A.openSettingsPage(0,{dataset:{v:'cuenta'}});A.ffMailForm()",
  'recorrido_nuevo':"S.tab=0;R();A.tourReplay();A.rcStart&&A.rcStart()",
  'supabase':"S.tab=0;R();A.openSupabaseDiag()",
- # las que salen tocando algo dentro de otra (desde el 25-12-2026: ahí estaban los fallos que las de arriba no enseñaban)
- 'ficha':"A.openLibrary();A.exerciseDetailByName(0,{dataset:{n:'Pájaros mancuernas'}})",
- 'rutina_opciones':"A.routineEditorBack();"+then('#sh [data-a=routineMenu]'),
- 'equipo':"A.openLibrary();(e=>{e.value='Press';e.dispatchEvent(new Event('input',{bubbles:true}))})(document.querySelector('#sh input'));"+then('#sh [data-a=filterToggleOpen]'),
- 'rapido_grupo':"S.fastPrefs=null;S.tab=0;R();A.openFast();"+then('#sh [data-a=fastGroup]'),
- 'wod_otro':"S.tab=0;R();S.wodConfig={m:'amrap'};A.openWod();"+then('#sh [data-a=wodMode][data-v=emom]'),
  'medalla':"A.openAchievements();A.openMedal(0,{dataset:{v:'nav26'}})",
- 'cambiar':"S.tab=0;R();A.openSwap(0)",
- 'elegir':"S.tab=0;R();A.openPicker()",
- 'bloque':"A.routineEditorBack();"+then('#sh [data-a=routineNew]','#sh [data-a=routineAddBlock]'),
 }
 def screens(path):
     """Las pantallas de una compilación: las de la app y, si es la versión de pruebas, también las suyas."""
     with open(path,encoding='utf-8') as f:
-        return {**SCR,**TEST_SCR} if 'name="ff-pruebas"' in f.read(4000) else SCR
+        return {**SCR,**INNER_SCR,**(TEST_SCR if 'name="ff-pruebas"' in f.read(4000) else {})}
 CFG={ # nombre: (w,h,scheme,gm,gl)
  'a':(390,844,'dark',3,1),'b':(390,844,'light',3,1),'c':(390,844,'dark',0,0),'d':(390,844,'dark',1,1),'e':(320,568,'dark',3,1),'f':(430,932,'light',2,1),
 }
