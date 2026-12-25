@@ -69,6 +69,11 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   pasar deprisa de Cuenta a «Eliminar cuenta», por ejemplo). `$` ya no encuentra lo que se va ([por qué](src/js/core/pantallas/README.md); `tests/pantallas.py`).
 - Versión de pruebas (25-12-2026): desplazar cualquier página ya no espera a la app. Lo que impide que la página se mueva mientras se arrastra una tarjeta
   estaba puesto en toda la app; ahora, solo en las listas que se pueden ordenar (`src/js/programs/arrastrar`).
+- Versión de pruebas (25-12-2026), a petición del propietario: **la app en Android**, a la par del iPhone (`src/js/system/android`, `pruebas/parches/21-android.json`;
+  `tests/android.py`). «Atrás» cierra lo de arriba las veces que haga falta: pulsado dos veces seguidas, la segunda salía de la app, porque Chrome se salta las entradas que
+  se añaden al historial sin tocar la pantalla. La versión de pruebas se puede instalar, con su manifiesto. Bajar el dedo arriba del todo ya no recarga la app. Y lo que cierra una
+  ventana bajándola solo escucha al dedo mientras hay una, y no en todas las páginas, también en el iPhone.
+- Versión de pruebas (25-12-2026): en inglés, volver desde una página de dentro (con «atrás» o deslizando) cerraba también la de fuera. Pasa también en la app publicada.
 - `tests/arreglos.py` lo comprueba todo en las dos versiones, tocando los botones donde se ven. `tests/layout.py` mira también en la app publicada el
   móvil tumbado, las etiquetas partidas y lo que se toca (que se llegue y que nada lo tape), y ocho pantallas más, las que salen tocando algo dentro
   de otra (`INNER_SCR`, en `tests/shots.py`).

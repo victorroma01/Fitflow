@@ -1,0 +1,64 @@
+{
+  "qué es": "Android: el botón y el gesto «atrás» tantas veces seguidas como haga falta, la app instalable y las páginas sin esperas al desplazarlas.",
+  "código": "src/js/system/android",
+  "parches": [
+    {
+      "archivo": "core/back.js",
+      "para": "Android (25-12): de las entradas del historial se encarga system/android/atras, que pone una por cada cosa que cerrar",
+      "busca": "const HISTORY_GUARD = deviceOS() != 'ios';",
+      "pon": "const HISTORY_GUARD = false;"
+    },
+    {
+      "archivo": "core/back.js",
+      "para": "Android (25-12): tras recargar, las entradas que hubiera siguen siendo suyas",
+      "busca": "  if (history.state && history.state.sf)",
+      "pon": "  if (HISTORY_GUARD && history.state && history.state.sf)"
+    },
+    {
+      "archivo": "core/back.js",
+      "para": "en inglés (25-12), «atrás» y deslizar para volver, desde una página de dentro, cerraban también la de fuera: el botón se buscaba por su nombre en español",
+      "busca": "p.querySelector('[aria-label=\"Volver\"],[aria-label=\"Cerrar\"]')",
+      "pon": "p.querySelector('[aria-label=\"Volver\"],[aria-label=\"Cerrar\"],[aria-label=\"Back\"],[aria-label=\"Close\"]')"
+    },
+    {
+      "archivo": "core/ui.js",
+      "para": "en inglés (25-12), la página de antes no se conservaba al entrar en una de dentro, por lo mismo",
+      "busca": "  const b = p.querySelector('[aria-label=\"Volver\"]');",
+      "pon": "  const b = p.querySelector('[aria-label=\"Volver\"],[aria-label=\"Back\"]');"
+    },
+    {
+      "archivo": "core/swipe.js",
+      "para": "desplazar sin esperas (25-12): lo que baja una ventana con el dedo, con su nombre, para poder ponerlo y quitarlo",
+      "busca": [
+        "sheetHost.addEventListener('touchmove', e => {",
+        "  const d = drop;"
+      ],
+      "pon": [
+        "const dropDrag = e => {",
+        "  const d = drop;"
+      ]
+    },
+    {
+      "archivo": "core/swipe.js",
+      "para": "desplazar sin esperas (25-12): un touchmove que no es pasivo hace que el navegador espere a la app para empezar a desplazar. Solo hace falta con una ventana que sube desde abajo, así que solo está entonces, y no en todas las páginas",
+      "busca": [
+        "  d.dy = Math.max(0, dy);",
+        "  dropMove(d, d.dy);",
+        "}, { passive: false });"
+      ],
+      "pon": [
+        "  d.dy = Math.max(0, dy);",
+        "  dropMove(d, d.dy);",
+        "};",
+        "const dropWatch = () => sheetHost[sheetHost.firstElementChild && sheetHost.className != 'full' ? 'addEventListener' : 'removeEventListener']('touchmove', dropDrag, { passive: false });",
+        "new MutationObserver(dropWatch).observe(sheetHost, { childList: true, attributes: true, attributeFilter: ['class'] });"
+      ]
+    },
+    {
+      "archivo": "system/updates.js",
+      "para": "instalable (25-12): la versión de pruebas ya lleva su manifiesto en la página (build.py, pruebas_install), y no hace falta inventar otro",
+      "busca": "          mk('link', { rel: 'manifest', href:",
+      "pon": "          document.querySelector('link[rel=manifest]') || mk('link', { rel: 'manifest', href:"
+    }
+  ]
+}
