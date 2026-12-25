@@ -24,6 +24,7 @@ have no entry: the app shows them in Spanish.
 - On a slow connection, tapping “Send” or “Change password” twice no longer does it twice.
 - In landscape and on narrow screens you can reach every option, and exercise tags are shown whole.
 - With a screen reader, exercises in lists are announced as buttons.
+- If your phone takes a while to open the app, the “StrataFit couldn't start” message goes away by itself once it is ready.
 
 ## [1.0.4.2] — 2026-11-28
 

@@ -441,6 +441,7 @@ en la versión de pruebas y se publicó después como la **1.0.4.3**, sin nada d
 | **«Texto copiado» sin haberse copiado.** Al copiar la copia de seguridad como texto no se esperaba a saber si el portapapeles la aceptaba, y se daba por hecha también la fecha de la última copia. | `system/files` | Lo dice, y cambia la fecha, solo si se ha copiado; si no, deja el texto seleccionado. |
 | **El día de ayer, por la mañana.** Si el iPhone dejaba la app en segundo plano toda la noche, Nutrición seguía enseñando como «Hoy» la comida y el agua del día anterior hasta que se tocaba algo. | `system/newday`, nuevo | Al volver a la app, y a medianoche si se está viendo, se pinta el día nuevo. Quien miraba otro día sigue en esa fecha, y con un entreno en marcha no se toca nada. |
 | **Dos toques seguidos, dos veces.** Con mala conexión, «Enviar» mandaba dos veces el mismo aviso, y «Cambiar contraseña» podía decir que la de antes no era correcta cuando ya se había cambiado. | `system/report`, `account/account` | `oneAtATime` (`core/registry`): no empieza otra vez hasta que acaba. |
+| **Un arranque lento.** Si el móvil tardaba más de 7 segundos en leer lo guardado, salía «StrataFit no ha podido iniciarse» y ahí se quedaba, aunque la app arrancara después por detrás. Se vio en el simulador del iPhone. | `core/boot` | Esa pantalla se quita sola al arrancar. |
 | **La etiqueta partida.** En una de cada tres fichas de ejercicio, la última etiqueta (el tipo) se partía en dos renglones. | `css/60-exercise-library` | Pasa entera al renglón de abajo. |
 | **Con el menú abierto**, al arrastrar el dedo se movía la página de detrás. | `css/77-experience` | Se queda quieta, como con una ventana. Deslizar hacia la derecha lo sigue cerrando. |
 | **Con el móvil tumbado**, el menú no cabía en un iPhone pequeño y no se llegaba a su última opción; ni a los botones de un aviso largo. | `css/50-dialogs-menus`, `core/ui` | Se desplazan. De pie, igual que siempre. |
@@ -460,5 +461,5 @@ no, lo pone en su sitio. Quien pinte una página con `morph` no tiene que hacer 
   algo los tapa. Por eso no lo vio `tests/fast.py`, que pasa por las mismas pantallas.
 - `tests/layout.py`, ahora con el móvil tumbado, las etiquetas partidas y lo que se toca (que se llegue y que nada lo tape) también en la app publicada: 69
   pantallas en seis tamaños.
-- En el simulador del iPhone, con toques de verdad (XCUITest), en la versión de pruebas: «Ver propuesta», el temporizador WOD y el menú, de pie y tumbado.
-  Que el menú se desplace con el dedo solo se ve ahí: un navegador automático lo desplaza también cuando el iPhone no lo haría.
+- En el simulador del iPhone, con toques de verdad (XCUITest): «Ver propuesta» y el temporizador WOD, en las dos versiones, y el menú, de pie y tumbado, en
+  la de pruebas. Que el menú se desplace con el dedo solo se ve ahí: un navegador automático lo desplaza también cuando el iPhone no lo haría.

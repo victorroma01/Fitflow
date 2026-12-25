@@ -13,6 +13,7 @@ en la app publicada y en la versión de pruebas, la que se le pase. Con el Fireb
 - El cambio de día con la app abierta: al volver a ella por la mañana, y a medianoche si se está viendo, Nutrición enseña el día nuevo; quien
   miraba el día anterior sigue viendo esa fecha; con un entreno en marcha no se toca nada, y al acabarlo se ve el día nuevo.
 - «Mis alimentos»: el botón de borrar no va dentro de otro botón, y tocar en cualquier parte de la fila sigue eligiendo el alimento.
+- Un arranque lento (más de 7 s en leer lo guardado): sale la pantalla de error, y se quita sola en cuanto la app arranca.
 - La pantalla es lo principal de la página (role="main") para los lectores de pantalla. Sin errores de página.
 
   python3 build.py && python3 tests/arreglos.py [dist/stratafit.html]
@@ -36,6 +37,10 @@ TOAST = "document.querySelector('#tt').innerText"
 APP = "document.querySelector('#app').innerText.replace(/\\s+/g,' ')"
 SHEET = "(s=>s?s.innerText.replace(/\\s+/g,' ').trim():'')(document.querySelector('#sh .sheet'))"
 MINE = "JSON.stringify((S.reports||[]).map(x=>[x.k,x.s,x.rp||'']))"
+# lo guardado en IndexedDB tarda esos milisegundos en llegar; y se apunta lo que diga la pantalla de error y si la app ya había arrancado
+SLOW = """(()=>{const open=IDBFactory.prototype.open;IDBFactory.prototype.open=function(...a){const r=open.apply(this,a);
+  Object.defineProperty(r,'onsuccess',{set(f){r.addEventListener('success',e=>setTimeout(()=>f.call(r,e),%d))},configurable:true});return r};
+  new MutationObserver(()=>{const e=document.getElementById('ffem');if(e&&!window.__late)window.__late=[e.textContent,!!window.__ffok]}).observe(document,{childList:true,subtree:true})})()"""
 passes, fails = [], []
 
 
@@ -338,6 +343,20 @@ def main(path):
         ev("W=null;S.tab=1;R()")
         pg.clock.run_for(300)
         check('con un entreno en marcha no se toca nada, y al acabarlo se ve el día nuevo', going and 'Hoy' in ev(APP)[:12] and ev("dayKey(new Date())") == '2026-12-29', str([going, ev(APP)[:80]]))
+        c.close()
+
+        print('Un arranque lento')
+        c = b.new_context(viewport={'width': 390, 'height': 844}, locale='es-ES', **context_opts(path))
+        c.add_init_script(nv.rd('init.js'))
+        c.add_init_script(SLOW % 8500)
+        pg = c.new_page()
+        pg.on('pageerror', lambda e: errs.append(str(e)[:300]))
+        pg.goto(app_url(path), wait_until='commit')
+        started = wait(pg, 'window.__ffok', 20000)
+        pg.wait_for_timeout(300)
+        said = pg.evaluate('window.__late') or ['', True]
+        check('a los 7 s dice que no ha terminado de arrancar; al arrancar, esa pantalla se quita sola', 'tiempo agotado' in said[0] and not said[1] and started
+              and pg.evaluate("!document.getElementById('ffe') && !!document.querySelector('#app [data-a=openMenu]')"), str([said, started, pg.evaluate("!!document.getElementById('ffe')")]))
         c.close()
         check('sin errores de página', not errs, str(errs[:5]))
         b.close()

@@ -41,12 +41,14 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
 - Con mala conexión, tocar dos veces «Enviar» o «Cambiar contraseña» ya no lo hace dos veces.
 - Con el móvil tumbado y en pantallas estrechas se llega a todas las opciones, y las etiquetas de los ejercicios salen enteras.
 - Con un lector de pantalla, los ejercicios de las listas se anuncian como botones.
+- Si el móvil tarda en abrir la app, el aviso «StrataFit no ha podido iniciarse» se quita solo en cuanto arranca.
 
 ### Interno
 - Los fallos que salieron en el análisis técnico del 25-12-2026, arreglados primero en la versión de pruebas ([qué pasaba y cómo
   queda](docs/tecnica/revision-1.0.4.md#la-1043)). `core/ui` pone el botón fijo de una página en el sitio del de antes cuando se pinta otra vez con
   `core/morph`; `core/repair` y `system/report` guardan también los avisos de tipo «p», y los que se perdieron vuelven de la nube; `system/newday`
-  (nuevo) pinta el día nuevo al volver a la app; `oneAtATime` (`core/registry`), para las acciones que tardan.
+  (nuevo) pinta el día nuevo al volver a la app; `oneAtATime` (`core/registry`), para las acciones que tardan; y `core/boot` quita al arrancar la
+  pantalla de error de `index.html`, si salió por tardar más de 7 s.
 - `tests/arreglos.py` lo comprueba todo en las dos versiones, tocando los botones donde se ven. `tests/layout.py` mira también en la app publicada el
   móvil tumbado, las etiquetas partidas y lo que se toca (que se llegue y que nada lo tape), y ocho pantallas más, las que salen tocando algo dentro
   de otra (`INNER_SCR`, en `tests/shots.py`).
