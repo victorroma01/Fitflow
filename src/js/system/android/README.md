@@ -91,7 +91,8 @@ Lo que solo hace el sistema se vio el 25-12-2026 en un Android 16 simulado, con 
 - bajar el dedo arriba del todo;
 - los gestos: arrastrar un día, la burbuja de las pestañas, deslizar para volver, bajar una ventana y desplazar;
 - el teclado, en el chat y en un entreno, con 62,5 escrito con coma;
-- las doce pantallas principales, también con la letra del sistema más grande.
+- las doce pantallas principales, también con la letra del sistema más grande;
+- el recorrido entero, de 33 pasos, aquí y en un Android 14.
 
 **En un teléfono de verdad, falta**, y con Samsung Internet también.
 

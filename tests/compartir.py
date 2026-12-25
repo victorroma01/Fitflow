@@ -20,7 +20,7 @@ from playwright.sync_api import sync_playwright
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import nutricion_v5 as nv  # noqa: E402  la página con la cuenta de prueba
-from browser import launch, app_url, context_opts  # noqa: E402
+from browser import capture, launch, app_url, context_opts  # noqa: E402
 
 ROOT = os.path.dirname(HERE)
 SRC = open(os.path.join(ROOT, 'src', 'js', 'system', 'compartir', 'qr.js'), encoding='utf-8').read()
@@ -51,9 +51,9 @@ def wait(pg, js, secs=8):
     return False
 
 
-def seen(pg):
+def seen(pg, errs):
     """Los cuadros del código tal como salen en la pantalla, con los cuatro de margen: 1 oscuro, 0 claro, 2 de color (el logo)."""
-    im = Image.open(io.BytesIO(pg.screenshot(clip=pg.evaluate(BOX)))).convert('RGB')
+    im = Image.open(io.BytesIO(capture(pg, errs, lambda: pg.screenshot(clip=pg.evaluate(BOX), caret='initial')))).convert('RGB')
     n = len(ROWS) + 8
     out = []
     for y in range(n):
@@ -126,9 +126,9 @@ def main(path, prod):
         want = [[CODE[y - 4][x - 4] if 4 <= x < n + 4 and 4 <= y < n + 4 else 0 for x in range(n + 8)] for y in range(n + 8)]
         mid = (n - 9) // 2 + 4
         # el hueco del logo, y las puntas del margen, que son las del papel, redondeadas
-        apart = lambda x, y: mid <= x < mid + 9 and mid <= y < mid + 9 or min(x, n + 7 - x) < 2 and min(y, n + 7 - y) < 2
+        apart = lambda x, y: mid <= x < mid + 9 and mid <= y < mid + 9 or min(x, n + 7 - x) + min(y, n + 7 - y) < 4
         wrong = lambda got: [(x - 4, y - 4) for y in range(n + 8) for x in range(n + 8) if got[y][x] != want[y][x] and not apart(x, y)]
-        got = seen(pg)
+        got = seen(pg, errs)
         check('en la pantalla, cuadro a cuadro, es el código, con su margen en blanco', wrong(got) == [], wrong(got)[:20])
         hole = [got[y][x] for y in range(mid, mid + 9) for x in range(mid, mid + 9)]
         check('y en el centro está el logo, sobre blanco', set(hole) <= {0, 2, 3} and hole.count(2) >= 8, hole)
@@ -137,9 +137,9 @@ def main(path, prod):
         for w, h in ((320, 568), (360, 740), (390, 844), (430, 932)):
             pg.set_viewport_size({'width': w, 'height': h})
             pg.wait_for_timeout(200)
-            r = ev(BOX)
+            r, bad = ev(BOX), wrong(seen(pg, errs))
             check('en %d × %d cabe entero, sin desplazar la página, y se lee igual' % (w, h), r['x'] >= 0 and r['x'] + r['width'] <= w and abs(r['width'] - r['height']) < 1 and r['y'] + r['height'] <= h
-                  and r['width'] >= 280 and ev("(s=>s.scrollWidth-s.clientWidth)(document.querySelector('#sh .sheet'))") <= 0 and wrong(seen(pg)) == [], [r, wrong(seen(pg))[:20]])
+                  and r['width'] >= 280 and ev("(s=>s.scrollWidth-s.clientWidth)(document.querySelector('#sh .sheet'))") <= 0 and bad == [], [r, bad[:20]])
         pg.set_viewport_size({'width': 390, 'height': 844})
         pg.click('#sh [aria-label=Volver]')
         pg.wait_for_timeout(600)

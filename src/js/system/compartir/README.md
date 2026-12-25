@@ -53,6 +53,9 @@ sistema) lo admite mientras tanto.
 
 Con las capturas de la página lo leyeron además tres programas que no son de este proyecto (ZXing, ZBar y OpenCV), también en fotos inventadas: de lejos, torcidas, movidas y con ruido.
 
+Lo que solo hace el sistema se vio el 25-12-2026 con toques de verdad, en un Android 16 y en un iPhone simulados: sale el «Compartir» de cada uno, con el nombre y el enlace. Y el lector de
+Apple, el de la cámara del iPhone, lee el código de la captura a cualquier tamaño y girado. **Con la cámara de un móvil de verdad, falta.**
+
 ## Cómo volver atrás
 
 Borrar esta carpeta, `src/css/pruebas/compartir.css`, `src/js/i18n/en-compartir.js`, `pruebas/compartir.js`, `tools/qr.js`, `tests/compartir.py` y `tests/qr.test.mjs`. En
