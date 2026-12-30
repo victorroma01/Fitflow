@@ -68,7 +68,7 @@ const fixProblem = (key, why) => {
   row.after(line);
   /* primero se coloca y después se entra: el iPhone sube la pantalla según dónde está el campo al entrar */
   row.scrollIntoView({ block: 'start' });
-  e.focus({ preventScroll: true });
+  e.focus();
   showProblem();
 };
 /** Pinta la ficha y lleva a la tarjeta de los valores, o a la de cambiarlos: una sustituye a la otra y no miden lo mismo. */

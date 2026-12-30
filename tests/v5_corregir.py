@@ -164,6 +164,8 @@ def main(path):
         pg.set_viewport_size({'width': 360, 'height': 656})
         scan(pg)
         pg.evaluate("document.addEventListener('focus',e=>{window.__in=Math.round(e.target.getBoundingClientRect().top)},true)")
+        # (y no lo sube si se le pide que no mueva nada: los campos de más abajo quedaban detrás del teclado)
+        pg.evaluate("(f=>{HTMLElement.prototype.focus=function(o){if(o&&o.preventScroll&&/^n5f-/.test(this.id))window.__still=1;return f.call(this,o)}})(HTMLElement.prototype.focus)")
         cdp = pg.context.new_cdp_session(pg) if b.browser_type.name == 'chromium' else None
         where = "k=>[document.getElementById('n5f-'+k),document.getElementById('n5fixmsg')].map(e=>(r=>[Math.round(r.top),Math.round(r.bottom)])(e.getBoundingClientRect())).concat([[Math.round(visualViewport.offsetTop),Math.round(visualViewport.offsetTop+visualViewport.height)],[window.__in,document.activeElement.id]])"
         seen, keys = [], []
@@ -184,7 +186,7 @@ def main(path):
                 pg.wait_for_timeout(100)
             pg.fill('#n5f-' + k, was)
         # (el iPhone coloca la pantalla según dónde está el campo al entrar en él)
-        check('lleva al campo y a lo que se dice de él, ya colocados al entrar', all(x[1] for x in seen), seen)
+        check('lleva al campo y a lo que se dice de él, ya colocados al entrar', all(x[1] for x in seen) and not pg.evaluate('window.__still'), [seen, pg.evaluate('window.__still')])
         check('y con el teclado abierto se ven los dos, también los de más abajo', all(x[1] for x in keys), keys)
         pg.context.close()
 

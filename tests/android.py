@@ -8,6 +8,7 @@ README.md; los parches de pruebas/parches/21-android.json), en el navegador y co
 - En el iPhone no se toca el historial.
 - Se puede instalar: un solo manifiesto, en su idioma, con su nombre y todos sus iconos.
 - Con el teclado abierto no se ve lo que va fijo abajo (la barra de pestañas, los mandos del entreno), que quedaba encima de él; al cerrarlo, vuelve.
+  Y los avisos, que salen arriba, bajan lo que el móvil haya corrido la pantalla: también en el iPhone.
 - Bajar el dedo arriba del todo no recarga la app, solo en Android; y desplazar una página no espera a la app: lo que se toca con el dedo solo
   la frena en una ventana que sube desde abajo, que se cierra bajándola, y en las listas que se ordenan.
 
@@ -32,9 +33,9 @@ SPY = """(()=>{const push=History.prototype.pushState;window.__push=0;History.pr
   EventTarget.prototype.addEventListener=function(t,f,o){if(kinds.includes(t)&&!(o&&o.passive)&&!((this===window||this===document)&&(!o||o.passive===undefined))){if(!L.has(this))L.set(this,new Set());L.get(this).add(t)}return add.apply(this,arguments)};
   EventTarget.prototype.removeEventListener=function(t){L.has(this)&&L.get(this).delete(t);return del.apply(this,arguments)};
   window.__blocks=()=>[...L].filter(([e,s])=>s.size&&(e===document||e!==window&&e.isConnected)).map(([e,s])=>(e===document?'document':'#'+(e.id||e.className))+':'+[...s])})();"""
-# una pantalla visible que se puede acortar, como hace el teclado
-VIEW = """(()=>{const v=new EventTarget();let h=0;window.__view=x=>{h=x;v.dispatchEvent(new Event('resize'))};
-  Object.defineProperties(v,{height:{get:()=>h||innerHeight},width:{get:()=>innerWidth},offsetTop:{get:()=>0},offsetLeft:{get:()=>0},scale:{get:()=>1}});
+# una pantalla visible que se puede acortar, y correr hacia arriba, como hace el teclado
+VIEW = """(()=>{const v=new EventTarget();let h=0,top=0;window.__view=(x,y)=>{h=x;top=y||0;v.dispatchEvent(new Event('resize'))};
+  Object.defineProperties(v,{height:{get:()=>h||innerHeight},width:{get:()=>innerWidth},offsetTop:{get:()=>top},offsetLeft:{get:()=>0},scale:{get:()=>1}});
   Object.defineProperty(window,'visualViewport',{configurable:true,get:()=>v})})();"""
 # lo que hay abierto: cuántas entradas nuestras, la pestaña, la página, el aviso y el menú
 NOW = """(()=>{const p=document.querySelector('#sh .sheet');return{sf:(history.state&&history.state.sf)||0,tab:S.tab,page:p?p.dataset.pg||'(hoja)':'',
@@ -203,7 +204,7 @@ def install(b, path):
 
 def typing(b, path):
     print('Con el teclado abierto')
-    seen = {}
+    seen, notes = {}, []
     for name, ua in (('android', ANDROID), ('iphone', IPHONE)):
         c, pg = phone(b, path, ua=ua, extra=VIEW)
         shown = "s=>[...document.querySelectorAll(s)].map(e=>getComputedStyle(e).visibility=='visible').join()"
@@ -214,9 +215,18 @@ def typing(b, path):
                 pg.evaluate('window.__view(%d)' % h)
                 L.append(pg.evaluate(shown, bar))
         seen[name] = L
+        # un aviso que ya estaba al abrirse el teclado, y otro que sale con él abierto: a la misma distancia del borde de lo que se ve
+        put = "document.getElementById('tt').innerHTML='<div class=toast>Aviso</div>'"
+        note = []
+        for js in (put, 'window.__view(373,150)', put, 'window.__view(0,0)'):
+            pg.evaluate(js)
+            pg.wait_for_timeout(450)
+            note.append(pg.evaluate("Math.round(document.querySelector('#tt .toast').getBoundingClientRect().top)"))
+        notes.append([name, note, note == [note[0], note[0] + 150, note[0] + 150, note[0]]])
         c.close()
     check('en Android no se ve lo que va fijo abajo, y vuelve al cerrarlo; la barra de direcciones, al salir, no la quita', seen['android'] == ['true,true', 'false,false', 'true,true', 'true,true'] * 2, seen['android'])
     check('en el iPhone, como siempre', set(seen['iphone']) == {'true,true'}, seen['iphone'])
+    check('los avisos de arriba se ven aunque el móvil haya corrido la pantalla, en los dos', all(x[2] for x in notes), notes)
 
 
 def scrolling(b, path):
