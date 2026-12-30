@@ -51,6 +51,9 @@ Si se quieren las dos en el mismo móvil, **primero la de pruebas**: su direcci�
 Al tocar un campo, Chrome corre la pantalla para que se vea. Pero lo que va fijo abajo se quedaba justo encima del teclado: la barra de pestañas y, en un entreno, los mandos,
 que tapaban las series de debajo. Con el teclado abierto no se ven, y vuelven al cerrarlo (`teclado.js`). El iPhone los deja detrás del teclado.
 
+Los avisos, que salen arriba del todo, se iban con la pantalla: con el campo a media altura, no se veían. Ahora bajan lo que se haya corrido (`noticeDown`, 30-12-2026), también en el
+iPhone.
+
 ### Al tocar un campo
 
 El navegador entra en un campo al empezar el toque, y el teléfono decide en ese momento lo que hace después. En dos pantallas eso daba problemas, y ahora se entra al acabar el toque
@@ -74,7 +77,7 @@ nombre en español. También pasa en la publicada.
 | Archivo | Qué |
 | --- | --- |
 | `atras.js` | Las entradas del historial y lo que se hace al volver. |
-| `teclado.js` | Pone `html.typing` mientras el teclado está abierto. |
+| `teclado.js` | Pone `html.typing` mientras el teclado está abierto, y deja los avisos a la vista. |
 | `campo.js` | Entrar en un campo al acabar el toque (`enterAfterTap`). |
 | `index.js` | Carga lo demás y pone `html.android`. |
 | `src/css/pruebas/android.css` | Lo que solo es de aspecto. |
