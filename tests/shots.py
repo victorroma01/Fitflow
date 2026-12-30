@@ -120,8 +120,8 @@ TEST_SCR={
  'supabase':"S.tab=0;R();A.openSupabaseDiag()",
  'medalla':"A.openAchievements();A.openMedal(0,{dataset:{v:'nav26'}})",
  'borrar_datos':"S.tab=3;R();A.openSettings();A.resetAllAsk()",
- # Registrar cardio, con una sesión de antes y sus datos en los campos, y otro día
- 'cardio_escrito':"S.logs.push({d:'2026-10-25',n:'Cardio · Bici',v:0,s:0,m:125,q:0,k:'c',x:'48.5 km · 2:05:10 · 23.2 km/h',c:{t:'bike',km:48.5,sec:7510}});S.tab=0;R();A.openCardio();A.cdAgain(0);A.cdDay(0,{dataset:{v:'x'}})",
+ # Registrar cardio, con una sesión de antes y sus datos en los campos, y otro día (sin el foco en la fecha: un ordenador resalta una de sus cifras con sus propios colores)
+ 'cardio_escrito':"S.logs.push({d:'2026-10-25',n:'Cardio · Bici',v:0,s:0,m:125,q:0,k:'c',x:'48.5 km · 2:05:10 · 23.2 km/h',c:{t:'bike',km:48.5,sec:7510}});S.tab=0;R();A.openCardio();A.cdAgain(0);A.cdDay(0,{dataset:{v:'x'}});document.activeElement.blur()",
  # la página de antes de entrar en el chat de Contacto y, sin red, el chat con un mensaje que espera
  'contacto_entrada':"S.tab=3;R();A.openChat()",
  'contacto_chat':"S.tab=3;R();A.openChat();A.chatEnter();"+chat('Hola, ¿cómo cambio de programa sin perder lo que llevo?'),
