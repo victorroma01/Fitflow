@@ -4,7 +4,7 @@
 Importa una entrega de animaciones (el ZIP o su carpeta, con manifest_maestro.json y los manifest.json de cada lote) y la deja
 en el repositorio, sin tocar sus archivos:
 
-  python3 tools/animaciones.py ENTREGA [--sexo m] [--vincular ID=Ejercicio ...] [--informe archivo.json]
+  python3 tools/animaciones.py ENTREGA [--sexo m] [--vincular ID=Ejercicio ...] [--en-lugar-de ID=ID ...] [--informe archivo.json]
   python3 tools/animaciones.py ENTREGA --sustituir MANIFIESTO --ids ID,ID… [--sexo m] [--informe archivo.json]
   python3 tools/animaciones.py ENTREGA --anadir ID=Ejercicio [--sexo m] [--informe archivo.json]
   python3 tools/animaciones.py --revincular ID=Ejercicio [--sexo m] [--informe archivo.json]
@@ -15,17 +15,21 @@ en el repositorio, sin tocar sus archivos:
 - Comprueba cada vídeo: su SHA-256 contra el del manifiesto y, con ffprobe, H.264, 960 × 540, 60 FPS, sus fotogramas y su
   duración (las del manifiesto), sin audio, yuv420p y el índice (moov) al principio, para que empiece a verse sin bajarlo
   entero. Si algo no cuadra, para y no copia nada.
-- Vincula cada ficha con el ejercicio de la librería que se llama exactamente igual (data/library: el nombre es lo que
-  identifica un ejercicio en la app y en lo guardado). Si no hay ninguno, no la vincula ni copia sus archivos: la deja en
-  «sin_vincular», con los parecidos que hay en la librería, para que el propietario decida. Con --vincular ID=Ejercicio se
-  vincula a mano una que él haya confirmado.
+- Vincula cada ficha con el ejercicio de la librería que se llama exactamente igual (data/library y los que añade la versión de
+  pruebas: el nombre es lo que identifica un ejercicio en la app y en lo guardado). Si no hay ninguno, con el que se llamaba así
+  antes: los que salieron de la librería por ser el mismo que otro llevan el suyo en data/aliases (EX_RETIRED: «Prensa 45°» es
+  «Prensa»). Si tampoco, o si ese ejercicio ya tiene otra animación, no la vincula ni copia sus archivos: la deja en
+  «sin_vincular», con los parecidos que hay en la librería, para que el propietario decida. Una que él haya confirmado se vincula
+  a mano: con --vincular ID=Ejercicio o, si ha elegido la nueva para un ejercicio que ya tenía otra, con --en-lugar-de
+  L20-03=L03-02 (la de antes sale con sus archivos y queda apuntada en «relevadas»).
+- Repetir la importación de una entrega no cambia nada: la ficha que ya tiene su ejercicio se queda con él.
 - Una ficha que reutiliza el vídeo de otra (en el manifiesto maestro, «referencias»: L10-02 usa el de L09-10) apunta a sus
   archivos: no se copian dos veces.
 - Copia, tal cual, el vídeo de cada ficha vinculada a src/media/ejercicios/<sexo>/, con su huella en el nombre
   (<ID>.<8 cifras del SHA-256>.mp4, <ID>-portada.<…>.webp): un archivo que cambie es otro nombre, así que lo guardado en el
-  móvil nunca se queda viejo. Su portada no se copia de la entrega: es el primer fotograma del vídeo, a 960 × 540 y en WebP
-  con calidad 80 (desde el 17-12-2026, a petición del propietario: así la app pasa de la portada al vídeo sin salto y todas
-  son iguales). Las posturas no se copian: el vídeo ya las lleva y la app no las usa.
+  móvil nunca se queda viejo. Su portada es la de la entrega, tal cual, si es el primer fotograma del vídeo a 960 × 540 (así la
+  app pasa de la portada al vídeo sin salto); si no, se hace con ese fotograma, en WebP con calidad 80 (desde el 17-12-2026, a
+  petición del propietario). Las posturas no se copian: el vídeo ya las lleva y la app no las usa.
 - Hace la miniatura de cada portada (<ID>-mini.<…>.webp, 216 × 216, para las filas de 48, 64 y 72 px hasta 3×): un cuadrado
   alrededor de la figura (lo que no es fondo negro), con fondo negro donde la portada no llega, sin ningún otro cambio.
 - Escribe src/media/ejercicios/animaciones.json (todo: fichas, huellas, duraciones, las que no se vincularon y de qué entrega
@@ -67,6 +71,8 @@ MINI = 216
 # la portada: el primer fotograma del vídeo, a su tamaño (960 × 540), en WebP con esta calidad
 COVER_QUALITY = 80
 SEXES = ('m', 'f')
+# los tres archivos de una ficha, en el JSON
+FILES = ('mp4', 'portada', 'mini')
 
 
 def die(msg):
@@ -83,11 +89,11 @@ def sha256(path):
 
 
 def library_names():
-    """Los nombres de los ejercicios de la librería (data/library), como los ve la app, y sus otros nombres para el buscador
-    (data/aliases: EX_ALIASES), con node."""
+    """Los nombres de los ejercicios de la librería (data/library), como los ve la app; sus otros nombres para el buscador
+    (data/aliases: EX_ALIASES), y los que ya no están porque eran el mismo que otro, con el que queda (EX_RETIRED), con node."""
     url = lambda f: json.dumps('file://' + os.path.join(ROOT, 'src', 'js', 'data', f))
     js = ("globalThis.window={};Promise.all([import(%s),import(%s)]).then(([l,a])=>process.stdout.write(JSON.stringify("
-          "[l.EXERCISES.map(e=>e.n),a.EX_ALIASES])))" % (url('library.js'), url('aliases.js')))
+          "[l.EXERCISES.map(e=>e.n),a.EX_ALIASES,Object.fromEntries(a.EX_RETIRED)])))" % (url('library.js'), url('aliases.js')))
     r = subprocess.run(['node', '--input-type=module', '-e', js], capture_output=True, text=True)
     if r.returncode:
         die('no se pudo leer la librería con node:\n' + r.stderr[-800:])
@@ -314,22 +320,55 @@ def first_frame_cover(video):
     return buf.getvalue()
 
 
+def delivery_cover(video, cover):
+    """La portada de una ficha de una entrega maestra (bytes) y si es la suya: la de la entrega, tal cual, si es el primer
+    fotograma del vídeo a 960 × 540 (lo que cambia al comprimirla no llega a 1 de 255 de media); si no, la que se hace con él."""
+    from PIL import Image, ImageChops, ImageStat
+    first = first_frame_cover(video)
+    im = Image.open(cover)
+    if im.size == (960, 540):
+        diff = ImageStat.Stat(ImageChops.difference(im.convert('RGB'), Image.open(io.BytesIO(first)).convert('RGB'))).mean
+        if sum(diff) / 3 < 1.5:
+            return open(cover, 'rb').read(), True
+    return first, False
+
+
+def covers_note(covers):
+    """Lo que se apunta de las portadas de una entrega: cuántas son las suyas y cuántas se han hecho del vídeo."""
+    return '%d de la entrega, tal cual, y %d del primer fotograma del vídeo' % (sum(covers), len(covers) - sum(covers))
+
+
 def copy_files(owner, video, cover, folder):
-    """Copia el vídeo de la ficha `owner` con su huella en el nombre y hace su portada (el primer fotograma: la de la entrega,
-    `cover`, ya no se usa) y su miniatura. Devuelve los nombres de los tres archivos y las huellas de la portada y la
-    miniatura."""
-    poster = first_frame_cover(video)
-    with tempfile.NamedTemporaryFile(suffix='.webp') as tmp:
-        tmp.write(poster)
-        tmp.flush()
-        small = mini(tmp.name)
+    """Copia el vídeo de la ficha `owner` con su huella en el nombre, su portada (delivery_cover, con la de la entrega, `cover`; sin
+    ella, la del primer fotograma) y su miniatura. Devuelve los nombres de los tres archivos, las huellas de la portada y la
+    miniatura, y si la portada es la de la entrega."""
+    poster, its_own = delivery_cover(video, cover) if cover else (first_frame_cover(video), False)
+    small = mini(io.BytesIO(poster))
     hv, hc, hm = sha256(video), hashlib.sha256(poster).hexdigest(), hashlib.sha256(small).hexdigest()
     names3 = ('%s.%s.mp4' % (owner, hv[:8]), '%s-portada.%s.webp' % (owner, hc[:8]), '%s-mini.%s.webp' % (owner, hm[:8]))
     if os.path.abspath(video) != os.path.abspath(os.path.join(folder, names3[0])):
         shutil.copyfile(video, os.path.join(folder, names3[0]))
     open(os.path.join(folder, names3[1]), 'wb').write(poster)
     open(os.path.join(folder, names3[2]), 'wb').write(small)
-    return names3 + (hc, hm)
+    return names3 + (hc, hm, its_own)
+
+
+def row_of(e, n, link, origin, delivery):
+    """La ficha `e` de una entrega maestra, vinculada al ejercicio `n`, tal como queda en el JSON (sin los nombres de sus archivos,
+    que los pone quien los copia)."""
+    r = {'id': e['id'], 'ejercicio': n, 'nombre_entrega': e['nombre'], 'lote': e.get('lote'), 'reutiliza': origin, 'duracion_s': e['duracion_s'],
+         'fotogramas': e['fotogramas'], 'fps': e['fps'], 'vestuario': e.get('vestuario'), 'mp4_entrega': e['mp4'], 'sha256': e['sha256'],
+         'portada_entrega': e['portada'], 'entrega': delivery, 'vinculo': link}
+    r.update({k: v for k, v in (('version', e.get('version_recurso')), ('grupo', e.get('grupo')), ('material', e.get('material'))) if v})
+    return r
+
+
+def drop_unused(d, sx, old):
+    """Borra de `old` (nombres de archivos de media/ejercicios/<sexo>) los que ya no usa ninguna ficha. Devuelve cuáles."""
+    gone = sorted(set(old) - {r[k] for r in d[sx] for k in FILES})
+    for f in gone:
+        os.remove(os.path.join(MEDIA, sx, f))
+    return gone
 
 
 def retouch(a, d, what, ids, work):
@@ -347,23 +386,21 @@ def retouch(a, d, what, ids, work):
     old, changed = set(), []
     for i in ids:
         r = rows[i]
-        before = {k: r[k] for k in ('mp4', 'portada', 'mini')}
+        before = {k: r[k] for k in FILES}
         files = work(r, folder)
         old |= set(before.values())
         r.update(files)
         r['retoques'] = r.get('retoques', []) + ['%s: %s' % (day, what)]
-        now = {k: r[k] for k in ('mp4', 'portada', 'mini')}
+        now = {k: r[k] for k in FILES}
         changed.append({'id': i, 'ejercicio': r['ejercicio'], 'antes': before, 'ahora': now})
         for o in d[a.sexo]:
             if o.get('reutiliza') == i:
                 o.update(files)
                 changed.append({'id': o['id'], 'ejercicio': o['ejercicio'], 'reutiliza': i})
-    used = {r[k] for r in d[a.sexo] for k in ('mp4', 'portada', 'mini')}
-    for f in sorted(old - used):
-        os.remove(os.path.join(folder, f))
+    gone = drop_unused(d, a.sexo, old)
     d.setdefault('retoques', []).append({'fecha': day, 'sexo': a.sexo, 'que': what, 'fichas': ids})
-    finish(d, a.sexo, {'retocadas': changed, 'archivos_borrados': sorted(old - used)}, a.informe,
-           '%d fichas: %s; %d archivos viejos borrados' % (len(ids), what, len(old - used)))
+    finish(d, a.sexo, {'retocadas': changed, 'archivos_borrados': gone}, a.informe,
+           '%d fichas: %s; %d archivos viejos borrados' % (len(ids), what, len(gone)))
 
 
 def covers_from_video(a, d):
@@ -375,7 +412,7 @@ def covers_from_video(a, d):
         ids = sorted(r['id'] for r in d[a.sexo] if not r.get('reutiliza'))
 
     def work(r, folder):
-        mp4, cover, small, hc, hm = copy_files(r['id'], os.path.join(folder, r['mp4']), None, folder)
+        mp4, cover, small, hc, hm, _ = copy_files(r['id'], os.path.join(folder, r['mp4']), None, folder)
         return {'portada': cover, 'mini': small, 'sha256_portada': hc, 'sha256_mini': hm}
     retouch(a, d, 'portada del primer fotograma del vídeo (960 × 540, WebP calidad %d)' % COVER_QUALITY, ids, work)
 
@@ -396,7 +433,7 @@ def recompress(a, d):
             bad = check_video(out, r)
             if bad:
                 die('%s: el vídeo nuevo no está bien: %s' % (r['id'], '; '.join(bad)))
-            mp4, cover, small, hc, hm = copy_files(r['id'], out, None, folder)
+            mp4, cover, small, hc, hm, _ = copy_files(r['id'], out, None, folder)
             return {'mp4': mp4, 'sha256': sha256(os.path.join(folder, mp4)), 'portada': cover, 'mini': small,
                     'sha256_portada': hc, 'sha256_mini': hm}
     what = 'vídeo comprimido otra vez con CRF %s (H.264 High, preset veryfast), y su portada del primer fotograma' % a.recomprimir
@@ -433,8 +470,8 @@ def delivery_rows(m):
 def replace(a, d):
     """--sustituir: los archivos de las fichas `a.ids`, que ya tienen animación, por los de la entrega (su manifest.json en
     `a.sustituir`). No crea fichas ni cambia su ejercicio; lo que reutiliza sus archivos pasa a los nuevos. Si la entrega
-    llama a una ficha de otra forma que la app, para: no se inventa la equivalencia. La portada sale del primer fotograma
-    del vídeo nuevo (copy_files), y los retoques de los archivos de antes dejan de valer."""
+    llama a una ficha de otra forma que la app, para: no se inventa la equivalencia. La portada, la suya si es el primer
+    fotograma del vídeo nuevo (copy_files), y los retoques de los archivos de antes dejan de valer."""
     ids = [x.strip() for x in a.ids.split(',') if x.strip()]
     if not ids or len(set(ids)) != len(ids):
         die('--ids va con las fichas que se sustituyen, sin repetir: L01-05,L01-06…')
@@ -477,10 +514,11 @@ def replace(a, d):
             die('la entrega no está bien; no se copia nada:\n  ' + '\n  '.join(bad))
         # 2. los archivos nuevos, en lugar de los de antes
         folder = os.path.join(MEDIA, a.sexo)
-        old, changed = set(), []
+        old, changed, covers = set(), [], []
         for i in ids:
             e, r = by_id[i], rows[i]
-            mp4, cover, small, hc, hm = copy_files(i, os.path.join(base, e['mp4']), os.path.join(base, e['portada']), folder)
+            mp4, cover, small, hc, hm, its_own = copy_files(i, os.path.join(base, e['mp4']), os.path.join(base, e['portada']), folder)
+            covers.append(its_own)
             old |= {r['mp4'], r['portada'], r['mini']}
             changed.append({'id': i, 'ejercicio': r['ejercicio'], 'antes': r['sha256'][:8], 'ahora': e['sha256'][:8]})
             files = {'mp4': mp4, 'portada': cover, 'mini': small, 'sha256': e['sha256'], 'sha256_portada': hc, 'sha256_mini': hm,
@@ -494,14 +532,12 @@ def replace(a, d):
                     o.update(files)
                     o['entrega'] = delivery
                     changed.append({'id': o['id'], 'ejercicio': o['ejercicio'], 'reutiliza': i})
-        used = {r[k] for r in d[a.sexo] for k in ('mp4', 'portada', 'mini')}
-        for f in sorted(old - used):
-            os.remove(os.path.join(folder, f))
+        gone = drop_unused(d, a.sexo, old)
         d['entregas'].append({'archivo': delivery, 'sha256': sha256(a.entrega) if os.path.isfile(a.entrega) else None, 'sexo': a.sexo,
                               'version': m.get('version_entrega') or m.get('version') or m.get('revision'), 'manifiesto': a.sustituir, 'sustituye': ids,
-                              'portadas': 'primer fotograma del vídeo (960 × 540, WebP calidad %d)' % COVER_QUALITY})
-        finish(d, a.sexo, {'sustituidas': changed, 'archivos_borrados': sorted(old - used)}, a.informe,
-               '%d fichas sustituidas (%s); %d archivos viejos borrados' % (len(ids), ', '.join(ids), len(old - used)))
+                              'portadas': covers_note(covers)})
+        finish(d, a.sexo, {'sustituidas': changed, 'archivos_borrados': gone}, a.informe,
+               '%d fichas sustituidas (%s); %d archivos viejos borrados' % (len(ids), ', '.join(ids), len(gone)))
 
 
 def add_one(a, d):
@@ -510,7 +546,7 @@ def add_one(a, d):
     if '=' not in a.anadir:
         die('--anadir va como ID=Ejercicio: %s' % a.anadir)
     i, n = [x.strip() for x in a.anadir.split('=', 1)]
-    lib, aliases = library_names()
+    lib, aliases, retired = library_names()
     if n not in set(lib) | set(test_names()):
         die('«%s» no es un ejercicio de la librería ni de la versión de pruebas' % n)
     if any(r['ejercicio'] == n for r in d[a.sexo]):
@@ -531,12 +567,10 @@ def add_one(a, d):
         bad += [] if bad else check_video(video, e)
         if bad:
             die('%s no está bien; no se copia nada:\n  ' % i + '\n  '.join(bad))
-        mp4, cov, small, hc, hm = copy_files(i, video, cover, os.path.join(MEDIA, a.sexo))
-        d[a.sexo] = sorted(d[a.sexo] + [{
-            'id': i, 'ejercicio': n, 'nombre_entrega': e['nombre'], 'lote': e.get('lote'), 'reutiliza': None, 'duracion_s': e['duracion_s'],
-            'fotogramas': e['fotogramas'], 'fps': e['fps'], 'vestuario': e.get('vestuario'), 'mp4_entrega': e['mp4'], 'sha256': e['sha256'],
-            'portada_entrega': e['portada'], 'entrega': delivery, 'vinculo': 'confirmado por el propietario', 'mp4': mp4, 'portada': cov,
-            'mini': small, 'sha256_portada': hc, 'sha256_mini': hm}], key=lambda r: r['id'])
+        mp4, cov, small, hc, hm, _ = copy_files(i, video, cover, os.path.join(MEDIA, a.sexo))
+        r = row_of(e, n, 'confirmado por el propietario', None, delivery)
+        r.update({'mp4': mp4, 'portada': cov, 'mini': small, 'sha256_portada': hc, 'sha256_mini': hm})
+        d[a.sexo] = sorted(d[a.sexo] + [r], key=lambda r: r['id'])
         d['sin_vincular'] = [x for x in d['sin_vincular'] if not (x['id'] == i and x['sexo'] == a.sexo)]
         finish(d, a.sexo, {'vinculada': {'id': i, 'ejercicio': n}}, a.informe, '%s vinculada a «%s»' % (i, n))
 
@@ -547,7 +581,7 @@ def relink(a, d):
     if '=' not in a.revincular:
         die('--revincular va como ID=Ejercicio: %s' % a.revincular)
     i, n = [x.strip() for x in a.revincular.split('=', 1)]
-    lib, aliases = library_names()
+    lib, aliases, retired = library_names()
     if n not in set(lib) | set(test_names()):
         die('«%s» no es un ejercicio de la librería ni de la versión de pruebas' % n)
     r = next((r for r in d[a.sexo] if r['id'] == i), None)
@@ -560,12 +594,22 @@ def relink(a, d):
     finish(d, a.sexo, {'revinculada': {'id': i, 'antes': before, 'ejercicio': n}}, a.informe, '%s pasa de «%s» a «%s»' % (i, before, n))
 
 
+def pairs(option, form, given):
+    """Lo dado a una opción que se repite, como ID → lo suyo («L20-03=L03-02»)."""
+    bad = [v for v in given if '=' not in v]
+    if bad:
+        die('%s va como %s: %s' % (option, form, ', '.join(bad)))
+    return {k.strip(): n.strip() for k, n in (v.split('=', 1) for v in given)}
+
+
 def main():
     ap = argparse.ArgumentParser(description='Importa y comprueba las animaciones de los ejercicios (versión de pruebas).')
     ap.add_argument('entrega', nargs='?', help='el ZIP de la entrega o su carpeta (con manifest_maestro.json)')
     ap.add_argument('--sexo', default='m', choices=SEXES, help='el modelo de la entrega: m (masculino) o f (femenino)')
     ap.add_argument('--vincular', action='append', default=[], metavar='ID=Ejercicio',
                     help='vincula a mano una ficha a un ejercicio de la librería (lo confirma el propietario)')
+    ap.add_argument('--en-lugar-de', action='append', default=[], metavar='ID=ID',
+                    help='la ficha de la entrega (la primera) toma el ejercicio que ya tenía otra (la segunda), que sale (lo confirma el propietario)')
     ap.add_argument('--informe', help='escribe aquí, en JSON, lo importado, lo reutilizado y lo que no se vinculó')
     ap.add_argument('--comprobar', action='store_true', help='solo comprueba lo que hay en el repositorio')
     ap.add_argument('--indice', action='store_true', help='solo rehace indice.js a partir del JSON')
@@ -606,17 +650,12 @@ def main():
         sys.exit(1 if bad else 0)
     if not a.entrega:
         ap.error('falta la entrega (o --comprobar)')
-    manual = {}
-    for v in a.vincular:
-        if '=' not in v:
-            die('--vincular va como ID=Ejercicio: %s' % v)
-        k, n = v.split('=', 1)
-        manual[k.strip()] = n.strip()
+    manual, instead = pairs('--vincular', 'ID=Ejercicio', a.vincular), pairs('--en-lugar-de', 'ID=ID', a.en_lugar_de)
     with tempfile.TemporaryDirectory() as tmp:
         src = open_delivery(a.entrega, tmp)
         m = json.load(open(os.path.join(src, 'manifest_maestro.json'), encoding='utf-8'))
-        lib, aliases = library_names()
-        names = set(lib)
+        lib, aliases, retired = library_names()
+        names = set(lib) | set(test_names())
         refs = {r['id']: r for r in m.get('referencias', [])}
         by_id = {e['id']: e for e in m['ejercicios']}
         if len(by_id) != len(m['ejercicios']):
@@ -646,18 +685,36 @@ def main():
             bad += ['%s: %s' % (e['id'], x) for x in checked[e['mp4']]]
         if bad:
             die('la entrega no está bien; no se copia nada:\n  ' + '\n  '.join(bad))
-        # 2. cada ficha con su ejercicio: el que se llama exactamente igual (o el que el propietario ha confirmado)
+        # 2. cada ficha con su ejercicio: el que ya tenía, el que se llama exactamente igual (o el que el propietario ha confirmado);
+        #    después, el que se llamaba así antes de quitar de la librería los que eran el mismo que otro
         rows = {r['id']: r for r in d[a.sexo]}
-        taken = {r['ejercicio']: r['id'] for r in d[a.sexo]}
+        old, relieved = set(), []
+        for i, before in instead.items():
+            e, r = by_id.get(i), rows.get(before)
+            if not e:
+                die('%s no está en la entrega' % i)
+            if not r and rows.get(i, {}).get('en_lugar_de') == before:
+                continue  # ya está hecho
+            if not r or r['ejercicio'] not in (e['nombre'], retired.get(e['nombre'])):
+                die('%s («%s») no puede tomar el ejercicio de %s (%s)' % (i, e['nombre'], before, r and '«%s»' % r['ejercicio'] or 'no tiene animación'))
+            if any(o.get('reutiliza') == before for o in d[a.sexo]):
+                die('otra ficha usa los archivos de %s' % before)
+            old |= {r[k] for k in FILES}
+            relieved.append({'id': before, 'ejercicio': r['ejercicio'], 'sexo': a.sexo, 'sha256': r['sha256'], 'entrega': r['entrega'], 'por': i})
+            del rows[before]
+        taken = {r['ejercicio']: r['id'] for r in rows.values()}
         pending = [x for x in d['sin_vincular'] if x['sexo'] != a.sexo or x['id'] not in by_id]
         linked, reused, unlinked = [], [], []
         delivery = delivery_name(a.entrega)
-        for e in m['ejercicios']:
-            n = manual.get(e['id']) or (e['nombre'] if e['nombre'] in names else None)
+        for e in sorted(m['ejercicios'], key=lambda e: e['id'] not in manual and e['id'] not in rows and e['nombre'] not in names):
+            before = rows.get(e['id'], {})
+            kept = {} if e['id'] in manual else before
+            n = manual.get(e['id']) or kept.get('ejercicio') or (e['nombre'] if e['nombre'] in names else retired.get(e['nombre']))
             if e['id'] in manual and manual[e['id']] not in names:
                 die('%s: «%s» no es un ejercicio de la librería' % (e['id'], manual[e['id']]))
+            was = '' if e['id'] in manual or e['nombre'] in names else '«%s» salió de la librería por ser el mismo que «%s», y ' % (e['nombre'], n)
             if n and taken.get(n, e['id']) != e['id']:
-                unlinked.append({'id': e['id'], 'nombre': e['nombre'], 'sexo': a.sexo, 'motivo': '«%s» ya tiene la animación de %s' % (n, taken[n]),
+                unlinked.append({'id': e['id'], 'nombre': e['nombre'], 'sexo': a.sexo, 'motivo': '%s«%s» ya tiene la animación de %s' % (was, n, taken[n]),
                                  'parecidos': [n], 'mp4': e['mp4'], 'sha256': e['sha256'], 'entrega': delivery})
                 continue
             if not n:
@@ -666,41 +723,40 @@ def main():
                                  'parecidos': near, 'mp4': e['mp4'], 'sha256': e['sha256'], 'entrega': delivery})
                 continue
             origin = refs[e['id']]['recurso_origen'] if e['id'] in refs else None
-            rows[e['id']] = {'id': e['id'], 'ejercicio': n, 'nombre_entrega': e['nombre'], 'lote': e.get('lote'), 'reutiliza': origin,
-                             'duracion_s': e['duracion_s'], 'fotogramas': e['fotogramas'], 'fps': e['fps'], 'vestuario': e.get('vestuario'),
-                             'mp4_entrega': e['mp4'], 'sha256': e['sha256'], 'portada_entrega': e['portada'], 'entrega': delivery,
-                             'vinculo': 'confirmado por el propietario' if e['id'] in manual else 'nombre exacto'}
+            link = kept.get('vinculo') or ('confirmado por el propietario' if e['id'] in manual else 'su nombre de antes en la librería' if was else 'nombre exacto')
+            old |= {before[k] for k in FILES if k in before}
+            rows[e['id']] = row_of(e, n, link, origin, delivery)
+            if e['id'] in instead or 'en_lugar_de' in kept:
+                rows[e['id']]['en_lugar_de'] = instead.get(e['id']) or kept['en_lugar_de']
             taken[n] = e['id']
             (reused if origin else linked).append(e['id'])
         # 3. los archivos de las vinculadas (los de una que reutiliza, los de su origen: se copian una vez)
         folder = os.path.join(MEDIA, a.sexo)
         os.makedirs(folder, exist_ok=True)
-        files = {}
+        files, covers = {}, []
         for rid, r in sorted(rows.items()):
             if rid not in by_id:
                 continue
             e = by_id[rid]
             owner = refs[rid]['recurso_origen'] if rid in refs else rid
             if owner not in files:
-                cover = os.path.join(src, e['portada'])
-                small = mini(cover)
-                hc, hm = sha256(cover), hashlib.sha256(small).hexdigest()
-                names3 = ('%s.%s.mp4' % (owner, e['sha256'][:8]), '%s-portada.%s.webp' % (owner, hc[:8]), '%s-mini.%s.webp' % (owner, hm[:8]))
-                shutil.copyfile(os.path.join(src, e['mp4']), os.path.join(folder, names3[0]))
-                shutil.copyfile(cover, os.path.join(folder, names3[1]))
-                open(os.path.join(folder, names3[2]), 'wb').write(small)
-                files[owner] = names3 + (hc, hm)
-            mp4, cover, small, hc, hm = files[owner]
+                files[owner] = copy_files(owner, os.path.join(src, e['mp4']), os.path.join(src, e['portada']), folder)
+                covers.append(files[owner][5])
+            mp4, cover, small, hc, hm, _ = files[owner]
             r.update({'mp4': mp4, 'portada': cover, 'mini': small, 'sha256_portada': hc, 'sha256_mini': hm})
         d[a.sexo] = sorted(rows.values(), key=lambda r: r['id'])
+        gone = drop_unused(d, a.sexo, old)
+        if relieved:
+            d['relevadas'] = d.get('relevadas', []) + relieved
         d['sin_vincular'] = sorted(pending + unlinked, key=lambda x: (x['sexo'], x['id']))
         d['entregas'] = [x for x in d['entregas'] if x['archivo'] != delivery] + [{
             'archivo': delivery, 'sha256': sha256(a.entrega) if os.path.isfile(a.entrega) else None, 'sexo': a.sexo,
-            'version': m.get('version'), 'fichas': len(m['ejercicios']), 'videos': len(checked)}]
+            'version': m.get('version'), 'fichas': len(m['ejercicios']), 'videos': len(checked),
+            'portadas': covers_note(covers)}]
         save_data(d)
         os.makedirs(os.path.dirname(INDEX), exist_ok=True)
         open(INDEX, 'w', encoding='utf-8').write(index_js(d))
-        rep = {'vinculadas': linked, 'reutilizadas': reused, 'sin_vincular': unlinked, 'videos_comprobados': len(checked),
+        rep = {'vinculadas': linked, 'reutilizadas': reused, 'sin_vincular': unlinked, 'relevadas': relieved, 'archivos_borrados': gone, 'videos_comprobados': len(checked),
                'archivos': sorted(os.listdir(folder))}
         if a.informe:
             json.dump(rep, open(a.informe, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
@@ -708,6 +764,8 @@ def main():
             len(m['ejercicios']), len(linked), len(reused), len(unlinked), len(checked)))
         for u in unlinked:
             print('  sin vincular: %s «%s» (%s); parecidos: %s' % (u['id'], u['nombre'], u['motivo'], ', '.join(u['parecidos']) or '—'))
+        for u in relieved:
+            print('  «%s»: %s en lugar de %s' % (u['ejercicio'], u['por'], u['id']))
         bad = check_repo(d)
         if bad:
             die('lo copiado no cuadra:\n  ' + '\n  '.join(bad))

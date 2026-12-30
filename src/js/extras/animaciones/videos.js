@@ -9,7 +9,7 @@
    Define: MAX, animDb, trim, videoSource
 */
 import { hasIdb, idbStore } from '../../core/idb.js';
-/* los vídeos que se guardan como mucho (unos 130 KB cada uno: unos 20 MB) */
+/* los vídeos que se guardan como mucho (unos 170 KB cada uno: unos 25 MB) */
 const MAX = 150;
 /* v: los bytes de cada vídeo; u: cuándo se vio por última vez (las dos, por el nombre de su archivo) */
 const animDb = idbStore('ffanim', { v: null, u: null });

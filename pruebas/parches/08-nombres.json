@@ -1,5 +1,5 @@
 {
-  "qué es": "Los nombres de los lotes: los ejercicios vinculados a una animación se ven con el de su lote, y el cruce de poleas nuevo.",
+  "qué es": "Los nombres de los lotes: los ejercicios vinculados a una animación se ven con el de su lote, los ejercicios nuevos y lo que la app dice de los que se hacen de otra forma.",
   "código": "src/js/library/nombres",
   "parches": [
     {
@@ -130,6 +130,42 @@
       "para": "nombres de los lotes (16-12): en inglés, «Cruce de poleas» con el nombre de su lote",
       "busca": "  \"Cruce de poleas\": \"Cable crossover\",",
       "pon": "  \"Cruce de poleas\": \"High cable crossover\","
+    },
+    {
+      "archivo": "i18n/en-library.js",
+      "para": "lotes 11 a 20 (30-12): en inglés, «Elevaciones laterales inclinado», que en su animación es de pie y con el cuerpo inclinado, no en un banco inclinado",
+      "busca": "  \"Elevaciones laterales inclinado\": \"Incline lateral raises\",",
+      "pon": "  \"Elevaciones laterales inclinado\": \"Leaning lateral raises\","
+    },
+    {
+      "archivo": "workout/equipmap.js",
+      "para": "lotes 11 a 20 (30-12): el material de las elevaciones laterales tumbado de lado, con el banco inclinado, como en su animación",
+      "busca": "w('seated') || w('side') ? ['dumbbell', 'bench'] : ['dumbbell'],",
+      "pon": "w('side') ? ['dumbbell', 'bench-incline'] : w('seated') ? ['dumbbell', 'bench'] : ['dumbbell'],"
+    },
+    {
+      "archivo": "workout/equipmap.js",
+      "para": "lotes 11 a 20 (30-12): el material del remo posterior con mancuernas, que es de pie, sin banco, como en su animación y en lo que cuenta",
+      "busca": [
+        "      return ['dumbbell', 'bench-incline'];",
+        "    if (w('cable'))"
+      ],
+      "pon": [
+        "      return w('rear') ? ['dumbbell'] : ['dumbbell', 'bench-incline'];",
+        "    if (w('cable'))"
+      ]
+    },
+    {
+      "archivo": "data/equipment.js",
+      "para": "lotes 11 a 20 (30-12): la máquina de elevaciones laterales, sin decir que es de pie: en la animación es sentado",
+      "busca": "['Máquina elevación lateral de pie', 'standing-side-lateral-raise-machine']",
+      "pon": "['Máquina elevación lateral', 'standing-side-lateral-raise-machine']"
+    },
+    {
+      "archivo": "i18n/en-library.js",
+      "para": "lotes 11 a 20 (30-12): en inglés, la máquina de elevaciones laterales, sin decir que es de pie",
+      "busca": "  \"Máquina elevación lateral de pie\": \"Standing lateral raise machine\",",
+      "pon": "  \"Máquina elevación lateral\": \"Lateral raise machine\","
     }
   ]
 }

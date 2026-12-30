@@ -1,11 +1,15 @@
 # Animaciones de los ejercicios (versión de pruebas)
 
-Solo en la versión de pruebas (<https://victorroma01.github.io/Fitflow/pruebas/>), desde el 16-12-2026. El propietario entregó
-las animaciones masculinas de los lotes 01 a 10 (`StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip`). Son 101 fichas, 100 vídeos
-MP4 propios, 202 posturas y 100 portadas WebP, con un manifiesto maestro y uno por lote. Pidió integrarlas para revisarlas
-aquí. La app publicada no cambia hasta que lo apruebe expresamente.
+Solo en la versión de pruebas (<https://victorroma01.github.io/Fitflow/pruebas/>), desde el 16-12-2026. El propietario entrega las animaciones
+por lotes, con un manifiesto maestro y uno por lote, y pide integrarlas para revisarlas aquí. La app publicada no cambia hasta que lo apruebe
+expresamente. Hoy están las masculinas de los lotes 01 a 20, **198 fichas**:
 
-Ese mismo día entregó las correcciones de los lotes 01, 09 y 10, que sustituyen los archivos de 16 fichas por ID ([más
+| Entrega | Llegó el | Qué trae | Puestas |
+| --- | --- | --- | --- |
+| `StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip` | 16-12-2026 | 101 fichas, 100 vídeos propios, 202 posturas y 100 portadas | 98: a las otras tres las relevaron otras de los lotes 11 a 20 |
+| `StrataFit_Maestro_Lotes_11_a_20_Claude.zip` | 30-12-2026 | 100 fichas, 100 vídeos, 205 posturas y 100 portadas | [las 100](#los-lotes-11-a-20-30-12-2026) |
+
+De los lotes 01 a 10, ese mismo día entregó las correcciones de los lotes 01, 09 y 10, que sustituyen los archivos de 16 fichas por ID ([más
 abajo](#las-correcciones-del-16-12)), y decidió lo que quedaba: L08-04 va con el cruce de poleas de siempre, L08-02 con un
 cruce de poleas nuevo, y los ejercicios vinculados a mano se ven con el nombre de su lote
 ([library/nombres](../../library/nombres/README.md)).
@@ -20,22 +24,25 @@ cruce de poleas nuevo, y los ejercicios vinculados a mano se ven con el nombre d
 - **«Cómo se hace»** (al tocar la imagen de un ejercicio) muestra el vídeo y no la figura 3D:
   - en 16:9 y sobre negro, sin deformarlo;
   - sin sonido, en bucle, sin controles y en su sitio (en el iPhone, sin pantalla completa);
-  - a su velocidad y con su duración, tal cual llegó: 2,8 s; las flexiones arqueras (L09-05), 5,6 s; las flexiones con
-    palmada (L09-06), 2,85 s.
+  - a su velocidad y con su duración, tal cual llegó: 2,8 s. Cinco duran otra cosa: las flexiones arqueras (L09-05), 5,6 s; las
+    flexiones con palmada (L09-06), 2,85 s; las dominadas excéntricas (L11-06), 5 s; y el peso muerto con pausa (L13-07) y las
+    elevaciones frontales alternas (L17-07), 4,2 s.
   Hasta que empieza a moverse se ve su portada. Con «Reducir animaciones» (Ajustes o el sistema), solo la portada.
 - **Los demás ejercicios** siguen con su figura 3D. Lo mismo los propios, que no tienen figura.
 - **Con perfil de mujer** se ve la animación femenina cuando la haya; hasta entonces, la masculina. Es como las fotos de los
   días (`workout/images`) y como la figura 3D, que es la misma para todos. Los recursos femeninos no se han tocado.
 
-## Las 101 fichas
+## Con qué ejercicio va cada ficha
 
 Cada ficha se vincula con el ejercicio de la librería que se llama **exactamente igual**: en StrataFit, el nombre es lo que
 identifica un ejercicio en el plan, el historial, los récords, las rutinas y la nube. Por eso no ha cambiado el nombre de
 siempre de ninguno: los que se vinculan a mano se ven con el nombre de su lote, pero siguen llamándose como siempre
-([library/nombres](../../library/nombres/README.md)). El único ejercicio nuevo es el que pidió el propietario, el cruce de poleas
-de L08-02.
+([library/nombres](../../library/nombres/README.md)). Los ejercicios nuevos son tres, los que pidió el propietario: el cruce de poleas
+de L08-02 y los pájaros en polea cruzada (L18-01) y con banda (L18-06).
 
-- **Las 101 vinculadas**, a 101 ejercicios distintos:
+### Los lotes 01 a 10 (16-12-2026)
+
+- **Las 101 se vincularon**, a 101 ejercicios distintos (el 30-12-2026, tres dejaron su sitio a otras: L02-08, L02-10 y L03-02):
   - **90 por su nombre exacto**. Entre ellas, **L05-01B**, la ficha adicional del lote 05 («Curl martillo alterno»), con sus
     propios archivos, y **L10-02** («Jalón agarre neutro»), que reutiliza el vídeo y la portada de L09-10 («Jalón agarre
     estrecho»), por la referencia del manifiesto maestro y su SHA-256: los archivos están una sola vez.
@@ -61,12 +68,38 @@ de L08-02.
 
 - **Ninguna sin vincular.** Hasta el 16-12 a las 21:08 lo estuvo L08-04, sin sus archivos.
 
+### Los lotes 11 a 20 (30-12-2026)
+
+- **Las 100 vinculadas**, a 100 ejercicios distintos y con el mismo material que en la librería:
+  - **95 por su nombre exacto**, con ejercicios que hasta entonces se veían con su figura 3D.
+  - **3 en lugar de la que tenía su ejercicio.** Se llaman como ejercicios que salieron de la librería por ser el mismo que otro
+    (`data/aliases`, `EX_RETIRED`), y ese otro ya tenía una de los lotes 02 y 03. El propietario eligió la nueva (`--en-lugar-de`). La de
+    antes sale con sus archivos y queda apuntada en el JSON (`relevadas`). El ejercicio sigue siendo el mismo, con su nombre y su historial:
+
+    | Ficha | Nombre en la entrega | Ejercicio | En lugar de |
+    | --- | --- | --- | --- |
+    | L12-05 | Remo con mancuernas apoyado en banco inclinado | Remo con apoyo en pecho | L02-08 |
+    | L13-01 | Jalón con brazos rectos | Pullover en polea | L02-10 |
+    | L20-03 | Prensa 45° | Prensa | L03-02 |
+  - **2 con un ejercicio que vuelve a la librería**, en la versión de pruebas y con su nombre de antes: los pájaros en polea cruzada
+    (L18-01) y los pájaros con banda (L18-06). La librería los había quitado por ser el mismo que los pájaros en polea y el pull-apart con
+    banda, pero su vídeo enseña otro movimiento, con el tronco inclinado ([library/nombres](../../library/nombres/README.md)).
+- **Se miró cada una**: que el ejercicio, el material, el agarre, la postura y la variante del vídeo son los de su nombre. Lo que pedía mirar la
+  entrega (el lastre de L11-01, las dos poleas de L16-04, los cinco remos al mentón, las cinco prensas, los dos topes de la hack…) está como dice.
+- **Diez se hacen en su vídeo de otra forma que la que contaba «Cómo se hace»**: L12-09, L15-09, L16-04, L16-05, L16-07, L16-10, L17-05, L17-09, L19-03 y
+  L20-02. En la versión de pruebas, su consejo y cómo se hace cuentan ahora lo que se ve, en español y en inglés (`LOT_HOWTO`, en `library/nombres`).
+- **El grupo**, el de la librería. Solo cambia en uno: la entrega pone el pull-apart con banda (L15-01) en Espalda y la app lo tiene en Hombros, donde sigue.
+- **Lo que se vio en los vídeos y no se ha tocado**: el remo Meadows (L11-09) se hace de cara al anclaje, y lo habitual es de lado, como dice su texto; el
+  remo en Smith (L11-10), con las palmas hacia arriba; el peso muerto con barra hexagonal (L13-04) pinta los cuádriceps y la elevación Y (L18-04), el
+  trapecio inferior, que no son los músculos principales que da la app a esos ejercicios.
+
 ## Los archivos
 
 `tools/animaciones.py` importa la entrega y no toca sus archivos:
 
 ```sh
 python3 tools/animaciones.py StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip [--vincular "L01-04=Press banca" …] [--informe informe.json]
+python3 tools/animaciones.py ENTREGA_MAESTRA --en-lugar-de L20-03=L03-02          # la nueva, en el ejercicio que ya tenía otra
 python3 tools/animaciones.py ENTREGA --sustituir MANIFIESTO --ids L01-05,L01-06   # los archivos de unas fichas, por los de una corrección
 python3 tools/animaciones.py ENTREGA_MAESTRA --anadir "L08-04=Cruce de poleas"    # una ficha sin vincular, a un ejercicio
 python3 tools/animaciones.py --revincular "L08-02=Cruce de poleas medio"          # una ficha vinculada, a otro ejercicio
@@ -78,6 +111,9 @@ python3 tools/animaciones.py --comprobar        # que lo del repositorio cuadra,
 Con `--anadir` y `--revincular`, el ejercicio puede ser también uno de los que añade la versión de pruebas
 (`library/nombres`, `programs/ondulante`). `--revincular` no copia ni borra nada: la ficha sigue con sus archivos.
 
+Repetir una importación no cambia nada: la ficha que ya tiene su ejercicio se queda con él, y sus archivos son los mismos. Comprobado con la de
+los lotes 11 a 20, dos veces: el JSON, el índice y los 591 archivos quedan idénticos.
+
 1. **Lo comprueba todo antes de copiar nada.** Para cada vídeo mira:
    - su SHA-256, contra el del manifiesto;
    - con ffprobe: H.264, 960 × 540, 60 FPS, sus fotogramas y su duración (los del manifiesto);
@@ -85,23 +121,25 @@ Con `--anadir` y `--revincular`, el ejercicio puede ser también uno de los que 
    - que su índice (moov) va al principio, para que empiece a verse sin bajarlo entero.
 
    Para cada referencia, que su origen y su SHA-256 cuadran. Si algo falla, para.
-2. **Copia el vídeo tal cual** a `src/media/ejercicios/m/`, con su huella en el nombre (`L01-01.3c3134e0.mp4`), y **hace su
-   portada con su primer fotograma**, a 960 × 540 y en WebP con calidad 80 (`L01-01-portada.<huella>.webp`). La portada de la
-   entrega no se usa (desde el 17-12-2026): así la app pasa de la portada al vídeo sin salto, y todas son iguales. Un archivo
-   que cambie es otro nombre: lo guardado en el móvil nunca se queda viejo.
+2. **Copia el vídeo tal cual** a `src/media/ejercicios/m/`, con su huella en el nombre (`L01-01.3c3134e0.mp4`), y **su portada**
+   (`L01-01-portada.<huella>.webp`). La de la entrega va también tal cual si es el primer fotograma del vídeo, a 960 × 540, como en
+   los lotes 11 a 20. Si no, se hace con ese fotograma, en WebP con calidad 80, como en los lotes 01 a 10 (desde el 17-12-2026). Así
+   la app pasa de la portada al vídeo sin salto. Un archivo que cambie es otro nombre: lo guardado en el móvil nunca se queda viejo.
 3. **Hace la miniatura** de cada portada (`L01-01-mini.f3e02f0b.webp`, 216 × 216 px, para las filas de 48, 64 y 72 px hasta
    3×). Es un cuadrado alrededor de la figura, y fondo negro donde la portada no llega. No cambia nada más.
 4. **Lo apunta** en `src/media/ejercicios/animaciones.json`: cada ficha, su ejercicio, sus huellas, su duración, de qué
    entrega viene, cuáles no se vincularon y por qué.
 5. **Escribe `indice.js`**, lo que lee la app: por cada ejercicio, una cadena corta con la ficha, las huellas y los segundos.
-   Ocupa 8 KB con 101 fichas; con las 1102 de todo el catálogo, unos 80.
+   Ocupa 15 KB con 198 fichas; con las 1102 de todo el catálogo, unos 80.
 
 **Las posturas no se copian.** El vídeo ya las lleva y la app no las usa. Siguen en la entrega, igual que las versiones del
 pantalón aclarado de L09-08 a L10-10: la entrega no trae las originales anteriores, que guarda el propietario.
 
 `build.py --pruebas` pone los archivos al lado de la página, en `media/ejercicios/m/`, y los cuenta en la huella de la versión.
-La app publicada no los lleva. Son 300 archivos (100 vídeos, 100 portadas y 100 miniaturas) y 13,9 MB (16,8 hasta los
-retoques del 17-12).
+La app publicada no los lleva. Son 591 archivos (197 vídeos, 197 portadas y 197 miniaturas) y 45,2 MB: 13,6 de los lotes 01 a 10 y 31,6 de los lotes 11 a 20. Estos pesan más porque
+van tal cual llegaron: sus vídeos vienen con CRF 8 a 14 (220 KB de media; los de los lotes 01 a 10, 125) y sus portadas, con mucha calidad (93 KB; las otras, 12).
+
+El visor, las instrucciones, los manifiestos, las posturas y las herramientas de la entrega no van en la app ni en el repositorio.
 
 ## Las correcciones del 16-12
 
@@ -187,10 +225,10 @@ Cinco parches (`pruebas/parches/06-animaciones.json`; [cómo funcionan](../../..
 
 ### Carga, caché y memoria
 
-- **Nada se carga de antemano.** Una miniatura (unos 4 KB) se descarga al verse su fila; la portada (unos 12 KB), al abrir
-  «Cómo se hace». El vídeo (124 KB de media; el mayor, 423 KB) se descarga cuando su sitio se ve en la pantalla.
+- **Nada se carga de antemano.** Una miniatura (unos 4 KB) se descarga al verse su fila; la portada (de 6 a 170 KB), al abrir
+  «Cómo se hace». El vídeo (170 KB de media; el mayor, 593 KB) se descarga cuando su sitio se ve en la pantalla.
 - **El vídeo se descarga una sola vez.** Se guarda en el móvil, en IndexedDB (base `ffanim`), como las miniaturas de las
-  figuras 3D (`fffig`). La siguiente vez sale de ahí, sin gastar datos. Se guardan como mucho 150 vídeos, unos 19 MB; los que
+  figuras 3D (`fffig`). La siguiente vez sale de ahí, sin gastar datos. Se guardan como mucho 150 vídeos, unos 26 MB (33, si son de los que más pesan); los que
   llevan más tiempo sin verse se borran antes. Las miniaturas y las portadas las guarda el navegador, como las fotos. Son
   archivos de la librería, iguales para cualquiera: no se borran al cerrar la sesión. Sin IndexedDB, el vídeo se pide a su
   dirección.
@@ -219,16 +257,18 @@ Medido en Chromium, sirviendo la página en local:
 
 - `tests/animaciones.test.mjs`, sin navegador:
   - cada archivo es el del JSON (SHA-256), con su huella en el nombre, y no sobra ni se repite ninguno;
-  - las 101 fichas, vinculadas a 101 ejercicios distintos (90 por su nombre exacto y las 11 que confirmó el propietario,
-    cada una con el suyo), y ninguna sin vincular;
+  - las 198 fichas, vinculadas a 198 ejercicios distintos (184 por su nombre exacto, las 11 que confirmó el propietario, cada una con
+    el suyo, y 3 por el nombre que tenía antes su ejercicio), y ninguna sin vincular;
+  - las 100 de los lotes 11 a 20, con el material de su ejercicio; las 3 que relevaron a otra, y que de la de antes no queda nada;
   - las 22 sustituidas (16 el 16-12, 5 el 17-12 y 1 el 23-12), con su entrega y su vídeo, y L10-02 con los de L09-10;
   - L05-01B y L10-02 → L09-10; las duraciones;
   - `indice.js` es el que sale del JSON, y la app publicada no lleva nada.
 - `tests/animaciones.py`, en el navegador:
   - la app publicada, igual;
-  - las miniaturas (con el nombre del lote de cada ejercicio, si lo tiene), y los 300 archivos en la web;
+  - las miniaturas (con el nombre del lote de cada ejercicio, si lo tiene), y los 591 archivos en la web;
+  - los 529 ejercicios de la librería, uno a uno: cada uno con su animación, si la tiene, y los demás, sin ninguna;
   - el vídeo: 16:9, sin sonido, en bucle, sin controles, que se mueve y con las duraciones de la entrega;
-  - L10-02 y L05-01B; una de las 9 confirmadas a mano (press banca); uno sin animación (sentadilla frontal); que se guarda y la segunda vez no se pide; que se suelta al cerrar; uno a la vez;
+  - L10-02 y L05-01B; una de las 9 confirmadas a mano (press banca); una de los lotes 11 a 20 (hack squat); uno sin animación; que se guarda y la segunda vez no se pide; que se suelta al cerrar; uno a la vez;
     en segundo plano; «Reducir animaciones»;
   - sin conexión, con perfil de mujer y en inglés.
 
@@ -236,8 +276,13 @@ Medido en Chromium, sirviendo la página en local:
 
 ## Cómo volver atrás
 
-- **En la versión de pruebas.** Revertir la fusión de esta solicitud (o volver a la rama `respaldo-antes-animaciones-01-10`,
-  que es `main` justo antes) y dejar que GitHub la publique. La app publicada no cambia en ningún caso.
+- **Los lotes 11 a 20.** Revertir la fusión de su solicitud (`git revert -m 1 <la fusión>`, en una solicitud nueva) y dejar que GitHub la publique: se van sus archivos, sus vínculos y
+  su índice, y esos ejercicios vuelven a su figura 3D; los tres relevados, a la animación de los lotes 02 y 03; y los dos que volvieron a la
+  librería salen otra vez de ella (lo que se haya guardado con ellos conserva su nombre). La rama `respaldo-antes-animaciones-11-20` es `main`
+  justo antes.
+- **Solo una de las tres relevadas.** Sus archivos están en la historia del repositorio (y en esa rama): se vuelven a poner en
+  `src/media/ejercicios/m/`, con su ficha en el JSON en lugar de la nueva, y se rehace el índice (`tools/animaciones.py --indice`).
+- **Los lotes 01 a 10.** Lo mismo con la suya; su rama es `respaldo-antes-animaciones-01-10`. La app publicada no cambia en ningún caso.
 - **Quitar solo las animaciones.** Borrar esta carpeta, `src/media/ejercicios`, `src/css/pruebas/animaciones.css`,
   `pruebas/animaciones.js` y `pruebas/parches/06-animaciones.json`. Los ejercicios vuelven a su figura 3D.
 - **Lo guardado en el móvil** (la base `ffanim`) no estorba. Se puede borrar desde el navegador.
@@ -256,7 +301,7 @@ Con autorización:
    darlas de su caché sin volver a preguntar a la red, y con un tope o sin guardarlas (basta la caché del navegador).
    Hoy, en la versión de pruebas, el service worker de la app publicada (cuyo alcance la incluye) guarda en `ff-app-2`, sin
    tope, cada vídeo que se descarga la primera vez y cada portada y miniatura que se ve. Además, vuelve a preguntar por ellas a
-   la red cada vez que se enseñan (una respuesta 304, pequeña). Con 100 vídeos son unos 17 MB como mucho; con el catálogo
+   la red cada vez que se enseñan (una respuesta 304, pequeña). Con 197 vídeos son unos 45 MB como mucho; con el catálogo
    entero serían unos 190 MB. No se ha cambiado aquí porque es parte de la app publicada.
 
 Para el catálogo entero (551 masculinas y 551 femeninas, unos 145 MB de vídeo), el índice puede ir aparte y descargarse al
