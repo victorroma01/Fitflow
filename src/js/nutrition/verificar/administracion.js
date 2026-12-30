@@ -121,7 +121,7 @@ const foodView = () => {
   return html`
     ${pgHead(html`${p.n}`, p.back)}
     <p class="n5-food-meta">${p.b ? html`<span>${p.b}</span>` : ''}<span>${say `Código ${p.c}`}</span></p>
-    <p class="n5-note"><a href="${offPage(p.c)}" target="_blank" rel="noopener">Ver su etiqueta en Open Food Facts</a></p>
+    <p class="n5-note fv-off"><a href="${offPage(p.c)}" target="_blank" rel="noopener">Ver su etiqueta en Open Food Facts</a></p>
     ${whoBar()}
     <div class="n5-card n5-fix" id="fvone">
       <b>${d ? say `Lo que propone ${d.u}` : p.ver ? tr('Lo que está verificado') : tr('Lo que dice la Librería')}</b>

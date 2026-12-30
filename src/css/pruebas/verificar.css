@@ -22,6 +22,12 @@
 .fv-row i {
   font-style:normal;
 }
+/* (el enlace se toca en más de 24 px de alto: WCAG 2.2, 2.5.8) */
+.fv-off a {
+  display:inline-block;
+  margin:-7px 0;
+  padding:7px 0;
+}
 /* lo que no cuadra lleva a su campo, por debajo de la cabecera de la página, que se queda arriba */
 #sh.full .n5-fix tr {
   scroll-margin-top:calc(env(safe-area-inset-top,0px) + 92px);
