@@ -128,7 +128,8 @@ herramienta mira también los ejercicios de `LOT_EXERCISES`.
 ## Pruebas
 
 - `tests/nombres.test.mjs`, sin navegador:
-  - los once vinculados a mano se ven con el nombre de su lote, y solo esos;
+  - los once vinculados a mano de los lotes 01 a 10 se ven con el nombre de su lote, y solo esos (el remo alto en máquina, que llegó suelto el 30-12-2026, conserva el suyo,
+    como pidió el propietario);
   - ninguno de esos nombres es el de siempre de otro, salvo «Cruce de poleas», con su espacio duro;
   - se encuentran por el nombre de su lote;
   - en inglés, el de siempre dice lo mismo que el de su lote;

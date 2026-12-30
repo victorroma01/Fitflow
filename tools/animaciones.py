@@ -45,7 +45,9 @@ fotograma de su vídeo, como al importar. Con --recomprimir CRF --ids, sin entre
 duración ni sus 60 FPS; se usa con un lote exportado con mucha más calidad de la necesaria (el 08, con CRF 9: 17-12-2026).
 Lo que se rehace aquí, sin entrega, queda apuntado en el JSON («retoques», y en cada ficha).
 Con --anadir, de una entrega maestra: vincula una ficha que se quedó sin vincular al ejercicio que confirma el propietario
-(también uno que solo tiene la versión de pruebas: library/nombres, programs/ondulante) y copia sus archivos.
+(también uno que solo tiene la versión de pruebas: library/nombres, programs/ondulante) y copia sus archivos. También de una entrega
+de una sola ficha, suelta en su manifest.json. Si no trae ID, se llama como sus archivos en la entrega (Remo_Alto_Hammer): no se inventa
+uno. Y si su portada no es el primer fotograma del vídeo, pero una de sus posturas sí, la portada es esa postura, tal cual.
 Con --revincular, sin entrega: una ficha ya vinculada pasa a otro ejercicio que confirma el propietario (L08-02, del cruce de
 poleas de siempre al nuevo de la versión de pruebas: library/nombres), con los mismos archivos: no copia ni borra nada.
 Con --comprobar, sin entrega: que cada ficha del JSON tiene sus tres archivos con su huella, que no hay archivos de más ni
@@ -320,13 +322,16 @@ def first_frame_cover(video):
     return buf.getvalue()
 
 
-def delivery_cover(video, cover):
-    """La portada de una ficha de una entrega maestra (bytes) y si es la suya: la de la entrega, tal cual, si es el primer
-    fotograma del vídeo a 960 × 540 (lo que cambia al comprimirla no llega a 1 de 255 de media); si no, la que se hace con él."""
+def delivery_cover(video, covers):
+    """La portada de una ficha de una entrega (bytes) y si es de la entrega: la primera de `covers` (su portada o, si las trae sueltas,
+    una de sus posturas), tal cual, que sea el primer fotograma del vídeo a 960 × 540 (lo que cambia al comprimirla no llega a 1 de
+    255 de media); si no hay ninguna, la que se hace con él."""
     from PIL import Image, ImageChops, ImageStat
     first = first_frame_cover(video)
-    im = Image.open(cover)
-    if im.size == (960, 540):
+    for cover in covers:
+        im = Image.open(cover)
+        if im.size != (960, 540):
+            continue
         diff = ImageStat.Stat(ImageChops.difference(im.convert('RGB'), Image.open(io.BytesIO(first)).convert('RGB'))).mean
         if sum(diff) / 3 < 1.5:
             return open(cover, 'rb').read(), True
@@ -338,11 +343,11 @@ def covers_note(covers):
     return '%d de la entrega, tal cual, y %d del primer fotograma del vídeo' % (sum(covers), len(covers) - sum(covers))
 
 
-def copy_files(owner, video, cover, folder):
-    """Copia el vídeo de la ficha `owner` con su huella en el nombre, su portada (delivery_cover, con la de la entrega, `cover`; sin
-    ella, la del primer fotograma) y su miniatura. Devuelve los nombres de los tres archivos, las huellas de la portada y la
-    miniatura, y si la portada es la de la entrega."""
-    poster, its_own = delivery_cover(video, cover) if cover else (first_frame_cover(video), False)
+def copy_files(owner, video, cover, folder, poses=()):
+    """Copia el vídeo de la ficha `owner` con su huella en el nombre, su portada (delivery_cover, con la de la entrega, `cover`, y sus
+    posturas, si las da; sin ella, la del primer fotograma) y su miniatura. Devuelve los nombres de los tres archivos, las huellas de la
+    portada y la miniatura, y si la portada es de la entrega."""
+    poster, its_own = delivery_cover(video, [cover, *poses]) if cover else (first_frame_cover(video), False)
     small = mini(io.BytesIO(poster))
     hv, hc, hm = sha256(video), hashlib.sha256(poster).hexdigest(), hashlib.sha256(small).hexdigest()
     names3 = ('%s.%s.mp4' % (owner, hv[:8]), '%s-portada.%s.webp' % (owner, hc[:8]), '%s-mini.%s.webp' % (owner, hm[:8]))
@@ -455,11 +460,14 @@ def finish(d, sx, rep, informe, msg):
 
 
 def delivery_rows(m):
-    """Las fichas del manifiesto de una corrección. Las entregas de una sola ficha pueden traerla suelta y con otros nombres
-    ({id, name, video, portada, sha256, loop_seconds}: L02-04, del 23-12-2026); se lee igual. Sin los fotogramas, salen de sus
-    segundos: todas van a 60 por segundo, y check_video lo comprueba."""
+    """Las fichas del manifiesto de una entrega. Las de una sola ficha pueden traerla suelta: con los nombres de siempre (el remo alto en
+    máquina, del 30-12-2026: sin ID, así que se llama como su portada en la entrega) o con otros ({id, name, video, portada, sha256,
+    loop_seconds}: L02-04, del 23-12-2026); se lee igual. Sin los fotogramas, salen de sus segundos: todas van a 60 por segundo, y
+    check_video lo comprueba."""
     if 'ejercicios' in m:
         return m['ejercicios']
+    if m.get('mp4') and m.get('portada'):
+        return [{**m, 'id': m.get('id') or os.path.splitext(os.path.basename(m['portada']))[0], 'version_recurso': m.get('version')}]
     lost = [k for k in ('id', 'video', 'portada', 'sha256', 'loop_seconds') if not m.get(k)]
     if lost:
         die('el manifiesto no trae ni «ejercicios» ni una ficha suelta (le falta %s)' % ', '.join(lost))
@@ -541,8 +549,8 @@ def replace(a, d):
 
 
 def add_one(a, d):
-    """--anadir ID=Ejercicio: de una entrega maestra, vincula una ficha que se quedó sin vincular al ejercicio que confirma
-    el propietario y copia sus archivos."""
+    """--anadir ID=Ejercicio: de una entrega maestra o de una sola ficha, vincula una que no tenía ejercicio al que confirma el
+    propietario y copia sus archivos. La entrega, si es nueva, queda apuntada."""
     if '=' not in a.anadir:
         die('--anadir va como ID=Ejercicio: %s' % a.anadir)
     i, n = [x.strip() for x in a.anadir.split('=', 1)]
@@ -556,20 +564,28 @@ def add_one(a, d):
     delivery = delivery_name(a.entrega)
     with tempfile.TemporaryDirectory() as tmp:
         src = open_delivery(a.entrega, tmp)
-        m = json.load(open(os.path.join(src, 'manifest_maestro.json'), encoding='utf-8'))
-        e = {x['id']: x for x in m['ejercicios']}.get(i)
+        single = not os.path.exists(os.path.join(src, 'manifest_maestro.json'))
+        m = json.load(open(os.path.join(src, 'manifest.json' if single else 'manifest_maestro.json'), encoding='utf-8'))
+        fichas = {x['id']: x for x in delivery_rows(m)}
+        e = fichas.get(i)
         if not e:
-            die('%s no está en la entrega' % i)
+            die('%s no está en la entrega (trae %s)' % (i, ', '.join(sorted(fichas)[:8])))
         video, cover = os.path.join(src, e['mp4']), os.path.join(src, e['portada'])
-        bad = [] if os.path.exists(video) and os.path.exists(cover) else ['faltan sus archivos']
+        poses = [os.path.join(src, x) for x in e.get('posturas') or []] if single else []
+        bad = [] if all(os.path.exists(x) for x in (video, cover, *poses)) else ['faltan sus archivos']
         if not bad and sha256(video) != e['sha256']:
             bad.append('el SHA-256 de %s no es el del manifiesto' % e['mp4'])
         bad += [] if bad else check_video(video, e)
         if bad:
             die('%s no está bien; no se copia nada:\n  ' % i + '\n  '.join(bad))
-        mp4, cov, small, hc, hm, _ = copy_files(i, video, cover, os.path.join(MEDIA, a.sexo))
+        mp4, cov, small, hc, hm, its_own = copy_files(i, video, cover, os.path.join(MEDIA, a.sexo), poses)
         r = row_of(e, n, 'confirmado por el propietario', None, delivery)
         r.update({'mp4': mp4, 'portada': cov, 'mini': small, 'sha256_portada': hc, 'sha256_mini': hm})
+        if single:
+            r['portada_entrega'] = next((os.path.relpath(x, src) for x in (cover, *poses) if sha256(x) == hc), None)
+            d['entregas'] = [x for x in d['entregas'] if x['archivo'] != delivery] + [{
+                'archivo': delivery, 'sha256': sha256(a.entrega) if os.path.isfile(a.entrega) else None, 'sexo': a.sexo,
+                'version': m.get('version'), 'manifiesto': 'manifest.json', 'fichas': 1, 'videos': 1, 'portadas': covers_note([its_own])}]
         d[a.sexo] = sorted(d[a.sexo] + [r], key=lambda r: r['id'])
         d['sin_vincular'] = [x for x in d['sin_vincular'] if not (x['id'] == i and x['sexo'] == a.sexo)]
         finish(d, a.sexo, {'vinculada': {'id': i, 'ejercicio': n}}, a.informe, '%s vinculada a «%s»' % (i, n))
@@ -615,7 +631,7 @@ def main():
     ap.add_argument('--indice', action='store_true', help='solo rehace indice.js a partir del JSON')
     ap.add_argument('--sustituir', metavar='MANIFIESTO', help='el manifest.json de una entrega de corrección, dentro de ella')
     ap.add_argument('--ids', help='con --sustituir, --recomprimir o --portadas-del-video: las fichas (L01-05,L01-06…)')
-    ap.add_argument('--anadir', metavar='ID=Ejercicio', help='de una entrega maestra, vincula una ficha que estaba sin vincular')
+    ap.add_argument('--anadir', metavar='ID=Ejercicio', help='de una entrega maestra o de una sola ficha, vincula una que no tenía ejercicio')
     ap.add_argument('--revincular', metavar='ID=Ejercicio', help='una ficha ya vinculada pasa a otro ejercicio, con sus mismos archivos')
     ap.add_argument('--portadas-del-video', action='store_true', help='rehace la portada de --ids (o de todas) con el primer fotograma de su vídeo')
     ap.add_argument('--recomprimir', metavar='CRF', type=int, help='vuelve a comprimir el vídeo de --ids con ese CRF')

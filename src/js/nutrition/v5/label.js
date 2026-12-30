@@ -3,11 +3,17 @@
    (labelProblem) y cuáles hay que mirar dos veces (labelDoubts), la corrección de cada usuario (applyFix, fixFrom) y lo que ha verificado la
    administración (applyVerified: nutrition/verificar). Sin red, sin pantalla y sin estado: lo prueba tests/nutricion_v5.test.mjs.
    Los límites de labelProblem están también en firestore.rules (possibleLabel): si cambian aquí, cambian allí.
-   Define: LABEL_FIELDS, applyFix, fixFrom, energyFrom, energyRange, labelProblem, BIG_CHANGE, labelDoubts, packLabel, packValues, unpackLabel, applyVerified
+   Define: LABEL_FIELDS, withSodium, applyFix, fixFrom, energyFrom, energyOdd, energyRange, labelProblem, BIG_CHANGE, labelDoubts, packLabel, packValues, unpackLabel, applyVerified
 */
 import { MACRO_FIELDS, apiNum } from './catalog.js';
 /** Los valores de una etiqueta, en su orden: [clave, nombre, unidad, lo más que puede ser por 100]. */
 export const LABEL_FIELDS = /** @type {[string, string, string, number][]} */ ([['kcal', 'Energía', 'kcal', 900], ['fat', 'Grasas', 'g', 100], ['sat', 'de las cuales saturadas', 'g', 100], ['carbs', 'Hidratos de carbono', 'g', 100], ['sugar', 'de los cuales azúcares', 'g', 100], ['fiber', 'Fibra', 'g', 100], ['protein', 'Proteínas', 'g', 100], ['salt', 'Sal', 'g', 100]]);
+/** El sodio de los minerales sale de la sal (el 40 %): si `out` cambia la sal de `f`, también cambia, si lo había. @param {any} f @param {Record<string, any>} out */
+const withSodium = (f, out) => {
+  if (f.sodium_mg != null && out.salt_x100 !== f.salt_x100)
+    out.sodium_mg = out.salt_x100 == null ? null : out.salt_x100 * 4;
+  return out;
+};
 /** La ficha con lo que ha corregido el usuario. `fix`: de cada valor corregido, { clave: [lo que decía la Librería, lo de su etiqueta] }, en las unidades de la
     API (null: sin dato). Una corrección vale mientras la Librería siga diciendo lo mismo: si cambia ese valor, manda el suyo. Lo demás de la ficha no cambia,
     tampoco su huella. `fixed`: las claves corregidas. @param {any} f @param {any} fix */
@@ -21,7 +27,7 @@ export const applyFix = (f, fix) => {
       out.fixed.push(key);
     }
   }
-  return out;
+  return withSodium(f, out);
 };
 /** Lo que hay que recordar de lo que dice la etiqueta, para applyFix: solo lo que no es lo de la Librería, o null si es todo igual. `label`: los valores
     por 100, por clave (null: sin dato); los que no estén, como los tenga `now`, la ficha que se estaba viendo. @param {any} f @param {any} now
@@ -39,6 +45,23 @@ export const fixFrom = (f, now, label) => {
 };
 /** Las kcal que salen de unas grasas, hidratos, proteínas y fibra, como las calcula una etiqueta: 9, 4, 4 y 2 por gramo. @param {Record<string, any>} v */
 export const energyFrom = v => 9 * (v.fat || 0) + 4 * (v.carbs || 0) + 4 * (v.protein || 0) + 2 * (v.fiber || 0);
+/** Las kcal que saldrían de los datos de una ficha, si las que pone se apartan en más de 25 y de un quinto; si no, null. Tampoco cuenta lo que tiene su
+    explicación: por arriba, el alcohol de una bebida (`cat` 11, o sin categoría y casi sin grasas ni proteínas) y la fibra que la ficha no dice; por abajo,
+    los edulcorantes, que van con los hidratos y dan 2,4 por gramo. En la Librería (30-12-2026) era casi siempre un error de quien copió la etiqueta.
+    @param {Record<string, any>} v @param {number} cat */
+export const energyOdd = (v, cat) => {
+  if (v.kcal == null || v.fat == null || v.carbs == null || v.protein == null)
+    return null;
+  const sum = energyFrom(v);
+  const off = v.kcal - sum;
+  if (Math.abs(off) <= Math.max(25, sum / 5))
+    return null;
+  const rest = Math.max(0, 100 - v.fat - v.carbs - v.protein);
+  const sugar = v.sugar || 0;
+  const fine = off > 0 ? cat == 11 || !cat && v.fat < 1 && v.protein < 1.5 || v.fiber == null && v.carbs > 3 && off <= 1.5 * rest + 10
+    : v.carbs > 5 && sugar < v.carbs / 2 && v.kcal >= 9 * v.fat + 4 * v.protein + 4 * sugar + 2 * (v.carbs - sugar) - 20;
+  return fine ? null : Math.round(sum);
+};
 /** Entre cuántas kcal puede dar 100 (`unit`: 'g' o 'ml') de algo con esas grasas, hidratos y proteínas: [lo menos, lo más], o null si falta alguno. De lo que no
     es nada de eso (agua, fibra, sal…) solo dan la fibra, 2 por gramo, y el alcohol, 7: en una bebida puede serlo todo; en un alimento, muy poco. Por abajo, los
     hidratos no cuentan, que los edulcorantes casi no dan. Con margen para lo que se redondea: 15 kcal y, por arriba, un 5 % más (hay etiquetas por ración, con
@@ -110,5 +133,5 @@ export const applyVerified = (f, rec) => {
   MACRO_FIELDS.forEach((m, i) => {
     out[ /** @type {string} */(m[1])] = rec[i] >= 0 ? rec[i] : null;
   });
-  return out;
+  return withSodium(f, out);
 };

@@ -229,6 +229,38 @@ test('los ocho valores en una lista (las propuestas y lo verificado), y la ficha
   assert.deepEqual([c.u, K.checkNeeded(v), K.registerBlock(v, c.u, c.checked)], ['g', false, '']);
   assert.equal(v.iron_mg, f.iron_mg, 'las vitaminas y los minerales, los de la Librería');
 });
+test('los valores corregidos en la Librería: por qué, cuándo y de qué web; sin ellos, nada', () => {
+  const f = lookup({ kcal_x10: 1120, fix: 5, fix_at: '2026-12-30', fix_src: 'https://www.elcorteingles.es/x/' }).food;
+  assert.deepEqual([f.fix, f.fixAt, f.fixSrc], [5, '2026-12-30', 'https://www.elcorteingles.es/x/']);
+  const g = got('08410090051363', { kcal_x10: 1120 }).food;
+  assert.deepEqual([g.fix, g.fixAt, g.fixSrc], [0, '', '']);
+  assert.equal(f.fp, g.fp); // no son de la huella: con los mismos valores, la confirmación sigue valiendo
+});
+test('energyOdd: unas kcal que no salen de sus datos; no cuenta lo que tiene su explicación', () => {
+  const v = (kcal, fat, carbs, protein, o = {}) => ({ kcal, fat, carbs, protein, sugar: 0, fiber: null, ...o });
+  assert.equal(L.energyOdd(v(469, 1.3, 0, 25.1), 1), 112); // los kJ en lugar de las kcal
+  assert.equal(L.energyOdd(v(431, 36, 1.8, 1.8), 3), 338); // la proteína, sin su cero: 1,8 y no 25
+  assert.equal(L.energyOdd(v(62, 0, 0, 0), 4), 0);
+  assert.equal(L.energyOdd(v(112, 1.3, 0, 25.1), 1), null);
+  assert.equal(L.energyOdd(v(null, 1.3, 0, 25.1), 1), null);
+  assert.equal(L.energyOdd(v(469, null, 0, 25.1), 1), null);
+  // una cerveza, en su categoría o escaneada, que llega sin ella; un caramelo sin azúcar; y una harina integral sin la fibra puesta
+  assert.equal(L.energyOdd(v(43, 0, 3.6, 0.5), 11), null);
+  assert.equal(L.energyOdd(v(43, 0, 3.6, 0.5), 0), null);
+  assert.equal(L.energyOdd(v(236, 0, 97, 0), 14), null);
+  assert.equal(L.energyOdd(v(320, 2, 57, 11), 6), null);
+  // pero si es una bebida con menos kcal de las que dan sus hidratos, no
+  assert.equal(L.energyOdd(v(5, 0, 10, 0.5, { sugar: 10 }), 11), 42);
+});
+test('el sodio sale de la sal: si se corrige una, cambia el otro', () => {
+  const f = lookup({ kcal_x10: 1120, salt_x100: 16, sodium_mg: 64 }).food;
+  assert.equal(L.applyFix(f, { salt: [16, 160] }).sodium_mg, 640);
+  assert.equal(L.applyFix(f, { salt: [16, null] }).sodium_mg, null);
+  assert.equal(L.applyFix(f, { kcal: [1120, 1100] }).sodium_mg, 64);
+  assert.equal(L.applyFix(lookup({ salt_x100: 16 }).food, { salt: [16, 160] }).sodium_mg, null); // sin dato, sigue sin él
+  assert.equal(L.applyVerified(f, [1120, 130, 50, 0, 0, -1, 2510, 160, 1, 1]).sodium_mg, 640);
+  assert.equal(L.applyVerified(f, [1120, 130, 50, 0, 0, -1, 2510, 16, 1, 1]).sodium_mg, 64);
+});
 test('códigos: como texto, con sus ceros, de 8, 12, 13 o 14 cifras', () => {
   assert.equal(K.cleanCode('00000000050968'), '00000000050968');
   assert.equal(K.cleanCode(' 8410090051363 '), '8410090051363');
