@@ -45,6 +45,9 @@ El ritmo lo calcula la función de siempre (`cardioPace`, en `extras/cardio`): l
 `tests/cardio.py`, con toques y teclado de verdad: el tiempo y cómo se reparte, el ritmo de cada actividad contra su cuenta, las unidades, el día, lo que se guarda campo a campo, Registros y
 el Dashboard, las últimas sesiones, la app publicada con lo guardado aquí, a 320 px y en inglés. Las capturas, los tamaños y el contraste, con las demás pantallas (`tests/shots.py`).
 
+Lo que solo hace el sistema se vio el 30-12-2026 en un iPhone simulado (iOS 26.2), con toques de verdad: con el teclado de números abierto se ve la tarjeta entera; al volver a un campo, lo que había sale
+marcado y se escribe encima; y «Otro día» abre el calendario del iPhone. En un teléfono de verdad, falta.
+
 ## Cómo volver atrás
 
 Borrar esta carpeta, `pruebas/cardio.js`, `pruebas/parches/23-cardio.json`, `src/css/pruebas/cardio.css`, `src/js/i18n/en-cardio.js` y `tests/cardio.py`, con su línea en `tests/run.sh`. Lo ya guardado

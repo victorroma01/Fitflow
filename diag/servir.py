@@ -5,6 +5,7 @@ shutil.rmtree(web, ignore_errors=True); shutil.copytree(os.path.join(root, '..',
 shutil.copy(os.path.join(root, '..', 'dist', 'stratafit.html'), os.path.join(web, 'publicada.html'))
 if os.path.isdir('/tmp/previa/dist/pruebas'): shutil.copytree('/tmp/previa/dist/pruebas', os.path.join(web, 'previa'))
 ini = open(os.path.join(root, '..', 'tests', 'init.js'), encoding='utf-8').read()
+FOOD = r'''{"status": "pass", "food": {"scanned_code": "08410090051363", "scanned_in_spain": true, "scanned_basis_hint": 21, "code": "08410090051363", "name": "Atún claro en aceite de oliva", "name_es": null, "name_en": "Light tuna in olive oil", "brand": "Calvo", "in_spain": true, "basis": 0, "nutriscore": 2, "basis_hint": 21, "basis_group_flag": 0, "quality_status": "pass", "auto_registration_allowed": false, "kcal_x10": 2450, "fat_x100": 1700, "sat_x100": null, "carbs_x100": 0, "sugar_x100": null, "fiber_x100": null, "protein_x100": 2400, "salt_x100": 100, "vitamin_a_mg": null, "vitamin_b1_mg": null, "vitamin_b2_mg": null, "vitamin_pp_mg": null, "pantothenic_acid_mg": null, "vitamin_b6_mg": null, "biotin_mg": null, "vitamin_b9_mg": null, "vitamin_b12_mg": null, "vitamin_c_mg": null, "vitamin_d_mg": 0.004, "vitamin_e_mg": null, "vitamin_k_mg": null, "calcium_mg": null, "iron_mg": 1.2, "magnesium_mg": null, "potassium_mg": null, "phosphorus_mg": null, "zinc_mg": null, "sodium_mg": null, "copper_mg": null, "manganese_mg": null, "selenium_mg": null, "iodine_mg": null, "fluoride_mg": null, "chloride_mg": null, "chromium_mg": null, "molybdenum_mg": null}, "auto_registration_allowed": false}'''
 FAKE = r''';
 /* un Firestore de mentira, solo para la conversación */
 (function(){
@@ -15,6 +16,7 @@ FAKE = r''';
   var real=window.fetch,J=function(o,s){return new Response(JSON.stringify(o),{status:s||200})};
   window.fetch=function(u,o){u=String(u&&u.url||u);
     if(/content-firebaseappcheck/.test(u))return Promise.resolve(J({token:'t',ttl:'3600s'}));
+    if(/supabase\.co/.test(u)){window.__sb=(window.__sb||[]).concat(u.split('/').pop());return Promise.resolve(J(/lookup_food_v1/.test(u)?window.__FOOD:/lookup_foods/.test(u)?[window.__FOOD]:[]))}
     if(/firestore\.googleapis\.com/.test(u)){
       if(/documents\/chats\//.test(u)&&/e=corto/.test(location.search)&&!window.__hay)return Promise.resolve(J({error:{code:404,status:'NOT_FOUND',message:'no'}},404));
       if(/documents\/chats\//.test(u)&&(!o||!o.method||o.method=='GET'))return Promise.resolve(J(Object.assign({name:'x/chats/prueba'},doc)));
@@ -26,7 +28,7 @@ FAKE = r''';
   var ap=Node.prototype.appendChild;Node.prototype.appendChild=function(e){if(e&&e.tagName=='SCRIPT'&&/recaptcha/.test(e.src)){window.grecaptcha={enterprise:{ready:function(f){f()},execute:function(){return Promise.resolve('r')}}};setTimeout(function(){e.onload&&e.onload()},0);return e}return ap.apply(this,arguments)};
 })();
 '''
-head = '<script>' + ini + "\ntry{localStorage.setItem('fflang','es')}catch(e){}\n(function(){const f=window.fetch;window.fetch=function(u){return /^https?:/.test(String(u&&u.url||u))&&!String(u&&u.url||u).startsWith(location.origin)?Promise.reject(new TypeError('sin red')):f.apply(this,arguments)}})()" + FAKE + '</script>'
+head = '<script>window.__FOOD=' + FOOD + ';if(/e=entrar/.test(location.search))window.__sfNoSession=1;' + ini + "\ntry{localStorage.setItem('fflang','es')}catch(e){}\n(function(){const f=window.fetch;window.fetch=function(u){return /^https?:/.test(String(u&&u.url||u))&&!String(u&&u.url||u).startsWith(location.origin)?Promise.reject(new TypeError('sin red')):f.apply(this,arguments)}})()" + FAKE + '</script>'
 for f in [x for x in ('pruebas/index.html', 'previa/index.html', 'publicada.html') if os.path.isfile(os.path.join(web, x))]:
     p = os.path.join(web, f); s = open(p, encoding='utf-8').read(); n = len(s)
     s = re.sub(r'<meta http-equiv="Content-Security-Policy"[^>]*>', '', s); assert len(s) < n, f

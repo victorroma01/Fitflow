@@ -53,6 +53,8 @@ arriba, para que se vea entera con el teclado abierto.
 Es la misma pregunta en los tres sitios desde los que se borra: Ajustes, Privacidad y la pantalla que pide la aceptación. «Eliminar cuenta» sigue pidiendo la contraseña. «Retirar el
 consentimiento» no pide ninguna palabra a propósito: el RGPD (art. 7.3) dice que tiene que ser tan fácil como darlo.
 
+En un iPhone simulado (iOS 26.2, 30-12-2026), con el teclado abierto se ven a la vez el campo, los dos botones y la frase que dice qué escribir.
+
 Lo que pasa después de confirmarlo, y por qué lo borrado ya no puede volver, en [Borrar los datos](../../../../pruebas/README.md#borrar-los-datos).
 
 ### Fallos y sugerencias, en una sola página (25-12-2026)

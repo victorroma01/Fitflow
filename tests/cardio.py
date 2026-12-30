@@ -7,7 +7,7 @@ el navegador, con la cuenta sintética.
 - El ritmo o la velocidad de cada actividad, contra la cuenta hecha aquí. En natación y remo la distancia va en metros, y al cambiar de actividad pasa a su unidad.
 - El día: hoy, ayer u otro, nunca uno futuro.
 - Lo que se guarda, campo a campo; lo que no vale se dice y no se guarda; y se ve en Registros y en el Dashboard.
-- Las últimas sesiones: al tocar una se rellena igual, con el día de hoy.
+- Las últimas sesiones: al tocar una se rellena igual, sin cambiar el día elegido.
 - La app publicada lee sin fallos lo que se guarda aquí, también «Escaleras», que no conoce.
 - Con 320 px no se corta ni se sale nada; en inglés, todo traducido y con punto decimal. Sin errores de página.
 
@@ -200,7 +200,8 @@ def main(path, prod):
         want = {'d': day[0], 'n': 'Cardio · Carrera', 'v': 0, 's': 0, 'm': 63, 'q': 0, 'k': 'c', 'x': '12.34 km · 1:03:05 · 5:07 /km', 'c': {'t': 'run', 'km': 12.34, 'sec': 3785}}
         got = {k: v for k, v in L[-1].items() if k != 'id'} if L else None
         check('una carrera de hoy, como siempre se han guardado', len(L) == n + 1 and got == want, got)
-        check('se cierra la página y se dice', ev("!document.getElementById('cdp')") and ev(TOAST) == 'Cardio guardado', ev(TOAST))
+        said = ev(TOAST)
+        check('se dice, y la página se cierra', said == 'Cardio guardado' and nv.until(pg, "!document.getElementById('cdp')", 4000), said)
         for t, times, dist, pick in (('swim', ('', '15', ''), '750', '1'), ('ell', ('2', '30', ''), '', 'x'), ('stair', ('', '20', '30'), '', '0'), ('row', ('', '8', '5'), '2000', '0')):
             open_it(pg)
             kind(pg, t)
@@ -241,7 +242,7 @@ def main(path, prod):
         pg.click('#sh [data-a=cdAgain] >> nth=2')
         pg.wait_for_timeout(100)
         f = form(pg)
-        check('al tocar una se rellena igual, y arriba se ve', f['t'] == 'run' and f['time'] == ['1', '03', '05'] and f['dist'] == '12,34' and ev("document.querySelector('#sh .sheet').scrollTop") == 0, f)
+        check('al tocar una se rellena igual, sin cambiar el día, y arriba se ve', f['t'] == 'run' and f['day'] == 'Ayer' and f['time'] == ['1', '03', '05'] and f['dist'] == '12,34' and ev("document.querySelector('#sh .sheet').scrollTop") == 0, f)
         pg.click('.cd-day [data-v="0"]')
         save(pg)
         L = ev(LOGS)
