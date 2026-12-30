@@ -2,7 +2,7 @@
    Nutrición V5 (solo en la versión de pruebas). Lo puro de los valores que pone la etiqueta de un producto de la Librería: cuáles son, cuáles no pueden ser
    (labelProblem) y cuáles hay que mirar dos veces (labelDoubts), la corrección de cada usuario (applyFix, fixFrom) y lo que ha verificado la
    administración (applyVerified: nutrition/verificar). Sin red, sin pantalla y sin estado: lo prueba tests/nutricion_v5.test.mjs.
-   Los límites de labelProblem están también en firestore.rules (validLabel): si cambian aquí, cambian allí.
+   Los límites de labelProblem están también en firestore.rules (possibleLabel): si cambian aquí, cambian allí.
    Define: LABEL_FIELDS, applyFix, fixFrom, energyFrom, energyRange, labelProblem, BIG_CHANGE, labelDoubts, packLabel, packValues, unpackLabel, applyVerified
 */
 import { MACRO_FIELDS, apiNum } from './catalog.js';

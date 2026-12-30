@@ -226,6 +226,8 @@ def core(k, mia, ana, adm):
     check('la administración ve que es una petición sobre algo ya verificado, y lo que hay ahora', len(L) == 1 and L[0][2].startswith('Ya verificado: piden revisarlo · Ana_1') and g and g['notes'] == ['Ahora: 215 kcal'] and g['v']['kcal'] == '205'
           and g['b'] == ['Verificar', 'Rechazar', 'Quitar la verificación'], [L, g])
     p2.evaluate(CLICK % '[data-a=fvNo]')
+    at = p2.evaluate("(e=>[document.activeElement==e,getComputedStyle(e).fontFamily==getComputedStyle(document.body).fontFamily,Math.round(e.getBoundingClientRect().top),Math.round(document.querySelector('[data-a=fvRefuse]').getBoundingClientRect().bottom),innerHeight])(document.getElementById('fvwhy'))")
+    check('al rechazarla se puede escribir por qué, con la letra de la app y con el botón de enviarlo a la vista', at[0] and at[1] and at[2] > 0 and at[3] <= at[4], at)
     p2.fill('#fvwhy', '  En la etiqueta pone 215 kcal  ')
     p2.evaluate(CLICK % '[data-a=fvRefuse]')
     wait(p2, "!!document.getElementById('fvlist')")
@@ -320,6 +322,19 @@ def values(k, mia):
     pg.evaluate(CLICK % '[data-a=n5FixUndo]')
     pg.wait_for_timeout(500)
     check('«Volver a los valores de la Librería» la retira', proposal(fb, mia) is None and pg.evaluate(TABLE).get('Energía') == '245 kcal' and not pg.evaluate("S.foodLib.x[%s]" % json.dumps(nv.TUNA)), [proposal(fb, mia), pg.evaluate(TABLE)])
+    # en la Librería hay fichas con más kcal de las que puede tener nada (admite hasta 1.000): son las primeras que hay que poder corregir
+    # (y con un nombre larguísimo, que se corta sin partir un emoji: medio, la nube no lo admite)
+    k.lib.foods[nv.TUNA] = nv.food(nv.TUNA, kcal_x10=10000, name='x' * 119 + '🐟 en aceite')
+    c3, p3 = k.phone(mia)
+    k.correct(p3, kcal='245')
+    d = proposal(fb, mia)
+    check('un valor imposible de la Librería se puede corregir: vale para él y se envía', p3.evaluate(TABLE).get('Energía') == 'Antes: 1000 kcal 245 kcal' and d and d['l'][0] == 10000 and d['p'][0] == 2450 and d['n'] == 'x' * 119
+          and 'Lo estamos revisando' in p3.evaluate(NOTE), [p3.evaluate(TABLE), d, p3.evaluate(NOTE)])
+    k.lib.foods[nv.TUNA] = nv.food(nv.TUNA)
+    p3.evaluate(CLICK % '#n5vals [data-a=n5Fix]')
+    p3.evaluate(CLICK % '[data-a=n5FixUndo]')
+    p3.wait_for_timeout(500)
+    c3.close()
     c.close()
 
 

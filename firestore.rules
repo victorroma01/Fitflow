@@ -160,19 +160,20 @@ service cloud.firestore {
     }
 
     // lo que pone una etiqueta por 100 g o por 100 ml, en este orden: energía (décimas de kcal), grasas, saturadas, hidratos,
-    // azúcares, fibra, proteínas y sal (centésimas de gramo); −1, sin dato
-    function isGrams(x) {
+    // azúcares, fibra, proteínas y sal (centésimas de gramo); −1, sin dato. Los topes son los de la Librería: tiene fichas con hasta
+    // 1.000 kcal, que son de las que hay que poder corregir
+    function isAmount(x) {
       return x is int && x >= -1 && x <= 10000;
     }
     function validValues(v) {
-      return v is list && v.size() == 8 && v[0] is int && v[0] >= -1 && v[0] <= 9000 && isGrams(v[1]) && isGrams(v[2])
-        && isGrams(v[3]) && isGrams(v[4]) && isGrams(v[5]) && isGrams(v[6]) && isGrams(v[7]);
+      return v is list && v.size() == 8 && isAmount(v[0]) && isAmount(v[1]) && isAmount(v[2]) && isAmount(v[3])
+        && isAmount(v[4]) && isAmount(v[5]) && isAmount(v[6]) && isAmount(v[7]);
     }
     // ¿pueden ser los de un alimento? Lo mismo que mira la app (src/js/nutrition/v5/label.js: labelProblem), que lo explica, con un
-    // poco más de margen en la energía por los redondeos: las saturadas son parte de las grasas y los azúcares, de los hidratos;
-    // grasas, hidratos y proteínas no suman más de 100 g, y con ellos tienen que poder salir esas kcal
+    // poco más de margen en la energía por los redondeos: 900 kcal como mucho; las saturadas son parte de las grasas y los azúcares, de
+    // los hidratos; grasas, hidratos y proteínas no suman más de 100 g, y con ellos tienen que poder salir esas kcal
     function possibleLabel(v, unit) {
-      return validValues(v) && (v[1] < 0 || v[2] <= v[1]) && (v[3] < 0 || v[4] <= v[3]) && v[1] + v[3] + v[6] <= 10050
+      return validValues(v) && v[0] <= 9000 && (v[1] < 0 || v[2] <= v[1]) && (v[3] < 0 || v[4] <= v[3]) && v[1] + v[3] + v[6] <= 10050
         && (v[0] < 0 || v[1] < 0 || v[3] < 0 || v[6] < 0 || possibleEnergy(v, unit, 10000 - v[1] - v[3] - v[6]));
     }
     // `rest`: lo que queda hasta 100 g, en centésimas. Las cuentas van en diezmilésimas de kcal (la de arriba, por 100: lleva un 5 % más)

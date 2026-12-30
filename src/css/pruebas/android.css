@@ -8,3 +8,7 @@ html.android,html.android body {
 html.typing nav,html.typing .player-bar,html.typing .pruebas-cinta {
   visibility:hidden;
 }
+/* el tirador de la esquina de un cuadro de texto es para el ratón: con el dedo no se usa y se salía del borde redondeado */
+html.android textarea {
+  resize:none;
+}
