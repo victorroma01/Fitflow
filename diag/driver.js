@@ -25,14 +25,14 @@
     nuevo: async () => { S.tab = 3; R(); await wait(500); A.openChat(); await wait(1500); mira('chat'); },
     corto: async () => { S.tab = 3; R(); await wait(500); scrollTo(0, 99999); await wait(900); mira('perfil'); },
     corregir: async () => { S.tab = 1; R(); await wait(700); A.n5FabScan(); await wait(900); document.getElementById('f2ean').value = '8410090051363'; A.n5ScanTyped(); await wait(2500); mira('ficha'); },
-    mal: async () => { await E.corregir(); document.querySelector('#n5vals [data-a=n5Fix]').click(); await wait(600); for (const p of (q.get('v') || 'kcal:950').split(',')) { const [k, v] = p.split(':'), e = document.getElementById('n5f-' + k); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); } await wait(200); document.querySelector('[data-a=n5FixSave]').scrollIntoView({ block: 'end' }); await wait(500); mira('mal'); const see = w => { const m = document.getElementById('n5fixmsg'), v = visualViewport; if (m && !m.hidden) log.push([w, 'campo', r('#' + m.previousElementSibling.querySelector('input').id), 'aviso', r('#n5fixmsg'), 'se ve', Math.round(v.offsetTop), Math.round(v.offsetTop + v.height)]); }; for (const t of [900, 2500, 5000]) document.addEventListener('click', () => setTimeout(() => see('a los ' + t), t)); },
+    mal: async () => { await E.corregir(); document.querySelector('#n5vals [data-a=n5Fix]').click(); await wait(600); for (const p of (q.get('v') || (q.get('e').split('_')[1] || 'kcal.950').replace('.', ':')).split(',')) { const [k, v] = p.split(':'), e = document.getElementById('n5f-' + k); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); } await wait(200); document.querySelector('[data-a=n5FixSave]').scrollIntoView({ block: 'end' }); await wait(500); mira('mal'); const see = w => { const m = document.getElementById('n5fixmsg'), v = visualViewport; if (m && !m.hidden) log.push([w, 'campo', r('#' + m.previousElementSibling.querySelector('input').id), 'aviso', r('#n5fixmsg'), 'se ve', Math.round(v.offsetTop), Math.round(v.offsetTop + v.height)]); }; for (const t of [900, 2500, 5000]) document.addEventListener('click', () => setTimeout(() => see('a los ' + t), t)); },
     hoja: async () => { S.tab = 1; R(); await wait(600); sheet('<h2>Prueba</h2>' + '<p>Una ventana que sube desde abajo</p>'.repeat(6)); await wait(1200); mira('hoja'); }
   };
   const go = async () => {
     for (let i = 0; i < 200 && !window.__ffok; i++) await wait(100);
     await wait(600);
     log.push(['escena', q.get('e'), navigator.userAgent, 'sa', getComputedStyle(document.documentElement).paddingTop, 'standalone', navigator.standalone]);
-    await (E[q.get('e')] || (() => 0))();
+    await (E[q.get('e').split('_')[0]] || (() => 0))();
   };
   go();
 })();
