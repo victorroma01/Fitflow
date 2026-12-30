@@ -29,7 +29,7 @@ import { MINERALS, QTY_MAX, QTY_MIN, VITAMINS, checkNeeded, cleanCode, confirmat
 import { catalogVersion } from './cache.js';
 import { getFood, lookupFood } from './api.js';
 import { fixCard, foodNow, valuesNote } from './fix.js';
-import { LABEL_FIELDS } from './label.js';
+import { LABEL_FIELDS, energyOdd } from './label.js';
 import { attributionLine, errorBlock, errorText } from './messages.js';
 import { bodyScroll, confirmationOf, fmtNum, fmtVal, mealLabel, noteAdd, nutriScale, rememberPick, st, ui } from './state.js';
 /** Una ficha que llegó del servidor hace menos que esto (ms) vale para anotar sin volver a pedirla. */
@@ -122,26 +122,35 @@ const nutrientTable = (it, f, n) => {
     </table>`;
 };
 /** La cabecera de una ficha: nombre, marca, código (el leído y el de la ficha, si no son el mismo) y sus etiquetas: calidad,
-    categoría, España y si lo que se ve es de antes. @param {any} r @param {any} f */
-const detailHead = (r, f) => html`
-  <h2 class="n5-title n5-food-name">${foodName(f, LANG)}</h2>
-  <p class="n5-food-meta">
-    ${f.brand ? html`<span>${f.brand}</span>` : ''}
-    <span>${f.scanned != f.code ? say `Código leído ${f.scanned} · ficha ${f.code}` : say `Código ${f.code}`}</span>
-  </p>
-  <div class="n5-tags">
-    ${f.ver ? html`<span class="n5-tag n5-tag-ok">Verificado</span>` : f.status == 'review' ? html`<span class="n5-tag n5-tag-warn">Revisar con la etiqueta</span>` : html`<span class="n5-tag">Sin alertas detectadas</span>`}
-    ${f.cat ? html`<span class="n5-tag">${categoryName(f.cat)}</span>` : ''}
-    ${f.es ? html`<span class="n5-tag">España</span>` : ''}
-    ${r.stale ? html`<span class="n5-tag n5-tag-warn">Sin conexión: datos guardados</span>` : ''}
-  </div>
-  ${f.ns ? nutriScale(f.ns) : html`<p class="n5-note">Sin Nutri-Score en la Librería.</p>`}
-  ${f.status == 'review' ? html`
-    <p class="n5-msg n5-warn">Esta ficha tiene alguna alerta en sus datos: compara los valores con la etiqueta antes de anotarla.</p>` : ''}
-  ${f.flag ? html`
-    <p class="n5-msg n5-warn">
-      Este producto comparte ficha con otros códigos que no coinciden del todo: compara los valores con tu envase.
-    </p>` : ''}`;
+    categoría, España y si lo que se ve es de antes. Si sus kcal no son las que salen de sus datos, lo dice (si no los ha corregido ya él ni están
+    verificados). @param {any} r @param {any} f */
+const detailHead = (r, f) => {
+  const n = nutrients(f);
+  const odd = f.ver || f.fixed.length ? null : energyOdd(n, f.cat);
+  return html`
+    <h2 class="n5-title n5-food-name">${foodName(f, LANG)}</h2>
+    <p class="n5-food-meta">
+      ${f.brand ? html`<span>${f.brand}</span>` : ''}
+      <span>${f.scanned != f.code ? say `Código leído ${f.scanned} · ficha ${f.code}` : say `Código ${f.code}`}</span>
+    </p>
+    <div class="n5-tags">
+      ${f.ver ? html`<span class="n5-tag n5-tag-ok">Verificado</span>` : f.status == 'review' || odd != null ? html`<span class="n5-tag n5-tag-warn">Revisar con la etiqueta</span>` : html`<span class="n5-tag">Sin alertas detectadas</span>`}
+      ${f.cat ? html`<span class="n5-tag">${categoryName(f.cat)}</span>` : ''}
+      ${f.es ? html`<span class="n5-tag">España</span>` : ''}
+      ${r.stale ? html`<span class="n5-tag n5-tag-warn">Sin conexión: datos guardados</span>` : ''}
+    </div>
+    ${f.ns ? nutriScale(f.ns) : html`<p class="n5-note">Sin Nutri-Score en la Librería.</p>`}
+    ${odd != null ? html`
+      <p class="n5-msg n5-warn">
+        ${say `Con sus grasas, hidratos y proteínas saldrían unas ${fmtNum(odd, 0)} kcal, y pone ${fmtNum(n.kcal, 0)}. Compara los valores con tu etiqueta y corrige el que falle.`}
+      </p>
+    ` : f.status == 'review' ? html`
+      <p class="n5-msg n5-warn">Esta ficha tiene alguna alerta en sus datos: compara los valores con la etiqueta antes de anotarla.</p>` : ''}
+    ${f.flag ? html`
+      <p class="n5-msg n5-warn">
+        Este producto comparte ficha con otros códigos que no coinciden del todo: compara los valores con tu envase.
+      </p>` : ''}`;
+};
 /** Sus valores por 100 (de la referencia elegida, si ya se sabe), con el botón para corregirlos, y, plegadas, las vitaminas y los minerales que tiene.
     @param {any} it @param {any} f */
 const valuesCard = (it, f) => {

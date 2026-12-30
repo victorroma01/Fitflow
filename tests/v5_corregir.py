@@ -8,6 +8,8 @@ tests/verificar.py. Las reglas, sin pantalla, en tests/nutricion_v5.test.mjs.
   recibe nada: solo se le ha preguntado.
 - La próxima vez que se escanea, y también desde la búsqueda y tras volver a abrir la app, sale ya corregido. Las kcal de las listas, también.
 - Si la Librería cambia un valor corregido, manda el suyo y se pide revisar; los demás siguen corregidos. «Volver a los valores de la Librería» los quita.
+- Los valores que ya llegan corregidos de la Librería dicen desde cuándo y, si son los de una web, de cuál. Si las kcal no salen de los demás valores, la ficha lo dice
+  y manda comparar con la etiqueta, hasta que se corrige.
 - En inglés, todo traducido y con punto decimal. En 320 px, nada se sale.
 
   python3 build.py --pruebas && python3 tests/v5_corregir.py [dist/pruebas/index.html]
@@ -173,6 +175,37 @@ def main(path):
         ev(CLICK % '#n5vals [data-a=n5Fix]')
         ev(CLICK % '#n5fix [data-a=n5Manual]')
         check('si es otro producto, se puede crear a mano, como antes', ev("document.querySelector('[data-a=n5Tab][data-v=new]').getAttribute('aria-selected')") == 'true')
+        pg.context.close()
+
+        print('Los que ya llegan corregidos de la Librería')
+        lib = nv.Library()
+        for code, more in ((nv.TUNA, {'fix': 3, 'fix_at': '2026-12-30'}), (nv.MILK, {'fix': 5, 'fix_at': '2026-12-30', 'fix_src': 'https://supermercado.eroski.es/es/productdetail/1-x/'}), (nv.REVIEW, {'fix': 6, 'fix_at': '2026-12-30'})):
+            lib.foods[code]['food'].update(more)
+        pg = nv.page(b, path, lib, errs)
+        ev = pg.evaluate
+        note = "[...document.querySelectorAll('#n5vals .n5-legend')].map(x=>x.innerText.trim())"
+        said = []
+        for code in (nv.TUNA, nv.MILK, nv.REVIEW):
+            scan(pg, code.lstrip('0').zfill(13))
+            said.append([x for x in ev(note) if x.startswith('Valores ')])
+        check('dice desde cuándo y, si son de una web, de cuál; de los que estaban bien, nada', said == [['Valores corregidos por StrataFit el 30 dic 2026: en la Librería había un error.'], ['Valores de la web supermercado.eroski.es, comprobados el 30 dic 2026.'], []], said)
+        lib.foods[nv.TUNA] = nv.food(nv.TUNA, kcal_x10=10250)
+        warn = "[...document.querySelectorAll('.n5-warn')].map(x=>x.innerText.trim())"
+        pg.evaluate("(n=>{Date.now=()=>n()+36e5*25})(Date.now.bind(Date))")
+        scan(pg)
+        w = ev(warn)
+        check('si sus kcal no salen de sus datos, lo dice y manda comparar con la etiqueta', ev("document.querySelector('.n5-tag-warn').innerText.trim()") == 'Revisar con la etiqueta' and w == ['Con sus grasas, hidratos y proteínas saldrían unas 249 kcal, y pone 1025. Compara los valores con tu etiqueta y corrige el que falle.'], w)
+        fix(pg, kcal='245')
+        unit(pg)
+        save(pg)
+        ev(CLICK % '[data-v=n5FixSure]')  # es un cambio grande: lo pregunta antes
+        pg.wait_for_timeout(200)
+        check('y al corregirlo deja de decirlo', ev(warn) == [] and not ev("document.querySelector('.n5-tag-warn')"), ev(warn))
+        scan(pg, nv.MILK.lstrip('0').zfill(13))
+        fix(pg, kcal='47')
+        unit(pg)
+        save(pg)
+        check('lo que corrige el usuario va delante', [x for x in ev(note) if 'corregid' in x] == ['Lo resaltado lo has corregido tú. Se enviará a revisar al volver la conexión.'], ev(note))
         pg.context.close()
 
         print('Con el teclado de un móvil')
