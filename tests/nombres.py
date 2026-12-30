@@ -2,8 +2,7 @@
 los que se cuentan como en su animación (src/js/library/nombres, README.md; lo que cambia en core/i18n, core/html, i18n/en-library,
 workout/equipmap y data/equipment, en pruebas/parches/08-nombres.json), en el navegador.
 - La app publicada, igual: «Press banca» se llama así y no hay cruce de poleas nuevo.
-- En la librería, cada uno de los 11 se ve con el nombre de su lote, en su ficha (el título y «Cómo se hace: …») y en las
-  listas, con su animación; lo que identifica al ejercicio (data-n) sigue siendo su nombre de siempre.
+- En la librería, cada uno de los 11 se ve con el nombre de su lote, en su ficha (library/ficha) y en las listas, con su animación.
 - Se encuentran al buscarlos por el nombre del lote y también por el de siempre.
 - El cruce de poleas: el de siempre se ve como «Cruce de poleas alto», con la animación de L08-04 y lo que decía (poleas
   altas); el nuevo, como «Cruce de poleas», con la de L08-02, su consejo y cómo se hace; en la lista de Pecho, en su sitio.
@@ -15,8 +14,8 @@ workout/equipmap y data/equipment, en pruebas/parches/08-nombres.json), en el na
   nombre vuelve a ser suyo; en la app publicada, que no los tiene, sigue siendo el que quedó.
 - El equipamiento del día: las elevaciones tumbado de lado, con el banco inclinado; el remo posterior, sin banco; y la máquina de
   elevaciones laterales, sin decir que es de pie.
-- En el entreno (el día y la sesión) y en un programa predefinido, igual; y con un historial guardado con el nombre de
-  siempre, su mejor marca sale en su ficha y lo guardado no cambia de nombre.
+- En el entreno (el día y la sesión) y en un programa predefinido, igual, y lo que identifica al ejercicio (el data-n de su imagen) sigue
+  siendo su nombre de siempre; con un historial guardado con ese nombre, su mejor marca sale en su ficha y lo guardado no cambia de nombre.
 - En inglés, el nombre de su lote, traducido (Barbell bench press, High cable crossover, Cable crossover…), sin frases sin
   traducir. Y sin errores de página.
 
@@ -56,15 +55,21 @@ def check(name, cond, info=''):
 
 
 def detail(pg, n):
-    """La ficha de la librería del ejercicio `n`: su título, «Cómo se hace: …», su data-n y su miniatura."""
+    """La ficha de la librería del ejercicio `n`: su título, el vídeo y la portada de su animación y lo que dice; y en la app publicada, que lo lleva, su
+    botón «Cómo se hace: …»."""
     pg.evaluate("A.closeSheet()")
     pg.wait_for_timeout(200)
     pg.evaluate("n=>A.exerciseDetail(exAll().findIndex(e=>e.n==n))", n)
     pg.wait_for_timeout(500)
-    return pg.evaluate("""(()=>{const h=document.querySelector('#sh h2'),f=document.querySelector('#sh [data-a=exerciseHowTo]');
+    return pg.evaluate("""(()=>{const q=s=>document.querySelector('#sh '+s),f=q('[data-a=exerciseHowTo]'),st=q('.anim-stage');
       const t=e=>e?e.textContent.replace(/\\u00a0/g,' ').replace(/\\s+/g,' ').trim():null;
-      return {title:t(h),label:f&&f.getAttribute('aria-label').replace(/\\u00a0/g,' '),n:f&&f.dataset.n,mini:(f&&f.querySelector('img.anim-mini')||{}).src||'',
-      text:t(document.querySelector('#sh'))}})()""")
+      return {title:t(q('h2')),label:f&&f.getAttribute('aria-label').replace(/\\u00a0/g,' '),anim:st&&st.dataset.anim||'',
+      poster:(st&&st.querySelector('img.anim-poster')||{}).src||'',text:t(document.querySelector('#sh'))}})()""")
+
+
+def moves(d, n):
+    """¿Lleva la ficha `d` la animación del ejercicio `n`? Su vídeo y su portada."""
+    return d['anim'].endswith(BY[n]['mp4']) and d['poster'].endswith(BY[n]['portada'])
 
 
 def howto(pg, n):
@@ -107,9 +112,9 @@ def main(path, prod):
         bad = []
         for n, s in LOT.items():
             d = detail(pg, n)
-            if not (d['title'] == s and d['label'] == 'Cómo se hace: ' + s and d['n'] == n and d['mini'].endswith(BY[n]['mini'])):
-                bad.append([n, d['title'], d['label'], d['n'], d['mini'][-40:]])
-        check('las 11 fichas: el título y «Cómo se hace: …», con el nombre de su lote, y su animación; lo que lo identifica, su nombre de siempre', not bad, str(bad))
+            if not (d['title'] == s and moves(d, n) and 'Cómo se hace' in d['text']):
+                bad.append([n, d['title'], d['anim'][-40:], d['poster'][-40:], d['text'][:120]])
+        check('las 11 fichas: el nombre de su lote, su animación y cómo se hace', not bad, str(bad))
         ev("A.closeSheet()")
         found = {q: search(pg, q) for q in ('press banca con barra', 'press inclinado barra', 'flexiones inclinadas', 'cruce de poleas alto', 'fondos en paralelas inclinado')}
         check('se encuentran por el nombre del lote y por el de siempre, y se ven con el del lote',
@@ -139,7 +144,7 @@ def main(path, prod):
         d = detail(pg, 'Cruce de poleas medio')
         check('su ficha: «Cruce de poleas», su consejo, sus músculos y su animación',
               d['title'] == 'Cruce de poleas' and 'Sube las poleas a la altura de los hombros' in d['text'] and 'Pectoral' in d['text']
-              and d['mini'].endswith(BY['Cruce de poleas medio']['mini']), str(d))
+              and moves(d, 'Cruce de poleas medio'), str(d))
 
         print('Los de los lotes 11 a 20: los pájaros que vuelven y los que se cuentan como se ven')
         bad = []
@@ -148,8 +153,8 @@ def main(path, prod):
             if not (h['anim'].split('/')[-1] == BY[n]['mp4'] and h['text'].startswith(n) and how in h['text']):
                 bad.append([n, h['anim'], h['text'][:200]])
             d = detail(pg, n)
-            if not (d['title'] == n and tip in d['text'] and d['mini'].endswith(BY[n]['mini'])):
-                bad.append([n, d['title'], d['mini'], d['text'][:200]])
+            if not (d['title'] == n and tip in d['text'] and how in d['text'] and moves(d, n)):
+                bad.append([n, d['title'], d['anim'], d['text'][:200]])
         check('los 12, con su animación, su consejo y cómo se hace tal como se ve', len(TOLD) == 12 and not bad, json.dumps(bad[:3], ensure_ascii=False))
         ev("A.closeSheet();A.openLibrary();A.libraryGroup(0,{dataset:{v:'Hombros'}})")
         pg.wait_for_timeout(500)
@@ -181,6 +186,10 @@ def main(path, prod):
         day = ev(TEXT % "document.getElementById('app')")
         check('el día: cada uno con el nombre de su lote', all(x in day for x in ('Press banca con barra', 'Fondos en paralelas inclinado adelante', 'Cruce de poleas alto'))
               and 'Cruce de poleas Cruce' not in day, day[:600])
+        tap = ev("[...document.querySelectorAll('#app .exercise-row .thumb')].map(t=>[t.dataset.n,(t.getAttribute('aria-label')||'').replace(/\\u00a0/g,' ')])")
+        check('lo que abre la ficha de cada uno, con su nombre de siempre; lo que se lee, con el de su lote', tap == [['Press banca', 'Cómo se hace: Press banca con barra'],
+              ['Fondos', 'Cómo se hace: Fondos en paralelas inclinado adelante'], ['Cruce de poleas', 'Cómo se hace: Cruce de poleas alto'],
+              ['Cruce de poleas medio', 'Cómo se hace: Cruce de poleas']], str(tap))
         ev("A.overviewBack()")
         pg.wait_for_timeout(300)
         ev("A.startWorkout()")
@@ -210,7 +219,8 @@ def main(path, prod):
         bad = [[n, d['title']] for n in EN for d in [detail(pg, n)] if d['title'] != EN[n]]
         check('cada uno, con el nombre de su lote en inglés (Barbell bench press, High cable crossover, Cable crossover…)', not bad, str(bad))
         h2 = howto(pg, 'Cruce de poleas medio')
-        miss = ev("[...(window.__i18nMiss||[])].filter(x=>/poleas|Press|Fondos|Flexiones|Aperturas|Remo/.test(x))")
+        # (los consejos y cómo se hace llegan ya en inglés, y también se apuntan: no cuentan)
+        miss = ev("[...(window.__i18nMiss||[])].filter(x=>/poleas|Press|Fondos|Flexiones|Aperturas|Remo/.test(x)&&!/ (the|your) /.test(x))")
         check('el nuevo, con cómo se hace en inglés, y sin frases sin traducir', 'With the pulleys at shoulder height' in h2['text'] and not miss and not errs2,
               str([h2['text'][:200], miss[:5], errs2[:3]]))
         h3 = howto(pg, 'Remo mancuerna')

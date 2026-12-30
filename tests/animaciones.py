@@ -7,7 +7,7 @@ README.md; lo que cambia en extras/pictures, en pruebas/parches/06-animaciones.j
 - Cada uno de los 198 ejercicios con animación, la suya, y ninguno más: la de su ficha en el JSON. También con su nombre de antes, si
   era el mismo que otro («Prensa 45°», la de la prensa); los pájaros con banda, que vuelven a la librería, la suya y no la del
   pull-apart.
-- «Cómo se hace» de un ejercicio con animación: su vídeo en 16:9 sobre negro, sin sonido, en bucle, sin controles y en su
+- La ficha de un ejercicio con animación: su vídeo en 16:9 sobre negro, sin sonido, en bucle, sin controles y en su
   sitio, que se mueve; con la duración, el tamaño (960 × 540) y la velocidad de la entrega (2,8 s; las flexiones arqueras,
   5,6; con palmada, 2,85; las dominadas excéntricas, 5; el peso muerto con pausa y las elevaciones frontales alternas, 4,2). L10-02 usa
   el vídeo de L09-10. Una de las 9 que vinculó a mano el propietario (L01-04, press banca), la suya. Uno sin animación, su
@@ -123,7 +123,7 @@ def main(path, prod):
         ev("A.overviewBack()")
         pg.wait_for_timeout(300)
 
-        print('«Cómo se hace»')
+        print('La ficha de un ejercicio')
         h264 = ev(H264)
         if not h264:
             print('  (%s no reproduce H.264 aquí: se prueba su sitio y su portada, no que se mueva)' % ENGINE)

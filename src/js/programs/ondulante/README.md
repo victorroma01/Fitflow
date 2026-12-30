@@ -88,11 +88,11 @@ sentadilla y el GHD en la del curl femoral.
 Desde el 15-12-2026, con sus estilos en `src/css/pruebas/ondulante.css`:
 
 - **En el Overview**, el final va en su tarjeta: el reloj quieto en su duración, «EMOM · 16 min» o «AMRAP · 15 min», lo que se
-  hace y sus ejercicios en filas cortas, con sus repeticiones y, en el EMOM, su minuto (Min 1, Min 2…). No lleva tempo, RIR ni
+  hace y sus ejercicios en filas cortas, con su imagen (que abre [su ficha](../../library/ficha/README.md), desde el 30-12), sus repeticiones y, en el EMOM, su minuto (Min 1, Min 2…). No lleva tempo, RIR ni
   descanso. Al editar (como predefinido, solo «Cambiar»), cada fila lleva sus botones. Los demás ejercicios del día se mueven
   arrastrándolos ([programs/arrastrar](../arrastrar/README.md)); el final no (sin las tres rayas y fijo en la lista): va siempre
   el último, y su tarjeta lo dice: «Va siempre al final del entreno: no se mueve.».
-- **En el entreno**, la tarjeta lleva su reloj y sus ejercicios en filas: la imagen (al tocarla, cómo se hace), «Cambiar», las
+- **En el entreno**, la tarjeta lleva su reloj y sus ejercicios en filas: la imagen (al tocarla, su ficha), «Cambiar», las
   repeticiones y, si lleva peso que apuntar (no los de peso corporal), el peso, para todas sus rondas, y una casilla por
   ronda. «− Ronda» y «+ Ronda» quitan o añaden una a todos sus ejercicios. Sus series no lanzan el descanso: lo lleva el reloj.
 - **El reloj del EMOM:** 5 s para prepararse y, después, minuto a minuto (16: uno por ejercicio y ronda), con la cuenta atrás
