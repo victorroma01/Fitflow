@@ -6,7 +6,7 @@
      Librería no cambia: es la misma para todos, y la app solo la lee.
    · Quien corrige tiene la etiqueta delante: la comprobación queda hecha.
    · Si después la Librería cambia uno de esos valores, manda el suyo (catalog.applyFix), y la ficha pide que se revise.
-   Define: foodNow, fieldText, fixCard, PROBLEMS, fixProblem, paintValues  · acciones/registros: 5
+   Define: foodNow, fieldText, fixCard, PROBLEMS, showProblem, fixProblem, paintValues  · acciones/registros: 5
 */
 import { LANG, typedNum } from '../../core/util.js';
 import { say, tr } from '../../core/i18n.js';
@@ -47,7 +47,15 @@ export const fixCard = it => html`
   </div>`;
 /* lo que se dice de unos valores que no cuadran (catalog.labelProblem) */
 const PROBLEMS = { sat: 'Las grasas saturadas no pueden ser más que las grasas.', sugar: 'Los azúcares no pueden ser más que los hidratos de carbono.', sum: 'Hidratos, proteínas y grasas no pueden sumar más de 100 g por 100 g.' };
-/** Lo dice justo debajo de su campo, y lleva a él: con el teclado abierto, lo de más abajo no se ve. @param {string} key @param {string} why */
+/* al abrirse el teclado, el navegador solo se ocupa de que se vea el campo: lo que se dice de él, justo debajo, podía quedar tapado */
+const showProblem = () => {
+  const line = document.getElementById('n5fixmsg');
+  if (line && !line.hidden && /** @type {HTMLElement} */ (line.previousElementSibling).contains(document.activeElement))
+    line.scrollIntoView({ block: 'nearest' });
+};
+if (window.visualViewport)
+  window.visualViewport.addEventListener('resize', showProblem);
+/** Lo dice justo debajo de su campo, y lleva a él, lo más arriba que se pueda: el teclado tapa lo de abajo. @param {string} key @param {string} why */
 const fixProblem = (key, why) => {
   const field = LABEL_FIELDS.find(x => x[0] == key);
   const e = document.getElementById('n5f-' + key);
@@ -56,9 +64,12 @@ const fixProblem = (key, why) => {
     return;
   /** @type {HTMLElement} */ (line.firstElementChild).textContent = why == 'range' ? say `${tr(field[1])}: escribe un número de 0 a ${field[3]}.` : tr(PROBLEMS[why == 'sum' ? 'sum' : key == 'sat' || key == 'fat' ? 'sat' : 'sugar']);
   line.hidden = false;
-  /** @type {HTMLElement} */ (e.closest('tr')).after(line);
+  const row = /** @type {HTMLElement} */ (e.closest('tr'));
+  row.after(line);
+  /* primero se coloca y después se entra: el iPhone sube la pantalla según dónde está el campo al entrar */
+  row.scrollIntoView({ block: 'start' });
   e.focus({ preventScroll: true });
-  line.scrollIntoView({ block: 'center' });
+  showProblem();
 };
 /** Pinta la ficha y lleva a la tarjeta de los valores, o a la de cambiarlos: una sustituye a la otra y no miden lo mismo. */
 const paintValues = () => {

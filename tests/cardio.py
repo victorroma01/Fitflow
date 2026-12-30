@@ -265,7 +265,9 @@ def main(path, prod):
         pg.click('.cd-day [data-v=x]')
         pg.wait_for_timeout(100)
         at = pg.evaluate("[document.getElementById('cddate'),document.querySelector('#sh>.sticky-btn')].map(e=>{const r=e.getBoundingClientRect();return [Math.round(r.top),Math.round(r.bottom)]})")
-        check('«Otro día» abre el calendario, y la fecha queda a la vista, por encima de «Guardar»', pg.evaluate('window.__cal') == 'cddate' and 0 < at[0][0] and at[0][1] <= at[1][0], [pg.evaluate('window.__cal'), at])
+        # (el iPhone lo abre al entrar en el campo; los demás, al pedirlo)
+        cal = pg.evaluate('[window.__cal,document.activeElement.id]')
+        check('«Otro día» abre el calendario, y la fecha queda a la vista, por encima de «Guardar»', cal == ['cddate', 'cddate'] and 0 < at[0][0] and at[0][1] <= at[1][0], [cal, at])
         pg.context.close()
         pg = nv.page(b, path, nv.Library(), errs, width=320)
         out = []
