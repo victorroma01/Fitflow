@@ -45,3 +45,7 @@
   color:var(--mu);
   font-size:13px;
 }
+/* «Rechazar y avisar», a la vista por encima del teclado y sin pegarse a él (administracion.js, showRefuse) */
+.fv-why~button {
+  scroll-margin-bottom:12px;
+}

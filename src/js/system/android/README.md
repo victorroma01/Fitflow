@@ -63,6 +63,11 @@ El navegador entra en un campo al empezar el toque, y el teléfono decide en ese
 - en [«Borrar todos los datos»](../../profile/perfil/README.md), la ventana se encoge al ir a escribir. El iPhone sube la pantalla según dónde está el campo al entrar en él, así
   que tiene que encogerse antes: si no, se quedaba con el título pegado a la barra de estado.
 
+### Los cuadros de texto
+
+Las notas de un ejercicio, los avisos y las respuestas se escribían con letra de máquina de escribir, que es la de serie de un `<textarea>`, y con el tirador de la esquina, que es para el
+ratón. Ahora llevan la letra de la app, también en el iPhone, y en Android no sale el tirador (30-12-2026). Los códigos y los informes que se copian siguen con la suya.
+
 ### El chat de Contacto
 
 Con el teclado de Android, lo cuenta [su README](../contacto/README.md#el-teclado). Y en un móvil, Intro cambia siempre de línea: para enviar está el botón.

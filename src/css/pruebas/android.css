@@ -1,4 +1,4 @@
-/* ═══ css/pruebas/android ═══ Versión de pruebas: lo que solo hace falta en Android (src/js/system/android, 25-12-2026) */
+/* ═══ css/pruebas/android ═══ Versión de pruebas: lo que hace falta en Android (src/js/system/android, 25-12-2026) */
 /* Bajar el dedo arriba del todo no recarga la app: en medio de un entreno se hacía sin querer. El estirón del final se queda. (Chrome lo mira en
    body; la norma dice que en html) */
 html.android,html.android body {
@@ -7,6 +7,11 @@ html.android,html.android body {
 /* con el teclado abierto, lo que va fijo abajo se quedaba encima de él, tapando lo que se escribe (system/android/teclado) */
 html.typing nav,html.typing .player-bar,html.typing .pruebas-cinta {
   visibility:hidden;
+}
+/* lo que se escribe en un cuadro de texto (las notas de un ejercicio, un aviso, una respuesta), con la letra de la app, también en el iPhone: la
+   de serie es la de una máquina de escribir, que se queda para los códigos (compartir un programa, la copia en texto, el diagnóstico) */
+textarea:not([readonly],#ipc,#bk) {
+  font-family:inherit;
 }
 /* el tirador de la esquina de un cuadro de texto es para el ratón: con el dedo no se usa y se salía del borde redondeado */
 html.android textarea {
