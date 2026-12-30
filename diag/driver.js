@@ -27,6 +27,57 @@
     corregir: async () => { S.tab = 1; R(); await wait(700); A.n5FabScan(); await wait(900); document.getElementById('f2ean').value = '8410090051363'; A.n5ScanTyped(); await wait(2500); mira('ficha'); },
     mal: async () => { await E.corregir(); document.querySelector('#n5vals [data-a=n5Fix]').click(); await wait(600); for (const p of (q.get('v') || (q.get('e').split('_')[1] || 'kcal.950').replace('.', ':')).split(',')) { const [k, v] = p.split(':'), e = document.getElementById('n5f-' + k); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); } await wait(200); document.querySelector('[data-a=n5FixSave]').scrollIntoView({ block: 'end' }); await wait(500); mira('mal'); const see = w => { const m = document.getElementById('n5fixmsg'), v = visualViewport; if (m && !m.hidden) log.push([w, 'campo', r('#' + m.previousElementSibling.querySelector('input').id), 'aviso', r('#n5fixmsg'), 'se ve', Math.round(v.offsetTop), Math.round(v.offsetTop + v.height)]); }; for (const t of [900, 2500, 5000]) document.addEventListener('click', () => setTimeout(() => see('a los ' + t), t)); },
     aviso: async () => { await E.cardio(); for (const [k, v] of [['cdm', '40'], ['cddist', '5000']]) { const e = document.getElementById(k); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); } const see = w => { const t = document.querySelector('#tt .toast'), v = visualViewport; log.push([w, t ? t.innerText : 'sin aviso', r('#tt .toast'), 'margen', t ? t.style.marginTop : '', 'campo', r('#cddist'), 'se ve', Math.round(v.offsetTop), Math.round(v.offsetTop + v.height)]); }; for (const t of [150, 500, 900, 1300, 1800, 2300]) document.addEventListener('click', () => setTimeout(() => see('a los ' + t), t)); },
+    /* las animaciones de los lotes 11 a 20: cada una se abre desde «Cómo se hace» y se mira que se mueva; la primera vez, desde lo
+       guardado, cambiando deprisa y volviendo al entreno */
+    lotes: async () => {
+      const anim = n => window.ffPruebas.animOf(n);
+      const mine = EXERCISES.map(e => e.n).filter(n => anim(n) && anim(n).id >= 'L11').sort((a, b) => anim(a).id < anim(b).id ? -1 : 1);
+      const med = l => l.slice().sort((a, b) => a - b)[l.length >> 1];
+      const vid = () => document.querySelector('#sh .anim-stage.on video');
+      const abre = async n => {
+        const t = performance.now(); A.exerciseHowTo(0, { dataset: { n } });
+        while (performance.now() - t < 9000) { const v = vid(); if (v && !v.paused && v.currentTime > 0) return Math.round(performance.now() - t); await wait(16); }
+        return -1;
+      };
+      const cierra = async () => { A.closeSheet(); await wait(360); };
+      const guardados = async () => !(await indexedDB.databases()).some(d => d.name == 'ffanim') ? 0 : new Promise(r => { const q = indexedDB.open('ffanim'); q.onsuccess = () => { try { const c = q.result.transaction('v').objectStore('v').count(); c.onsuccess = () => { r(c.result); q.result.close(); }; } catch (e) { r(-1); } }; q.onerror = () => r(-1); });
+      log.push(['LOTES', 'ejercicios', mine.length, 'guardados al abrir', await guardados()]);
+      const frio = await abre('Prensa'); log.push(['LOTES', 'el primero, recién abierta la app', frio]); await wait(500); window.__lotes = 'primero'; await wait(1500); await cierra();
+      if (q.get('e') == 'lotes') {
+        const ms = [], bad = [], t0 = performance.now();
+        for (const n of mine) {
+          const t = await abre(n), v = vid(), a = anim(n); ms.push(t);
+          if (t < 0 || !v || v.videoWidth != 960 || v.videoHeight != 540 || Math.abs(v.duration - a.s) > .03 || !v.loop || !v.muted) bad.push([a.id, t, v && [v.videoWidth, v.videoHeight, v.duration, v.error && v.error.code]]);
+          await cierra();
+        }
+        log.push(['LOTES', 'los ' + mine.length + ', uno a uno', 'se mueven', ms.filter(x => x >= 0).length, 'mediana', med(ms), 'peor', Math.max(...ms), 'mal', JSON.stringify(bad), 'segundos', Math.round((performance.now() - t0) / 1000), 'guardados', await guardados(), 'vídeos en la página', document.querySelectorAll('video').length]);
+        const otra = []; for (const n of mine.slice(0, 20)) { otra.push(await abre(n)); await cierra(); }
+        log.push(['LOTES', '20 otra vez, desde lo guardado', 'mediana', med(otra), 'peor', Math.max(...otra)]);
+        /* tres vueltas de seis: que el bucle no se pare */
+        for (const n of ['Dominadas excéntricas', 'Peso muerto con pausa', 'Elevaciones frontales alternas', 'Prensa', 'Pájaros con banda', 'Sentadilla frontal']) {
+          await abre(n); const v = vid(), q0 = v.getVideoPlaybackQuality(); let last = v.currentTime, laps = 0, still = 0, worst = 0, t1 = performance.now(), mark = t1;
+          while (laps < 3 && performance.now() - t1 < v.duration * 4000 + 3000) { await new Promise(requestAnimationFrame); const c = v.currentTime; if (c < last - .5) laps++; if (c != last) { worst = Math.max(worst, performance.now() - mark); mark = performance.now(); } last = c; }
+          const q1 = v.getVideoPlaybackQuality();
+          log.push(['LOTES', anim(n).id, 'vueltas', laps, 'ms', Math.round(performance.now() - t1), 'el fotograma que más tardó', Math.round(worst), 'fotogramas', q1.totalVideoFrames - q0.totalVideoFrames, 'perdidos', q1.droppedVideoFrames - q0.droppedVideoFrames]);
+          await cierra();
+        }
+        /* cambios rápidos: 40, sin esperar a que se muevan */
+        let most = 0; for (let k = 0; k < 40; k++) { A.exerciseHowTo(0, { dataset: { n: mine[(k * 7) % mine.length] } }); await wait(60 + (k % 4) * 70); most = Math.max(most, document.querySelectorAll('video').length); if (k % 3 == 2) { A.closeSheet(); await wait(90); } }
+        await wait(900); const fin = vid(), quien = mine[(39 * 7) % mine.length]; log.push(['LOTES', '40 cambios rápidos', 'vídeos a la vez', most, 'el último, el suyo', !!fin && (document.querySelector('#sh .anim-stage').dataset.anim || '') == anim(quien).mp4, 'se mueve', !!fin && !fin.paused]);
+        await cierra(); await wait(500); log.push(['LOTES', 'al cerrar', 'vídeos', document.querySelectorAll('video').length]);
+      }
+      /* el entreno: se abre desde un ejercicio y se vuelve */
+      S.plan[S.selectedDay] = { n: 'Lotes 11 a 20', ex: ['Dominadas excéntricas', 'Remo en polea alta', 'Pájaros con banda', 'Sentadilla frontal', 'Prensa'].map(n => ({ n, s: 3 })) }; saveState(); R(); await wait(900);
+      window.__lotes = 'fin'; log.push(['LOTES', 'fin']); mira('lotes');
+      if (/iPhone/.test(navigator.userAgent)) {
+        await wait(9000); A.startWorkout(); await wait(2600);
+        const como = () => document.querySelector('#app [data-a=exerciseHowTo]');
+        log.push(['LOTES', 'en el entreno', !!como(), como() && como().dataset.n]);
+        const t = performance.now(); como().click(); while (performance.now() - t < 9000 && !(vid() && vid().currentTime > 0)) await wait(16);
+        log.push(['LOTES', 'desde el entreno se mueve en', Math.round(performance.now() - t)]); await wait(7000);
+        A.closeSheet(); await wait(900); log.push(['LOTES', 'de vuelta en el entreno', !!como(), 'vídeos', document.querySelectorAll('video').length, 'hoja', !!document.querySelector('#sh .sheet')]);
+      }
+    },
     hoja: async () => { S.tab = 1; R(); await wait(600); sheet('<h2>Prueba</h2>' + '<p>Una ventana que sube desde abajo</p>'.repeat(6)); await wait(1200); mira('hoja'); }
   };
   const go = async () => {

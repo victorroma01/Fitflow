@@ -13,7 +13,7 @@ u, name, test = sys.argv[1:4]
 v = subprocess.Popen(['xcrun', 'simctl', 'io', u, 'recordVideo', '--codec', 'h264', '--force', '/tmp/v_%s.mov' % name], preexec_fn=lambda: signal.signal(signal.SIGINT, signal.SIG_DFL), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 time.sleep(3)
 with open('/tmp/prueba_%s.log' % name, 'w') as f:
-    subprocess.run(['xcodebuild', 'test-without-building', '-project', '/tmp/P/SF.xcodeproj', '-scheme', 'SF', '-destination', 'id=' + u, '-derivedDataPath', '/tmp/DD', '-only-testing:SFUI/Toques/' + test], stdout=f, stderr=subprocess.STDOUT, timeout=420)
+    subprocess.run(['xcodebuild', 'test-without-building', '-project', '/tmp/P/SF.xcodeproj', '-scheme', 'SF', '-destination', 'id=' + u, '-derivedDataPath', '/tmp/DD', '-only-testing:SFUI/Toques/' + test], stdout=f, stderr=subprocess.STDOUT, timeout=900)
 v.send_signal(signal.SIGINT)
 try: v.wait(40)
 except subprocess.TimeoutExpired: v.kill()
@@ -24,9 +24,7 @@ prueba() { # nombre del vídeo, prueba
   grep -E "SFTOQUE|error:|Test Case.*(passed|failed)|Executed" /tmp/prueba_$1.log >> /tmp/medidas.txt || tail -60 /tmp/prueba_$1.log >> /tmp/medidas.txt
 }
 : > /tmp/medidas.txt
-prueba i test11Sal
-prueba j test12Sat
-prueba l test13Aviso
+prueba o test14Lotes
 rm -f /tmp/cap/*.mov
 python3 - >> /tmp/medidas.txt <<'PY'
 import re, urllib.parse

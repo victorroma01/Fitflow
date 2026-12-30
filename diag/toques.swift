@@ -286,6 +286,18 @@ final class Toques: XCTestCase {
     shot("l2")
   }
   func test10Kcal() { mal(8149, "kcal:950", "g") }
+  /* las animaciones de los lotes 11 a 20: lo hace la página (driver.js); aquí se espera y se mira */
+  func test14Lotes() {
+    let a = XCUIApplication()
+    a.launchArguments = ["http://127.0.0.1:8152/pruebas/index.html?e=lotes"]
+    a.launch()
+    sleep(14); shot("o1")
+    let fin = a.webViews.staticTexts["Lotes 11 a 20"].firstMatch
+    var t = 0
+    while !fin.exists && t < 120 { sleep(5); t += 1 }
+    say("lotes: fin \(fin.exists) tras \(t * 5) s"); shot("o2")
+    sleep(16); shot("o3"); sleep(8); shot("o4")
+  }
   func test11Sal() { mal(8150, "salt:101", "i") }
   func test12Sat() { mal(8151, "sat:18", "j") }
   func test2Safari() { pasos(safari(8131, "chat"), "s") }
