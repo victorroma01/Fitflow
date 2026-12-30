@@ -243,7 +243,7 @@ Facts, y algunos llegan mal: los kJ en el sitio de las kcal, un cero de menos o 
   fibra que la ficha no dice y los edulcorantes, que van con los hidratos y dan menos. Tampoco si el usuario ya la ha corregido o si está [verificada](../verificar/README.md).
 - **Dice cuáles ha corregido ya la Librería.** Una ficha corregida llega con tres campos más y los valores nuevos en su sitio: `fix` (por qué), `fix_at` (cuándo) y `fix_src` (la página de la que
   salen, si es de una web). Debajo de sus valores se lee «Valores de la web …, comprobados el …» o «Valores corregidos por StrataFit el …: en la Librería había un error»
-  (`fix.fixNote`). Sin esos campos, la ficha es la de siempre.
+  (`fix.fixNote`). Sin esos campos, la ficha es la de siempre. La tabla de abajo dice qué es cada `fix`.
 
 | `fix` | Por qué se sabe |
 |---|---|
@@ -254,7 +254,11 @@ Facts, y algunos llegan mal: los kJ en el sitio de las kcal, un cero de menos o 
 | 5 | Los valores de la web de la marca o de la tienda (`fix_src`) |
 | 6 | Se ha revisado y estaba bien (dulces sin azúcar, sobre todo): los valores no cambian y no se dice nada |
 | 7 | Los que publica otra web, como los comparadores de la OCU, si la tienda no da la tabla en texto (`fix_src`) |
+| 8 | Ponía cero en todo y no puede ser (un pan, un queso, un licor): esos ceros eran «sin dato». Llega sin ningún valor |
+| 9 | Lo mismo, en un alimento que la app ya tiene en su propia base (`data/foods`): la fruta, la verdura, los huevos, la carne y el pescado frescos, el arroz, la miel o el vino. Llega con los de esa base, que son los de referencia |
 
+- **Si no hay ningún valor** (8), la ficha lo dice («Sin valores») y solo deja ponerlos: son los campos de [arriba](#corregir-un-valor), vacíos, y al guardarlos la ficha es como las demás
+  (`label.noValues`). Con los de referencia (9) se puede anotar, pero la ficha avisa de que no son los de su etiqueta (`detail.valuesNotice`).
 - **Lo que no se puede demostrar, no se corrige**: se queda con su aviso, y el usuario lo cambia con su etiqueta delante ([arriba](#corregir-un-valor)).
 - **Manda, por este orden**: lo verificado por la administración, lo que ha corregido el usuario, lo corregido en la Librería y lo que venía de Open Food Facts. Lo que el usuario corrigió antes que
   la Librería sigue lo de [arriba](#corregir-un-valor): el valor que ella cambia es ya el suyo. Y si después llegan otros datos de ese producto, la corrección deja de aplicarse sola.

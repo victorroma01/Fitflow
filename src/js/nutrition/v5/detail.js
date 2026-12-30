@@ -12,7 +12,7 @@
    · Antes de anotar, la ficha se pide otra vez por el mismo camino, salvo si la enseñada llegó del servidor hace menos de FRESH_OK
      (2 minutos, desde el 05-12-2026: abrirla y anotarla seguido ya no son dos consultas) y desde entonces no ha llegado una
      versión del catálogo más nueva (07-12-2026); si ha cambiado, se enseña la nueva y no se anota.
-   Define: FRESH_OK, detailCtl, detailAbort, applyConfirmation, openFood, openLibFood, nutrientCell, nutrientTable, detailHead, valuesCard, basisCard, whyNotYet, addPart, detailBlock, qtyPreview, libraryDetail, paintNote, scanText, libScanFound  · acciones/registros: 7
+   Define: FRESH_OK, detailCtl, detailAbort, applyConfirmation, openFood, openLibFood, nutrientCell, nutrientTable, valuesNotice, detailHead, valuesCard, basisCard, whyNotYet, addPart, detailBlock, qtyPreview, libraryDetail, paintNote, scanText, libScanFound  · acciones/registros: 7
 */
 import { LANG, dayKey } from '../../core/util.js';
 import { say, tr } from '../../core/i18n.js';
@@ -29,7 +29,7 @@ import { MINERALS, QTY_MAX, QTY_MIN, VITAMINS, checkNeeded, cleanCode, confirmat
 import { catalogVersion } from './cache.js';
 import { getFood, lookupFood } from './api.js';
 import { fixCard, foodNow, valuesNote } from './fix.js';
-import { LABEL_FIELDS, energyOdd } from './label.js';
+import { LABEL_FIELDS, energyOdd, noValues } from './label.js';
 import { attributionLine, errorBlock, errorText } from './messages.js';
 import { bodyScroll, confirmationOf, fmtNum, fmtVal, mealLabel, noteAdd, nutriScale, rememberPick, st, ui } from './state.js';
 /** Una ficha que llegó del servidor hace menos que esto (ms) vale para anotar sin volver a pedirla. */
@@ -104,29 +104,45 @@ export const openFood = async (code, from, via, alt = '', shown = '') => {
 export const openLibFood = code => {
   openFood(code, 'off', 'scan');
 };
-/** Un valor de la tabla: el que ha corregido el usuario, resaltado, con el de la Librería tachado delante. @param {string} now @param {string} [was] */
-const nutrientCell = (now, was) => was ? html`
-  <s><span class="visually-hidden">Antes:</span> ${was}</s> <b class="n5-fixed">${now}</b>` : now;
-/** La tabla de los valores por 100 (de la referencia). @param {any} it @param {any} f @param {Record<string, any>} n */
+/** Un valor de la tabla. El que ha corregido el usuario (`fixed`), resaltado y con el de la Librería (`was`) tachado delante. @param {string} now
+    @param {boolean} fixed @param {string} was */
+const nutrientCell = (now, fixed, was) => !fixed ? now : html`
+  ${was ? html`<s><span class="visually-hidden">Antes:</span> ${was}</s>` : ''} <b class="n5-fixed">${now}</b>`;
+/** La tabla de los valores por 100 (de la referencia). Si la Librería no tenía ninguno, no hay nada que tachar. @param {any} it @param {any} f
+    @param {Record<string, any>} n */
 const nutrientTable = (it, f, n) => {
   const was = f.fixed.length ? nutrients(it.r.food) : n;
+  const bare = noValues(was);
   return html`
     <table class="n5-table">
       <tbody>
         ${LABEL_FIELDS.map(([key, name, unit]) => html`
           <tr class="${key == 'sat' || key == 'sugar' ? 'n5-sub-row' : ''}">
             <th scope="row">${tr(name)}</th>
-            <td>${nutrientCell(fmtVal(n[key], unit), f.fixed.includes(key) ? fmtVal(was[key], unit) : '')}</td>
+            <td>${nutrientCell(fmtVal(n[key], unit), f.fixed.includes(key), bare ? '' : fmtVal(was[key], unit))}</td>
           </tr>`)}
       </tbody>
     </table>`;
 };
-/** La cabecera de una ficha: nombre, marca, código (el leído y el de la ficha, si no son el mismo) y sus etiquetas: calidad,
-    categoría, España y si lo que se ve es de antes. Si sus kcal no son las que salen de sus datos, lo dice (si no los ha corregido ya él ni están
-    verificados). @param {any} r @param {any} f */
+/** Lo que hay que saber de los valores de una ficha antes de anotarla: [su etiqueta, lo que se dice debajo, si hay algo que decir]. Si no hay ninguno; si son los de
+    referencia de ese alimento (`fix` 9); si sus kcal no son las que salen de sus datos; o si la Librería tiene alguna alerta. En lo que ha corregido el usuario ya no
+    se miran, y en lo verificado no hay nada que decir. @param {any} f  foodNow @param {Record<string, any>} n  sus valores @returns {string[]} */
+const valuesNotice = (f, n) => {
+  if (f.ver)
+    return [tr('Verificado'), ''];
+  if (noValues(n))
+    return [tr('Sin valores'), tr('La Librería no tiene los valores de este producto. Pon los de tu etiqueta: te valen desde ahora y los revisamos.')];
+  if (f.fix == 9 && !f.fixed.length)
+    return [tr('Valores de referencia'), tr('La Librería no tenía los valores de este producto: son los de referencia de ese alimento. Si tu etiqueta los trae, corrígelos.')];
+  const odd = f.fixed.length ? null : energyOdd(n, f.cat);
+  if (odd != null)
+    return [tr('Revisar con la etiqueta'), say `Con sus grasas, hidratos y proteínas saldrían unas ${fmtNum(odd, 0)} kcal, y pone ${fmtNum(n.kcal, 0)}. Compara los valores con tu etiqueta y corrige el que falle.`];
+  return f.status == 'review' ? [tr('Revisar con la etiqueta'), tr('Esta ficha tiene alguna alerta en sus datos: compara los valores con la etiqueta antes de anotarla.')] : [tr('Sin alertas detectadas'), ''];
+};
+/** La cabecera de una ficha: nombre, marca, código (el leído y el de la ficha, si no son el mismo) y sus etiquetas: cómo están sus valores (valuesNotice),
+    categoría, España y si lo que se ve es de antes. @param {any} r @param {any} f */
 const detailHead = (r, f) => {
-  const n = nutrients(f);
-  const odd = f.ver || f.fixed.length ? null : energyOdd(n, f.cat);
+  const [tag, notice] = valuesNotice(f, nutrients(f));
   return html`
     <h2 class="n5-title n5-food-name">${foodName(f, LANG)}</h2>
     <p class="n5-food-meta">
@@ -134,18 +150,13 @@ const detailHead = (r, f) => {
       <span>${f.scanned != f.code ? say `Código leído ${f.scanned} · ficha ${f.code}` : say `Código ${f.code}`}</span>
     </p>
     <div class="n5-tags">
-      ${f.ver ? html`<span class="n5-tag n5-tag-ok">Verificado</span>` : f.status == 'review' || odd != null ? html`<span class="n5-tag n5-tag-warn">Revisar con la etiqueta</span>` : html`<span class="n5-tag">Sin alertas detectadas</span>`}
+      <span class="n5-tag${f.ver ? ' n5-tag-ok' : notice ? ' n5-tag-warn' : ''}">${tag}</span>
       ${f.cat ? html`<span class="n5-tag">${categoryName(f.cat)}</span>` : ''}
       ${f.es ? html`<span class="n5-tag">España</span>` : ''}
       ${r.stale ? html`<span class="n5-tag n5-tag-warn">Sin conexión: datos guardados</span>` : ''}
     </div>
     ${f.ns ? nutriScale(f.ns) : html`<p class="n5-note">Sin Nutri-Score en la Librería.</p>`}
-    ${odd != null ? html`
-      <p class="n5-msg n5-warn">
-        ${say `Con sus grasas, hidratos y proteínas saldrían unas ${fmtNum(odd, 0)} kcal, y pone ${fmtNum(n.kcal, 0)}. Compara los valores con tu etiqueta y corrige el que falle.`}
-      </p>
-    ` : f.status == 'review' ? html`
-      <p class="n5-msg n5-warn">Esta ficha tiene alguna alerta en sus datos: compara los valores con la etiqueta antes de anotarla.</p>` : ''}
+    ${notice ? html`<p class="n5-msg n5-warn">${notice}</p>` : ''}
     ${f.flag ? html`
       <p class="n5-msg n5-warn">
         Este producto comparte ficha con otros códigos que no coinciden del todo: compara los valores con tu envase.
@@ -233,11 +244,14 @@ const addPart = (it, f) => {
     ${why ? html`<p class="n5-note" id="n5why">${why}</p>` : ''}`;
 };
 /** La ficha de un producto que se puede anotar: su cabecera, sus valores, la referencia si hay que confirmarla (al corregir los valores ya se dice) y lo
-    de anotarla (con «No lo sé», no), con el aviso de «Añadir» (it.note) si lo hay. Mientras se corrigen sus valores, solo eso. @param {any} it */
+    de anotarla (con «No lo sé», no), con el aviso de «Añadir» (it.note) si lo hay. Mientras se corrigen sus valores, solo eso; y si no tiene ninguno, solo
+    el botón para ponerlos. @param {any} it */
 const detailBlock = it => {
   const f = foodNow(it.r.food);
   if (it.edit)
     return html`${detailHead(it.r, f)}${fixCard(f)}`;
+  if (noValues(nutrients(f)))
+    return html`${detailHead(it.r, f)}<button class="primary w-full" data-a="n5Fix">Poner los valores</button>${attributionLine()}`;
   return html`
     ${detailHead(it.r, f)}
     ${valuesCard(it, f)}
