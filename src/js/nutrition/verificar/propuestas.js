@@ -50,9 +50,10 @@ const sendOne = async (/** @type {string} */ code, /** @type {ReviewDoc[]} */ mi
     await commitWrites([setWrite(REVIEWS + '/' + doc.id, doc.data)]);
   }
   catch (e) {
-    if (e.code != 'PERMISSION_DENIED')
+    /* lo que la nube no admite no se vuelve a enviar: se quedaría delante de las demás para siempre */
+    if (e.code != 'PERMISSION_DENIED' && e.code != 'INVALID_ARGUMENT')
       throw e;
-    /* lo normal es que se haya verificado entretanto: mandan sus valores. Si no, no se insiste */
+    /* lo normal es que se haya verificado entretanto: mandan sus valores */
     await refreshVerified(1);
     if (!verifiedOf(code))
       logError('verificar: enviar una propuesta', e);

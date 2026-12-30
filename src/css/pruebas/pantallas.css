@@ -193,3 +193,8 @@ html.glass .pt-gone.full .sheet {
 .n5-fab {
   animation:fdi .25s ease;
 }
+/* lo que se escribe en un cuadro de texto (las notas de un ejercicio, un aviso, una respuesta), con la letra de la app: la de serie es la de una
+   máquina de escribir, que se queda para los códigos (compartir un programa, la copia en texto, el diagnóstico) */
+textarea:not([readonly],#ipc,#bk) {
+  font-family:inherit;
+}

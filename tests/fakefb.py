@@ -355,7 +355,7 @@ class FakeFirebase:
         old = self.docs.get(path)
         if 'updateMask' in w:
             return old is not None and who.get('role') == 'admin' and set(w['updateMask']['fieldPaths']) <= {'st', 'rp', 'ra'} and f.get('st') in ('p', 'v', 'n') and len(f.get('rp', '')) <= 300
-        ok = lambda v: isinstance(v, list) and len(v) == 8 and all(type(x) is int and -1 <= x <= (10000 if i else 9000) for i, x in enumerate(v))
+        ok = lambda v: isinstance(v, list) and len(v) == 8 and all(type(x) is int and -1 <= x <= 10000 for x in v)
         ver = _dec(self.docs.get('foodVerified/index', {'fields': {}})['fields'].get('p', {'mapValue': {}}))
         return (set(f) == {'uid', 'u', 'c', 'n', 'b', 'g', 'l', 'p', 'k', 'at', 'st'} and f['uid'] == who['user_id'] and self._signed(who, f['u']) and bool(re.match(r'[0-9]{1,64}$', f['c'])) and len(f['n']) <= 120
                 and len(f['b']) <= 60 and f['g'] in ('g', 'ml') and f['st'] == 'p' and ok(f['l']) and ok(f['p']) and _possible_label(f['p'], f['g']) and (f['k'] == 'r' or f['k'] == 'c' and f['c'] not in ver))
@@ -478,7 +478,7 @@ class FakeFirebase:
 def _possible_label(v, unit):
     """Como possibleLabel: ¿pueden ser los de un alimento? Las partes, los 100 g y las kcal que pueden salir de lo demás."""
     kcal, fat, sat, carbs, sugar, fiber, protein, _ = v
-    if fat >= 0 and sat > fat or carbs >= 0 and sugar > carbs or fat + carbs + protein > 10050:
+    if kcal > 9000 or fat >= 0 and sat > fat or carbs >= 0 and sugar > carbs or fat + carbs + protein > 10050:
         return False
     if min(kcal, fat, carbs, protein) < 0:
         return True

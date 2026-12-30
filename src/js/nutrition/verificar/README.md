@@ -109,6 +109,11 @@ cuándo se verificó: `2150,1250,210,0,-1,-1,2400,100,1,1798639687396`. No dice 
 Los límites de los valores están dos veces, en `v5/label.js` y en `firestore.rules` (`possibleLabel`): **si cambian en un sitio, hay que cambiarlos en el otro**. En las reglas, el margen de las kcal es una más ancho,
 para que un redondeo no haga rechazar lo que la app ha dado por bueno. Una de las pruebas compara los dos con 260 etiquetas al azar.
 
+Esos límites son para lo que se propone (`p`), no para lo que había (`l`): la Librería tiene fichas con cifras que no pueden ser, hasta de 1.000 kcal, y son las primeras que hay que poder corregir. Para `l` valen los
+topes de la propia Librería (`validValues`).
+
+Lo que la nube no admite no se vuelve a enviar, porque se quedaría delante de las demás propuestas para siempre: al usuario le queda como una corrección solo suya.
+
 **Lo que cuesta**: proponer, unas tres lecturas y una escritura; mirar si se ha resuelto, tantas lecturas como propuestas tenga, y solo si tiene alguna pendiente; la lista de la administración, una lectura por
 propuesta; verificar, una escritura, y otra por cada propuesta que se resuelve.
 
@@ -166,7 +171,7 @@ administración quita la verificación, le vuelve a valer.
 
 - **No avisa con la app cerrada**, ni al usuario ni a la administración: la app no tiene notificaciones.
 - **No se puede enviar una foto de la etiqueta.** Para comparar está la de Open Food Facts, si la tiene. Guardar fotos necesitaría Cloud Storage, que no entra en el plan gratuito.
-- **No se puede bloquear a un usuario** que proponga tonterías. Como mucho puede tener diez a la vez, y solo las ve la administración.
+- **No se puede bloquear a un usuario** que envíe propuestas sin sentido. Como mucho puede tener diez a la vez, y solo las ve la administración.
 - **No cambia los demás datos del producto**: ni el nombre, ni el Nutri-Score, ni las vitaminas y minerales.
 - **Es por código de barras.** El mismo producto con otro código (otro tamaño de envase, por ejemplo) se verifica aparte.
 

@@ -6,7 +6,7 @@
      «Verificar» lo deja así para todos y los usuarios ya no pueden cambiarlo; «Rechazar», con lo que se le quiera decir a quien lo envió.
    - También se llega desde la ficha de cualquier producto de la Librería (fvOpenFood): así la administración corrige lo que encuentra, o cambia lo que ya
      verificó o le quita la verificación.
-   Define: foodHooks, LIST_EVERY, foodBox, foodPage, foodGroups, foodCount, sentOn, changesOf, isOdd, foodRow, foodsPage, loadFoodList, offPage, whoBar, baseOf, foodView, paintFood, typedRecord, finishFood  · acciones/registros: 11
+   Define: foodHooks, LIST_EVERY, foodBox, foodPage, foodGroups, foodCount, sentOn, changesOf, isOdd, foodRow, foodsPage, loadFoodList, offPage, whoBar, baseOf, foodView, paintFood, typedRecord, finishFood, showRefuse  · acciones/registros: 11
 */
 import { $, LOCALE } from '../../core/util.js';
 import { logError } from '../../core/errors.js';
@@ -170,6 +170,14 @@ const finishFood = async (/** @type {() => Promise<any>} */ work, /** @type {str
   if (foodPage === p && $('#fvone'))
     A[p.back]();
 };
+/* al abrirse el teclado, el navegador solo se ocupa de que se vea lo que se escribe: el botón de «Rechazar y avisar», debajo, quedaba tapado */
+const showRefuse = () => {
+  const e = document.activeElement;
+  if (e && e.id == 'fvwhy')
+    $('[data-a=fvRefuse]').scrollIntoView({ block: 'nearest' });
+};
+if (window.visualViewport)
+  window.visualViewport.addEventListener('resize', showRefuse);
 /** La entrada desde la página de Administración (account/admin la pide aquí). */
 foodHooks.adminFoods = () => {
   if (Date.now() - foodBox.at > LIST_EVERY)
@@ -226,6 +234,7 @@ A.fvNo = () => {
   foodPage.no = true;
   sheet(foodView());
   $('#fvwhy').focus();
+  showRefuse();
 };
 A.fvRefuse = () => {
   const why = $('#fvwhy').value;

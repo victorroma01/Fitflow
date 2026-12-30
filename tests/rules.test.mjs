@@ -489,7 +489,8 @@ test('productos corregidos: con su forma, pendientes y con valores que puedan se
   await no({ p: CREAM.with(7, 1.5) }, 'un valor con decimales');
   await no({ p: CREAM.with(7, -2) }, 'un valor negativo');
   await no({ p: CREAM.with(7, 10001) }, 'más de 100 g de sal');
-  await no({ l: CREAM.with(0, 9001) }, 'lo que había, con más de 900 kcal');
+  await no({ p: [9001, 9900, 0, 0, 0, 0, 0, 0] }, 'más de 900 kcal');
+  await no({ l: CREAM.with(0, 10001) }, 'lo que había, con más de lo que admite la Librería');
   const { n, ...rest } = product(ana, 'Ana_1');
   assert.ok(n && denied(await send(ana, 1, rest)), 'sin nombre');
   // lo que no puede ser
@@ -507,6 +508,8 @@ test('productos corregidos: con su forma, pendientes y con valores que puedan se
   await yes({ g: 'ml', p: [0, 0, 0, 0, 0, 0, 0, 0] }, 'agua');
   await yes({ p: [-1, 100, -1, -1, -1, -1, -1, -1] }, 'casi sin datos');
   await yes({ p: [2000, 170, 40, 7, 0, 8000, 200, 1] }, 'casi todo fibra');
+  // en la Librería hay fichas con cifras que no pueden ser: son las primeras que hay que poder corregir
+  await yes({ l: [10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000] }, 'lo que había, imposible');
 });
 
 test('productos corregidos: lo que admite la app lo admiten las reglas, y lo que rechaza por mucho, no', async () => {

@@ -7,7 +7,7 @@
    · Lo que no puede ser no se guarda (label.labelProblem). Lo que es raro (un cambio muy grande, unas kcal que no son las que salen) se pregunta antes.
    · Lo corregido se guarda en la cuenta por código, con lo que decía entonces la Librería (./state, fixOf). Si después la Librería cambia uno de esos
      valores, manda el suyo (label.applyFix), y la ficha pide que se revise. Lo ya anotado no cambia nunca.
-   Define: foodNow, fixCard, day, reviewNote, valuesNote, paintValues, typedNow, doubtLines, saveFix, paintNow  · acciones/registros: 5
+   Define: foodNow, fixCard, cut, day, reviewNote, valuesNote, paintValues, typedNow, doubtLines, saveFix, paintNow  · acciones/registros: 5
 */
 import { LOCALE } from '../../core/util.js';
 import { say, tr } from '../../core/i18n.js';
@@ -37,6 +37,8 @@ export const fixCard = f => html`
     ${f.fixed.length ? html`<button class="n5-link" data-a="n5FixUndo">Volver a los valores de la Librería</button>` : ''}
     <button class="n5-link" data-a="n5Manual">¿Es otro producto? Crearlo a mano</button>
   </div>`;
+/* como mucho `n` letras, sin partir un emoji por la mitad: la nube no admite medio */
+const cut = (/** @type {any} */ s, /** @type {number} */ n) => String(s || '').slice(0, n).replace(/[\ud800-\udbff]$/, '');
 const day = (/** @type {number} */ t) => new Date(t).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short', year: 'numeric' });
 /** En qué va su revisión. @param {any} r  reviewOf @param {boolean} ver */
 const reviewNote = (r, ver) => {
@@ -86,7 +88,7 @@ const saveFix = () => {
   const f = it.r.food;
   const now = foodNow(f);
   const label = packLabel(applyFix(f, fixFrom(f, now, x.label)));
-  const d = { c: codeKey(f.scanned), n: foodName(f, 'es').slice(0, 120), b: String(f.brand || '').slice(0, 60), g: x.unit, l: packLabel(now), p: label, k: now.ver ? 'r' : 'c' };
+  const d = { c: codeKey(f.scanned), n: cut(foodName(f, 'es'), 120), b: cut(f.brand, 60), g: x.unit, l: packLabel(now), p: label, k: now.ver ? 'r' : 'c' };
   if (now.ver) {
     queueProposal(f.scanned, d).then(() => paintNow(it));
     toast(tr('Gracias: lo revisaremos'));
