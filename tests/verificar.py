@@ -226,8 +226,10 @@ def core(k, mia, ana, adm):
     check('la administración ve que es una petición sobre algo ya verificado, y lo que hay ahora', len(L) == 1 and L[0][2].startswith('Ya verificado: piden revisarlo · Ana_1') and g and g['notes'] == ['Ahora: 215 kcal'] and g['v']['kcal'] == '205'
           and g['b'] == ['Verificar', 'Rechazar', 'Quitar la verificación'], [L, g])
     p2.evaluate(CLICK % '[data-a=fvNo]')
-    at = p2.evaluate("(e=>[document.activeElement==e,getComputedStyle(e).fontFamily==getComputedStyle(document.body).fontFamily,Math.round(e.getBoundingClientRect().top),Math.round(document.querySelector('[data-a=fvRefuse]').getBoundingClientRect().bottom),innerHeight])(document.getElementById('fvwhy'))")
-    check('al rechazarla se puede escribir por qué, con la letra de la app y con el botón de enviarlo a la vista', at[0] and at[1] and at[2] > 0 and at[3] <= at[4], at)
+    # (en un S23 el teclado deja a la vista 377 px)
+    at = p2.evaluate("(e=>[document.activeElement==e,getComputedStyle(e).fontFamily==getComputedStyle(document.body).fontFamily,...['.cr-top','[for=fvwhy]','#fvwhy','[data-a=fvRefuse]'].map(s=>(r=>[Math.round(r.top),Math.round(r.bottom)])(document.querySelector('#sh '+s).getBoundingClientRect()))])(document.getElementById('fvwhy'))")
+    check('al rechazarla se puede escribir por qué, con la letra de la app, debajo de la cabecera y con el botón de enviarlo por encima del teclado', at[0] and at[1] and at[2][1] <= at[3][0] and at[3][1] <= at[4][0] and at[4][1] < at[5][0]
+          and at[5][1] <= 360, at)
     p2.fill('#fvwhy', '  En la etiqueta pone 215 kcal  ')
     p2.evaluate(CLICK % '[data-a=fvRefuse]')
     wait(p2, "!!document.getElementById('fvlist')")
