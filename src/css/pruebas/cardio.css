@@ -1,0 +1,212 @@
+/* ═══ css/pruebas/cardio ═══ Versión de pruebas: Registrar cardio (src/js/workout/cardio). Las filas son las de Ajustes (.setting-row) */
+/* las actividades, de cuatro en cuatro: su icono y su nombre */
+.cd-types {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:8px;
+}
+.cd-types button,html.glass .cd-types button {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  min-height:78px;
+  margin:0;
+  padding:9px 2px 8px;
+  border-radius:20px;
+  color:var(--tx);
+}
+.cd-types span {
+  font-size:12.5px;
+  font-weight:600;
+  letter-spacing:-.01em;
+}
+@media(max-width:359px) {
+  .cd-types span {
+    font-size:11.5px;
+    letter-spacing:-.02em;
+  }
+}
+.cd-types .on,html.glass .sheet .cd-types .card.on:not(.hero) {
+  border-color:var(--a2);
+  background:color-mix(in srgb,var(--a2) 22%,transparent);
+  box-shadow:inset 0 0 0 1px var(--a2);
+}
+.cd-types .on svg {
+  color:var(--at);
+}
+/* el tiempo, en grande y como en un reloj; debajo, la distancia y lo que sale de las dos cosas */
+.cd-main {
+  margin-top:14px;
+  padding:16px 14px 14px;
+}
+.cd-time {
+  display:flex;
+  align-items:flex-start;
+  justify-content:center;
+}
+.cd-time>i {
+  flex:none;
+  width:12px;
+  text-align:center;
+  font-style:normal;
+  font-size:clamp(36px,11.5vw,46px);
+  font-weight:700;
+  line-height:58px;
+  color:color-mix(in srgb,var(--tx) 45%,transparent);
+}
+/* (las horas, algo más estrechas: casi siempre son una cifra) */
+.cd-unit {
+  flex:1 1 0;
+  min-width:0;
+  margin:0;
+  text-align:center;
+}
+.cd-unit:first-child {
+  flex-grow:.82;
+}
+.cd-unit span {
+  display:block;
+  margin-top:4px;
+  font-size:13px;
+  color:var(--mu);
+}
+.cd-unit input,html.glass .cd-unit input {
+  width:100%;
+  height:60px;
+  margin:0;
+  padding:0;
+  border:0;
+  border-radius:16px;
+  background:none;
+  color:var(--tx);
+  text-align:center;
+  font-size:clamp(40px,13vw,52px);
+  font-weight:700;
+  letter-spacing:-.04em;
+  font-variant-numeric:tabular-nums;
+}
+.cd-unit input::placeholder,.cd-num input::placeholder {
+  color:color-mix(in srgb,var(--tx) 42%,transparent);
+  opacity:1;
+}
+.cd-unit input:focus,html.glass .cd-unit input:focus,.cd-num input:focus,html.glass .cd-num input:focus {
+  background:color-mix(in srgb,var(--a2) 22%,transparent);
+  outline:0;
+  box-shadow:none;
+}
+.cd-more {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  margin-top:14px;
+  border-top:1px solid var(--ln);
+}
+.cd-cell {
+  margin:0;
+  padding:12px 0 0 2px;
+}
+.cd-cell+.cd-cell {
+  padding-left:16px;
+  border-left:1px solid var(--ln);
+}
+.cd-cell small {
+  display:block;
+  font-size:13px;
+}
+.cd-num {
+  display:flex;
+  align-items:baseline;
+  gap:6px;
+  height:44px;
+}
+.cd-num b,.cd-num input,html.glass .cd-num input {
+  font-size:28px;
+  font-weight:700;
+  line-height:44px;
+  letter-spacing:-.03em;
+  font-variant-numeric:tabular-nums;
+}
+/* el campo de la distancia mide lo que lo escrito (el ::after, que no se ve), para que la unidad vaya justo detrás, como en el ritmo. Con width:0 el campo no
+   cuenta al medirlo, y con min-width ocupa ese ancho */
+.cd-fit {
+  display:inline-grid;
+  max-width:calc(100% - 22px);
+  margin-left:-6px;
+}
+.cd-fit::after {
+  content:attr(data-v);
+  visibility:hidden;
+  height:0;
+  padding:0 4px 0 6px;
+  font-size:28px;
+  font-weight:700;
+  letter-spacing:-.03em;
+  font-variant-numeric:tabular-nums;
+  white-space:pre;
+}
+.cd-num input,html.glass .cd-num input {
+  width:0;
+  min-width:100%;
+  height:44px;
+  margin:0;
+  padding:0 0 0 6px;
+  border:0;
+  border-radius:12px;
+  background:none;
+  color:var(--tx);
+}
+.cd-num .cd-fit+i {
+  margin-left:-4px;
+}
+@media(max-width:359px) {
+  .cd-num b,.cd-num input,html.glass .cd-num input,.cd-fit::after {
+    font-size:24px;
+  }
+  .cd-num i {
+    font-size:14px;
+  }
+  .cd-num {
+    gap:4px;
+  }
+  .cd-cell+.cd-cell {
+    padding-left:11px;
+  }
+}
+.cd-num i {
+  flex:none;
+  font-size:15px;
+  font-style:normal;
+  color:var(--mu);
+}
+.cd-pace {
+  color:var(--at);
+}
+.cd-none {
+  color:color-mix(in srgb,var(--tx) 42%,transparent);
+}
+.cd-extra {
+  min-height:18px;
+}
+/* el día */
+.cd-main+.setting-group {
+  margin-top:12px;
+}
+.cd-day .segmented {
+  flex:1 1 auto;
+  max-width:250px;
+  margin:0;
+}
+/* las últimas sesiones */
+.cd-figs {
+  flex:none;
+  text-align:right;
+  font-variant-numeric:tabular-nums;
+}
+.cd-figs b {
+  display:block;
+  font-size:16.5px;
+}
+.cd-hint {
+  margin:8px 6px 0;
+}

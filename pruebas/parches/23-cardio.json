@@ -1,0 +1,52 @@
+{
+  "qué es": "Registrar cardio, en su página y con un diseño nuevo: las actividades con su icono, el tiempo en horas, minutos y segundos, y las últimas sesiones para apuntarlas otra vez (pedido el 30-12-2026).",
+  "código": "src/js/workout/cardio",
+  "parches": [
+    {
+      "archivo": "extras/cardio.js",
+      "para": "Cardio (30-12): lo que deja el módulo de pruebas (workout/cardio)",
+      "busca": "import { html, raw } from '../core/html.js';",
+      "pon": [
+        "import { html, raw } from '../core/html.js';",
+        "const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});"
+      ]
+    },
+    {
+      "archivo": "extras/cardio.js",
+      "para": "Cardio (30-12): «Escaleras», una actividad más. Va la última: la séptima («Otro») es la de lo que no se conoce",
+      "busca": "['oth', 'Otro']]",
+      "pon": "['oth', 'Otro'], ['stair', 'Escaleras']]"
+    },
+    {
+      "archivo": "extras/cardio.js",
+      "para": "Cardio (30-12): de las escaleras, la velocidad, como en las demás máquinas",
+      "busca": "  if (t == 'bike' || t == 'ell' || t == 'oth')",
+      "pon": "  if (t == 'bike' || t == 'ell' || t == 'stair' || t == 'oth')"
+    },
+    {
+      "archivo": "extras/cardio.js",
+      "para": "Cardio (30-12): se abre su página, en lugar de la hoja",
+      "busca": "A.openCardio = () => {",
+      "pon": [
+        "A.openCardio = () => {",
+        "  if (ffP.cardioPage)",
+        "    return ffP.cardioPage();"
+      ]
+    },
+    {
+      "archivo": "dashboard/history.js",
+      "para": "Cardio (30-12): lo que deja el módulo de pruebas (workout/cardio)",
+      "busca": "import { html, raw } from '../core/html.js';",
+      "pon": [
+        "import { html, raw } from '../core/html.js';",
+        "const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});"
+      ]
+    },
+    {
+      "archivo": "dashboard/history.js",
+      "para": "Cardio (30-12): en Registros, sin distancia, «2 h 30 min» en lugar de «150 min»; y en natación y remo, los metros",
+      "busca": "  return l.k == 'c' ? (l.c &&",
+      "pon": "  return l.k == 'c' && ffP.cardioAmount ? ffP.cardioAmount(l) : l.k == 'c' ? (l.c &&"
+    }
+  ]
+}

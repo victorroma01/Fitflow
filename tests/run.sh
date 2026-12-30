@@ -144,6 +144,7 @@ if [ "$parte" != app ]; then
   run python3 tests/nombre.py dist/pruebas/index.html dist/stratafit.html
   run python3 tests/mapa.py dist/pruebas/index.html dist/stratafit.html
   run python3 tests/carta.py dist/pruebas/index.html dist/stratafit.html
+  run python3 tests/cardio.py dist/pruebas/index.html dist/stratafit.html
   run python3 tests/appcheck_guardado.py dist/pruebas/index.html dist/stratafit.html
   run python3 tests/arreglos.py dist/pruebas/index.html
   # (solo se mide en Chromium)
