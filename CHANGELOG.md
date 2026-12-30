@@ -88,6 +88,11 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
     alimento entero. Es de cada cuenta: la Librería no cambia (`src/js/nutrition/v5/fix.js`; `tests/v5_corregir.py`).
   - **Ajustes**: Datos, lo último, y «Borrar todos los datos», aparte y en un rojo vivo. Para borrar hay que escribir BORRAR, en mayúsculas, y confirmarlo
     (`src/js/profile/perfil/borrar.js`; `tests/borrado.py`).
+  - **Registrar cardio**, en su página y con un diseño nuevo: las actividades con su icono (y una más, Escaleras), el tiempo en horas, minutos y segundos, la distancia en
+    metros en natación y remo, y las últimas sesiones, para apuntarlas otra vez con un toque (`src/js/workout/cardio`, `pruebas/parches/23-cardio.json`; `tests/cardio.py`).
+  - **Todo eso, afinado para Android** y visto en un iPhone y en dos Android simulados. Al tocar un campo del cardio no sale el menú de copiar y pegar, y «Otro día» abre el
+    calendario. Con el teclado abierto se ven enteras la ventana de borrar y lo que no cuadra al corregir un producto, y los avisos de arriba en toda la app
+    (`src/js/system/android/campo.js` y `teclado.js`).
 - Versión de pruebas (30-12-2026): lo que se borraba de la cuenta podía volver a subir, si la app sincronizaba justo mientras lo borraba, también con el consentimiento ya retirado. Ahora se
   borra de una vez y con la sincronización parada ([qué pasaba](pruebas/README.md#borrar-los-datos); `pruebas/parches/22-borrado.json`; `tests/borrado.py`). Pasa también en la app publicada.
   `tests/syncfuzz.py` se pasa ya en las dos versiones.

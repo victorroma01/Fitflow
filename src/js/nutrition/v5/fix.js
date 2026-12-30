@@ -6,7 +6,7 @@
      Librería no cambia: es la misma para todos, y la app solo la lee.
    · Quien corrige tiene la etiqueta delante: la comprobación queda hecha.
    · Si después la Librería cambia uno de esos valores, manda el suyo (catalog.applyFix), y la ficha pide que se revise.
-   Define: foodNow, fieldText, fixCard, PROBLEMS, fixProblem, paintValues  · acciones/registros: 5
+   Define: foodNow, fieldText, fixCard, PROBLEMS, showProblem, fixProblem, paintValues  · acciones/registros: 5
 */
 import { LANG, typedNum } from '../../core/util.js';
 import { say, tr } from '../../core/i18n.js';
@@ -37,9 +37,9 @@ export const fixCard = it => html`
               <span>${unit}</span>
             </td>
           </tr>`)}
+        <tr id="n5fixmsg" hidden><td colspan="2"><p class="n5-msg n5-err" role="alert"></p></td></tr>
       </tbody>
     </table>
-    <p id="n5fixmsg" class="n5-msg n5-err" role="alert" hidden></p>
     <button class="primary w-full" data-a="n5FixSave">Guardar</button>
     <button class="w-full" data-a="n5FixCancel">Cancelar</button>
     ${foodNow(it).fixed.length ? html`<button class="n5-link" data-a="n5FixUndo">Volver a los valores de la Librería</button>` : ''}
@@ -47,17 +47,29 @@ export const fixCard = it => html`
   </div>`;
 /* lo que se dice de unos valores que no cuadran (catalog.labelProblem) */
 const PROBLEMS = { sat: 'Las grasas saturadas no pueden ser más que las grasas.', sugar: 'Los azúcares no pueden ser más que los hidratos de carbono.', sum: 'Hidratos, proteínas y grasas no pueden sumar más de 100 g por 100 g.' };
-/** Lo dice y lleva a su campo. @param {string} key @param {string} why */
+/* al abrirse el teclado, el navegador solo se ocupa de que se vea el campo: lo que se dice de él, justo debajo, podía quedar tapado */
+const showProblem = () => {
+  const line = document.getElementById('n5fixmsg');
+  if (line && !line.hidden && /** @type {HTMLElement} */ (line.previousElementSibling).contains(document.activeElement))
+    line.scrollIntoView({ block: 'nearest' });
+};
+if (window.visualViewport)
+  window.visualViewport.addEventListener('resize', showProblem);
+/** Lo dice justo debajo de su campo, y lleva a él, lo más arriba que se pueda: el teclado tapa lo de abajo. @param {string} key @param {string} why */
 const fixProblem = (key, why) => {
   const field = LABEL_FIELDS.find(x => x[0] == key);
-  const m = document.getElementById('n5fixmsg');
-  if (m && field) {
-    m.textContent = why == 'range' ? say `${tr(field[1])}: escribe un número de 0 a ${field[3]}.` : tr(PROBLEMS[why == 'sum' ? 'sum' : key == 'sat' || key == 'fat' ? 'sat' : 'sugar']);
-    m.hidden = false;
-  }
   const e = document.getElementById('n5f-' + key);
-  if (e)
-    e.focus();
+  const line = document.getElementById('n5fixmsg');
+  if (!field || !e || !line)
+    return;
+  /** @type {HTMLElement} */ (line.querySelector('p')).textContent = why == 'range' ? say `${tr(field[1])}: escribe un número de 0 a ${field[3]}.` : tr(PROBLEMS[why == 'sum' ? 'sum' : key == 'sat' || key == 'fat' ? 'sat' : 'sugar']);
+  line.hidden = false;
+  const row = /** @type {HTMLElement} */ (e.closest('tr'));
+  row.after(line);
+  /* primero se coloca y después se entra: el iPhone sube la pantalla según dónde está el campo al entrar */
+  row.scrollIntoView({ block: 'start' });
+  e.focus();
+  showProblem();
 };
 /** Pinta la ficha y lleva a la tarjeta de los valores, o a la de cambiarlos: una sustituye a la otra y no miden lo mismo. */
 const paintValues = () => {

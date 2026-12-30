@@ -989,7 +989,8 @@ def main(path, prod):
             ev("(e=>(e.closest('[data-a]')||e.querySelector('[data-a=pickFood]')).click())(document.querySelector('#rs .item'))")
             pg.wait_for_timeout(200)
             l0 = len(lib.of('lookup_food_v1'))
-            ev("document.querySelector('[data-a=n5AddFood]').click()")
+            # (sin el aviso del anterior, que se parece al que se espera)
+            ev("document.getElementById('tt').textContent='';document.querySelector('[data-a=n5AddFood]').click()")
             until(pg, "!document.querySelector('#sh .n5-sheet')||/^(No se puede|Este producto)/.test(document.getElementById('tt').textContent)", 5000)
             pg.wait_for_timeout(100)
             asked = [c['body'] for c in lib.of('lookup_food_v1')[l0:]]

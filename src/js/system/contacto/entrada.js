@@ -33,7 +33,7 @@ const brandPic = () => html`
 const startView = () => html`
   <div class="chat-start">
     ${brandPic()}
-    <b>Habla con StrataFit</b>
+    <b>Habla con el equipo de soporte de StrataFit</b>
     <p>
       ${entryErr ? 'Ahora no se puede ver si ya tienes un chat. Puedes escribir igual: el mensaje saldrá al volver la red.' : 'Escríbenos y te contestamos aquí.'}
     </p>

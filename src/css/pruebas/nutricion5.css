@@ -700,11 +700,33 @@ body.n5-fab-on #app {
 #n5fix,#n5vals {
   scroll-margin-top:8px;
 }
+.n5-fix tr {
+  scroll-margin-block:8px;
+}
+/* (Firefox recolocaba la hoja al cambiar de sitio lo que no cuadra) */
+.n5-body:has(.n5-fix) {
+  overflow-anchor:none;
+}
 .n5-fixed {
   color:var(--at);
 }
 .n5-fix .n5-table td {
   padding:4px 0 4px 10px;
+}
+/* lo que no cuadra, debajo de su campo */
+.n5-fix #n5fixmsg {
+  border-top:0;
+}
+.n5-fix #n5fixmsg td {
+  padding:0 0 8px;
+  text-align:left;
+  white-space:normal;
+}
+/* (sin contar en el ancho de las columnas: una frase larga partía el nombre de los valores) */
+.n5-fix #n5fixmsg p {
+  width:0;
+  min-width:100%;
+  margin:2px 0 0;
 }
 .n5-fix .n5-table td span {
   display:inline-block;
