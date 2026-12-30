@@ -29,7 +29,7 @@ correo, `stratafit.support@gmail.com`. La app publicada no cambia.
 - **La lista de conversaciones**, primero la del último mensaje: el usuario, lo último que se dijo y si está sin leer («Nuevo») o leída y sin
   respuesta («Por contestar»). A la vista, se pone al día sola cada 20 segundos.
 - **Cada conversación**, en la misma página que ve el usuario. Al abrirla queda leída, y el usuario ve «Visto».
-- Cuántos hay por leer lo dicen la fila «Administración» de Perfil, un aviso breve al abrir la app y el globo del icono.
+- Cuántos hay por leer lo dicen la fila «Administración» de Perfil (que dice también los [productos por revisar](../../nutrition/verificar/README.md)), un aviso breve al abrir la app y el globo del icono.
 
 Para contestar hay que usar la versión de pruebas: la app publicada no tiene el chat. Con la app cerrada no llega ningún aviso, ni a unos ni a otros:
 la app no tiene notificaciones.
@@ -153,7 +153,7 @@ En Perfil no hace falta parche: `profile/perfil`, que también es de la versión
 Con permiso del propietario (25-12-2026), y en borrador, como los demás:
 
 - **Aviso legal 1.0.5**: el correo de la app y el chat, entre las formas de contacto (1 y 16).
-- **Política de privacidad 1.0.6**: el correo, como contacto de privacidad (1 y 17); qué se guarda del chat y de los correos (2), para qué (3) y con qué base (4); quién lo
+- **Política de privacidad 1.0.6** (hoy, la 1.0.7, con [las correcciones de productos](../../nutrition/verificar/README.md#los-textos-legales)): el correo, como contacto de privacidad (1 y 17); qué se guarda del chat y de los correos (2), para qué (3) y con qué base (4); quién lo
   lee (6); que el buzón es de Gmail (12) y que esos correos pueden tratarse fuera del EEE (13); cuánto se conserva (15) y cuándo se borra (16).
 
 No hay que volver a aceptar nada: lo aceptado antes sigue valiendo (`cloud/consent`, `valid`).

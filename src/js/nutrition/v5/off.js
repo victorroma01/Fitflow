@@ -14,7 +14,7 @@
      reuse.js lo mira otra vez sin caché y, si tampoco puede, no se añade.
    · A Open Food Facts se le pide lo mismo que en el de siempre (extras/foods-online, que se queda igual para la app publicada):
      los dos buscadores por orden, sus esperas y un reintento; lo buscado se recuerda 10 minutos.
-   Define: OFF5_FIELDS, OFF5_SIZE, OFF5_KEEP, OFF5_ERRORS, off5Cache, off5Found, off5Query, off5Busy, off5ErrorText, off5Pause, off5Lucene, off5NewUrl, off5OldUrl, off5Fetch, off5Name, off5Item, off5Search, off5Check, off5Label, off5Note, off5Results, off5Open, off5Take  · acciones/registros: 1
+   Define: OFF5_FIELDS, OFF5_SIZE, OFF5_KEEP, OFF5_ERRORS, off5Cache, off5Found, off5Query, off5Busy, off5ErrorText, off5Pause, off5Lucene, off5NewUrl, off5OldUrl, off5Fetch, off5Name, off5Item, off5Search, off5Check, off5Label, off5Kcal, off5Note, off5Results, off5Open, off5Take  · acciones/registros: 1
 */
 import '../../extras/foods-online.js';
 import { A, U } from '../../core/registry.js';
@@ -32,6 +32,7 @@ import { foodLabel, offCode, screenText, usableName } from './catalog.js';
 import { openLibFood } from './detail.js';
 import { libHooks } from './reuse.js';
 import { openSheet } from './sheet.js';
+import { kcalNow } from './state.js';
 /** Lo que se pide de cada producto, cuántos por búsqueda y cuánto se recuerda lo buscado (ms): como en extras/foods-online. */
 const OFF5_FIELDS = 'code,product_name,product_name_es' + (LANG == 'en' ? ',product_name_en' : '') + ',brands,nutriments,nutriscore_grade';
 const OFF5_SIZE = 24;
@@ -222,6 +223,11 @@ const off5Check = async (list) => {
 };
 /** El nombre que se enseña: el de la Librería (con su marca, si la tiene) o el de Open Food Facts limpio. @param {any} x */
 const off5Label = x => x.lib ? foodLabel(x.lib, LANG == 'en' ? 'en' : 'es') : x.name ? x.name + (x.brand ? ' (' + x.brand + ')' : '') : tr('Producto sin un nombre que se pueda usar');
+/** Sus kcal: si está en la Librería, las que salen allí (./state, kcalNow). @param {any} x */
+const off5Kcal = x => {
+  const k = x.lib ? kcalNow({ code: x.code, kcal: x.lib.kcal }) : null;
+  return k == null ? x.b[0] : Math.round(k);
+};
 /** @param {string} t */
 const off5Note = t => html`<p class="muted m-10-2">${t}</p>`;
 /** La lista: cada resultado (los de la Librería, con su etiqueta), cuántos no se enseñan y si no se ha podido comprobar.
@@ -236,7 +242,7 @@ const off5Results = (q, r, c) => html`
           ${x.lib ? html` <i class="n5-tag n5-off-tag">Librería</i>` : ''}
           ${raw(nutriScoreBadge(x.lib ? x.lib.ns : x.ns))}
         </span>
-        <small>${raw(String(x.lib && x.lib.kcal != null ? Math.round(x.lib.kcal) : x.b[0]))} kcal</small>
+        <small>${raw(String(off5Kcal(x)))} kcal</small>
       </div>`)}
   ` : off5Note(r.dropped ? say `Hay ${r.dropped}${r.dropped == 1 ? ' producto' : ' productos'} para «${q}», pero sin datos nutricionales. Prueba con otra palabra o crea el alimento en «Nuevo».` : say `No hay resultados para «${q}». Prueba con otra palabra o crea el alimento en «Nuevo».`)}
   ${c.hidden ? off5Note(c.hidden == 1 ? tr('Un resultado no se enseña: está bloqueado en la Librería.') : say `${c.hidden} resultados no se enseñan: están bloqueados en la Librería.`) : ''}

@@ -49,6 +49,6 @@ addEnglish({
   "Sin conexión: la conversación no se ha borrado": "Offline: the conversation hasn't been deleted",
   "No se ha podido borrar ({0})": "Couldn't delete it ({0})",
   "Conversación borrada": "Conversation deleted",
-  "También se borra tu conversación del chat de Contacto.": "Your conversation in the Contact chat is deleted too.",
+  "También se borran tu conversación del chat de Contacto y tus correcciones de productos.": "Your Contact chat conversation and your product corrections are deleted too.",
   "Al salir de la app, el icono enseña cuántas cosas tienes pendientes: el pesaje de hoy, las respuestas nuevas a tus fallos y sugerencias y los mensajes del chat sin leer. En iPhone, la primera vez pide permiso de avisos.": "When you leave the app, the icon shows how many things you have pending: today's weigh-in, new replies to your bugs and suggestions, and unread chat messages. On iPhone, it asks for notification permission the first time."
 });

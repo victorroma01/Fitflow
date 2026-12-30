@@ -607,6 +607,10 @@ body.n5-fab-on #app {
   color:#f5b74a;
   border-color:#f59e0b66;
 }
+.n5-tag-ok {
+  color:var(--okx);
+  border-color:color-mix(in srgb,var(--okx) 45%,transparent);
+}
 .n5-off-tag {
   margin-left:6px;
   padding:1px 6px;
@@ -734,7 +738,7 @@ body.n5-fab-on #app {
   color:var(--mu);
   text-align:left;
 }
-.n5-sheet .n5-fix input:not([type=checkbox]) {
+.n5-fix .n5-table input:not([type=checkbox]) {
   width:92px;
   min-height:42px;
   margin:0 6px 0 0;
@@ -746,6 +750,22 @@ body.n5-fab-on #app {
 }
 .n5-fix>button {
   margin-top:10px;
+}
+/* por 100 g o por 100 ml, y lo que vale ahora, debajo del nombre de cada valor que cambia (la administración) */
+.n5-fix .n5-seg {
+  grid-template-columns:repeat(2,1fr);
+  margin:10px 0 8px;
+}
+.n5-fix th small {
+  display:block;
+  color:var(--mu);
+  font-size:11px;
+  font-weight:400;
+}
+/* lo que se pregunta antes de guardar, una línea por cosa */
+.n5-doubts>span {
+  display:block;
+  margin-top:6px;
 }
 .n5-legend {
   display:block;

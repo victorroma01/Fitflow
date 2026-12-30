@@ -86,6 +86,11 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
     (`src/js/system/contacto/entrada.js`; `tests/contacto.py`).
   - **Corregir un producto de la Librería.** Al escanear uno que está, si algún valor no es el de su etiqueta se cambia ese valor, y sale así en adelante; antes había que crear el
     alimento entero. Es de cada cuenta: la Librería no cambia (`src/js/nutrition/v5/fix.js`; `tests/v5_corregir.py`).
+  - **Productos verificados.** Lo que corrige un usuario se envía a revisar. La administración lo compara, lo cambia si hace falta y lo verifica, en Administración → Productos por revisar o
+    desde la ficha de cualquier producto: entonces sale así para todos, y ya no lo puede cambiar ningún usuario, solo pedir que se revise. No se admiten valores que no puedan ser los de un
+    alimento (los kJ en lugar de las kcal, más de 100 g en 100 g…), los raros se preguntan antes, y cada cuenta puede tener diez propuestas a la vez como mucho. Lo exigen también las reglas de
+    Firestore, nuevas, que solo se añaden a las que había. La Política de privacidad, en borrador, lo cuenta (1.0.7), sin tener que aceptarla otra vez (`src/js/nutrition/verificar`,
+    `pruebas/parches/24-verificar.json`; `tests/verificar.py`, también con el emulador de Firebase, y `tests/rules.test.mjs`).
   - **Ajustes**: Datos, lo último, y «Borrar todos los datos», aparte y en un rojo vivo. Para borrar hay que escribir BORRAR, en mayúsculas, y confirmarlo
     (`src/js/profile/perfil/borrar.js`; `tests/borrado.py`).
   - **Registrar cardio**, en su página y con un diseño nuevo: las actividades con su icono (y una más, Escaleras), el tiempo en horas, minutos y segundos, la distancia en

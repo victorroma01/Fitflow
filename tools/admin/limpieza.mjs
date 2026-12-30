@@ -4,7 +4,8 @@
    cautelas):
    · elimina, con todos sus datos, las cuentas que llevan dos años sin actividad (nunca las de administrador);
    · borra los datos que quedan en Firestore de cuentas que ya no existen (eliminadas desde la app o desde la consola), también
-     sus avisos y su chat con la administración (chats: la app publicada, que no lo tiene, no lo borra al eliminar la cuenta);
+     sus avisos, su chat con la administración y los productos que corrigió (chats y foodReviews: la app publicada, que no los tiene, no
+     los borra al eliminar la cuenta);
    · borra las contraseñas temporales caducadas.
    «simulacro» solo cuenta lo que se borraría. «aplicar» lo borra; es lo que hace la pasada mensual. Si sale algo fuera de lo
    normal (demasiadas cuentas, ninguna cuenta en Authentication) no borra nada y falla, para mirarlo a mano.
@@ -22,8 +23,8 @@ if (!MODES.includes(mode))
 const { auth, db } = connect();
 const now = EMULATOR && +process.env.LIMPIEZA_AHORA > 0 ? +process.env.LIMPIEZA_AHORA : Date.now();
 const ms = t => Date.parse(t || '') || 0;
-/* los avisos de una cuenta (reports: su campo uid) */
-const reportsOf = uid => db.collection('reports').where('uid', '==', uid).get();
+/* fuera de users/{uid}, lo que es de una cuenta lleva su uid en un campo: sus avisos y los productos que corrigió */
+const SIGNED = ['reports', 'foodReviews'];
 /* borra documentos de 400 en 400 */
 const drop = async (docs) => {
   for (let i = 0; i < docs.length; i += 400) {
@@ -67,13 +68,14 @@ const io = {
   /* (listDocuments da también los perfiles que ya no existen pero aún tienen documentos colgando) */
   async dataOwners() {
     const profiles = await db.collection('users').listDocuments();
-    const reports = await db.collection('reports').select('uid').get();
     const chats = await db.collection('chats').listDocuments();
-    return profiles.concat(chats).map(d => d.id).concat(reports.docs.map(d => d.get('uid')).filter(u => typeof u == 'string' && u));
+    const signed = await Promise.all(SIGNED.map(c => db.collection(c).select('uid').get()));
+    return profiles.concat(chats).map(d => d.id).concat(signed.flatMap(s => s.docs.map(d => d.get('uid'))).filter(u => typeof u == 'string' && u));
   },
   async deleteData(uid) {
     await db.recursiveDelete(db.doc('users/' + uid));
-    await drop((await reportsOf(uid)).docs);
+    for (const c of SIGNED)
+      await drop((await db.collection(c).where('uid', '==', uid).get()).docs);
     await db.doc('chats/' + uid).delete();
   },
   deleteAccount: uid => auth.deleteUser(uid),

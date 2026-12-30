@@ -1,0 +1,41 @@
+/* ═══ css/pruebas/verificar ═══ Versión de pruebas: Administración → Productos por revisar (src/js/nutrition/verificar). El formulario es el de corregir un
+   producto (css/pruebas/nutricion5, n5-fix) */
+.fv-row {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  width:100%;
+  padding:13px 14px;
+  text-align:left;
+}
+.fv-row>span {
+  flex:1;
+  min-width:0;
+}
+.fv-row b,.fv-row small {
+  display:block;
+  overflow-wrap:anywhere;
+}
+.fv-row small {
+  margin-top:3px;
+}
+.fv-row i {
+  font-style:normal;
+}
+/* lo que no cuadra lleva a su campo, por debajo de la cabecera de la página, que se queda arriba */
+#sh.full .n5-fix tr {
+  scroll-margin-top:calc(env(safe-area-inset-top,0px) + 92px);
+}
+/* quién lo propone: caben dos o tres por fila, según lo largos que sean los nombres */
+.fv-who {
+  grid-template-columns:repeat(auto-fit,minmax(104px,1fr));
+}
+.fv-who button {
+  overflow-wrap:anywhere;
+}
+.fv-why {
+  display:block;
+  margin:14px 0 6px;
+  color:var(--mu);
+  font-size:13px;
+}

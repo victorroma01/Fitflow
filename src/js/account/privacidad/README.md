@@ -63,6 +63,8 @@ Supabase (DPA), la revisión RGPD y las comprobaciones finales. La app publicada
   Es lo único que cambia, así que las condiciones 1.0.2 y el consentimiento 1.0.1 siguen valiendo y no se pide nada otra vez.
 - **Desde el 25-12-2026, con Contacto** (el chat y el correo de la app), las condiciones van por la 1.0.5 y la política, por la 1.0.6
   (`pruebas/parches/20-contacto.json`; [qué cambia](../../system/contacto/README.md#los-textos-legales)). Tampoco se pide nada otra vez.
+- **Desde el 30-12-2026, con los productos verificados**, la política va por la 1.0.7: un párrafo más, sobre las correcciones de productos
+  (`pruebas/parches/24-verificar.json`; [qué dice](../../nutrition/verificar/README.md#los-textos-legales)). No se pide nada otra vez.
 
 Lo que dicen los textos de la Librería se comprobó el 16-12-2026 en el código de la app (`nutrition/v5`: qué consultas hace y
 con qué) y en Supabase, solo con metadatos y sin leer datos de nadie: la región, qué guardan los contadores, cuándo los borra
@@ -92,7 +94,7 @@ que compila la versión de pruebas (veinticuatro de la protección de datos y oc
 
 - la app publicada, igual;
 - aquí, las casillas (18 años), el consentimiento 1.0.2 (sus diez apartados y lo nuevo de cada uno), la Política de privacidad
-  1.0.6 (lo nuevo de cada apartado, lo que ya no dice, las tarjetas y los 18 años) y las condiciones 1.0.5 (los 18 años);
+  1.0.7 (lo nuevo de cada apartado, lo que ya no dice, las tarjetas y los 18 años) y las condiciones 1.0.5 (los 18 años);
 - que se vuelven a pedir, con una cuenta creada en la app publicada: el aviso y las casillas sin marcar, que sin cualquiera de
   las dos no se entra (el aviso de la primera dice los 18 años), las condiciones 1.0.5 y el consentimiento 1.0.2 en el
   dispositivo y en la nube, «Tus datos» y que la app publicada no los vuelve a pedir; y el aviso cuando solo han cambiado las
@@ -102,7 +104,7 @@ que compila la versión de pruebas (veinticuatro de la protección de datos y oc
 - el inglés, sin nada por traducir, y sin errores de página.
 
 La sesión de las pruebas (`tests/init.js`) lleva las condiciones 1.0.2 y el consentimiento 1.0.1, que valen las dos apps; `tests/legal.test.mjs`
-comprueba que sus versiones son las vigentes o posteriores. `tests/cuenta_correo.py` espera la política 1.0.6, las
+comprueba que sus versiones son las vigentes o posteriores. `tests/cuenta_correo.py` espera la política 1.0.7, las
 condiciones 1.0.5 y el consentimiento 1.0.2. `tests/enganches.test.mjs` comprueba los dos enganches.
 
 ## Para llevarlo a la app publicada
