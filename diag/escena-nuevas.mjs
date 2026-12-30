@@ -64,6 +64,15 @@ const corregir = async () => {
   await tapOn('[data-a=n5FixSave]'); await wait(2500); say('guardado', await now(), await js('JSON.stringify(S.foodLib&&S.foodLib.x)')); shot('n5');
   back(); await wait(2000); say('atrás', await now()); back(); await wait(2000); say('atrás', await now());
 };
+/* lo que no cuadra, con el valor ya escrito: se toca «Guardar» y se abre el teclado */
+const mal = async () => {
+  for (const [port, v, n] of [[8141, 'sat:18', 'm1'], [8142, 'salt:101', 'm2'], [8143, 'protein:90', 'm3']]) {
+    await go(port, 'mal&v=' + v);
+    await tapOn('[data-a=n5FixSave]'); await wait(4500);
+    const id = await js("document.getElementById('n5fixmsg').previousElementSibling.querySelector('input').id");
+    say('no vale', v, await state(), await near('#' + id), await near('#n5fixmsg'), await js("document.getElementById('n5fixmsg').innerText")); shot(n);
+  }
+};
 const chat = async () => {
   await go(8140, 'corto', 1000);
   say('CHAT', await now());
@@ -74,4 +83,4 @@ const chat = async () => {
   back(); await wait(2500); say('atrás: vuelve a la página del chat', await now(), await js("(document.getElementById('chat')||{innerText:''}).innerText")); shot('h4');
   back(); await wait(2500); say('atrás: vuelve a Perfil', await now()); shot('h5');
 };
-export default async () => { for (const f of [cardio, borrar, corregir, chat]) try { await f(); } catch (e) { say('fallo', f.name, e && e.stack); } };
+export default async () => { for (const f of [cardio, borrar, corregir, mal]) try { await f(); } catch (e) { say('fallo', f.name, e && e.stack); } };

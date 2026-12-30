@@ -255,6 +255,24 @@ final class Toques: XCTestCase {
     toca(a, go)
     shot("e5")
   }
+  /* Corregir un producto: lo que no cuadra, debajo de su campo, con el teclado abierto. El valor ya está escrito; se toca «Guardar» */
+  func mal(_ port: Int, _ v: String, _ n: String) {
+    let a = XCUIApplication()
+    a.launchArguments = ["http://127.0.0.1:\(port)/pruebas/index.html?e=mal&v=\(v)"]
+    a.launch()
+    sleep(14)
+    let k = a.keyboards.firstMatch, save = a.webViews.buttons["Guardar"].firstMatch
+    say("\(n) guardar \(save.waitForExistence(timeout: 40)) \(f(save.frame))")
+    sleep(3)
+    shot(n + "1")
+    toca(a, save)
+    sleep(3)
+    say("\(n) teclado \(k.exists ? f(k.frame) : "no")")
+    shot(n + "2")
+  }
+  func test10Kcal() { mal(8149, "kcal:950", "g") }
+  func test11Sal() { mal(8150, "salt:101", "i") }
+  func test12Sat() { mal(8151, "sat:18", "j") }
   func test2Safari() { pasos(safari(8131, "chat"), "s") }
   func test3Inicio() {
     let s = safari(8132, "chat"), home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
