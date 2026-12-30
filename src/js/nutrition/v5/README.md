@@ -64,7 +64,9 @@ versión (sus iconos, aparte, en `img/nutrition/`). La app publicada no lleva na
 | `sheet.js` | La hoja: cabecera, pestañas, Alimentos, Nuevo, la ficha de un alimento de la lista y cómo se pinta. |
 | `library.js` | La pestaña Librería: el buscador, las categorías (su lista por páginas) y los resultados. |
 | `detail.js` | La ficha de un producto (de una lista, de los recientes o del escáner), la comprobación de la etiqueta y anotarlo. |
-| `fix.js` | Corregir en la ficha los valores que no son los de la etiqueta. |
+| `fix.js` | Corregir en la ficha los valores que no son los de la etiqueta, o pedir que se revise un producto verificado. |
+| `label.js` | Lo puro de esos valores: cuáles no pueden ser, cuáles hay que mirar dos veces, la corrección de cada usuario y lo verificado. |
+| `labelform.js` | El formulario con los valores de una etiqueta, el mismo para el usuario y para la administración. |
 | `recent.js` | «Elegidos hace poco»: los últimos productos anotados, puestos al día una vez por versión del catálogo. |
 | `messages.js` | Lo que se dice de la Librería: el texto de cada error, con «Reintentar» o «Volver a entrar», y la atribución. |
 | `api.js` | Lo que se le puede preguntar a la Librería: buscar, las páginas de una categoría, una ficha y uno o varios códigos. |
@@ -214,20 +216,22 @@ alimento, entero y a mano. El propietario pidió poder cambiar el valor que fall
 
 - **Dónde**: en la ficha, con «Corregir», al lado de los valores, o con «Algún valor de mi etiqueta es distinto: corregirlo», debajo de la comprobación. Vale igual al
   escanear, desde una lista y desde los elegidos hace poco.
-- **Cómo**: los ocho valores de una etiqueta se convierten en campos, con lo que ya hay. Se escribe solo en los que no coinciden; también se puede poner uno que faltaba o dejar
-  uno vacío («—», sin dato). Lo que no cuadra se dice y no se guarda: un número que no puede ser, más saturadas que grasas, más azúcares que hidratos o más de 100 g
-  en total. Se dice justo debajo de su campo, y con el teclado abierto se ven los dos: el navegador solo se ocupa de que se vea el campo (`showProblem`). Solo se mira lo que
-  tiene que ver con lo que se ha cambiado: un dato raro de la Librería no impide corregir otro.
-- **Después**: lo corregido sale resaltado, con el valor de la Librería tachado. La etiqueta queda comprobada, porque se acaba de mirar. La cantidad se calcula y se anota
-  con lo corregido.
+- **Cómo**: los ocho valores de una etiqueta se convierten en campos, con lo que ya hay, y se dice si son por 100 g o por 100 ml. Se escribe solo en los que no coinciden; también se puede
+  poner uno que faltaba o dejar uno vacío («—», sin dato). Lo que no puede ser se dice y no se guarda, y lo que es raro se pregunta antes
+  ([qué se mira](../verificar/README.md#contra-los-valores-irreales-y-contra-el-abuso)). Se dice justo debajo de su campo, y con el teclado abierto se ven los dos: el navegador solo se ocupa
+  de que se vea el campo (`showProblem`).
+- **Después**: lo corregido sale resaltado, con el valor de la Librería tachado. La etiqueta queda comprobada, porque se acaba de mirar, y se recuerda para ese código. La cantidad se calcula y
+  se anota con lo corregido.
 - **La próxima vez** ya sale así, y sus kcal, también en las listas. «Volver a los valores de la Librería» lo deshace.
-- **Es de cada cuenta.** La Librería no cambia, ni para él ni para los demás: la app solo la puede leer. Se guarda en `S.foodLib.x`, por código, `{ v: { kcal: [2450, 2150] }, at }`: de cada
-  valor, el de la Librería y el de su etiqueta, en las unidades de la API. Vale para ese código físico, como la confirmación de la unidad.
+- **Es de cada cuenta, hasta que se verifica.** La Librería no cambia: la app solo la puede leer. Se guarda en `S.foodLib.x`, por código, `{ v: { kcal: [2450, 2150] }, at }`: de cada
+  valor, el de la Librería y el de su etiqueta, en las unidades de la API. Vale para ese código físico, como la confirmación de la unidad. A la vez se envía a revisar: cuando la
+  administración lo verifica, sale así para todos, y ya no lo puede corregir ningún usuario, solo pedir que se revise otra vez ([nutrition/verificar](../verificar/README.md)).
 - **Si la Librería cambia después** uno de esos valores, manda el suyo (`applyFix`): puede que lo hayan arreglado allí. La huella de la ficha también cambia, y la app pide
   comprobarla otra vez. Los demás valores siguen corregidos.
 - **Crear a mano** sigue estando: si el código es de otro producto, si no se sabe la referencia, si no está o si está bloqueado (entonces no llega ningún valor que corregir).
 
-Las reglas, sin pantalla, están en `catalog.js` (`applyFix`, `fixFrom`, `labelProblem`; `tests/nutricion_v5.test.mjs`). Todo lo demás lo comprueba `tests/v5_corregir.py`.
+Las reglas, sin pantalla, están en `label.js` (`applyFix`, `fixFrom`, `labelProblem`, `labelDoubts`; `tests/nutricion_v5.test.mjs`). Todo lo demás lo comprueban `tests/v5_corregir.py` y, con la nube y la administración,
+`tests/verificar.py`.
 
 ### Que el proyecto no se pare
 
@@ -480,7 +484,7 @@ versiones alternadas en la misma máquina (cuatro pasadas de nueve medidas; de u
 
 ## Cómo quitarla
 
-Borrar `src/js/nutrition/v5/`, `pruebas/nutricion.js`, `src/css/pruebas/nutricion5.css`, `src/img/nutrition/`,
+Quitar primero [los productos verificados](../verificar/README.md#cómo-volver-atrás), que dependen de ella. Después, borrar `src/js/nutrition/v5/`, `pruebas/nutricion.js`, `src/css/pruebas/nutricion5.css`, `src/img/nutrition/`,
 `src/js/i18n/en-nutricion5.js` y sus pruebas (y sus líneas de `tests/run.sh`), y quitar los enganches (`NUTRI_HOOKS`,
 `ADD_HOOKS`, `scanCamera`) si no se van a usar. `node tools/i18n.js --prune` quita lo que sobre del diccionario. Lo que V5
 guardó en cada cuenta (`foodLib` y `dayTemplate`) se queda ahí sin que nada lo use, y sus tipos, en `src/types/state.d.ts`.

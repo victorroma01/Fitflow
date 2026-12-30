@@ -47,6 +47,16 @@ html.ios #sh:empty,html.ios .pt-stage:empty {
 html.ios #sh>* {
   will-change:transform;
 }
+/* al ir a escribir en un campo de abajo, el iPhone sube la pantalla entera, y entre la página y el teclado asomaba la pestaña de detrás. Más allá
+   del borde de abajo sigue el fondo de la página (en una capa suya y de un solo color: no hay nada que pintar) */
+html.ios #sh:not(:empty)::before {
+  content:"";
+  position:absolute;
+  inset:100% 0 auto;
+  height:60vh;
+  background:var(--bg);
+  will-change:transform;
+}
 /* el tamaño de una página, por sus bordes, y no en % (css/40-sheets-motion). Con un %, cada vez que se añade o se quita algo a su lado en #sh, como la
    página de la que se viene, el iPhone da por hecho que ha cambiado y la pinta entera otra vez */
 #sh.full .sheet {

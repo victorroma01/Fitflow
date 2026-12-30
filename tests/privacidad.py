@@ -1,14 +1,15 @@
 """Versión de pruebas (16-12-2026): la protección de datos al día (src/js/account/privacidad, README.md; los textos, sus
 versiones y lo que cambia en la pantalla de la cuenta, en pruebas/parches/07-privacidad.json). Con el Firebase de prueba de tests/fakefb.py.
-Las condiciones van por la 1.0.5, la política por la 1.0.6 y el consentimiento, por el 1.0.2: desde el 23-12-2026 solo han cambiado el
-camino al contacto (profile/perfil, tests/perfil.py) y el nombre de la app (system/nombre, tests/nombre.py), así que las condiciones 1.0.2 y
+Las condiciones van por la 1.0.5, la política por la 1.0.7 y el consentimiento, por el 1.0.2: desde el 23-12-2026 solo han cambiado el
+camino al contacto (profile/perfil, tests/perfil.py), el nombre de la app (system/nombre, tests/nombre.py), el chat (tests/contacto.py) y las
+correcciones de productos (tests/verificar.py), así que las condiciones 1.0.2 y
 el consentimiento 1.0.1 siguen valiendo.
 - La app publicada, igual: las casillas de siempre (16 años), el consentimiento informado 1.0 y la Política de privacidad 1.0,
   con sus tarjetas de siempre.
 - La versión de pruebas: la casilla del consentimiento explícito, sin marcar, que dice qué datos abarca, para qué y que se puede
   retirar, y abre el consentimiento (sin marcarse); el consentimiento informado 1.0.2, con sus diez apartados (aparte de las
   condiciones, qué datos son, para qué y para qué no, qué va a la Librería, cómo retirarlo, la AEPD); la Política de privacidad
-  1.0.6 (la Librería de alimentos en Supabase: qué se envía, los contadores y cuánto duran, que no se guarda lo que se busca;
+  1.0.7 (la Librería de alimentos en Supabase: qué se envía, los contadores y cuánto duran, que no se guarda lo que se busca;
   Supabase como encargado y sus transferencias; las animaciones guardadas en el dispositivo; las dos tarjetas nuevas; los
   menores: 18 años), con lo de antes (el correo) y sin lo que ya no dice.
 - La edad mínima, 18 años (decidida el 05-12-2026): la casilla de las condiciones, su aviso si falta y las condiciones de uso,
@@ -226,7 +227,7 @@ def main(path, prod):
               and ev("!!document.querySelector('#lgl a[href=\"https://www.aepd.es/\"]')") and 'Agencia Española de Protección de Datos' in t, t[-600:])
         check('y ya no habla de la casilla de antes', 'Acepto el tratamiento de mis datos de salud por StrataFit' not in t)
         t = legal(pg, 'privacy')
-        check('la Política de privacidad 1.0.6, del 25-12, con lo del correo', 'Versión 1.0.6' in t and '25 de diciembre de 2026' in t
+        check('la Política de privacidad 1.0.7, del 30-12, con lo del correo', 'Versión 1.0.7' in t and '30 de diciembre de 2026' in t
               and 'Para registrarte necesitas un correo electrónico, un nombre de usuario y una contraseña.' in t, t[:300])
         check('2 y 4: los datos al detalle (también las confirmaciones y los elegidos de la Librería), y el consentimiento aparte y solo para el seguimiento',
               'tus programas y rutinas, el nivel elegido, los días de entreno y de descanso' in t and 'aparte de la aceptación de las condiciones de uso' in t
@@ -331,7 +332,7 @@ def main(path, prod):
               and 'It is a separate consent: accepting the terms of use or reading the Privacy policy does not amount to giving it.' in t
               and 'Only your queries go to the Food Library (Supabase)' in t and 'Spanish Data Protection Agency' in t, str(heads(pg)))
         t = legal(pg, 'privacy')
-        check('y la Política de privacidad 1.0.6, con sus tarjetas y los 18 años', 'Version 1.0.6' in t and 'StrataFit is intended for people aged 18 or older' in t
+        check('y la Política de privacidad 1.0.7, con sus tarjetas y los 18 años', 'Version 1.0.7' in t and 'StrataFit is intended for people aged 18 or older' in t
               and 'a person under 18' in t and "StrataFit's Food Library is an adapted copy of Open Food Facts" in t
               and 'StrataFit does not store what you search for or the codes it looks up.' in t and 'Supabase: hosting and querying of the Food Library, as a processor.' in t
               and 'The application also stores on your device the exercise animations you view' in t and cards(pg) == EN_CARDS

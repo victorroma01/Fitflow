@@ -24,6 +24,7 @@ gimnasio sin cobertura (*offline-first*).
 | Copia de seguridad | En la nube (M5: `cloud/backup`): una sola por usuario, que se sustituye entera; semanal y a mano. El archivo del móvil, siempre con el mismo nombre. |
 | Fallos y sugerencias | En Firestore (M5: `system/report`, `account/reports`): cada usuario crea los suyos y lee solo los suyos; el admin los lee todos y solo cambia el estado y la respuesta. Sin consultas ni índices: el usuario lee los suyos por id (los guarda en `S.rp`) y el admin lista la colección. |
 | Chat con la administración | Solo en la versión de pruebas, desde el 25-12-2026 ([su README](../../src/js/system/contacto/README.md)): una conversación por cuenta, en un solo documento, para que abrirla sea una lectura y cada mensaje una escritura. No hay avisos con la app cerrada (harían falta Cloud Functions, plan Blaze): se pregunta con el chat abierto y, de vez en cuando, tras sincronizar. |
+| Productos de la Librería que corrigen los usuarios | Solo en la versión de pruebas, desde el 30-12-2026 ([su README](../../src/js/nutrition/verificar/README.md)): lo que propone un usuario va en uno de sus diez huecos (`foodReviews`) y solo sale para los demás cuando lo verifica la administración. Todos los verificados van en un solo documento (`foodVerified/index`): tenerlos es una lectura cada seis horas. La Librería, en Supabase, no se toca. |
 | Análisis mensual | Se calcula y se hace el PDF en el móvil (M5: `profile/analysis`, `system/pdf`), sin servidor ni bibliotecas. |
 | Datos de la serie de prueba (1.24 y anteriores) | No se migran: al entrar por primera vez se borran del móvil. |
 
@@ -71,6 +72,8 @@ en el campo `j` (Firestore no admite listas dentro de listas, y el historial las
 | `users/{uid}/backup/c0` … `c23` | Los trozos de la copia (`j`, de hasta 300.000 caracteres, e `i`, su orden): se escriben con la meta en una sola operación | Su dueño | Su dueño |
 | `reports/{uid}-{ms}` | Un fallo o sugerencia: `uid`, `u` usuario, `k` tipo (`f` fallo, `s` sugerencia, `p` privacidad y datos), `a` dónde, `t` texto, `dx` datos técnicos, `v` versión, `ca` cuándo, `st` estado (`p` pendiente, `v` vista, `a` arreglada), `rp` respuesta, `ra` cuándo se contestó, `sa` cuándo cambió el estado, `m` último cambio | Quien lo envió y el admin | Quien lo envía lo crea (pendiente, sin respuesta); el admin cambia `st`, `rp`, `ra`, `sa` y `m`, y lo borra; quien lo envió busca los suyos y los borra al eliminar su cuenta |
 | `chats/{uid}` | El chat de Contacto (versión de pruebas): `u` usuario, `m` los mensajes (`w` quién, `u` el usuario o `a` la administración; `t` texto, de hasta 1000 letras; `at` cuándo), 200 como mucho, `at` cuándo fue el último y `p` quién tiene algo sin leer (`u`, `a` o vacío) | Su cuenta y el admin | Lo empieza su cuenta; después, cada parte añade un mensaje suyo al final o quita la marca de lo que tenía sin leer, y nada más; lo borran las dos |
+| `foodReviews/{uid}-{0…9}` | Lo que propone un usuario para un producto de la Librería (versión de pruebas; [campo a campo](../../src/js/nutrition/verificar/README.md#en-la-nube)): quién (`uid`, `u`), qué producto (`c`, `n`, `b`), lo que había y lo que pone su etiqueta (`l`, `p`, por 100 `g`), si es una corrección o una petición de revisión (`k`), cuándo (`at`) y en qué va (`st`, `rp`, `ra`) | Su cuenta y el admin | Su cuenta, en sus diez huecos, con valores que puedan ser los de un alimento; el admin cambia `st`, `rp` y `ra`; lo borran los dos |
+| `foodVerified/index` | Los productos verificados (versión de pruebas): `p`, una línea por código, y `m`, cuándo cambió | Todas las cuentas | El admin |
 
 Fuera de Firebase, en el código de la app: el catálogo de ejercicios con sus tips y explicaciones (T-05) y la nota de cada versión,
 que sale del `CHANGELOG.md` (T-20). No se sincronizan el entreno en curso, el registro de errores ni las copias automáticas del
@@ -179,9 +182,9 @@ volvería a bajar):
 
 | Qué | Borra | Deja |
 | --- | --- | --- |
-| «Borrar todos los datos» (`wipeRecords` + `wipeDevice`) | Los documentos de `data`, `logs`, `hist`, `meals`, `private` y `backup`, el sexo del perfil y, en el dispositivo, los datos y las copias automáticas (`ffsnap`) | La cuenta, las preferencias, lo aceptado, los avisos enviados y el chat de Contacto |
+| «Borrar todos los datos» (`wipeRecords` + `wipeDevice`) | Los documentos de `data`, `logs`, `hist`, `meals`, `private` y `backup`, el sexo del perfil y, en el dispositivo, los datos y las copias automáticas (`ffsnap`); en la versión de pruebas, también los productos que haya corregido (`foodReviews`) | La cuenta, las preferencias, lo aceptado, los avisos enviados y el chat de Contacto |
 | «Retirar el consentimiento» | Lo mismo, y anota la retirada | La cuenta, sin consentimiento: no guarda nada hasta que se vuelva a dar |
-| «Eliminar cuenta» (`eraseAccount`) | Todo: lo anterior, los avisos de la cuenta (`reports`, buscados por `uid`), el perfil y la cuenta de Authentication; en la versión de pruebas, también su chat (`chats/{uid}`). La app publicada no lo conoce: si se elimina desde ella, lo borra la [limpieza](#limpieza-de-cuentas) | Nada |
+| «Eliminar cuenta» (`eraseAccount`) | Todo: lo anterior, los avisos de la cuenta (`reports`, buscados por `uid`), el perfil y la cuenta de Authentication; en la versión de pruebas, también su chat (`chats/{uid}`) y los productos que haya corregido (`foodReviews`). La app publicada no los conoce: si se elimina desde ella, los borra la [limpieza](#limpieza-de-cuentas) | Nada |
 
 `eraseAccount` pide la contraseña y entra otra vez con ella (Firebase solo deja borrar una cuenta con una sesión reciente),
 para la sincronización, borra los documentos en lotes de 400, deja el perfil para el final, comprueba que no queda nada y solo
@@ -211,7 +214,9 @@ después, como cualquier cambio hecho sin conexión.
   preferencias que conoce la app (el color propio como `#rrggbb`, la pestaña al abrir de 0 a 3, el recorrido y las animaciones 0 o 1)
   y lo aceptado con su forma (`cs`: versión, momento y estado, sin campos de más); cada cuenta borra su perfil y busca y borra
   sus avisos, nunca los de otra (V1.0.4, para «Eliminar cuenta»); en el chat, cada parte solo añade mensajes suyos, de uno en uno
-  (las reglas comparan los de antes con los que había), así que ninguna escribe en nombre de la otra ni cambia lo ya escrito;
+  (las reglas comparan los de antes con los que había), así que ninguna escribe en nombre de la otra ni cambia lo ya escrito; de los
+  productos de la Librería, cada cuenta solo propone, en sus diez huecos y con valores que puedan ser, y lo que vale para todas solo lo
+  escribe el admin ([qué dejan hacer](../../src/js/nutrition/verificar/README.md#en-la-nube));
   valen las cuentas con correo técnico ([con el dominio del proyecto](#el-dominio-de-las-cuentas): uno que solo se le parezca no
   entra en nada) y, desde el 14-12-2026 (el correo personal de la versión de pruebas:
   [su README](../../src/js/account/correo/README.md)), las de correo personal que llevan su usuario como nombre de la cuenta
@@ -354,12 +359,12 @@ Los flujos manuales solo aparecen en Actions cuando están en `main`, y el que v
 Desde la V1.0.4 (`tools/admin/limpieza.mjs`; la lógica, pura y con sus pruebas, en `tools/admin/inactivas.mjs` y
 `tests/limpieza.test.mjs`). El día 3 de cada mes, de madrugada, y a mano cuando se quiera. Hace tres cosas:
 
-1. **Cuentas sin uso.** Elimina (datos, avisos, chat, perfil y cuenta de Authentication) las que llevan dos años sin actividad. La
+1. **Cuentas sin uso.** Elimina (datos, avisos, chat, productos corregidos, perfil y cuenta de Authentication) las que llevan dos años sin actividad. La
    actividad es lo último de: la última vez que entró, la última vez que renovó la sesión (Authentication anota las dos) y la
    última escritura en su perfil o en su índice. Una app abierta de vez en cuando renueva la sesión, así que basta abrirla
    para que la cuenta siga.
 2. **Restos.** Documentos de un `uid` que ya no tiene cuenta de Authentication: lo que deja una eliminación cortada a medias o
-   una cuenta borrada desde la consola; y el chat de una eliminada desde la app publicada, que no lo conoce.
+   una cuenta borrada desde la consola; y el chat y los productos corregidos de una eliminada desde la app publicada, que no los conoce.
 3. **Contraseñas temporales caducadas** de `adminInbox` que nadie marcó como entregadas.
 
 Frenos: nunca toca a un administrador ni una cuenta sin fechas; no borra nada si Authentication no devuelve ninguna cuenta (un
@@ -410,7 +415,8 @@ El año que viene entra solo: las reglas miran la fecha del servidor. Lo que ya 
 - Que una cuenta gaste a propósito las 20.000 escrituras o las 50.000 lecturas de un día, que también son de todas: se recuperan al
   día siguiente. Lo dificulta App Check (hay que hacerlo desde la propia app) y lo resuelve el plan de pago.
 - Que envíe muchos fallos y sugerencias. Cada uno ocupa unos 3 KB como mucho, pero las reglas no saben contar documentos: solo los
-  frena ese mismo cupo diario. Se verían en Administración, que los borra.
+  frena ese mismo cupo diario. Se verían en Administración, que los borra. (Las correcciones de productos sí tienen un tope, diez por
+  cuenta, porque cada una va en un hueco con su número.)
 
 ### Lo que da de sí
 

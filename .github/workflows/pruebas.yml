@@ -203,7 +203,7 @@ jobs:
       - name: Reglas y app con el emulador
         env:
           SF_CLOUD: emulador
-        run: npx firebase emulators:exec --only auth,firestore --project demo-stratafit "node --test tests/rules.test.mjs && python3 tests/cloud.py dist/emu/stratafit.html && python3 tests/contacto.py dist/emu/pruebas/index.html"
+        run: npx firebase emulators:exec --only auth,firestore --project demo-stratafit "node --test tests/rules.test.mjs && python3 tests/cloud.py dist/emu/stratafit.html && python3 tests/contacto.py dist/emu/pruebas/index.html && python3 tests/verificar.py dist/emu/pruebas/index.html"
 
   equivalencia:
     name: Comparar con la versión anterior

@@ -126,6 +126,10 @@ TEST_SCR={
  'contacto_entrada':"S.tab=3;R();A.openChat()",
  'contacto_chat':"S.tab=3;R();A.openChat();A.chatEnter();"+chat('Hola, ¿cómo cambio de programa sin perder lo que llevo?'),
  'contacto_mensajes':"S.tab=3;R();A.openTalks()",
+ # Administración → Productos por revisar (sin red) y un producto, con lo que no puede ser dicho debajo de su campo. El formulario es el mismo de «Corregir»
+ 'verificar_lista':"S.tab=3;R();A.openFoodReviews()",
+ 'verificar_producto':"S.tab=3;R();A.fvOpenFood({scanned:'8410090051363',name:'Atún claro en aceite de oliva',brand:'Calvo',kcal_x10:2450,fat_x100:1700,sat_x100:250,carbs_x100:0,sugar_x100:0,fiber_x100:null,protein_x100:2400,salt_x100:100});"
+   "A.labelUnit(0,document.querySelector('[data-a=labelUnit]'));(e=>{e.value='690';e.dispatchEvent(new Event('input',{bubbles:true}))})(document.getElementById('n5f-kcal'));A.fvSave()",
 }
 def screens(path):
     """Las pantallas de una compilación: las de la app y, si es la versión de pruebas, también las suyas."""

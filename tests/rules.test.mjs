@@ -452,6 +452,144 @@ test('chat de Contacto: el admin ve las de todos y cuáles esperan; una cuenta d
   assert.ok(allowed(await del('chats/' + lia.uid, lia.t)), 'borrar una que ya no está no falla: «Eliminar cuenta» se puede repetir');
 });
 
+// los productos de la Librería que corrigen los usuarios (src/js/nutrition/verificar). Los ocho valores de una etiqueta van en décimas de
+// kcal y centésimas de gramo: energía, grasas, saturadas, hidratos, azúcares, fibra, proteínas y sal
+const CREAM = [5390, 3090, 1060, 5750, 5630, 340, 630, 11];
+const product = (who, u, more = {}) => ({ uid: who.uid, u, c: '3017620422003', n: 'Crema de cacao', b: 'Una marca', g: 'g', l: CREAM, p: CREAM.with(3, 5800), k: 'c', at: 1, st: 'p', ...more });
+const send = (who, slot, data) => set('foodReviews/' + who.uid + '-' + slot, data, who.t);
+test('productos corregidos: cada cuenta propone en sus diez huecos y con su usuario', async () => {
+  assert.ok(allowed(await send(ana, 0, product(ana, 'Ana_1'))), 'la primera');
+  assert.ok(allowed(await send(ana, 9, product(ana, 'Ana_1', { c: '20724696', g: 'ml', k: 'r' }))), 'la última, por 100 ml y pidiendo que se revise');
+  assert.ok(allowed(await send(ana, 0, product(ana, 'Ana_1', { p: CREAM.with(3, 5810) }))), 'y cambia la suya');
+  for (const slot of [10, 'a', '00', '-1', ''])
+    assert.ok(denied(await send(ana, slot, product(ana, 'Ana_1'))), 'hueco «' + slot + '»');
+  assert.ok(denied(await set('foodReviews/' + ana.uid, product(ana, 'Ana_1'), ana.t)), 'sin hueco');
+  assert.ok(denied(await set('foodReviews/' + bea.uid + '-1', product(ana, 'Ana_1'), ana.t)), 'el hueco de otra');
+  assert.ok(denied(await send(ana, 1, product(bea, 'bea'))), 'en nombre de otra');
+  assert.ok(denied(await send(ana, 1, product(ana, 'bea'))), 'con el usuario de otra');
+  assert.ok(denied(await set('foodReviews/' + ext.uid + '-0', product(ext, 'alguien'), ext.t)), 'una cuenta sin usuario');
+  assert.ok(denied(await set('foodReviews/' + ana.uid + '-1', product(ana, 'Ana_1'))), 'sin sesión');
+});
+
+test('productos corregidos: con su forma, pendientes y con valores que puedan ser los de un alimento', async () => {
+  const no = async (more, why) => assert.ok(denied(await send(ana, 1, product(ana, 'Ana_1', more))), why);
+  await no({ st: 'v' }, 'ya verificada');
+  await no({ rp: 'Vale' }, 'ya contestada');
+  await no({ k: 'x' }, 'de otra clase');
+  await no({ g: 'kg' }, 'por otra cosa que 100 g o 100 ml');
+  await no({ c: '30176A' }, 'un código con letras');
+  await no({ c: '' }, 'sin código');
+  await no({ c: '1'.repeat(65) }, 'un código larguísimo');
+  await no({ n: 'x'.repeat(121) }, 'un nombre larguísimo');
+  await no({ b: 'x'.repeat(61) }, 'una marca larguísima');
+  await no({ at: 'hoy' }, 'sin saber cuándo');
+  await no({ p: CREAM.slice(1) }, 'con siete valores');
+  await no({ p: CREAM.concat(0) }, 'con nueve');
+  await no({ p: CREAM.with(7, '11') }, 'un valor que es un texto');
+  await no({ p: CREAM.with(7, 1.5) }, 'un valor con decimales');
+  await no({ p: CREAM.with(7, -2) }, 'un valor negativo');
+  await no({ p: CREAM.with(7, 10001) }, 'más de 100 g de sal');
+  await no({ p: [9001, 9900, 0, 0, 0, 0, 0, 0] }, 'más de 900 kcal');
+  await no({ l: CREAM.with(0, 10001) }, 'lo que había, con más de lo que admite la Librería');
+  const { n, ...rest } = product(ana, 'Ana_1');
+  assert.ok(n && denied(await send(ana, 1, rest)), 'sin nombre');
+  // lo que no puede ser
+  await no({ p: CREAM.with(2, 3100) }, 'más saturadas que grasas');
+  await no({ p: CREAM.with(4, 5800) }, 'más azúcares que hidratos');
+  await no({ p: CREAM.with(6, 1300) }, 'más de 100 g por 100 g');
+  await no({ p: [3350, 0, 0, 1000, 0, -1, 1000, 0] }, 'los kJ como kcal');
+  await no({ p: [900, 1000, 100, 0, 0, 0, 2000, 0] }, 'menos kcal de las que dan sus grasas y proteínas');
+  await no({ g: 'ml', p: [9000, 0, 0, 0, 0, 0, 0, 0] }, 'más kcal que el alcohol puro');
+  // y lo que parece raro y puede ser
+  const yes = async (more, why) => assert.ok(allowed(await send(ana, 1, product(ana, 'Ana_1', more))), why);
+  await yes({ p: [8990, 9990, 1500, 0, 0, 0, 0, 0] }, 'un aceite');
+  await yes({ p: [2400, 0, 0, 9900, 0, 0, 0, 0] }, 'un edulcorante: sus hidratos casi no dan kcal');
+  await yes({ g: 'ml', p: [2310, 0, 0, 10, 10, 0, 0, 0] }, 'un licor: casi todo es alcohol');
+  await yes({ g: 'ml', p: [0, 0, 0, 0, 0, 0, 0, 0] }, 'agua');
+  await yes({ p: [-1, 100, -1, -1, -1, -1, -1, -1] }, 'casi sin datos');
+  await yes({ p: [2000, 170, 40, 7, 0, 8000, 200, 1] }, 'casi todo fibra');
+  // en la Librería hay fichas con cifras que no pueden ser: son las primeras que hay que poder corregir
+  await yes({ l: [10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000] }, 'lo que había, imposible');
+});
+
+test('productos corregidos: lo que admite la app lo admiten las reglas, y lo que rechaza por mucho, no', async () => {
+  const { labelProblem, packValues } = await import('../src/js/nutrition/v5/label.js');
+  // siempre los mismos números, para que un fallo se pueda repetir
+  let seed = 20261230;
+  const rnd = max => {
+    seed = seed * 48271 % 2147483647;
+    return Math.round(seed / 2147483647 * max * 10) / 10;
+  };
+  let ok = 0;
+  let wrong = 0;
+  for (let i = 0; i < 260; i++) {
+    const g = i % 3 ? 'g' : 'ml';
+    const fat = rnd(i % 2 ? 40 : 100);
+    const carbs = rnd(100 - fat);
+    const protein = rnd(100 - fat - carbs);
+    const near = 9 * fat + 4 * carbs + 4 * protein;
+    const v = { kcal: Math.round(Math.min(900, near * (0.55 + rnd(100) / 100))), fat, sat: rnd(fat), carbs, sugar: rnd(carbs), fiber: i % 4 ? rnd(100 - fat - carbs - protein) : null, protein, salt: rnd(3) };
+    const good = !labelProblem(v, [], g);
+    const r = await send(ana, 1, product(ana, 'Ana_1', { g, p: packValues(v) }));
+    if (good) {
+      ok++;
+      assert.ok(allowed(r), 'la app lo admite y las reglas no: ' + g + ' ' + JSON.stringify(v));
+    }
+    else if (denied(r))
+      wrong++;
+  }
+  // (los que la app rechaza por menos de 1 kcal los admiten las reglas, que tienen ese margen)
+  assert.ok(ok > 60 && wrong > 40, ok + ' que valen y ' + wrong + ' que no');
+});
+
+test('productos corregidos: los ven su cuenta y el admin, que es quien los resuelve', async () => {
+  const id = 'foodReviews/' + ana.uid + '-0';
+  const mine = (uid, token) => call(DOCS + ':runQuery', { method: 'POST', token, body: { structuredQuery: { from: [{ collectionId: 'foodReviews' }], where: { fieldFilter: { field: { fieldPath: 'uid' }, op: 'EQUAL', value: { stringValue: uid } } }, limit: 500 } } });
+  assert.ok(allowed(await get(id, ana.t)) && allowed(await get(id, adm.t)));
+  assert.ok(denied(await get(id, bea.t)), 'otra cuenta, no');
+  assert.ok(allowed(await get('foodReviews/' + bea.uid + '-7', bea.t)) == false && !denied(await get('foodReviews/' + bea.uid + '-7', bea.t)), 'un hueco suyo sin usar: no hay nada, y se le dice');
+  assert.ok(allowed(await mine(ana.uid, ana.t)), 'cada una pide las suyas');
+  assert.ok(denied(await mine(ana.uid, bea.t)), 'las de otra, no');
+  assert.ok(denied(await get('foodReviews', ana.t)), 'ni las de todas');
+  assert.ok(allowed(await get('foodReviews', adm.t)), 'el admin, sí');
+  const settle = (st, token, more = {}, mask = ['st', 'rp', 'ra']) => set(id, { st, rp: '', ra: 5, ...more }, token, { mask });
+  assert.ok(denied(await settle('v', ana.t)), 'nadie verifica la suya');
+  assert.ok(denied(await settle('v', bea.t)), 'ni la de otra');
+  assert.ok(denied(await settle('x', adm.t)), 'un estado que no existe');
+  assert.ok(denied(await settle('n', adm.t, { rp: 'x'.repeat(301) })), 'una respuesta larguísima');
+  assert.ok(denied(await settle('v', adm.t, { p: CREAM }, ['st', 'rp', 'ra', 'p'])), 'el admin no cambia lo que propuso');
+  assert.ok(allowed(await settle('n', adm.t, { rp: 'No se lee la etiqueta' })), 'el admin la resuelve');
+  assert.ok(allowed(await send(ana, 0, product(ana, 'Ana_1'))), 'y el hueco se vuelve a usar');
+});
+
+test('productos verificados: los lee cualquier cuenta y solo los escribe el admin; ya no se corrigen, solo se pide que se revisen', async () => {
+  const id = 'foodVerified/index';
+  const verify = (token, code, line, m = 1) => set(id, { p: line ? { [code]: line } : {}, m }, token, { mask: ['p.`' + code + '`', 'm'] });
+  const LINE = '5390,3090,1060,5800,5630,340,630,11,1,1798640000000';
+  assert.ok(denied(await verify(ana.t, '3017620422003', LINE)), 'una cuenta cualquiera, no');
+  assert.ok(allowed(await verify(adm.t, '3017620422003', LINE)), 'el admin, sí');
+  assert.ok(allowed(await verify(adm.t, '20724696', LINE)), 'y otro, sin tocar el primero');
+  assert.ok(denied(await set(id, { p: {}, m: 1, x: 1 }, adm.t)), 'con otra cosa');
+  assert.ok(denied(await set('foodVerified/otro', { p: {}, m: 1 }, adm.t)), 'en otro documento');
+  const r = await get(id, bea.t);
+  assert.ok(allowed(r) && Object.keys(r.j.fields.p.mapValue.fields).length == 2, JSON.stringify(r.j));
+  assert.ok(denied(await get(id, ext.t)) && denied(await get(id)), 'sin una cuenta de la app, no');
+  assert.ok(denied(await del(id, adm.t)), 'ni el admin lo borra entero');
+  assert.ok(denied(await send(ana, 2, product(ana, 'Ana_1'))), 'un producto verificado ya no se corrige');
+  assert.ok(allowed(await send(ana, 2, product(ana, 'Ana_1', { k: 'r' }))), 'pero se puede pedir que se revise');
+  assert.ok(allowed(await send(ana, 3, product(ana, 'Ana_1', { c: '3017620422004' }))), 'y los demás se corrigen');
+  assert.ok(allowed(await verify(adm.t, '3017620422003', '')), 'el admin le quita la verificación');
+  assert.ok(allowed(await send(ana, 2, product(ana, 'Ana_1'))), 'y se vuelve a poder corregir');
+});
+
+test('«Eliminar cuenta»: también los productos que corrigió, y solo los suyos', async () => {
+  assert.ok(allowed(await send(bea, 4, product(bea, 'bea', { c: '5449000000996' }))));
+  assert.ok(denied(await del('foodReviews/' + ana.uid + '-0', bea.t)), 'los de otra, no');
+  assert.ok(allowed(await del('foodReviews/' + bea.uid + '-4', bea.t)));
+  assert.ok(allowed(await del('foodReviews/' + bea.uid + '-4', bea.t)), 'borrar uno que ya no está no falla');
+  assert.ok(allowed(await del('foodReviews/' + ana.uid + '-9', adm.t)), 'y el admin, cualquiera');
+});
+
 test('el dominio anterior ya no vale: con él, nadie lleva el usuario de otra cuenta', async () => {
   // una cuenta creada hoy con «ana_1@stratafit.app» se podía hacer pasar por Ana_1 en su perfil y en sus avisos. Ahora es una cuenta
   // de correo como otra: lo que ve el admin es «@Ana_1»

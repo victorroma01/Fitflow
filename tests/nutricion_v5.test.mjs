@@ -1,4 +1,4 @@
-// Pruebas de lo puro de la Librería de Nutrición V5 (src/js/nutrition/v5/catalog.js), sin navegador:
+// Pruebas de lo puro de la Librería de Nutrición V5 (src/js/nutrition/v5/catalog.js y label.js), sin navegador:
 //   node --test tests/nutricion_v5.test.mjs
 // Los casos de la especificación del paso 9 (§7.3) y de su anexo 9A.8–9A.12: conversión de unidades, null frente a 0, la
 // referencia por 100 g o 100 ml que tiene que confirmar el usuario (y su huella), alias, hold y review; las filas de la API v2
@@ -13,8 +13,10 @@ import { pathToFileURL } from 'node:url';
 
 const dir = mkdtempSync(join(tmpdir(), 'sf-nutri5-'));
 writeFileSync(join(dir, 'package.json'), '{"type":"module"}');
-writeFileSync(join(dir, 'catalog.js'), readFileSync(new URL('../src/js/nutrition/v5/catalog.js', import.meta.url), 'utf8'));
+for (const f of ['catalog.js', 'label.js'])
+  writeFileSync(join(dir, f), readFileSync(new URL('../src/js/nutrition/v5/' + f, import.meta.url), 'utf8'));
 const K = await import(pathToFileURL(join(dir, 'catalog.js')));
+const L = await import(pathToFileURL(join(dir, 'label.js')));
 
 const near = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) <= eps, a + ' ≠ ' + b);
 // una ficha como la que devuelve lookup_food_v1 (los campos que no se dan, null)
@@ -152,38 +154,37 @@ test('lo anotado: los seis valores de siempre con null, la unidad, el código y 
 });
 test('lo que corrige el usuario: solo esos valores, y mientras la Librería siga diciendo lo mismo', () => {
   const f = got('08410090051363', { kcal_x10: 2450, fat_x100: 1700, carbs_x100: 0, fiber_x100: null, protein_x100: 2400, salt_x100: 100 }).food;
-  assert.deepEqual(K.applyFix(f, null), { ...f, fixed: [] });
+  assert.deepEqual(L.applyFix(f, null), { ...f, fixed: [] });
   // 215 kcal y no 245; 12,5 g de grasas y no 17; y la fibra, que la Librería no la tiene
-  const fix = K.fixFrom(f, f, { kcal: 215, fat: 12.5, fiber: 0.3, salt: 1 });
+  const fix = L.fixFrom(f, f, { kcal: 215, fat: 12.5, fiber: 0.3, salt: 1 });
   assert.deepEqual(fix, { kcal: [2450, 2150], fat: [1700, 1250], fiber: [null, 30] });
-  const now = K.applyFix(f, fix);
+  const now = L.applyFix(f, fix);
   assert.deepEqual(now.fixed, ['kcal', 'fat', 'fiber']);
   const n = K.nutrients(now);
   assert.deepEqual([n.kcal, n.fat, n.fiber, n.carbs, n.protein, n.salt], [215, 12.5, 0.3, 0, 24, 1]);
   assert.equal(now.fp, f.fp, 'la huella es la de la Librería: lo confirmado sigue valiendo');
   // corregir otro más no pierde los de antes; volver a poner lo de la Librería deja de ser una corrección; vacío es «sin dato»
-  assert.deepEqual(K.fixFrom(f, now, { protein: 25 }), { ...fix, protein: [2400, 2500] });
-  assert.deepEqual(K.fixFrom(f, now, { kcal: 245 }), { fat: fix.fat, fiber: fix.fiber });
-  assert.deepEqual(K.fixFrom(f, f, { salt: null }), { salt: [100, null] });
-  assert.equal(K.nutrients(K.applyFix(f, { salt: [100, null] })).salt, null);
-  assert.equal(K.fixFrom(f, now, { kcal: 245, fat: 17, fiber: null }), null);
+  assert.deepEqual(L.fixFrom(f, now, { protein: 25 }), { ...fix, protein: [2400, 2500] });
+  assert.deepEqual(L.fixFrom(f, now, { kcal: 245 }), { fat: fix.fat, fiber: fix.fiber });
+  assert.deepEqual(L.fixFrom(f, f, { salt: null }), { salt: [100, null] });
+  assert.equal(K.nutrients(L.applyFix(f, { salt: [100, null] })).salt, null);
+  assert.equal(L.fixFrom(f, now, { kcal: 245, fat: 17, fiber: null }), null);
   // la Librería cambia las kcal: mandan las suyas; las grasas corregidas siguen
-  const later = K.applyFix({ ...f, kcal_x10: 2200 }, fix);
+  const later = L.applyFix({ ...f, kcal_x10: 2200 }, fix);
   assert.deepEqual([later.kcal_x10, later.fat_x100, later.fixed], [2200, 1250, ['fat', 'fiber']]);
   // lo guardado, estropeado: como si no hubiera nada
-  assert.deepEqual(K.applyFix(f, { kcal: 'x', fat: [1], sat: null, sugar: [null, null] }).fixed, []);
+  assert.deepEqual(L.applyFix(f, { kcal: 'x', fat: [1], sat: null, sugar: [null, null] }).fixed, []);
 });
 test('lo corregido y lo anotado: lleva los valores del usuario y dice cuáles son suyos', () => {
-  const f = K.applyFix(got('08410090051363', { kcal_x10: 2450, sugar_x100: 100, carbs_x100: 200 }).food, { kcal: [2450, 2150], sugar: [100, 50] });
+  const f = L.applyFix(got('08410090051363', { kcal_x10: 2450, sugar_x100: 100, carbs_x100: 200 }).food, { kcal: [2450, 2150], sugar: [100, 50] });
   const it = K.snapshot(f, 'g', 50, 'es', 1);
   assert.deepEqual([it.b[0], it.mi.sugar, it.fx], [215, 0.5, ['kcal', 'sugar']]);
   assert.equal('fx' in K.snapshot(got('08410090051363', { kcal_x10: 2450 }).food, 'g', 50, 'es', 1), false);
 });
-test('lo que no cuadra en una etiqueta: se mira solo lo que se cambia', () => {
-  const v = { kcal: 245, fat: 17, sat: 2.5, carbs: 10, sugar: 4, fiber: null, protein: 24, salt: 1 };
-  const p = o => K.labelProblem({ ...v, ...o }, Object.keys(o));
+test('lo que no cuadra en una etiqueta: se mira entera, y se dice en lo que se ha cambiado', () => {
+  const v = { kcal: 290, fat: 17, sat: 2.5, carbs: 10, sugar: 4, fiber: null, protein: 24, salt: 1 };
+  const p = (o, unit = 'g') => L.labelProblem({ ...v, ...o }, Object.keys(o), unit);
   assert.equal(p({}), null);
-  assert.equal(p({ kcal: 900, fat: 60 }), null);
   assert.deepEqual(p({ kcal: 901 }), ['kcal', 'range']);
   assert.deepEqual(p({ kcal: NaN }), ['kcal', 'range']);
   assert.deepEqual(p({ salt: -1 }), ['salt', 'range']);
@@ -192,9 +193,41 @@ test('lo que no cuadra en una etiqueta: se mira solo lo que se cambia', () => {
   assert.deepEqual(p({ sugar: 11 }), ['sugar', 'part']);
   assert.deepEqual(p({ protein: 80 }), ['protein', 'sum']);
   assert.equal(p({ fat: null, sat: 3 }), null, 'sin el dato de las grasas no hay con qué comparar');
-  // un valor raro de la Librería no impide corregir otro que no tiene que ver
-  assert.equal(K.labelProblem({ ...v, sugar: 40, salt: 2 }, ['salt']), null);
-  assert.deepEqual(K.labelProblem({ ...v, sugar: 40, carbs: 30 }, ['carbs']), ['carbs', 'part']);
+  // un valor raro de la Librería, que el usuario no ha tocado: también hay que mirarlo
+  assert.deepEqual(L.labelProblem({ ...v, sugar: 40, salt: 2 }, ['salt'], 'g'), ['sugar', 'part']);
+  assert.deepEqual(L.labelProblem({ ...v, sugar: 40, carbs: 30 }, ['carbs'], 'g'), ['carbs', 'part']);
+});
+test('las kcal, con sus grasas, hidratos y proteínas: lo que no puede ser no pasa; lo raro, se mira dos veces', () => {
+  const food = (kcal, fat, carbs, protein, fiber = null) => ({ kcal, fat, sat: null, carbs, sugar: null, fiber, protein, salt: null });
+  const bad = (v, unit = 'g') => (L.labelProblem(v, [], unit) || ['', ''])[1];
+  // los kJ en lugar de las kcal (el error más corriente en los datos de Open Food Facts), una ración en lugar de 100 g y unas cifras cambiadas
+  for (const v of [food(605, 7.4, .5, 19), food(835, 0, 49, 0), food(457, 1.7, .9, 22.3), food(26, 39.3, 50, .8), food(89, 7, 0, 24), food(950 / 2, 0, 0, 0)])
+    assert.equal(bad(v), 'energy', JSON.stringify(v));
+  // etiquetas de verdad, también las que se salen de la cuenta: aceite, edulcorantes, fibra, licor, café, vinagre, ginebra y leche
+  for (const v of [food(899, 99.9, 0, 0), food(0, 0, 100, 0), food(155, 0, 64, 0), food(180, 0, 2, 0, 90), food(325, 20, 2, 25, 20)])
+    assert.equal(bad(v), '', JSON.stringify(v));
+  for (const v of [food(327, 13, 25, 3), food(20, 0, .5, 0), food(231, 0, 0, 0), food(63, 3.6, 4.7, 3.1)])
+    assert.equal(bad(v, 'ml'), '', JSON.stringify(v));
+  assert.equal(bad(food(231, 0, 0, 0)), 'energy', 'por 100 g, no: no es una bebida');
+  assert.equal(bad(food(300, null, 10, 4)), '', 'sin alguno de los tres no se puede saber');
+  // con otro cambiado, se dice en él
+  assert.deepEqual(L.labelProblem(food(600, 7, 20, 5), ['carbs'], 'g'), ['carbs', 'energy']);
+  // lo que puede ser, pero es raro: mucho más que lo de la Librería, y unas kcal que no son las que salen
+  const was = food(245, 17, 0, 24), all = { ...was, sat: 2.5, sugar: 0, salt: 1 };
+  assert.deepEqual(L.labelDoubts(all, { ...all, kcal: 249, fat: 17.2, salt: 1.4 }), { big: [], kcal: 0 });
+  assert.deepEqual(L.labelDoubts(all, { ...all, kcal: 400, fat: 35, salt: 3 }), { big: ['kcal', 'fat', 'salt'], kcal: 0 });
+  assert.deepEqual(L.labelDoubts({ ...all, kcal: null }, { ...all, kcal: 190 }), { big: [], kcal: 249 });
+});
+test('los ocho valores en una lista (las propuestas y lo verificado), y la ficha con lo verificado', () => {
+  const f = got('08410090051363', { kcal_x10: 2450, fat_x100: 1700, sat_x100: null, carbs_x100: 0, sugar_x100: null, fiber_x100: null, protein_x100: 2400, salt_x100: 100 }).food;
+  assert.deepEqual(L.packLabel(f), [2450, 1700, -1, 0, -1, -1, 2400, 100]);
+  assert.deepEqual(L.unpackLabel([2450, 1700, -1, 0, -1, -1, 2400, 100]), { kcal: 245, fat: 17, sat: null, carbs: 0, sugar: null, fiber: null, protein: 24, salt: 1 });
+  const v = L.applyVerified({ ...f, status: 'review', flag: 3 }, [2150, 1250, 200, 0, 0, -1, 2500, 90, 1, 1767100000000]);
+  assert.deepEqual([v.kcal_x10, v.fat_x100, v.sat_x100, v.fiber_x100, v.protein_x100, v.status, v.flag, v.basis, v.fixed, v.ver], [2150, 1250, 200, null, 2500, 'pass', 0, 1, [], 1767100000000]);
+  // no hay que confirmar a qué se refiere ni comprobar la etiqueta: se puede añadir
+  const c = K.confirmedFor(v, null);
+  assert.deepEqual([c.u, K.checkNeeded(v), K.registerBlock(v, c.u, c.checked)], ['g', false, '']);
+  assert.equal(v.iron_mg, f.iron_mg, 'las vitaminas y los minerales, los de la Librería');
 });
 test('códigos: como texto, con sus ceros, de 8, 12, 13 o 14 cifras', () => {
   assert.equal(K.cleanCode('00000000050968'), '00000000050968');

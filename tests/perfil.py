@@ -10,7 +10,7 @@ Ajustes → Estilo (src/js/profile/tema). En el navegador, con datos sintéticos
   y tests/compartir.py) y, al final, «Cerrar sesión», que pregunta antes. En Ajustes, Soporte, con «Fallos y sugerencias» (tests/avisos.py) y
   «Diagnóstico», cuyas «←» vuelven a Ajustes, y ni Información ni «Cerrar sesión», tampoco en Cuenta. Desde el 30-12, Datos es lo último, con «Borrar todos los
   datos» aparte, en un rojo vivo (lo que pide antes de borrar, en tests/borrado.py).
-- El Aviso legal (1.0.5) y la Política de privacidad (1.0.6) dicen que el contacto está en Perfil → Contacto (tests/contacto.py) y en Ajustes → Fallos y sugerencias, y su enlace
+- El Aviso legal (1.0.5) y la Política de privacidad (1.0.7) dicen que el contacto está en Perfil → Contacto (tests/contacto.py) y en Ajustes → Fallos y sugerencias, y su enlace
   abre el aviso de «Privacidad y datos».
 - La foto: sin ella, el consentimiento de siempre y el selector del móvil; con ella, se pregunta si cambiarla o quitarla.
 - Datos biométricos: el gasto diario, con la barra en proporción; los datos, con su unidad; la actividad, en cinco barras, con lo que
@@ -157,7 +157,7 @@ def main(path, prod):
 
         texts = [ev(CONTACT + "('%s')" % v) for v in ('terms', 'privacy')]
         check('el Aviso legal y la Política de privacidad, al día: el contacto, en Ajustes → Fallos y sugerencias, y su enlace abre el aviso de privacidad',
-              [x['v'] for x in texts] == ['25 de diciembre de 2026 · Versión 1.0.5', '25 de diciembre de 2026 · Versión 1.0.6']
+              [x['v'] for x in texts] == ['25 de diciembre de 2026 · Versión 1.0.5', '30 de diciembre de 2026 · Versión 1.0.7']
               and all(x['path'] == ['Ajustes → Fallos y sugerencias'] and not x['old'] and x['kind'] == 'Privacidad y datos' for x in texts), str(texts))
         off = ev("""[...document.querySelectorAll('.report-kinds .chip')].map(c=>{const g=document.createRange();g.selectNodeContents(c);
           const t=g.getBoundingClientRect(),r=c.getBoundingClientRect();return Math.round((t.left-r.left)-(r.right-t.right))})""")
@@ -352,7 +352,7 @@ def main(path, prod):
         secs = ev(SECTIONS)
         check('y Soporte y Datos', secs[-2][0] == 'Support' and [r[1] for r in secs[-2][1]] == ['Bugs and suggestions', 'Diagnostics'] and secs[-1][0] == 'Data', str(secs[-2:]))
         texts = [ev(CONTACT + "('%s')" % v) for v in ('terms', 'privacy')]
-        check('y los textos legales, el contacto en Settings', [x['v'] for x in texts] == ['December 25, 2026 · Version 1.0.5', 'December 25, 2026 · Version 1.0.6']
+        check('y los textos legales, el contacto en Settings', [x['v'] for x in texts] == ['December 25, 2026 · Version 1.0.5', 'December 30, 2026 · Version 1.0.7']
               and all(x['path'] == ['Settings → Bugs and suggestions'] and not x['old'] and x['kind'] == 'Privacy and data' for x in texts), str(texts))
         ev("S.biometrics={};S.logs=[];S.measures=[];S.noProgram=1;S.tab=3;A.closeSheet();R()")
         pg.wait_for_timeout(400)

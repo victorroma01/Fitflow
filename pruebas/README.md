@@ -22,6 +22,7 @@ cómo volver atrás y qué hay que hacer para llevarla a la app publicada.
 | Qué | Desde | Entrada | Código | Parches | Prueba |
 | --- | --- | --- | --- | --- | --- |
 | **Nutrición V5**: el botón +, «Añadir alimento» en cuatro pestañas y la Librería de alimentos de Supabase, en la que se puede corregir un valor que no es el de la etiqueta | 29-11-2026 (corregir, 30-12) | `nutricion.js` | [nutrition/v5](../src/js/nutrition/v5/README.md) | — | `nutricion_v5.py`, `v5_codigos.py`, `v5_fluidez.py`, `v5_plantilla.py`, `v5_corregir.py` |
+| **Productos verificados**: los valores que corrige un usuario en un producto de la Librería los verifica la administración, en Administración → Productos por revisar; una vez verificados salen así para todos y ya no los cambia ningún usuario | 30-12-2026 | `verificar.js` | [nutrition/verificar](../src/js/nutrition/verificar/README.md) | `24-verificar` | `verificar.py`, `rules.test.mjs` |
 | **El diagnóstico de Supabase**, y la cinta «Versión de prueba» con su aviso de página nueva | 29-11-2026 | `supabase.js` | [system/supabase](../src/js/system/supabase/README.md) | — | `supabase_pruebas.py` |
 | **Dos cosas retiradas**: «+ Convertir en día de entreno» y el tipo de día de Nutrición | 09-12-2026 | — | [solo estilos](#lo-que-se-hace-solo-con-estilos) | — | `v5_fluidez.py` |
 | **Los programas fijos**: uno predefinido solo cambia un ejercicio por otro y el orden | 14-12-2026 | `programas.js` | [programs/fijos](../src/js/programs/fijos/README.md) | `01-fijos` | `programas_fijos.py` |
