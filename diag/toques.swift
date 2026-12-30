@@ -185,6 +185,73 @@ final class Toques: XCTestCase {
     shot("r5")
     say("r enviado: campo \(t.exists)")
   }
+  func campo(_ a: XCUIApplication, _ s: String) -> XCUIElement { a.webViews.textFields.matching(NSPredicate(format: "label BEGINSWITH %@", s)).firstMatch }
+  func toca(_ a: XCUIApplication, _ e: XCUIElement) { at(a, e.frame.midX, e.frame.midY).tap(); sleep(4) }
+  func cierra(_ a: XCUIApplication, _ k: XCUIElement, _ n: String) {
+    let ok = a.buttons.matching(NSPredicate(format: "label ==[c] 'Done' OR identifier ==[c] 'Done' OR label ==[c] 'Hecho'")).firstMatch
+    say("\(n) cerrar el teclado: botón \(ok.exists) \(ok.exists ? f(ok.frame) : "")")
+    if ok.exists { toca(a, ok) } else if k.exists { at(a, 366, k.frame.minY - 24).tap(); sleep(4) }
+  }
+  /* Registrar cardio: los tres campos del tiempo y la distancia, con el teclado de números; escribir encima; otro día; y guardar */
+  func test8Cardio() {
+    let a = XCUIApplication()
+    a.launchArguments = ["http://127.0.0.1:8147/pruebas/index.html?e=cardio"]
+    a.launch()
+    sleep(10)
+    let k = a.keyboards.firstMatch
+    let h = campo(a, "Horas"), m = campo(a, "Minutos"), s = campo(a, "Segundos"), d = campo(a, "Distancia")
+    say("d campos \(m.waitForExistence(timeout: 40)) \(f(h.frame)) \(f(m.frame)) \(f(s.frame)) \(f(d.frame))")
+    shot("d1")
+    abre(a, m, k, "d")
+    shot("d2")
+    a.typeText("33"); sleep(3)
+    toca(a, s); a.typeText("30"); sleep(3)
+    toca(a, d); a.typeText("6.2"); sleep(3)
+    say("d escrito: \(h.value ?? "") \(m.value ?? "") \(s.value ?? "") \(d.value ?? "") teclado \(k.exists ? f(k.frame) : "no")")
+    shot("d3")
+    toca(a, m)
+    shot("d4")
+    a.typeText("45"); sleep(3)
+    say("d minutos, encima: \(m.value ?? "")")
+    toca(a, h); a.typeText("1"); sleep(3)
+    cierra(a, k, "d")
+    say("d al cerrar: \(h.value ?? "") \(m.value ?? "") \(s.value ?? "") \(d.value ?? "")")
+    shot("d5")
+    toca(a, boton(a, "Otro día"))
+    shot("d6")
+    let day = a.webViews.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Fecha'")).allElementsBoundByIndex.last
+    if let day { say("d fecha \(f(day.frame)) \(day.value ?? "")"); toca(a, day); shot("d7"); at(a, 200, 90).tap(); sleep(4) }
+    shot("d8")
+    let save = a.webViews.buttons["Guardar"].firstMatch
+    say("d guardar \(save.exists) \(f(save.frame))")
+    toca(a, save)
+    shot("d9")
+    say("d guardado: sigue la página \(m.exists)")
+  }
+  /* Borrar todos los datos: la palabra, con el teclado abierto */
+  func test9Borrar() {
+    let a = XCUIApplication()
+    a.launchArguments = ["http://127.0.0.1:8148/pruebas/index.html?e=borrar"]
+    a.launch()
+    sleep(10)
+    let row = boton(a, "Borrar todos los datos"), k = a.keyboards.firstMatch
+    say("e fila \(row.waitForExistence(timeout: 40)) \(f(row.frame))")
+    sleep(3)
+    shot("e1")
+    toca(a, row)
+    shot("e2")
+    let t = a.webViews.textFields.firstMatch, go = a.webViews.buttons["Borrar todo"].firstMatch
+    say("e campo \(t.exists) \(f(t.frame)) botón \(go.exists) \(go.isEnabled) \(f(go.frame))")
+    abre(a, t, k, "e")
+    shot("e3")
+    a.typeText("BORRA"); sleep(3)
+    say("e a medias: \(t.value ?? "") botón \(go.isEnabled)")
+    a.typeText("R"); sleep(3)
+    say("e escrito: \(t.value ?? "") botón \(go.isEnabled) \(f(go.frame)) teclado \(k.exists ? f(k.frame) : "no")")
+    shot("e4")
+    toca(a, go)
+    shot("e5")
+  }
   func test2Safari() { pasos(safari(8131, "chat"), "s") }
   func test3Inicio() {
     let s = safari(8132, "chat"), home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
