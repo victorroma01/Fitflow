@@ -1,6 +1,6 @@
-"""Versión de pruebas (16-12-2026): los ejercicios con el nombre de su lote de animaciones y el cruce de poleas nuevo
-(src/js/library/nombres, README.md; lo que cambia en core/i18n, core/html e i18n/en-library, en pruebas/parches/08-nombres.json), en el
-navegador.
+"""Versión de pruebas (16-12-2026 y 30-12-2026): los ejercicios con el nombre de su lote de animaciones, los que la librería no tenía y
+los que se cuentan como en su animación (src/js/library/nombres, README.md; lo que cambia en core/i18n, core/html, i18n/en-library,
+workout/equipmap y data/equipment, en pruebas/parches/08-nombres.json), en el navegador.
 - La app publicada, igual: «Press banca» se llama así y no hay cruce de poleas nuevo.
 - En la librería, cada uno de los 11 se ve con el nombre de su lote, en su ficha (el título y «Cómo se hace: …») y en las
   listas, con su animación; lo que identifica al ejercicio (data-n) sigue siendo su nombre de siempre.
@@ -8,7 +8,13 @@ navegador.
 - El cruce de poleas: el de siempre se ve como «Cruce de poleas alto», con la animación de L08-04 y lo que decía (poleas
   altas); el nuevo, como «Cruce de poleas», con la de L08-02, su consejo y cómo se hace; en la lista de Pecho, en su sitio.
 - El remo con mancuerna se cuenta de pie, como se ve en su animación (L02-04, corregida el 23-12-2026), en español y en
-  inglés; en la app publicada, con la rodilla en el banco, como su figura.
+  inglés; en la app publicada, con la rodilla en el banco, como su figura. Y los otros diez de LOT_HOWTO, de los lotes 12 a 20, igual:
+  con la suya y lo que se ve en ella.
+- Los pájaros en polea cruzada y con banda vuelven a la librería: con su animación, su consejo y cómo se hace, en la lista de Hombros
+  entre los pájaros, y se encuentran al buscarlos (los que ocuparon su sitio ya no salen por ese nombre). Lo que se guardó con ese
+  nombre vuelve a ser suyo; en la app publicada, que no los tiene, sigue siendo el que quedó.
+- El equipamiento del día: las elevaciones tumbado de lado, con el banco inclinado; el remo posterior, sin banco; y la máquina de
+  elevaciones laterales, sin decir que es de pie.
 - En el entreno (el día y la sesión) y en un programa predefinido, igual; y con un historial guardado con el nombre de
   siempre, su mejor marca sale en su ficha y lo guardado no cambia de nombre.
 - En inglés, el nombre de su lote, traducido (Barbell bench press, High cable crossover, Cable crossover…), sin frases sin
@@ -30,9 +36,11 @@ from browser import launch  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = json.load(open(os.path.join(ROOT, 'src', 'media', 'ejercicios', 'animaciones.json'), encoding='utf-8'))
 BY = {r['ejercicio']: r for r in DATA['m']}
-LOT = json.loads(subprocess.run(['node', '--input-type=module', '-e', "import(%s).then(m=>process.stdout.write(JSON.stringify(m.LOT_NAMES)))"
-                                 % json.dumps('file://' + os.path.join(ROOT, 'src', 'js', 'library', 'nombres', 'datos.js'))],
-                                capture_output=True, text=True, check=True).stdout)
+LOT, HOWTO, NEW = json.loads(subprocess.run(
+    ['node', '--input-type=module', '-e', "import(%s).then(m=>process.stdout.write(JSON.stringify([m.LOT_NAMES,m.LOT_HOWTO,m.LOT_EXERCISES])))"
+     % json.dumps('file://' + os.path.join(ROOT, 'src', 'js', 'library', 'nombres', 'datos.js'))], capture_output=True, text=True, check=True).stdout)
+# lo que cuenta la versión de pruebas de los que no son el cruce de poleas ni el remo con mancuerna: nombre → [consejo, cómo se hace]
+TOLD = {**{x['n']: x['es'] for x in NEW[1:]}, **{n: t for n, t in HOWTO.items() if n != 'Remo mancuerna'}}
 EN = {'Flexiones con manos elevadas': 'Incline push-ups', 'Flexiones con pies elevados': 'Decline push-ups', 'Press banca': 'Barbell bench press',
       'Press inclinado barra': 'Incline barbell press', 'Press banca mancuernas': 'Dumbbell bench press', 'Press inclinado mancuernas': 'Incline dumbbell press',
       'Aperturas mancuernas': 'Dumbbell flyes', 'Remo mancuerna': 'Dumbbell row', 'Fondos': 'Forward-leaning parallel bar dips',
@@ -88,6 +96,9 @@ def main(path, prod):
               and not ev("!!(globalThis.ffPruebas&&globalThis.ffPruebas.exShown)"), str(d))
         h0 = howto(pg, 'Remo mancuerna')
         check('el remo con mancuerna, con la rodilla en el banco, como su figura', 'Apoya una rodilla y la mano del mismo lado' in h0['text'] and not h0['anim'], str(h0))
+        h0 = howto(pg, 'Pájaros con banda')
+        check('los pájaros con banda, que no tiene, siguen siendo el pull-apart', 'Sepárala abriendo los brazos hacia los lados hasta que toque el pecho' in h0['text']
+              and ev("exByName('Pájaros con banda').n") == 'Pull-apart con banda', str(h0))
         pg.context.close()
 
         print('La librería, con el nombre de los lotes')
@@ -129,6 +140,37 @@ def main(path, prod):
         check('su ficha: «Cruce de poleas», su consejo, sus músculos y su animación',
               d['title'] == 'Cruce de poleas' and 'Sube las poleas a la altura de los hombros' in d['text'] and 'Pectoral' in d['text']
               and d['mini'].endswith(BY['Cruce de poleas medio']['mini']), str(d))
+
+        print('Los de los lotes 11 a 20: los pájaros que vuelven y los que se cuentan como se ven')
+        bad = []
+        for n, (tip, how) in TOLD.items():
+            h = howto(pg, n)
+            if not (h['anim'].split('/')[-1] == BY[n]['mp4'] and h['text'].startswith(n) and how in h['text']):
+                bad.append([n, h['anim'], h['text'][:200]])
+            d = detail(pg, n)
+            if not (d['title'] == n and tip in d['text'] and d['mini'].endswith(BY[n]['mini'])):
+                bad.append([n, d['title'], d['mini'], d['text'][:200]])
+        check('los 12, con su animación, su consejo y cómo se hace tal como se ve', len(TOLD) == 12 and not bad, json.dumps(bad[:3], ensure_ascii=False))
+        ev("A.closeSheet();A.openLibrary();A.libraryGroup(0,{dataset:{v:'Hombros'}})")
+        pg.wait_for_timeout(500)
+        rows = ev("[...document.querySelectorAll('#sh b, #app b')].map(b=>b.textContent.replace(/\\u00a0/g,' ').trim())")
+        rear = [r for r in rows if r.startswith('Pájaros')]
+        check('los pájaros en polea cruzada y con banda, en la lista de Hombros, entre los pájaros',
+              rear == ['Pájaros mancuernas', 'Pájaros en máquina', 'Pájaros en polea', 'Pájaros en polea cruzada', 'Pájaros en banco inclinado', 'Pájaros con banda'], str(rear))
+        found = {q: search(pg, q) for q in ('pájaros con banda', 'pájaros en polea cruzada', 'pajaros')}
+        check('se encuentran al buscarlos, sin el que ocupó su sitio', found['pájaros con banda'] == ['Pájaros con banda'] and found['pájaros en polea cruzada'] == ['Pájaros en polea cruzada']
+              and set(rear) <= set(found['pajaros']) and 'Pull-apart con banda' not in found['pajaros'], json.dumps(found, ensure_ascii=False))
+        check('lo que se guardó con ese nombre vuelve a ser suyo; los demás que se quitaron siguen siendo el que quedó',
+              ev("['Pájaros con banda','Pájaros en polea cruzada','Prensa 45°','Jalón con brazos rectos'].map(n=>exByName(n).n)")
+              == ['Pájaros con banda', 'Pájaros en polea cruzada', 'Prensa', 'Pullover en polea'])
+        gear = {}
+        for n in ('Elevaciones laterales tumbado de lado', 'Remo posterior con mancuernas', 'Elevaciones laterales en máquina', 'Pájaros con banda', 'Pájaros en polea cruzada'):
+            ev("n=>{A.closeSheet();S.plan[0]={n:'Prueba',ex:[{n,s:3}]};S.selectedDay=0;saveState();R();A.openOverview()}", n)
+            pg.wait_for_timeout(350)
+            gear[n] = ev("document.querySelector('#app .equip-open').getAttribute('aria-label')").split(': ')[1]
+            ev("A.overviewBack()")
+        check('su equipamiento: con el banco inclinado, sin banco y la máquina de elevaciones laterales, sin decir que es de pie',
+              list(gear.values()) == ['Mancuerna y Banco inclinado', 'Mancuerna', 'Máquina elevación lateral', 'Banda larga', 'Polea'], json.dumps(gear, ensure_ascii=False))
 
         print('En el entreno')
         hist = [{'d': '2026-12-10', 's': [[8, 90, 0, 0]]}]
@@ -173,6 +215,11 @@ def main(path, prod):
               str([h2['text'][:200], miss[:5], errs2[:3]]))
         h3 = howto(pg, 'Remo mancuerna')
         check('y el remo con mancuerna, de pie', 'Place both feet on the floor' in h3['text'] and 'knee and the hand' not in h3['text'], str(h3)[:300])
+        told = {n: howto(pg, n)['text'] for n in TOLD}
+        miss = ev("[...(window.__i18nMiss||[])].filter(x=>/polea|banda|barra|brazo|codos|tronco/.test(x))")
+        check('los 12 de los lotes 11 a 20, con sus textos en inglés', all('ou' in t and how not in t for (n, (tip, how)), t in zip(TOLD.items(), told.values())) and not miss
+              and told['Elevaciones laterales inclinado'].startswith('Leaning lateral raises') and told['Pájaros con banda'].startswith('Band reverse flyes')
+              and 'cross your arms over it' in told['Sentadilla frontal'], json.dumps([miss[:4], {n: t[:120] for n, t in told.items()}], ensure_ascii=False))
         pg.context.close()
         b.close()
     print(f'\n{len(passes)} correctas, {len(fails)} fallan')

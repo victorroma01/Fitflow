@@ -1,6 +1,6 @@
 /* ═══ extras/animaciones ═══
    Solo en la versión de pruebas (pruebas/animaciones.js; README.md), pedido por el propietario el 16-12-2026: las animaciones
-   de los ejercicios (las masculinas de los lotes 01 a 10, importadas y comprobadas con tools/animaciones.py) en lugar de la
+   de los ejercicios (las masculinas de los lotes 01 a 20, importadas y comprobadas con tools/animaciones.py) en lugar de la
    figura 3D, donde las hay:
    - la miniatura de las filas (extras/pictures, exPicture y exPictureLater, con los parches): la de su portada, cuadrada,
      sobre fondo negro; no se dibuja la figura;
