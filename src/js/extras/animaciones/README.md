@@ -23,7 +23,7 @@ cruce de poleas nuevo, y los ejercicios vinculados a mano se ven con el nombre d
   negro, y no se dibuja la figura 3D. Desde el 22-12-2026, las del día elegido se piden en un rato libre, al abrir la app y al
   cambiar de día o de semana, y la que ya se ha cargado sale con su fila: Overview y el entreno se abren con ellas puestas, sin
   recuadros vacíos mientras entran.
-- **«Cómo se hace»** (al tocar la imagen de un ejercicio) muestra el vídeo y no la figura 3D:
+- **La ficha de un ejercicio** (al tocar su imagen: [library/ficha](../../library/ficha/README.md)) muestra el vídeo y no la figura 3D:
   - en 16:9 y sobre negro, sin deformarlo;
   - sin sonido, en bucle, sin controles y en su sitio (en el iPhone, sin pantalla completa);
   - a su velocidad y con su duración, tal cual llegó: 2,8 s. Cinco duran otra cosa: las flexiones arqueras (L09-05), 5,6 s; las
@@ -223,7 +223,7 @@ portada, que no se usan.
 
 | Archivo | Qué |
 | --- | --- |
-| `index.js` | La animación de un ejercicio (`animOf`), su miniatura (`animThumb`) y su sitio en «Cómo se hace» (`animStage`), y `globalThis.ffPruebas`. |
+| `index.js` | La animación de un ejercicio (`animOf`), su miniatura (`animThumb`) y su sitio en la ficha (`animStage`), y `globalThis.ffPruebas`. |
 | `reproductor.js` | El vídeo: cuándo se crea, se para, sigue y se suelta. |
 | `videos.js` | El vídeo guardado en el móvil (IndexedDB, base `ffanim`). |
 | `indice.js` | Qué animación lleva cada ejercicio (lo escribe `tools/animaciones.py`). |
@@ -240,7 +240,7 @@ Cinco parches (`pruebas/parches/06-animaciones.json`; [cómo funcionan](../../..
 ### Carga, caché y memoria
 
 - **Nada se carga de antemano.** Una miniatura (unos 4 KB) se descarga al verse su fila; la portada (de 6 a 170 KB), al abrir
-  «Cómo se hace». El vídeo (170 KB de media; el mayor, 593 KB) se descarga cuando su sitio se ve en la pantalla.
+  la ficha. El vídeo (170 KB de media; el mayor, 593 KB) se descarga cuando su sitio se ve en la pantalla.
 - **El vídeo se descarga una sola vez.** Se guarda en el móvil, en IndexedDB (base `ffanim`), como las miniaturas de las
   figuras 3D (`fffig`). La siguiente vez sale de ahí, sin gastar datos. Se guardan como mucho 150 vídeos, unos 26 MB (33, si son de los que más pesan); los que
   llevan más tiempo sin verse se borran antes. Las miniaturas y las portadas las guarda el navegador, como las fotos. Son

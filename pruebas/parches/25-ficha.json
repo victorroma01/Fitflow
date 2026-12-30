@@ -1,0 +1,52 @@
+{
+  "qué es": "La ficha de un ejercicio, una sola: «Cómo se hace» y la ficha de la Librería, en la misma pantalla (pedido el 30-12-2026).",
+  "código": "src/js/library/ficha",
+  "parches": [
+    {
+      "archivo": "library/howto.js",
+      "para": "Ficha única (30-12): al tocar la imagen de un ejercicio se abre su ficha, en lugar de «Cómo se hace» (library/ficha). ffP lo pone 03-ondulante",
+      "busca": [
+        "A.exerciseHowTo = (i, b) => {",
+        "  const n = b.dataset.n;"
+      ],
+      "pon": [
+        "A.exerciseHowTo = (i, b) => {",
+        "  const n = b.dataset.n;",
+        "  if (ffP.ficha)",
+        "    return ffP.ficha(n);"
+      ]
+    },
+    {
+      "archivo": "library/browse.js",
+      "para": "Ficha única (30-12): la misma, al elegir un ejercicio en la Librería. ffP lo pone 01-fijos",
+      "busca": [
+        "A.exerciseDetail = i => {",
+        "  if (!exAll()[i])",
+        "    return;"
+      ],
+      "pon": [
+        "A.exerciseDetail = i => {",
+        "  if (!exAll()[i])",
+        "    return;",
+        "  if (ffP.ficha)",
+        "    return ffP.ficha('', i);"
+      ]
+    },
+    {
+      "archivo": "library/browse.js",
+      "para": "Ficha única (30-12): y la que se abre por su nombre",
+      "busca": "A.exerciseDetailByName = (i, b) => {",
+      "pon": [
+        "A.exerciseDetailByName = (i, b) => {",
+        "  if (ffP.ficha)",
+        "    return ffP.ficha(b.dataset.n);"
+      ]
+    },
+    {
+      "archivo": "workout/overview.js",
+      "para": "Ficha única (30-12): en Overview, tocar la imagen de un ejercicio también la abre, como decía el recorrido; al editar, no, que ahí las tarjetas se arrastran",
+      "busca": "<div class=\"thumb\">${exPicture(e.n, 64)}</div>",
+      "pon": "<div class=\"thumb\"${editing ? '' : html` data-a=\"exerciseHowTo\" data-n=\"${e.n}\" role=\"button\" tabindex=\"0\" aria-label=\"Cómo se hace: ${e.n}\"`}>${exPicture(e.n, 64)}</div>"
+    }
+  ]
+}

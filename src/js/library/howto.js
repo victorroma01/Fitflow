@@ -49,9 +49,10 @@ export const exTip = n => {
   const e = exByName(n);
   return GROUP_TIPS[e ? groupOf(e) : 'Propio'] || GROUP_TIPS.Propio;
 };
-const exHow = n => (info && info.get(liveName(n)) || {}).h || '';
-/* ¿las figuras, quietas? Con «Reducir animaciones» de Ajustes o si el móvil pide menos movimiento */
-const stillFigures = () => !!S.reduceMotion || typeof matchMedia == 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** Cómo se hace el ejercicio; '' si no está en el catálogo (los propios). */
+export const exHow = n => (info && info.get(liveName(n)) || {}).h || '';
+/** ¿Las figuras, quietas? Con «Reducir animaciones» de Ajustes o si el móvil pide menos movimiento. */
+export const stillFigures = () => !!S.reduceMotion || typeof matchMedia == 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* bajo la imagen grande: a la izquierda, los músculos en pequeño (de frente y de espaldas); a su lado, el nombre y cuáles son */
 const howHead = n => {
   const e = exByName(n);

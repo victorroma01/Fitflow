@@ -98,6 +98,9 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
     (`src/js/profile/perfil/borrar.js`; `tests/borrado.py`).
   - **Registrar cardio**, en su página y con un diseño nuevo: las actividades con su icono (y una más, Escaleras), el tiempo en horas, minutos y segundos, la distancia en
     metros en natación y remo, y las últimas sesiones, para apuntarlas otra vez con un toque (`src/js/workout/cardio`, `pruebas/parches/23-cardio.json`; `tests/cardio.py`).
+  - **La ficha de un ejercicio, una sola.** «Cómo se hace» y la ficha eran dos pantallas con el nombre, la imagen y los músculos repetidos. Ahora está todo en una: el vídeo, el nombre y sus
+    etiquetas, los músculos, cómo se hace, el consejo y tu mejor marca; y en la Librería, además, las variantes. Se abre al tocar la imagen de un ejercicio, también en Overview, donde no hacía
+    nada aunque el recorrido decía que sí. El mapa muscular grande ya no sale (`src/js/library/ficha`, `pruebas/parches/25-ficha.json`; `tests/ficha.py`).
   - **Todo eso, afinado para Android** y visto en un iPhone y en dos Android simulados. Al tocar un campo del cardio no sale el menú de copiar y pegar, y «Otro día» abre el
     calendario. Con el teclado abierto se ven enteras la ventana de borrar y lo que no cuadra al corregir un producto, y los avisos de arriba en toda la app
     (`src/js/system/android/campo.js` y `teclado.js`).
