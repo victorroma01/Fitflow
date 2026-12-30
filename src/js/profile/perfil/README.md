@@ -48,12 +48,13 @@ siendo borradores. (Al día siguiente cambiaron otra vez, por [el nombre de la a
 
 Lo pidió el propietario, para que nadie lo borre todo sin querer. La pregunta es la de siempre, con lo que se va a borrar, pero «Borrar todo» está apagado hasta que se
 escribe **BORRAR**, en mayúsculas (en inglés, **DELETE**), y después hay que tocarlo. En minúsculas no vale; el teclado del móvil ya sale en mayúsculas. La ventana va
-arriba, para que se vea entera con el teclado abierto.
+arriba y, al tocar el campo, se queda en lo justo, sin la lista de lo que se va a borrar, que ya se ha leído: así cabe entera encima del teclado, también en un móvil pequeño.
 
 Es la misma pregunta en los tres sitios desde los que se borra: Ajustes, Privacidad y la pantalla que pide la aceptación. «Eliminar cuenta» sigue pidiendo la contraseña. «Retirar el
 consentimiento» no pide ninguna palabra a propósito: el RGPD (art. 7.3) dice que tiene que ser tan fácil como darlo.
 
-En un iPhone simulado (iOS 26.2, 30-12-2026), con el teclado abierto se ven a la vez el campo, los dos botones y la frase que dice qué escribir.
+En un iPhone (iOS 26.2) y en dos Android (14 y 16) simulados, el 30-12-2026, con el teclado abierto se ven a la vez el título, la frase que dice qué escribir, el campo y los dos
+botones.
 
 Lo que pasa después de confirmarlo, y por qué lo borrado ya no puede volver, en [Borrar los datos](../../../../pruebas/README.md#borrar-los-datos).
 

@@ -216,7 +216,8 @@ alimento, entero y a mano. El propietario pidió poder cambiar el valor que fall
   escanear, desde una lista y desde los elegidos hace poco.
 - **Cómo**: los ocho valores de una etiqueta se convierten en campos, con lo que ya hay. Se escribe solo en los que no coinciden; también se puede poner uno que faltaba o dejar
   uno vacío («—», sin dato). Lo que no cuadra se dice y no se guarda: un número que no puede ser, más saturadas que grasas, más azúcares que hidratos o más de 100 g
-  en total. Solo se mira lo que tiene que ver con lo que se ha cambiado: un dato raro de la Librería no impide corregir otro.
+  en total. Se dice justo debajo de su campo, y con el teclado abierto se ven los dos: el navegador solo se ocupa de que se vea el campo (`showProblem`). Solo se mira lo que
+  tiene que ver con lo que se ha cambiado: un dato raro de la Librería no impide corregir otro.
 - **Después**: lo corregido sale resaltado, con el valor de la Librería tachado. La etiqueta queda comprobada, porque se acaba de mirar. La cantidad se calcula y se anota
   con lo corregido.
 - **La próxima vez** ya sale así, y sus kcal, también en las listas. «Volver a los valores de la Librería» lo deshace.

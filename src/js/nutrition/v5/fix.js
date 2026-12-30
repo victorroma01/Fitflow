@@ -37,7 +37,7 @@ export const fixCard = it => html`
               <span>${unit}</span>
             </td>
           </tr>`)}
-        <tr id="n5fixmsg" hidden><td colspan="2" class="n5-msg n5-err" role="alert"></td></tr>
+        <tr id="n5fixmsg" hidden><td colspan="2"><p class="n5-msg n5-err" role="alert"></p></td></tr>
       </tbody>
     </table>
     <button class="primary w-full" data-a="n5FixSave">Guardar</button>
@@ -62,7 +62,7 @@ const fixProblem = (key, why) => {
   const line = document.getElementById('n5fixmsg');
   if (!field || !e || !line)
     return;
-  /** @type {HTMLElement} */ (line.firstElementChild).textContent = why == 'range' ? say `${tr(field[1])}: escribe un número de 0 a ${field[3]}.` : tr(PROBLEMS[why == 'sum' ? 'sum' : key == 'sat' || key == 'fat' ? 'sat' : 'sugar']);
+  /** @type {HTMLElement} */ (line.querySelector('p')).textContent = why == 'range' ? say `${tr(field[1])}: escribe un número de 0 a ${field[3]}.` : tr(PROBLEMS[why == 'sum' ? 'sum' : key == 'sat' || key == 'fat' ? 'sat' : 'sugar']);
   line.hidden = false;
   const row = /** @type {HTMLElement} */ (e.closest('tr'));
   row.after(line);

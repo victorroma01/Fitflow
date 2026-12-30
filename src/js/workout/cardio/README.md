@@ -45,8 +45,13 @@ El ritmo lo calcula la función de siempre (`cardioPace`, en `extras/cardio`): l
 `tests/cardio.py`, con toques y teclado de verdad: el tiempo y cómo se reparte, el ritmo de cada actividad contra su cuenta, las unidades, el día, lo que se guarda campo a campo, Registros y
 el Dashboard, las últimas sesiones, la app publicada con lo guardado aquí, a 320 px y en inglés. Las capturas, los tamaños y el contraste, con las demás pantallas (`tests/shots.py`).
 
-Lo que solo hace el sistema se vio el 30-12-2026 en un iPhone simulado (iOS 26.2), con toques de verdad: con el teclado de números abierto se ve la tarjeta entera; al volver a un campo, lo que había sale
-marcado y se escribe encima; y «Otro día» abre el calendario del iPhone. En un teléfono de verdad, falta.
+Lo que solo hace el sistema se vio el 30-12-2026 en un iPhone (iOS 26.2) y en dos Android (14 y 16) simulados, con toques de verdad:
+
+- al tocar un campo se abre el teclado de números y lo que había sale marcado: se escribe encima. En Android, sin su menú de copiar y pegar;
+- en Android, «siguiente» lleva de un campo a otro y «listo» cierra el teclado; vale la coma; y «atrás» cierra el teclado, luego el calendario y luego la página;
+- «Otro día» abre el calendario del móvil, con la fecha a la vista.
+
+En un teléfono de verdad, falta.
 
 ## Cómo volver atrás
 
