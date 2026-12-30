@@ -91,6 +91,8 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
     alimento (los kJ en lugar de las kcal, más de 100 g en 100 g…), los raros se preguntan antes, y cada cuenta puede tener diez propuestas a la vez como mucho. Lo exigen también las reglas de
     Firestore, nuevas, que solo se añaden a las que había. La Política de privacidad, en borrador, lo cuenta (1.0.7), sin tener que aceptarla otra vez (`src/js/nutrition/verificar`,
     `pruebas/parches/24-verificar.json`; `tests/verificar.py`, también con el emulador de Firebase, y `tests/rules.test.mjs`).
+  - **Los cuadros de texto** (las notas de un ejercicio, los avisos, las respuestas), con la letra de la app en lugar de la de una máquina de escribir
+    (`src/css/pruebas/android.css`).
   - **Ajustes**: Datos, lo último, y «Borrar todos los datos», aparte y en un rojo vivo. Para borrar hay que escribir BORRAR, en mayúsculas, y confirmarlo
     (`src/js/profile/perfil/borrar.js`; `tests/borrado.py`).
   - **Registrar cardio**, en su página y con un diseño nuevo: las actividades con su icono (y una más, Escaleras), el tiempo en horas, minutos y segundos, la distancia en
