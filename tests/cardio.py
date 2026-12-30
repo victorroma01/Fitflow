@@ -5,7 +5,7 @@ el navegador, con la cuenta sintética.
 - El tiempo se escribe en horas, minutos y segundos, con toques y teclado de verdad: al entrar en un campo se marca lo que hay, Intro pasa al siguiente, y lo que
   pasa de 59 va a su sitio (90 minutos son 1 h 30 min) sin estropear lo que se está escribiendo en otro.
 - El ritmo o la velocidad de cada actividad, contra la cuenta hecha aquí. En natación y remo la distancia va en metros, y al cambiar de actividad pasa a su unidad.
-- El día: hoy, ayer u otro, nunca uno futuro.
+- El día: hoy, ayer u otro, nunca uno futuro. «Otro día» abre el calendario, con la fecha a la vista también en un móvil pequeño, donde quedaba detrás de «Guardar».
 - Lo que se guarda, campo a campo; lo que no vale se dice y no se guarda; y se ve en Registros y en el Dashboard.
 - Las últimas sesiones: al tocar una se rellena igual, sin cambiar el día elegido.
 - La app publicada lee sin fallos lo que se guarda aquí, también «Escaleras», que no conoce.
@@ -257,6 +257,16 @@ def main(path, prod):
         pg.context.close()
 
         print('Una pantalla estrecha y en inglés')
+        pg = nv.page(b, path, nv.Library(), errs, width=360)
+        # lo que ve Chrome en un Galaxy S23, con su barra: 360 × 656
+        pg.set_viewport_size({'width': 360, 'height': 656})
+        pg.evaluate("window.__cal=0;HTMLInputElement.prototype.showPicker=function(){window.__cal=this.id}")
+        open_it(pg)
+        pg.click('.cd-day [data-v=x]')
+        pg.wait_for_timeout(100)
+        at = pg.evaluate("[document.getElementById('cddate'),document.querySelector('#sh>.sticky-btn')].map(e=>{const r=e.getBoundingClientRect();return [Math.round(r.top),Math.round(r.bottom)]})")
+        check('«Otro día» abre el calendario, y la fecha queda a la vista, por encima de «Guardar»', pg.evaluate('window.__cal') == 'cddate' and 0 < at[0][0] and at[0][1] <= at[1][0], [pg.evaluate('window.__cal'), at])
+        pg.context.close()
         pg = nv.page(b, path, nv.Library(), errs, width=320)
         out = []
         for t, dist in (('run', '1000,25'), ('row', '100000'), ('bike', '999,99')):

@@ -102,9 +102,16 @@ def word(k, prod):
             seen.append(pg.evaluate(ASK)['off'])
         pg.fill('#erw', ' ' + w + ' ')
         ready = not pg.evaluate(ASK)['off']
-        box = pg.evaluate("(r=>[Math.round(r.top),Math.round(r.bottom),r.width<=innerWidth])(document.querySelector('.dialog-box').getBoundingClientRect())")
+        size = "(r=>[Math.round(r.top),Math.round(r.bottom),r.width<=innerWidth])(document.querySelector('.dialog-box').getBoundingClientRect())"
+        short = pg.evaluate(size)
         check('«%s» no se enciende hasta escribir %s, en mayúsculas (%s)' % (d['label'], w, lang), d['off'] and all(seen) and ready and w in d['text'], [d, seen, ready])
-        check('la ventana cabe en la pantalla más pequeña (%s)' % lang, box[0] >= 0 and box[1] <= 568 and box[2], box)
+        pg.click('#dg [data-v=doNothing]')
+        pg.wait_for_timeout(300)
+        pg.click('#sh .pf-erase [data-a=resetAllAsk]')
+        pg.wait_for_timeout(300)
+        box = pg.evaluate(size)
+        # (lo que deja libre el teclado de un Galaxy S23, en el navegador y con la barra de contraseñas de Chrome encima: 329 px)
+        check('la ventana cabe en la pantalla más pequeña y, al ir a escribir, encima del teclado, con sus dos botones (%s)' % lang, box[0] >= 0 and box[1] <= 568 and box[2] and short[1] <= 329 and short[2], [box, short])
         pg.click('#dg [data-v=doNothing]')
         pg.wait_for_timeout(300)
         check('«Cancelar» no borra nada, y al volver a abrirla hay que escribirla otra vez (%s)' % lang, pg.evaluate(LOCAL) == had and 'logs/' in ' '.join(tree(fb, a))

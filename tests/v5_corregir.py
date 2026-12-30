@@ -26,7 +26,8 @@ SCAN = nv.TUNA.lstrip('0').zfill(13)
 # la tabla de la ficha: de cada valor, lo que dice (con lo tachado delante)
 TABLE = "Object.fromEntries([...document.querySelectorAll('#n5vals .n5-table tr')].slice(0,8).map(r=>[r.querySelector('th').textContent.trim(),r.querySelector('td').innerText.replace(/\\s+/g,' ').trim()]))"
 # el formulario: lo que hay en cada campo, lo que dice, dónde está el foco y si algo se sale
-FORM = """(f=>f&&({v:Object.fromEntries([...f.querySelectorAll('input')].map(i=>[i.id.slice(4),i.value])),msg:(m=>m.hidden?'':m.innerText)(document.getElementById('n5fixmsg')),focus:document.activeElement.id,
+FORM = """(f=>f&&({v:Object.fromEntries([...f.querySelectorAll('input')].map(i=>[i.id.slice(4),i.value])),msg:(m=>m.hidden?'':m.innerText.trim())(document.getElementById('n5fixmsg')),
+  under:(m=>m.hidden?'':m.previousElementSibling.querySelector('input').id)(document.getElementById('n5fixmsg')),focus:document.activeElement.id,
   add:!!document.getElementById('n5add'),links:[...f.querySelectorAll('.n5-link')].map(b=>b.innerText.trim()),wide:(b=>b.scrollWidth-b.clientWidth)(document.getElementById('n5body'))}))(document.getElementById('n5fix'))"""
 CLICK = "document.querySelector('%s').click()"
 TOAST = "(t=>t?t.innerText.trim():'')(document.querySelector('#tt .toast'))"
@@ -87,9 +88,9 @@ def main(path):
             pg.fill('#n5f-' + k, v)
             save(pg)
             f = ev(FORM)
-            seen.append([k, v, bool(f) and f['msg'] == text and f['focus'] == 'n5f-' + focus, f and f['msg']])
+            seen.append([k, v, bool(f) and f['msg'] == text and f['focus'] == f['under'] == 'n5f-' + focus, f and [f['msg'], f['under'], f['focus']]])
             pg.fill('#n5f-' + k, was)
-        check('lo que no cuadra se dice, lleva a su campo y no se guarda', all(x[2] for x in seen) and not ev("S.foodLib&&S.foodLib.x"), seen)
+        check('lo que no cuadra se dice debajo de su campo, lleva a él y no se guarda', all(x[2] for x in seen) and not ev("S.foodLib&&S.foodLib.x"), seen)
         pg.fill('#n5f-kcal', '215')
         pg.fill('#n5f-fat', '12,5')
         ev("(m=>{m.value='2';m.dispatchEvent(new Event('change',{bubbles:true}))})(document.getElementById('n5meal'))")

@@ -706,6 +706,15 @@ body.n5-fab-on #app {
 .n5-fix .n5-table td {
   padding:4px 0 4px 10px;
 }
+/* lo que no cuadra, debajo de su campo */
+.n5-fix #n5fixmsg {
+  border-top:0;
+}
+.n5-fix #n5fixmsg td {
+  padding:2px 0 8px;
+  text-align:left;
+  white-space:normal;
+}
 .n5-fix .n5-table td span {
   display:inline-block;
   width:30px;
