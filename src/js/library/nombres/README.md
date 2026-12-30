@@ -107,7 +107,7 @@ L08-04 se vinculó al de siempre con `--anadir`.
   - los dos cruces de poleas, con su animación y su explicación;
   - el día, la sesión y la ficha con un historial guardado con el nombre de siempre, que no cambia;
   - en inglés, sin frases sin traducir.
-- `tests/animaciones.test.mjs` y `tests/animaciones.py` cuentan las 101 vinculadas y los 300 archivos.
+- `tests/animaciones.test.mjs` y `tests/animaciones.py` cuentan las fichas vinculadas y sus archivos.
 
 ## Cómo volver atrás
 

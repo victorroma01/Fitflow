@@ -1,14 +1,16 @@
-"""Versión de pruebas (16-12-2026): las animaciones de los ejercicios (src/js/extras/animaciones, README.md; lo que cambia en
-extras/pictures, en pruebas/parches/06-animaciones.json), en el navegador.
+"""Versión de pruebas (lotes 01 a 10, 16-12-2026; 11 a 20, 30-12-2026): las animaciones de los ejercicios (src/js/extras/animaciones,
+README.md; lo que cambia en extras/pictures, en pruebas/parches/06-animaciones.json), en el navegador.
 - La app publicada, igual: sus figuras 3D, sin vídeos ni nada de media/.
 - Las miniaturas: la de un ejercicio con animación es la de su portada (cuadrada, 216 × 216, en todo su recuadro); la de uno
-  sin animación, su figura 3D. Las 100 miniaturas, las 100 portadas y los 100 vídeos están en la web (media/ejercicios/m/),
+  sin animación, su figura 3D. Las 195 miniaturas, las 195 portadas y los 195 vídeos están en la web (media/ejercicios/m/),
   con el tamaño de su archivo. (Los ejercicios se ven con el nombre de su lote, si lo tienen: library/nombres.)
+- Cada uno de los 196 ejercicios con animación, la suya, y ninguno más: la de su ficha en el JSON. También con su nombre de antes, si
+  era el mismo que otro («Prensa 45°», la de la prensa).
 - «Cómo se hace» de un ejercicio con animación: su vídeo en 16:9 sobre negro, sin sonido, en bucle, sin controles y en su
   sitio, que se mueve; con la duración, el tamaño (960 × 540) y la velocidad de la entrega (2,8 s; las flexiones arqueras,
-  5,6; con palmada, 2,85). L10-02 usa el vídeo de L09-10. Una de las 9 que vinculó a mano el propietario (L01-04, press
-  banca), la suya. Uno sin animación (sentadilla frontal), su figura 3D. Con «Reducir animaciones», solo la
-  portada, sin vídeo.
+  5,6; con palmada, 2,85; las dominadas excéntricas, 5; el peso muerto con pausa y las elevaciones frontales alternas, 4,2). L10-02 usa
+  el vídeo de L09-10. Una de las 9 que vinculó a mano el propietario (L01-04, press banca), la suya. Uno sin animación, su
+  figura 3D. Con «Reducir animaciones», solo la portada, sin vídeo.
 - El vídeo se descarga una vez: se guarda en el móvil (IndexedDB «ffanim») y la segunda vez no se pide a la red. Al cerrar la
   hoja se suelta (no queda ningún vídeo en la página) y nunca hay más de uno a la vez; con la app en segundo plano, se para.
 - Sin conexión y sin el vídeo guardado: se queda la portada, sin errores. Con perfil de mujer, la masculina (aún no hay
@@ -37,6 +39,11 @@ LOT = json.loads(subprocess.run(['node', '--input-type=module', '-e', "import(%s
                                  % json.dumps('file://' + os.path.join(ROOT, 'src', 'js', 'library', 'nombres', 'datos.js'))],
                                 capture_output=True, text=True, check=True).stdout)
 SHOWN = {**{n: r for n, r in BY.items() if n not in LOT}, **{s: BY[n] for n, s in LOT.items()}}
+# los ejercicios de la librería que aún no tienen animación: el primero, para comparar
+LIB = json.loads(subprocess.run(['node', '--input-type=module', '-e', "globalThis.window={};import(%s).then(m=>process.stdout.write(JSON.stringify(m.EXERCISES.map(e=>e.n))))"
+                                 % json.dumps('file://' + os.path.join(ROOT, 'src', 'js', 'data', 'library.js'))], capture_output=True, text=True, check=True).stdout)
+PLAIN = [n for n in LIB if n not in BY]
+FILES = sorted({r[k] for r in DATA['m'] for k in ('mp4', 'portada', 'mini')})
 passes, fails = [], []
 
 
@@ -85,8 +92,8 @@ def main(path, prod):
         print('Las miniaturas')
         pg = nv.page(b, path, nv.Library(), errs)
         ev = pg.evaluate
-        # (desde que el propietario vinculó 9 más, el día 1 lleva animación en todos sus ejercicios: uno sin ella, para comparar)
-        ev("S.plan[S.selectedDay].ex.push({n:'Sentadilla frontal',s:3});R()")
+        # (el día 1 lleva animación en todos sus ejercicios: uno sin ella, para comparar)
+        ev("n=>{S.plan[S.selectedDay].ex.push({n,s:3});R()}", PLAIN[0])
         ev("A.openOverview()")
         # las miniaturas van con loading="lazy" y decoding="async": se espera a que estén cargadas (en Firefox tardan más que
         # un tiempo fijo; si alguna no carga, la comprobación lo dice)
@@ -101,10 +108,15 @@ def main(path, prod):
                                      and r['img']['w'] == r['img']['box'] for r in anim)
               and all(not r['img'] or r['img']['cls'] != 'anim-mini' for r in other), json.dumps(rows, ensure_ascii=False))
         sizes = ev("Promise.all(%s.map(u=>fetch(u,{method:'HEAD'}).then(r=>[u,r.status,+r.headers.get('content-length')||0])))"
-                   % json.dumps(sorted({'media/ejercicios/m/' + r[k] for r in DATA['m'] for k in ('mp4', 'portada', 'mini')})))
-        size_of = {('media/ejercicios/m/' + r[k]): os.path.getsize(os.path.join(ROOT, 'src', 'media', 'ejercicios', 'm', r[k])) for r in DATA['m'] for k in ('mp4', 'portada', 'mini')}
+                   % json.dumps(['media/ejercicios/m/' + f for f in FILES]))
+        size_of = {'media/ejercicios/m/' + f: os.path.getsize(os.path.join(ROOT, 'src', 'media', 'ejercicios', 'm', f)) for f in FILES}
         bad = [s for s in sizes if s[1] != 200 or (s[2] and s[2] != size_of[s[0]])]
-        check('las 100 miniaturas, las 100 portadas y los 100 vídeos están en la web, con el tamaño de su archivo', len(sizes) == 300 and not bad, str(bad[:5]))
+        check('las 195 miniaturas, las 195 portadas y los 195 vídeos están en la web, con el tamaño de su archivo', len(sizes) == 585 and not bad, str(bad[:5]))
+        got = ev("L=>L.map(n=>{const a=ffPruebas.animOf(n);return a&&[a.id,a.mp4,a.portada,a.mini,a.s]})", LIB + sorted(BY) + ['Prensa 45°', 'Pájaros con banda'])
+        want = [r and [r['id']] + ['media/ejercicios/m/' + r[k] for k in ('mp4', 'portada', 'mini')] + [r['duracion_s']]
+                for r in [BY.get(n) for n in LIB + sorted(BY)] + [BY['Prensa'], BY['Pull-apart con banda']]]
+        bad = [[n, g, w] for n, g, w in zip(LIB + sorted(BY) + ['Prensa 45°', 'Pájaros con banda'], got, want) if g != w]
+        check('cada ejercicio con animación, la de su ficha (los 196), y los demás de la librería, ninguna', not bad and len(BY) == 196, str(bad[:3]))
         ev("A.overviewBack()")
         pg.wait_for_timeout(300)
 
@@ -125,8 +137,10 @@ def main(path, prod):
             check('el vídeo: sin sonido, en bucle, sin controles y en su sitio, y se mueve, encima de la portada',
                   v['video'] and v['muted'] and v['loop'] and not v['controls'] and v['inline'] and not v['paused'] and t2 != t1 and v['on'] and v['fit'] == 'contain', str([v, t1, t2]))
             check('con la duración, el tamaño y la velocidad de la entrega: 2,8 s, 960 × 540', abs(v['dur'] - 2.8) < 0.01 and (v['w'], v['h']) == (960, 540), str(v))
-            durs = {n: howto(pg, n)['dur'] for n in ('Flexiones arqueras', 'Flexiones con palmada')}
-            check('las flexiones arqueras, 5,6 s; con palmada, 2,85 s', abs(durs['Flexiones arqueras'] - 5.6) < 0.01 and abs(durs['Flexiones con palmada'] - 2.85) < 0.01, str(durs))
+            long = {'Flexiones arqueras': 5.6, 'Flexiones con palmada': 2.85, 'Dominadas excéntricas': 5, 'Peso muerto con pausa': 4.2, 'Elevaciones frontales alternas': 4.2}
+            durs = {n: howto(pg, n)['dur'] for n in long}
+            check('las cinco de otra duración, la suya: arqueras, 5,6 s; con palmada, 2,85; dominadas excéntricas, 5; peso muerto con pausa y frontales alternas, 4,2',
+                  all(abs(durs[n] - s) < 0.01 for n, s in long.items()), str(durs))
         v2 = howto(pg, 'Jalón agarre neutro')
         check('L10-02 (jalón agarre neutro) usa el vídeo y la portada de L09-10', v2 and v2['anim'].endswith(BY['Jalón agarre estrecho']['mp4'])
               and v2['poster'].endswith(BY['Jalón agarre estrecho']['portada']) and BY['Jalón agarre neutro']['id'] == 'L10-02', str(v2))
@@ -135,7 +149,9 @@ def main(path, prod):
         v4 = howto(pg, 'Press banca')
         check('una de las 9 vinculadas a mano por el propietario (L01-04, press banca), la suya', v4 and v4['anim'].split('/')[-1].startswith('L01-04.')
               and BY['Press banca']['vinculo'] == 'confirmado por el propietario', str(v4))
-        check('uno sin animación (sentadilla frontal), su figura 3D', not howto(pg, 'Sentadilla frontal', 600) and ev("!!document.querySelector('#sh [data-f3]')"))
+        v5 = howto(pg, 'Hack squat')
+        check('uno de los lotes 11 a 20 (L20-08, hack squat), el suyo, con la portada de su entrega', v5 and v5['anim'].endswith('L20-08.%s.mp4' % BY['Hack squat']['sha256'][:8]) and v5['poster'].endswith(BY['Hack squat']['portada']), str(v5))
+        check('uno sin animación (%s), su figura 3D' % PLAIN[0], not howto(pg, PLAIN[0], 600) and ev("!!document.querySelector('#sh [data-f3]')"))
         if h264:
             saved = ev(IDB)
             check('el vídeo se guarda en el móvil (IndexedDB «ffanim»)', r['mp4'] in saved, str(saved))

@@ -93,6 +93,9 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   - **Todo eso, afinado para Android** y visto en un iPhone y en dos Android simulados. Al tocar un campo del cardio no sale el menú de copiar y pegar, y «Otro día» abre el
     calendario. Con el teclado abierto se ven enteras la ventana de borrar y lo que no cuadra al corregir un producto, y los avisos de arriba en toda la app
     (`src/js/system/android/campo.js` y `teclado.js`).
+- Versión de pruebas (30-12-2026), a petición del propietario: **las animaciones de los lotes 11 a 20**. De sus 100 fichas, 95 están puestas en su ejercicio, por su nombre exacto y
+  con su vídeo y su portada tal cual llegaron; hasta ahora se veía su figura 3D. Las otras cinco esperan: su ejercicio es el mismo que otro que ya tiene animación. Con las de los lotes 01 a 10, son 196. Ningún
+  nombre, texto ni dato cambia ([cuáles y por qué](src/js/extras/animaciones/README.md#los-lotes-11-a-20-30-12-2026); `tools/animaciones.py`; `tests/animaciones.py`).
 - Versión de pruebas (30-12-2026): lo que se borraba de la cuenta podía volver a subir, si la app sincronizaba justo mientras lo borraba, también con el consentimiento ya retirado. Ahora se
   borra de una vez y con la sincronización parada ([qué pasaba](pruebas/README.md#borrar-los-datos); `pruebas/parches/22-borrado.json`; `tests/borrado.py`). Pasa también en la app publicada.
   `tests/syncfuzz.py` se pasa ya en las dos versiones.

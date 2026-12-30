@@ -16,16 +16,17 @@ en el repositorio, sin tocar sus archivos:
   duración (las del manifiesto), sin audio, yuv420p y el índice (moov) al principio, para que empiece a verse sin bajarlo
   entero. Si algo no cuadra, para y no copia nada.
 - Vincula cada ficha con el ejercicio de la librería que se llama exactamente igual (data/library: el nombre es lo que
-  identifica un ejercicio en la app y en lo guardado). Si no hay ninguno, no la vincula ni copia sus archivos: la deja en
-  «sin_vincular», con los parecidos que hay en la librería, para que el propietario decida. Con --vincular ID=Ejercicio se
-  vincula a mano una que él haya confirmado.
+  identifica un ejercicio en la app y en lo guardado). Si no hay ninguno, con el que se llamaba así antes: los que salieron de la
+  librería por ser el mismo que otro llevan el suyo en data/aliases (EX_RETIRED: «Prensa 45°» es «Prensa»). Si tampoco, o si ese
+  ejercicio ya tiene otra animación, no la vincula ni copia sus archivos: la deja en «sin_vincular», con los parecidos que hay en
+  la librería, para que el propietario decida. Con --vincular ID=Ejercicio se vincula a mano una que él haya confirmado.
 - Una ficha que reutiliza el vídeo de otra (en el manifiesto maestro, «referencias»: L10-02 usa el de L09-10) apunta a sus
   archivos: no se copian dos veces.
 - Copia, tal cual, el vídeo de cada ficha vinculada a src/media/ejercicios/<sexo>/, con su huella en el nombre
   (<ID>.<8 cifras del SHA-256>.mp4, <ID>-portada.<…>.webp): un archivo que cambie es otro nombre, así que lo guardado en el
-  móvil nunca se queda viejo. Su portada no se copia de la entrega: es el primer fotograma del vídeo, a 960 × 540 y en WebP
-  con calidad 80 (desde el 17-12-2026, a petición del propietario: así la app pasa de la portada al vídeo sin salto y todas
-  son iguales). Las posturas no se copian: el vídeo ya las lleva y la app no las usa.
+  móvil nunca se queda viejo. Su portada es la de la entrega, tal cual, si es el primer fotograma del vídeo a 960 × 540 (así la
+  app pasa de la portada al vídeo sin salto); si no, se hace con ese fotograma, en WebP con calidad 80 (desde el 17-12-2026, a
+  petición del propietario). Las posturas no se copian: el vídeo ya las lleva y la app no las usa.
 - Hace la miniatura de cada portada (<ID>-mini.<…>.webp, 216 × 216, para las filas de 48, 64 y 72 px hasta 3×): un cuadrado
   alrededor de la figura (lo que no es fondo negro), con fondo negro donde la portada no llega, sin ningún otro cambio.
 - Escribe src/media/ejercicios/animaciones.json (todo: fichas, huellas, duraciones, las que no se vincularon y de qué entrega
@@ -83,11 +84,11 @@ def sha256(path):
 
 
 def library_names():
-    """Los nombres de los ejercicios de la librería (data/library), como los ve la app, y sus otros nombres para el buscador
-    (data/aliases: EX_ALIASES), con node."""
+    """Los nombres de los ejercicios de la librería (data/library), como los ve la app; sus otros nombres para el buscador
+    (data/aliases: EX_ALIASES), y los que ya no están porque eran el mismo que otro, con el que queda (EX_RETIRED), con node."""
     url = lambda f: json.dumps('file://' + os.path.join(ROOT, 'src', 'js', 'data', f))
     js = ("globalThis.window={};Promise.all([import(%s),import(%s)]).then(([l,a])=>process.stdout.write(JSON.stringify("
-          "[l.EXERCISES.map(e=>e.n),a.EX_ALIASES])))" % (url('library.js'), url('aliases.js')))
+          "[l.EXERCISES.map(e=>e.n),a.EX_ALIASES,Object.fromEntries(a.EX_RETIRED)])))" % (url('library.js'), url('aliases.js')))
     r = subprocess.run(['node', '--input-type=module', '-e', js], capture_output=True, text=True)
     if r.returncode:
         die('no se pudo leer la librería con node:\n' + r.stderr[-800:])
@@ -314,6 +315,19 @@ def first_frame_cover(video):
     return buf.getvalue()
 
 
+def delivery_cover(video, cover):
+    """La portada de una ficha de una entrega maestra (bytes) y si es la suya: la de la entrega, tal cual, si es el primer
+    fotograma del vídeo a 960 × 540 (lo que cambia al comprimirla no llega a 1 de 255 de media); si no, la que se hace con él."""
+    from PIL import Image, ImageChops, ImageStat
+    first = first_frame_cover(video)
+    im = Image.open(cover)
+    if im.size == (960, 540):
+        diff = ImageStat.Stat(ImageChops.difference(im.convert('RGB'), Image.open(io.BytesIO(first)).convert('RGB'))).mean
+        if sum(diff) / 3 < 1.5:
+            return open(cover, 'rb').read(), True
+    return first, False
+
+
 def copy_files(owner, video, cover, folder):
     """Copia el vídeo de la ficha `owner` con su huella en el nombre y hace su portada (el primer fotograma: la de la entrega,
     `cover`, ya no se usa) y su miniatura. Devuelve los nombres de los tres archivos y las huellas de la portada y la
@@ -510,7 +524,7 @@ def add_one(a, d):
     if '=' not in a.anadir:
         die('--anadir va como ID=Ejercicio: %s' % a.anadir)
     i, n = [x.strip() for x in a.anadir.split('=', 1)]
-    lib, aliases = library_names()
+    lib, aliases, retired = library_names()
     if n not in set(lib) | set(test_names()):
         die('«%s» no es un ejercicio de la librería ni de la versión de pruebas' % n)
     if any(r['ejercicio'] == n for r in d[a.sexo]):
@@ -547,7 +561,7 @@ def relink(a, d):
     if '=' not in a.revincular:
         die('--revincular va como ID=Ejercicio: %s' % a.revincular)
     i, n = [x.strip() for x in a.revincular.split('=', 1)]
-    lib, aliases = library_names()
+    lib, aliases, retired = library_names()
     if n not in set(lib) | set(test_names()):
         die('«%s» no es un ejercicio de la librería ni de la versión de pruebas' % n)
     r = next((r for r in d[a.sexo] if r['id'] == i), None)
@@ -615,7 +629,7 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         src = open_delivery(a.entrega, tmp)
         m = json.load(open(os.path.join(src, 'manifest_maestro.json'), encoding='utf-8'))
-        lib, aliases = library_names()
+        lib, aliases, retired = library_names()
         names = set(lib)
         refs = {r['id']: r for r in m.get('referencias', [])}
         by_id = {e['id']: e for e in m['ejercicios']}
@@ -646,18 +660,20 @@ def main():
             bad += ['%s: %s' % (e['id'], x) for x in checked[e['mp4']]]
         if bad:
             die('la entrega no está bien; no se copia nada:\n  ' + '\n  '.join(bad))
-        # 2. cada ficha con su ejercicio: el que se llama exactamente igual (o el que el propietario ha confirmado)
+        # 2. cada ficha con su ejercicio: el que se llama exactamente igual (o el que el propietario ha confirmado); después, el que
+        #    se llamaba así antes de quitar de la librería los que eran el mismo que otro
         rows = {r['id']: r for r in d[a.sexo]}
         taken = {r['ejercicio']: r['id'] for r in d[a.sexo]}
         pending = [x for x in d['sin_vincular'] if x['sexo'] != a.sexo or x['id'] not in by_id]
         linked, reused, unlinked = [], [], []
         delivery = delivery_name(a.entrega)
-        for e in m['ejercicios']:
-            n = manual.get(e['id']) or (e['nombre'] if e['nombre'] in names else None)
+        for e in sorted(m['ejercicios'], key=lambda e: e['id'] not in manual and e['nombre'] not in names):
+            n = manual.get(e['id']) or (e['nombre'] if e['nombre'] in names else retired.get(e['nombre']))
             if e['id'] in manual and manual[e['id']] not in names:
                 die('%s: «%s» no es un ejercicio de la librería' % (e['id'], manual[e['id']]))
+            was = '' if e['id'] in manual or e['nombre'] in names else '«%s» salió de la librería por ser el mismo que «%s», y ' % (e['nombre'], n)
             if n and taken.get(n, e['id']) != e['id']:
-                unlinked.append({'id': e['id'], 'nombre': e['nombre'], 'sexo': a.sexo, 'motivo': '«%s» ya tiene la animación de %s' % (n, taken[n]),
+                unlinked.append({'id': e['id'], 'nombre': e['nombre'], 'sexo': a.sexo, 'motivo': '%s«%s» ya tiene la animación de %s' % (was, n, taken[n]),
                                  'parecidos': [n], 'mp4': e['mp4'], 'sha256': e['sha256'], 'entrega': delivery})
                 continue
             if not n:
@@ -669,25 +685,27 @@ def main():
             rows[e['id']] = {'id': e['id'], 'ejercicio': n, 'nombre_entrega': e['nombre'], 'lote': e.get('lote'), 'reutiliza': origin,
                              'duracion_s': e['duracion_s'], 'fotogramas': e['fotogramas'], 'fps': e['fps'], 'vestuario': e.get('vestuario'),
                              'mp4_entrega': e['mp4'], 'sha256': e['sha256'], 'portada_entrega': e['portada'], 'entrega': delivery,
-                             'vinculo': 'confirmado por el propietario' if e['id'] in manual else 'nombre exacto'}
+                             'vinculo': 'confirmado por el propietario' if e['id'] in manual else 'su nombre de antes en la librería' if was else 'nombre exacto'}
+            rows[e['id']].update({k: v for k, v in (('version', e.get('version_recurso')), ('grupo', e.get('grupo')), ('material', e.get('material'))) if v})
             taken[n] = e['id']
             (reused if origin else linked).append(e['id'])
         # 3. los archivos de las vinculadas (los de una que reutiliza, los de su origen: se copian una vez)
         folder = os.path.join(MEDIA, a.sexo)
         os.makedirs(folder, exist_ok=True)
-        files = {}
+        files, covers = {}, []
         for rid, r in sorted(rows.items()):
             if rid not in by_id:
                 continue
             e = by_id[rid]
             owner = refs[rid]['recurso_origen'] if rid in refs else rid
             if owner not in files:
-                cover = os.path.join(src, e['portada'])
-                small = mini(cover)
-                hc, hm = sha256(cover), hashlib.sha256(small).hexdigest()
+                poster, its_own = delivery_cover(os.path.join(src, e['mp4']), os.path.join(src, e['portada']))
+                covers.append(its_own)
+                small = mini(io.BytesIO(poster))
+                hc, hm = hashlib.sha256(poster).hexdigest(), hashlib.sha256(small).hexdigest()
                 names3 = ('%s.%s.mp4' % (owner, e['sha256'][:8]), '%s-portada.%s.webp' % (owner, hc[:8]), '%s-mini.%s.webp' % (owner, hm[:8]))
                 shutil.copyfile(os.path.join(src, e['mp4']), os.path.join(folder, names3[0]))
-                shutil.copyfile(cover, os.path.join(folder, names3[1]))
+                open(os.path.join(folder, names3[1]), 'wb').write(poster)
                 open(os.path.join(folder, names3[2]), 'wb').write(small)
                 files[owner] = names3 + (hc, hm)
             mp4, cover, small, hc, hm = files[owner]
@@ -696,7 +714,8 @@ def main():
         d['sin_vincular'] = sorted(pending + unlinked, key=lambda x: (x['sexo'], x['id']))
         d['entregas'] = [x for x in d['entregas'] if x['archivo'] != delivery] + [{
             'archivo': delivery, 'sha256': sha256(a.entrega) if os.path.isfile(a.entrega) else None, 'sexo': a.sexo,
-            'version': m.get('version'), 'fichas': len(m['ejercicios']), 'videos': len(checked)}]
+            'version': m.get('version'), 'fichas': len(m['ejercicios']), 'videos': len(checked),
+            'portadas': '%d de la entrega, tal cual, y %d del primer fotograma del vídeo' % (sum(covers), len(covers) - sum(covers))}]
         save_data(d)
         os.makedirs(os.path.dirname(INDEX), exist_ok=True)
         open(INDEX, 'w', encoding='utf-8').write(index_js(d))

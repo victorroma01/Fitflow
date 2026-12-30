@@ -28,7 +28,7 @@ cómo volver atrás y qué hay que hacer para llevarla a la app publicada.
 | **El correo personal en las cuentas** y la página «Cuenta» | 14-12-2026 | `cuenta.js` | [account/correo](../src/js/account/correo/README.md) | `02-correo` | `cuenta_correo.py` |
 | **El programa «Híbrido ondulante»**, con sus finales de EMOM y AMRAP | 15-12-2026 | `ondulante.js` | [programs/ondulante](../src/js/programs/ondulante/README.md) | `03-ondulante` | `ondulante.py` |
 | **Mover días y ejercicios arrastrando** | 16-12-2026 | `programas.js` | [programs/arrastrar](../src/js/programs/arrastrar/README.md) | `05-arrastrar` | `arrastrar.py` |
-| **Las animaciones de los ejercicios** (lotes 01 a 10) en lugar de la figura 3D | 16-12-2026 | `animaciones.js` | [extras/animaciones](../src/js/extras/animaciones/README.md) | `06-animaciones` | `animaciones.py` |
+| **Las animaciones de los ejercicios** (lotes 01 a 20) en lugar de la figura 3D | 16-12-2026 (lotes 11 a 20, 30-12) | `animaciones.js` | [extras/animaciones](../src/js/extras/animaciones/README.md) | `06-animaciones` | `animaciones.py` |
 | **La protección de datos al día**, el consentimiento de salud y la edad mínima de 18 años (borradores) | 16-12-2026 | `privacidad.js` | [account/privacidad](../src/js/account/privacidad/README.md) | `07-privacidad` | `privacidad.py` |
 | **Los nombres de los lotes** en los ejercicios vinculados a mano | 16-12-2026 | `nombres.js` | [library/nombres](../src/js/library/nombres/README.md) | `08-nombres` | `nombres.py` |
 | **Las tarjetas de Programas**, más grandes | 16-12-2026 | — | [solo estilos](#lo-que-se-hace-solo-con-estilos) | — | `ondulante.py` |
