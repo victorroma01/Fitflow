@@ -8,6 +8,7 @@ adb shell cmd uimode night yes
 adb shell settings put secure show_ime_with_hard_keyboard 1
 adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.gestural
 adb shell settings put system screen_off_timeout 1800000
+adb shell settings put global hide_error_dialogs 1
 adb shell dumpsys package com.android.chrome | grep -m1 versionName
 adb shell "echo 'chrome --disable-fre --no-default-browser-check --no-first-run --disable-notifications' > /data/local/tmp/chrome-command-line"
 adb shell am set-debug-app --persistent com.android.chrome
