@@ -207,7 +207,8 @@ export const ANIM = {
     'Prensa con pies juntos': 'L20-07:93edd49d:17cef3ae:4fa31d71:2.8',
     'Hack squat': 'L20-08:80db455f:cb81ea6c:4e138d11:2.8',
     'Hack squat inverso': 'L20-09:5b322c1b:2d5d21b3:89d05405:2.8',
-    'Hack squat en Smith': 'L20-10:22af7eba:32c87b09:6face18e:2.8'
+    'Hack squat en Smith': 'L20-10:22af7eba:32c87b09:6face18e:2.8',
+    'Remo alto en máquina': 'Remo_Alto_Hammer:233930b2:81fe5a97:ceb637f6:2.8'
   },
   f: {}
 };

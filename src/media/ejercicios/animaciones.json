@@ -114,6 +114,16 @@
    "fichas": 100,
    "videos": 100,
    "portadas": "100 de la entrega, tal cual, y 0 del primer fotograma del vídeo"
+  },
+  {
+   "archivo": "StrataFit_Remo_Alto_Hammer_V6_Claude.zip",
+   "sha256": "f1c22d2f4caf62c7f1de502e980fe6308a51cdef29941e87fa9e8fbd6df57f21",
+   "sexo": "m",
+   "version": "V6",
+   "manifiesto": "manifest.json",
+   "fichas": 1,
+   "videos": 1,
+   "portadas": "1 de la entrega, tal cual, y 0 del primer fotograma del vídeo"
   }
  ],
  "m": [
@@ -4881,6 +4891,30 @@
    "mini": "L20-10-mini.6face18e.webp",
    "sha256_portada": "32c87b09d2f024f89c5626499d1c2d28b7df77081f989cf05ccbbf1881e42883",
    "sha256_mini": "6face18e973eca307155f7db909ad3acf219ac14cb6516d247238c797be4f91d"
+  },
+  {
+   "id": "Remo_Alto_Hammer",
+   "ejercicio": "Remo alto en máquina",
+   "nombre_entrega": "Remo alto en máquina Hammer",
+   "lote": null,
+   "reutiliza": null,
+   "duracion_s": 2.8,
+   "fotogramas": 168,
+   "fps": 60,
+   "vestuario": null,
+   "mp4_entrega": "videos/StrataFit_Remo_Alto_Hammer_V6.mp4",
+   "sha256": "233930b266928c32616b59b11cc36e1ad797f9d840b015a621cbe4c13a8c8ef3",
+   "portada_entrega": "posturas/Remo_Alto_Hammer_inicio.webp",
+   "entrega": "StrataFit_Remo_Alto_Hammer_V6_Claude.zip",
+   "vinculo": "confirmado por el propietario",
+   "version": "V6",
+   "grupo": "Espalda",
+   "material": "Máquina",
+   "mp4": "Remo_Alto_Hammer.233930b2.mp4",
+   "portada": "Remo_Alto_Hammer-portada.81fe5a97.webp",
+   "mini": "Remo_Alto_Hammer-mini.ceb637f6.webp",
+   "sha256_portada": "81fe5a97028dfca1784669311ae14680c8a62e029d9d56835867c795460bc2ea",
+   "sha256_mini": "ceb637f6f5b37f8773e439b8c8f98d1b98b5b55257abb3e43a19b2227780f71c"
   }
  ],
  "f": [],

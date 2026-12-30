@@ -35,7 +35,8 @@ const REAR = LOT_EXERCISES.slice(1);
 const TEXTS = new Map([...LOT_EXERCISES.map(x => [x.n, x.es]), ...Object.entries(LOT_HOWTO)]);
 
 test('cada ejercicio vinculado a mano se enseña con el nombre de su lote, y solo esos', () => {
-  const hand = D.m.filter(r => r.vinculo == 'confirmado por el propietario');
+  /* el remo alto en máquina (30-12-2026), no: el propietario pidió que conservara el suyo */
+  const hand = D.m.filter(r => r.vinculo == 'confirmado por el propietario' && r.ejercicio != 'Remo alto en máquina');
   assert.equal(hand.length, 11);
   assert.deepEqual(Object.fromEntries(hand.map(r => [r.ejercicio, r.nombre_entrega])), LOT_NAMES);
   assert.deepEqual(Object.keys(LOT_NAMES).filter(n => !LIB.has(n) && n != NEW.n), [], 'no son de la librería');

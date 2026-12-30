@@ -1,16 +1,17 @@
-"""Versión de pruebas (lotes 01 a 10, 16-12-2026; 11 a 20, 30-12-2026): las animaciones de los ejercicios (src/js/extras/animaciones,
+"""Versión de pruebas (lotes 01 a 10, 16-12-2026; 11 a 20 y el remo alto en máquina, 30-12-2026): las animaciones de los ejercicios (src/js/extras/animaciones,
 README.md; lo que cambia en extras/pictures, en pruebas/parches/06-animaciones.json), en el navegador.
 - La app publicada, igual: sus figuras 3D, sin vídeos ni nada de media/.
 - Las miniaturas: la de un ejercicio con animación es la de su portada (cuadrada, 216 × 216, en todo su recuadro); la de uno
-  sin animación, su figura 3D. Las 197 miniaturas, las 197 portadas y los 197 vídeos están en la web (media/ejercicios/m/),
+  sin animación, su figura 3D. Las 198 miniaturas, las 198 portadas y los 198 vídeos están en la web (media/ejercicios/m/),
   con el tamaño de su archivo. (Los ejercicios se ven con el nombre de su lote, si lo tienen: library/nombres.)
-- Cada uno de los 198 ejercicios con animación, la suya, y ninguno más: la de su ficha en el JSON. También con su nombre de antes, si
+- Cada uno de los 199 ejercicios con animación, la suya, y ninguno más: la de su ficha en el JSON. También con su nombre de antes, si
   era el mismo que otro («Prensa 45°», la de la prensa); los pájaros con banda, que vuelven a la librería, la suya y no la del
   pull-apart.
 - «Cómo se hace» de un ejercicio con animación: su vídeo en 16:9 sobre negro, sin sonido, en bucle, sin controles y en su
   sitio, que se mueve; con la duración, el tamaño (960 × 540) y la velocidad de la entrega (2,8 s; las flexiones arqueras,
   5,6; con palmada, 2,85; las dominadas excéntricas, 5; el peso muerto con pausa y las elevaciones frontales alternas, 4,2). L10-02 usa
-  el vídeo de L09-10. Una de las 9 que vinculó a mano el propietario (L01-04, press banca), la suya. Uno sin animación, su
+  el vídeo de L09-10. Una de las 9 que vinculó a mano el propietario (L01-04, press banca), la suya. El remo alto en máquina, el
+  suyo, con su nombre de siempre: empieza en la postura de inicio, llega a la final y vuelve sin salto. Uno sin animación, su
   figura 3D. Con «Reducir animaciones», solo la portada, sin vídeo.
 - El vídeo se descarga una vez: se guarda en el móvil (IndexedDB «ffanim») y la segunda vez no se pide a la red. Al cerrar la
   hoja se suelta (no queda ningún vídeo en la página) y nunca hay más de uno a la vez; con la app en segundo plano, se para.
@@ -58,6 +59,11 @@ VIDEO = """(()=>{const st=document.querySelector('#sh .anim-stage');const v=st&&
   controls:!!v&&(v.controls||v.hasAttribute('controls')),inline:!!v&&v.playsInline,paused:!v||v.paused,t:v?v.currentTime:0,dur:v?v.duration:0,
   w:v?v.videoWidth:0,h:v?v.videoHeight:0,blob:!!v&&v.currentSrc.startsWith('blob:'),ratio:r?r.width/r.height:0,bg:getComputedStyle(st).backgroundColor,
   on:st.classList.contains('on'),fit:v?getComputedStyle(v).objectFit:'',label:st.getAttribute('aria-label')}})()"""
+# lo que se diferencia de su portada (de 0 a 255, de media) el fotograma del segundo t
+OFF = """async t=>{const v=document.querySelector('#sh video'),i=document.querySelector('#sh .anim-poster');v.pause();
+  await new Promise(r=>{v.onseeked=r;v.currentTime=t});
+  const g=e=>{const c=document.createElement('canvas');c.width=192;c.height=108;const x=c.getContext('2d');x.drawImage(e,0,0,192,108);return x.getImageData(0,0,192,108).data};
+  const a=g(v),b=g(i);let s=0;for(let k=0;k<a.length;k+=4)s+=Math.abs(a[k]-b[k]);return Math.round(s/(a.length/4)*10)/10}"""
 H264 = "(v=>v.canPlayType('video/mp4; codecs=\"avc1.640020\"'))(document.createElement('video'))"
 IDB = ("new Promise(r=>{const q=indexedDB.open('ffanim');q.onsuccess=()=>{try{const s=q.result.transaction('v').objectStore('v').getAllKeys();"
        "s.onsuccess=()=>r(s.result)}catch(e){r([])}};q.onerror=()=>r([])})")
@@ -112,14 +118,14 @@ def main(path, prod):
                    % json.dumps(['media/ejercicios/m/' + f for f in FILES]))
         size_of = {'media/ejercicios/m/' + f: os.path.getsize(os.path.join(ROOT, 'src', 'media', 'ejercicios', 'm', f)) for f in FILES}
         bad = [s for s in sizes if s[1] != 200 or (s[2] and s[2] != size_of[s[0]])]
-        check('las 197 miniaturas, las 197 portadas y los 197 vídeos están en la web, con el tamaño de su archivo', len(sizes) == 591 and not bad, str(bad[:5]))
+        check('las 198 miniaturas, las 198 portadas y los 198 vídeos están en la web, con el tamaño de su archivo', len(sizes) == 594 and not bad, str(bad[:5]))
         before = {'Prensa 45°': 'Prensa', 'Jalón con brazos rectos': 'Pullover en polea', 'Remo con mancuernas apoyado en banco inclinado': 'Remo con apoyo en pecho'}
         names = LIB + sorted(BY) + list(before)
         got = ev("L=>L.map(n=>{const a=ffPruebas.animOf(n);return a&&[a.id,a.mp4,a.portada,a.mini,a.s]})", names)
         want = [r and [r['id']] + ['media/ejercicios/m/' + r[k] for k in ('mp4', 'portada', 'mini')] + [r['duracion_s']]
                 for r in [BY.get(before.get(n, n)) for n in names]]
         bad = [[n, g, w] for n, g, w in zip(names, got, want) if g != w]
-        check('cada ejercicio con animación, la de su ficha (los 198), y los demás de la librería, ninguna', not bad and len(BY) == 198, str(bad[:3]))
+        check('cada ejercicio con animación, la de su ficha (los 199), y los demás de la librería, ninguna', not bad and len(BY) == 199, str(bad[:3]))
         ev("A.overviewBack()")
         pg.wait_for_timeout(300)
 
@@ -154,6 +160,13 @@ def main(path, prod):
               and BY['Press banca']['vinculo'] == 'confirmado por el propietario', str(v4))
         v5 = howto(pg, 'Hack squat')
         check('uno de los lotes 11 a 20 (L20-08, hack squat), el suyo, con la portada de su entrega', v5 and v5['anim'].endswith('L20-08.%s.mp4' % BY['Hack squat']['sha256'][:8]) and v5['poster'].endswith(BY['Hack squat']['portada']), str(v5))
+        v6 = howto(pg, 'Remo alto en máquina')
+        name = ev("document.querySelector('#sh').innerText.trim().split('\\n')[0]")
+        check('el remo alto en máquina (30-12-2026), el suyo, con su nombre de siempre', v6 and name == 'Remo alto en máquina' and v6['anim'].endswith('Remo_Alto_Hammer.233930b2.mp4')
+              and v6['poster'].endswith('Remo_Alto_Hammer-portada.81fe5a97.webp'), str([name, v6]))
+        if h264:
+            off = [ev(OFF, t) for t in (0.5, 1.9, 2.79)]
+            check('empieza en la postura de inicio, la de su portada; llega a la final, y vuelve sin salto', off[0] < 1 and off[1] > 3 and off[2] < 1.2, str(off))
         check('uno sin animación (%s), su figura 3D' % PLAIN[0], not howto(pg, PLAIN[0], 600) and ev("!!document.querySelector('#sh [data-f3]')"))
         if h264:
             saved = ev(IDB)
