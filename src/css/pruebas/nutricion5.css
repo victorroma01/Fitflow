@@ -700,6 +700,9 @@ body.n5-fab-on #app {
 #n5fix,#n5vals {
   scroll-margin-top:8px;
 }
+.n5-fix tr {
+  scroll-margin-block:8px;
+}
 .n5-fixed {
   color:var(--at);
 }

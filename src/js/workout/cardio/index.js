@@ -6,7 +6,7 @@
    - Al final, las últimas sesiones: al tocar una, se rellena igual.
    - Lo que se guarda es lo de siempre, y la app publicada lo ve igual (S.logs, k: 'c').
    Se abre con A.openCardio (extras/cardio), por un parche (pruebas/parches/23-cardio.json).
-   Define: cardioHooks, RECENT, newCardio, cardioNow, recentList, typedPart, cardioSec, cardioKm, numText, timeParts, MAX_SEC, distField, distText, minutesText, amountText, paceParts, cardioDay, timeField, paceCell, cardioForm, dayCard, recentRow, recentRows, cardioPage, repaintCardio, cardioField, askDate  · acciones/registros: 8
+   Define: cardioHooks, RECENT, newCardio, cardioNow, recentList, typedPart, cardioSec, cardioKm, numText, timeParts, MAX_SEC, distField, distText, minutesText, amountText, paceParts, cardioDay, timeField, paceCell, cardioForm, dayCard, recentRow, recentRows, cardioPage, repaintCardio, askDate  · acciones/registros: 8
 */
 import { $, LOCALE, clampInt, dayKey, fmtClock, fmtDateShort, round1, typedNum } from '../../core/util.js';
 import { html } from '../../core/html.js';
@@ -19,6 +19,7 @@ import { toast } from '../../core/toast.js';
 import { fullPage, pgHead, segmented, sheet, sheetDialog } from '../../core/ui.js';
 import { checkAchievements } from '../../extras/achievements.js';
 import { cardioLogs, cardioPace } from '../../extras/cardio.js';
+import { enterAfterTap } from '../../system/android/campo.js';
 import { ACTIVITIES, activityIcon, activityOf } from './actividades.js';
 import '../../i18n/en-cardio.js';
 const cardioHooks = globalThis.ffPruebas || (globalThis.ffPruebas = {});
@@ -180,12 +181,11 @@ cardioHooks.cardioPage = () => {
 };
 /* en Registros (dashboard/history), lo que va a la derecha de una sesión de cardio */
 cardioHooks.cardioAmount = (/** @type {Log} */ l) => amountText(l, v => String(round1(v)));
-/** Un campo de la tarjeta, si no se está ya en él. @param {EventTarget | null} t */
-const cardioField = t => t instanceof HTMLInputElement && t.closest('.cd-main') && document.activeElement != t ? t : null;
-/** La fecha, a la vista (en un móvil pequeño quedaba detrás de «Guardar») y con el calendario ya abierto. */
+/** La fecha, a la vista (en un móvil pequeño quedaba detrás de «Guardar») y con el calendario ya abierto: el iPhone lo abre al entrar en el campo; los demás, al pedirlo. */
 const askDate = () => {
   const e = $('#cddate');
   e.scrollIntoView({ block: 'center' });
+  e.focus();
   try {
     e.showPicker();
   }
@@ -221,17 +221,9 @@ C.cdTime = (/** @type {HTMLInputElement} */ e) => {
     cardioNow[k] = cardioNow[k].padStart(2, '0');
   repaintCardio();
 };
-/* al entrar en un campo se marca lo que hay, para escribir encima. Se entra al acabar el toque y no al empezarlo (mousedown): si no, el propio toque quita la marca,
-   y Android saca encima su menú de copiar y pegar. Con el campo ya abierto, el toque es el de siempre: pone el cursor para corregir una cifra */
-document.addEventListener('mousedown', e => {
-  if (cardioField(e.target))
-    e.preventDefault();
-});
-document.addEventListener('click', e => {
-  const t = cardioField(e.target);
-  if (t)
-    t.focus();
-});
+/* al entrar en un campo se marca lo que hay, para escribir encima. Se entra al acabar el toque: si no, el propio toque quita la marca, y Android saca encima su menú
+   de copiar y pegar */
+enterAfterTap(t => t.closest('.cd-main'));
 document.addEventListener('focusin', e => {
   if (e.target instanceof HTMLInputElement && e.target.closest('.cd-main'))
     e.target.select();

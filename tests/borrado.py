@@ -96,6 +96,11 @@ def word(k, prod):
         pg.click('#sh .pf-erase [data-a=resetAllAsk]')
         pg.wait_for_timeout(300)
         d = pg.evaluate(ASK)
+        # (el iPhone coloca la pantalla según cómo está la ventana al entrar en el campo)
+        pg.evaluate("document.addEventListener('focus',e=>{if(e.target.id=='erw')window.__in=!!document.querySelector('.erase-short .erase-word')},true)")
+        pg.click('#erw')
+        at = pg.evaluate('[document.activeElement.id,window.__in]')
+        check('al tocar el campo se entra en él, con la ventana ya encogida (%s)' % lang, at == ['erw', True], at)
         seen = []
         for t in wrong:
             pg.fill('#erw', t)
