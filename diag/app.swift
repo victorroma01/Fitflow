@@ -6,7 +6,11 @@ final class VC: UIViewController {
   override func viewDidLoad() {
     super.viewDidLoad()
     view.backgroundColor = .black
-    let w = WKWebView(frame: .zero, configuration: WKWebViewConfiguration())
+    /* los vídeos sin sonido, en su sitio y solos, como en Safari y en la app de la pantalla de inicio (aquí, de serie, no) */
+    let c = WKWebViewConfiguration()
+    c.allowsInlineMediaPlayback = true
+    c.mediaTypesRequiringUserActionForPlayback = .audio
+    let w = WKWebView(frame: .zero, configuration: c)
     w.isOpaque = false
     w.backgroundColor = .black
     w.scrollView.contentInsetAdjustmentBehavior = .never
