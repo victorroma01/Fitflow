@@ -45,7 +45,8 @@ export const detailAbort = () => {
 };
 /** Lo que confirmó el usuario de ese código para esta ficha (catalog.confirmedFor): la unidad, si la comprobación ya está hecha,
     la que confirmó la última vez (known) y si su confirmación ya no vale porque la ficha ha cambiado (reconfirm).
-    Con un producto verificado no hay nada que confirmar. @param {any} it @param {any} food */
+    Con un producto verificado no hay nada que confirmar. Es al llegar una ficha: lo que acabara de corregir (typed) era de la de antes.
+    @param {any} it @param {any} food */
 const applyConfirmation = (it, food) => {
   const f = foodNow(food);
   const conf = confirmationOf(f.scanned);
@@ -54,7 +55,7 @@ const applyConfirmation = (it, food) => {
   it.checked = c.checked;
   it.known = c.u && conf && conf.u == c.u ? c.u : '';
   it.reconfirm = c.stale;
-  it.unsure = false;
+  it.unsure = it.typed = false;
 };
 /** Abre la ficha del código `code` (de una lista, de los elegidos hace poco o del escáner: `from`), que se pide por `via`:
     'get' (get_food_v1, el código exacto de una fila) o 'scan' (lookup_food_v1, un código leído o escrito). Del servidor, o de la
@@ -201,13 +202,14 @@ const basisCard = (it, f) => {
 /** Qué falta para poder añadirla ('' si nada): la referencia, la comprobación, la cantidad o la conexión. `block`:
     catalog.registerBlock. @param {string} block @param {number} qty */
 const whyNotYet = (block, qty) => block == 'unit' ? 'Elige a qué se refieren los valores de tu etiqueta.' : block == 'check' ? 'Marca que has comprobado los valores con la etiqueta.' : block == 'mismatch' ? 'Esa no es la referencia de este producto.' : isNaN(qty) ? say `Escribe una cantidad entre ${fmtNum(QTY_MIN)} y ${fmtNum(QTY_MAX, 0)}.` : isOffline() ? 'Sin conexión: para anotarlo hay que comprobar la ficha con el servidor.' : '';
-/** Lo de anotarla: la comprobación de la etiqueta, si hace falta, la cantidad con lo que lleva, «Añadir» y qué falta.
+/** Lo de anotarla: la comprobación de la etiqueta, si hace falta (con los valores recién corregidos, no: los acaba de mirar en ella), la cantidad con lo
+    que lleva, «Añadir» y qué falta.
     @param {any} it @param {any} f */
 const addPart = (it, f) => {
   const block = registerBlock(f, it.u, it.checked);
   const why = whyNotYet(block, validQty(it.qty));
   return html`
-    ${checkNeeded(f) ? html`
+    ${checkNeeded(f) && !it.typed ? html`
       <label class="n5-check">
         <input type="checkbox" id="n5chk" data-c="n5Check"${it.checked ? ' checked' : ''}>
         <span>He comprobado en la etiqueta que estos valores coinciden</span>
@@ -221,8 +223,8 @@ const addPart = (it, f) => {
     </button>
     ${why ? html`<p class="n5-note" id="n5why">${why}</p>` : ''}`;
 };
-/** La ficha de un producto que se puede anotar: su cabecera, sus valores, la referencia si hay que confirmarla y lo de anotarla
-    (con «No lo sé», no), con el aviso de «Añadir» (it.note) si lo hay. Mientras se corrigen sus valores, solo eso. @param {any} it */
+/** La ficha de un producto que se puede anotar: su cabecera, sus valores, la referencia si hay que confirmarla (al corregir los valores ya se dice) y lo
+    de anotarla (con «No lo sé», no), con el aviso de «Añadir» (it.note) si lo hay. Mientras se corrigen sus valores, solo eso. @param {any} it */
 const detailBlock = it => {
   const f = foodNow(it.r.food);
   if (it.edit)
@@ -230,7 +232,7 @@ const detailBlock = it => {
   return html`
     ${detailHead(it.r, f)}
     ${valuesCard(it, f)}
-    ${f.basis == 0 ? basisCard(it, f) : ''}
+    ${f.basis == 0 && !it.typed ? basisCard(it, f) : ''}
     ${it.unsure ? '' : addPart(it, f)}
     ${it.note ? html`<p class="n5-msg n5-warn" id="n5note" role="alert">${it.note}</p>` : ''}
     ${attributionLine()}
@@ -346,8 +348,7 @@ A.n5Unit = (i, b) => {
   const v = b.dataset.v;
   it.unsure = v == '?';
   it.u = v == 'g' || v == 'ml' ? v : '';
-  /* si acaba de corregirlos, ya los ha comparado con su etiqueta */
-  it.checked = it.typed && !!it.u;
+  it.checked = false;
   it.note = '';
   ui.paint(true);
 };

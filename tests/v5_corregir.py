@@ -108,7 +108,8 @@ def main(path):
         t = ev(TABLE)
         check('al guardar, lo corregido queda resaltado, con lo de antes tachado; lo demás, igual', t.get('Energía') == 'Antes: 245 kcal 215 kcal' and t.get('Grasas') == 'Antes: 17 g 12,5 g' and t.get('Proteínas') == '24 g' and t.get('Fibra') == '—'
               and ev("document.querySelectorAll('.n5-fixed').length") == 2 and 'Lo resaltado lo has corregido tú. Se enviará a revisar al volver la conexión.' in ev("document.getElementById('n5vals').innerText") and ev(TOAST) == 'Guardado: te sale así desde ahora, y lo revisaremos', [t, ev(TOAST)])
-        check('la etiqueta queda comprobada y la cantidad se calcula con lo corregido', ev("document.querySelector('[data-c=n5Check]').checked") and not ev("document.getElementById('n5add').disabled")
+        check('la etiqueta queda comprobada: ya no se pregunta por ella ni a qué se refiere, y la cantidad se calcula con lo corregido', not ev("document.querySelector('[data-c=n5Check],[data-a=n5Unit]')") and not ev("document.getElementById('n5add').disabled")
+              and 'por 100 g, según tu etiqueta' in ev("document.getElementById('n5vals').innerText")
               and '215 kcal' in ev("document.getElementById('n5pv').innerText") and 'Grasas 12,5 g' in ev("document.getElementById('n5pv').innerText"), ev("document.getElementById('n5pv').innerText"))
         conf = ev("S.foodLib.c[%s]" % json.dumps(nv.TUNA))
         check('y ya no hay que decirlo otra vez, aunque no se anote', conf and conf['u'] == 'g' and conf['ok'] == 1, conf)
@@ -160,8 +161,15 @@ def main(path):
         fix(pg, kcal='225')
         unit(pg, 'ml')
         save(pg)
-        check('la referencia es la que se dice al corregir, y la etiqueta queda comprobada', ev("document.querySelector('[data-a=n5Unit][data-v=ml]').getAttribute('aria-pressed')") == 'true' and ev("document.querySelector('[data-c=n5Check]').checked")
-              and not ev("document.getElementById('n5add').disabled"))
+        check('la referencia es la que se dice al corregir, y la etiqueta queda comprobada', 'por 100 ml, según tu etiqueta' in ev("document.getElementById('n5vals').innerText") and ev("document.querySelector('[for=n5qty]').innerText") == 'Cantidad (ml)'
+              and not ev("document.querySelector('[data-c=n5Check],[data-a=n5Unit]')") and not ev("document.getElementById('n5add').disabled"))
+        # justo antes de anotarlo, la Librería lo ha cambiado: lo que se acaba de decir era de los datos de antes
+        lib.foods[nv.TUNA] = nv.food(nv.TUNA, kcal_x10=2300, protein_x100=2300)
+        ev("(n=>{Date.now=()=>n()+36e5})(Date.now.bind(Date))")
+        ev(CLICK % '#n5add')
+        nv.until(pg, "!!document.getElementById('n5note')")
+        check('si la ficha cambia antes de anotarla, se vuelve a preguntar', 'La ficha ha cambiado en el servidor' in ev("document.getElementById('n5note').innerText") and ev("document.querySelectorAll('[data-c=n5Check],[data-a=n5Unit]').length") == 4
+              and ev("document.getElementById('n5add').disabled"), ev("document.getElementById('n5body').innerText")[-600:])
         ev(CLICK % '#n5vals [data-a=n5Fix]')
         ev(CLICK % '#n5fix [data-a=n5Manual]')
         check('si es otro producto, se puede crear a mano, como antes', ev("document.querySelector('[data-a=n5Tab][data-v=new]').getAttribute('aria-selected')") == 'true')

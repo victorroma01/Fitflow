@@ -85,7 +85,8 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   - **El chat, con su página.** «Chat» ya no abre la conversación de golpe: si hay una, sale su fila para entrar, con lo último que se dijo; si no, el botón blanco «Iniciar Chat»
     (`src/js/system/contacto/entrada.js`; `tests/contacto.py`).
   - **Corregir un producto de la Librería.** Al escanear uno que está, si algún valor no es el de su etiqueta se cambia ese valor, y sale así en adelante; antes había que crear el
-    alimento entero. Es de cada cuenta: la Librería no cambia (`src/js/nutrition/v5/fix.js`; `tests/v5_corregir.py`).
+    alimento entero. Al guardarlo, la ficha no vuelve a preguntar por la etiqueta: se añade con un toque. Es de cada cuenta: la Librería no cambia
+    (`src/js/nutrition/v5/fix.js`; `tests/v5_corregir.py`).
   - **Productos verificados.** Lo que corrige un usuario se envía a revisar. La administración lo compara, lo cambia si hace falta y lo verifica, en Administración → Productos por revisar o
     desde la ficha de cualquier producto: entonces sale así para todos, y ya no lo puede cambiar ningún usuario, solo pedir que se revise. No se admiten valores que no puedan ser los de un
     alimento (los kJ en lugar de las kcal, más de 100 g en 100 g…), los raros se preguntan antes, y cada cuenta puede tener diez propuestas a la vez como mucho. Lo exigen también las reglas de
