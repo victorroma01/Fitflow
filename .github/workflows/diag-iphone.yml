@@ -14,6 +14,7 @@ jobs:
         include:
           - { ios: '26-2', os: macos-15, parte: toques, previa: '' }
           - { ios: '26-2', os: macos-26, parte: toques, previa: '' }
+          - { ios: '26-2', os: macos-15-intel, parte: toques, previa: '' }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 55
     steps:
