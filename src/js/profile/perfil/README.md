@@ -20,27 +20,42 @@ un toque. De arriba abajo:
   **logros** estaban también aquí: el 24-12-2026, el propietario los llevó al [Dashboard](../../extras/logros/README.md).
 - **Información**: Privacidad y Aviso legal. Su «←» vuelve a Perfil.
 - **Contacto**, desde el 25-12-2026: el chat con la administración y el correo de la app ([system/contacto](../../system/contacto/README.md)).
+- **Compartir App**, desde el mismo día: el enlace de la app y su código QR ([system/compartir](../../system/compartir/README.md)).
 - **Cerrar sesión**, al final, en un rojo vivo (#ff3b30, desde el 24-12-2026; antes tiraba a rosa). Pregunta antes, como siempre.
 
 **El plan no está.** Salía en Workout y aquí, y el propietario lo quitó al ver las capturas: el programa se ve, se elige y se cambia en
 Workout (el nivel, arriba; los programas, en ☰ → Programas).
 
-**Exportar datos (CSV)** pasa a Ajustes → Datos, junto a la copia de seguridad. En un aviso nuevo, «Fallo» queda centrado en su botón,
-como las otras dos opciones.
+**Exportar datos (CSV)** pasa a Ajustes → Datos, junto a la copia de seguridad.
 
 ### Qué cambia en Ajustes (23-12-2026)
 
-- **Soporte**, el último apartado: **Informar de un fallo** y **Diagnóstico**, que estaban en App, y **Fallos y sugerencias**, que
-  estaba en Perfil. Sus páginas vuelven a Ajustes con su «←», y una respuesta nueva se avisa en su fila.
+- **Soporte**, el último apartado: **Fallos y sugerencias**, que estaba en Perfil, y **Diagnóstico**, que estaba en App. Sus páginas vuelven a
+  Ajustes con su «←», y una respuesta nueva se avisa en su fila.
 - **Información** y **Cerrar sesión** salen: están al final de Perfil. Tampoco está en Cuenta el botón «Cerrar sesión», que era otro
   camino a lo mismo.
-- **Las frases que decían dónde estaba cada cosa** dicen el sitio nuevo (`movedTexts`): al escribir un aviso y al enviarlo, si el
-  servidor no deja eliminar la cuenta y al volver a entrar con otra cuenta.
+- **Las frases que decían dónde estaba cada cosa** dicen el sitio nuevo (`movedTexts`): al enviar un aviso y al contestarlo, en la
+  bienvenida, si algo falla, si el servidor no deja eliminar la cuenta y al volver a entrar con otra cuenta.
 
 **Los textos legales también dicen el sitio nuevo**, con permiso del propietario (23-12-2026): en el Aviso legal y en la Política de
 privacidad, el contacto está en «Ajustes → Fallos y sugerencias». Es lo único que cambia en ellos. Suben a las versiones 1.0.3 y 1.0.4,
 con fecha del 23-12-2026, y no hay que volver a aceptar nada: haber aceptado la 1.0.2 sigue valiendo (`cloud/consent`, `valid`). Siguen
 siendo borradores. (Al día siguiente cambiaron otra vez, por [el nombre de la app](../../system/nombre/README.md#los-textos-legales).)
+
+### Fallos y sugerencias, en una sola página (25-12-2026)
+
+Había dos opciones, una debajo de la otra: «Informar de un fallo», para escribir, y «Fallos y sugerencias», para ver lo enviado, desde donde
+también se podía escribir. Venían a ser lo mismo, y el propietario pidió dejar una. Queda **Fallos y sugerencias**, en Ajustes → Soporte:
+
+- **Arriba, «¿Qué quieres contarnos?»**: un fallo, una sugerencia o algo de privacidad y datos. Al elegirlo se abre lo demás (el texto, los datos
+  técnicos y «Enviar»; en un fallo, también dónde). Hasta entonces no hay nada que rellenar, y los avisos enviados quedan a la vista.
+- **Debajo, «Tus avisos»**: los enviados, con su estado y su respuesta. Al enviar uno, lo escrito se cierra y queda el primero.
+- **Si llega una respuesta mientras se escribe otro**, se pone al día solo la lista. No se da por vista hasta que se abre la página sin escribir nada.
+- **El contacto de privacidad**, desde los textos legales y desde Privacidad, abre la misma página con «Privacidad y datos» elegido. Su «←» vuelve al texto
+  desde el que se abrió, por donde se estaba leyendo; antes llevaba a Ajustes.
+
+En la versión de pruebas ya no está nada de la otra opción: ni su página, ni sus acciones (`openReport`, `reportNew`), ni las frases que mandaban a ella. En la
+app publicada siguen las dos.
 
 ### Datos biométricos
 
@@ -84,6 +99,7 @@ Los datos son los de siempre (`S.biometrics`, `S.measures`, `S.profile`) y se gu
 | Archivo | Qué |
 | --- | --- |
 | `index.js` | La pestaña (`profilePage`, en `globalThis.ffPruebas`), Soporte de Ajustes (`supportCard`), las frases con el sitio nuevo (`movedTexts`) y la foto (`A.profilePhoto`, `A.profilePhotoPick`). |
+| `avisos.js` | La página Fallos y sugerencias (`noticesPage`). Los campos, el envío y la lista son los de `system/report`, que la pinta con esto. |
 | `biometricos.js` | La página Datos biométricos (`A.openBody`), que se pone al día al cambiar un dato sin perder el foco ni el sitio. |
 | `medidas.js` | Medidas: la página de todas las partes (`measuresPage`), la de cada una (`A.msPart`) y el registro (`A.msNew`, `A.msEdit`). |
 | `src/img/cuerpo/` | El modelo, por sus tres lados (`frente`, `lado` y `espalda`, 91 KB los tres). Solo viaja en la versión de pruebas (`build.py`, `PRUEBAS_IMG`; en la app, `MEDIA.cuerpo`). |
@@ -97,9 +113,10 @@ Los parches (`pruebas/parches/11-perfil.json`; `node tools/parches.js` los lista
 - `profile/settings`: la fila «Exportar datos (CSV)», en Ajustes → Datos; y Soporte, en lugar de Información y «Cerrar sesión»;
 - `extras/csv`: la «←» de Exportar datos vuelve a Ajustes;
 - `extras/measures`: la página de Medidas, la de `measuresPage` si la hay;
-- `system/report`: la «←» de Fallos y sugerencias vuelve a Ajustes, las frases con el sitio nuevo y, al ver una respuesta, el punto
-  de Ajustes se quita en el momento;
-- `account/privacy` y `account/login`: sus frases con el sitio nuevo;
+- `system/report`: una sola página, con los avisos enviados debajo de lo que se escribe; y, al ver una respuesta, el punto de Ajustes se quita
+  en el momento;
+- `profile/legal`: la «←» de lo que se abre desde un texto legal vuelve a ese texto;
+- `account/privacy`, `account/login`, `account/reports`, `system/welcome` y `core/boot`: sus frases con el sitio nuevo;
 - `data/legal` e `i18n/en-legal`: dónde está el contacto, en el Aviso legal y en la Política de privacidad; y `cloud/consent`, sus
   versiones y su fecha;
 - `core/icons`: el icono de Ajustes. El de la app parece un sol: al lado de la palabra se entendía, solo no.

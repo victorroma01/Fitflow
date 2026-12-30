@@ -128,7 +128,9 @@ if [ "$parte" != app ]; then
   run python3 tests/tema.py dist/pruebas/index.html dist/stratafit.html
   run python3 tests/inicio.py dist/pruebas/index.html dist/stratafit.html
   run python3 tests/perfil.py dist/pruebas/index.html dist/stratafit.html
+  run python3 tests/avisos.py dist/pruebas/index.html dist/stratafit.html
   run python3 tests/contacto.py dist/pruebas/index.html dist/stratafit.html
+  run python3 tests/compartir.py dist/pruebas/index.html dist/stratafit.html
   run python3 tests/android.py dist/pruebas/index.html dist/stratafit.html
   run python3 tests/logros.py dist/pruebas/index.html dist/stratafit.html
   run python3 tests/medidas.py dist/pruebas/index.html dist/stratafit.html

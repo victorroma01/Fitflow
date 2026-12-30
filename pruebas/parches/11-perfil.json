@@ -1,5 +1,5 @@
 {
-  "qué es": "Perfil, más simple e intuitivo: cada cosa con un toque y sin desplegables; Datos biométricos, en su página, con las medidas dentro; Información y «Cerrar sesión», al final de Perfil; y en Ajustes, «Exportar datos (CSV)» (Datos) y Soporte. Los textos legales dicen también el sitio nuevo de Fallos y sugerencias.",
+  "qué es": "Perfil, más simple e intuitivo: cada cosa con un toque y sin desplegables; Datos biométricos, en su página, con las medidas dentro; Información y «Cerrar sesión», al final de Perfil; y en Ajustes, «Exportar datos (CSV)» (Datos) y Soporte, con Fallos y sugerencias en una sola página. Los textos legales dicen también el sitio nuevo de Fallos y sugerencias.",
   "código": "src/js/profile/perfil",
   "parches": [
     {
@@ -37,9 +37,9 @@
     },
     {
       "archivo": "profile/settings.js",
-      "para": "Perfil (23-12): «Diagnóstico» e «Informar de un fallo» salen de App",
+      "para": "Perfil: «Diagnóstico» sale de App, a Soporte (23-12), y «Informar de un fallo» se quita: se hace en Fallos y sugerencias (25-12, profile/perfil/avisos)",
       "busca": ", settingsRow('pulse', 'Diagnóstico', errors ? errors + (errors == 1 ? ' error' : ' errores') : '', 'openDiagnostics'), settingsRow('bug', 'Informar de un fallo', '', 'openReport')];",
-      "pon": ", ...(ffP.supportCard ? [] : [settingsRow('pulse', 'Diagnóstico', errors ? errors + (errors == 1 ? ' error' : ' errores') : '', 'openDiagnostics'), settingsRow('bug', 'Informar de un fallo', '', 'openReport')])];"
+      "pon": "];"
     },
     {
       "archivo": "profile/settings.js",
@@ -82,36 +82,139 @@
     },
     {
       "archivo": "system/report.js",
-      "para": "Perfil (23-12): Fallos y sugerencias, que se abre desde Ajustes → Soporte, vuelve a Ajustes con su «←»",
-      "busca": "${pgHead('Fallos y sugerencias')}",
-      "pon": "${pgHead('Fallos y sugerencias', ffP.supportCard ? 'openSettings' : '')}"
+      "para": "Una sola página (25-12): encima de los tipos de aviso va una pregunta, que pone la página",
+      "busca": "<label>Tipo</label><div class=\"report-kinds\"",
+      "pon": "<div class=\"report-kinds\""
     },
     {
       "archivo": "system/report.js",
-      "para": "Perfil (23-12): al ver las respuestas, el punto de Ajustes se quita en el momento",
+      "para": "Una sola página (25-12): la de escribir un aviso y la de los enviados son la misma (profile/perfil/avisos, noticesPage). Lo demás del aviso sale al elegir el tipo",
+      "busca": "const reportPage = () => html`<div id=\"rpp\">${pgHead('Informar de un fallo', reportBack)}<p class=\"muted m-n6-0-14\">Cuéntanos qué ha fallado, qué mejorarías o qué necesitas sobre tus datos. Te contestamos aquí: verás el estado y la respuesta en Perfil → Fallos y sugerencias.</p>${reportKindChips()}${reportAreaChips()}${reportTextField()}${reportTechField()}<div class=\"h-110\"></div><div class=\"sticky-btn\"><button class=\"primary w-full p-15 r-16 fs-16\" data-a=\"reportSend\">Enviar</button></div></div>`;",
+      "pon": "const reportPage = () => ffP.noticesPage(reportBack, reportKindChips(), reportKind ? html`${reportAreaChips()}${reportTextField()}${reportTechField()}` : '', reportListPage());"
+    },
+    {
+      "archivo": "system/report.js",
+      "para": "Una sola página (25-12): de la de los enviados queda la lista",
+      "busca": "  return html`<div id=\"rpl\">${pgHead('Fallos y sugerencias')}<p class=\"muted m-n6-0-12\">Lo que nos has enviado, con su estado: pendiente, vista o contestada.</p><button class=\"primary w-full mb-12\" data-a=\"reportNew\">Nuevo aviso</button>${raw(items || html`<p class=\"muted\">Aún no has enviado ninguno.</p>`)}</div>`;",
+      "pon": "  return raw(items || html`<p class=\"muted\">Aún no has enviado ninguno.</p>`);"
+    },
+    {
+      "archivo": "system/report.js",
+      "para": "Una sola página (25-12): al llegar estados nuevos se pinta solo la lista, que se puede estar escribiendo un aviso. Las respuestas a la vista quedan vistas, y el punto de Ajustes se quita en el momento (23-12)",
       "busca": [
-        "        x.sn = 1;",
-        "    });",
-        "    saveState();"
-      ],
-      "pon": [
+        "  if (!$('#rpl'))",
+        "    return;",
+        "  sheet(reportListPage());",
+        "  if (reportsUnseen()) {",
+        "    (S.reports || []).forEach(x => {",
+        "      if (x.rp)",
         "        x.sn = 1;",
         "    });",
         "    saveState();",
-        "    R();"
+        "  }"
+      ],
+      "pon": [
+        "  const list = $('#rpl');",
+        "  if (!list)",
+        "    return;",
+        "  list.innerHTML = reportListPage();",
+        "  if (!reportKind && reportsUnseen()) {",
+        "    (S.reports || []).forEach(x => {",
+        "      if (x.rp)",
+        "        x.sn = 1;",
+        "    });",
+        "    saveState();",
+        "    R();",
+        "  }"
       ]
     },
     {
       "archivo": "system/report.js",
-      "para": "Perfil (23-12): dónde se ve la respuesta, al escribir un aviso (movedTexts)",
-      "busca": "Cuéntanos qué ha fallado, qué mejorarías o qué necesitas sobre tus datos. Te contestamos aquí: verás el estado y la respuesta en Perfil → Fallos y sugerencias.",
-      "pon": "${ffP.movedTexts ? ffP.movedTexts.report : 'Cuéntanos qué ha fallado, qué mejorarías o qué necesitas sobre tus datos. Te contestamos aquí: verás el estado y la respuesta en Perfil → Fallos y sugerencias.'}"
+      "para": "Una sola página (25-12): en lugar de «Informar de un fallo» y de «Nuevo aviso», una función que la abre, con un tipo ya elegido o ninguno y con a dónde vuelve su «←»",
+      "busca": [
+        "A.openReport = () => {",
+        "  reportKind = '';",
+        "  reportArea = -1;",
+        "  reportBack = $('#rpl') ? 'openMyReports' : 'openSettings';",
+        "  fullPage(reportPage());",
+        "};",
+        "A.reportNew = () => A.openReport();"
+      ],
+      "pon": [
+        "const openReports = (kind, back) => {",
+        "  reportKind = kind;",
+        "  reportArea = -1;",
+        "  reportBack = back;",
+        "  fullPage(reportPage());",
+        "  reportListSync();",
+        "  recoverReports().then(() => refreshReports(1));",
+        "};"
+      ]
+    },
+    {
+      "archivo": "system/report.js",
+      "para": "Una sola página (25-12): el contacto de privacidad la abre con su tipo elegido, y su «←» vuelve al texto legal desde el que se abre",
+      "busca": [
+        "  A.openReport();",
+        "  reportKind = 'p';",
+        "  sheet(reportPage());"
+      ],
+      "pon": "  openReports('p', 'openLegal');"
+    },
+    {
+      "archivo": "system/report.js",
+      "para": "Una sola página (25-12): desde Ajustes → Soporte",
+      "busca": [
+        "  fullPage(reportListPage());",
+        "  reportListSync();",
+        "  recoverReports().then(() => refreshReports(1));"
+      ],
+      "pon": "  openReports('', 'openSettings');"
+    },
+    {
+      "archivo": "system/report.js",
+      "para": "Una sola página (25-12): sin tipo no hay nada que enviar («Enviar» sale al elegirlo), así que no hace falta avisar",
+      "busca": [
+        "  if (!reportKind) {",
+        "    toast('Elige el tipo de aviso');",
+        "    return;",
+        "  }",
+        "  if (t.length < 10) {"
+      ],
+      "pon": "  if (t.length < 10) {"
+    },
+    {
+      "archivo": "system/report.js",
+      "para": "Una sola página (25-12): al enviar un aviso, lo escrito se cierra y queda el primero de la lista. Si entretanto se ha salido de la página, no se vuelve a abrir",
+      "busca": [
+        "  fullPage(reportListPage());",
+        "  R();"
+      ],
+      "pon": [
+        "  if ($('#rpp')) {",
+        "    reportKind = '';",
+        "    fullPage(reportPage());",
+        "  }",
+        "  R();"
+      ]
     },
     {
       "archivo": "system/report.js",
       "para": "Perfil (23-12): dónde se ve la respuesta, tras enviarlo (movedTexts)",
       "busca": "toast('Enviado. Te contestaremos en Perfil → Fallos y sugerencias');",
       "pon": "toast(ffP.movedTexts ? ffP.movedTexts.sent : 'Enviado. Te contestaremos en Perfil → Fallos y sugerencias');"
+    },
+    {
+      "archivo": "profile/legal.js",
+      "para": "Una sola página (25-12): cuál es el texto abierto, para que la «←» de lo que se abre desde él vuelva a él y no siempre a Privacidad",
+      "busca": "let legalBack = '';",
+      "pon": "let legalBack = '';\nlet legalKind = 'privacy';"
+    },
+    {
+      "archivo": "profile/legal.js",
+      "para": "Una sola página (25-12): la «←», que no dice cuál, abre el que estaba",
+      "busca": "  const kind = v == 'terms' || v == 'consent' ? v : 'privacy';",
+      "pon": "  const kind = v ? v == 'terms' || v == 'consent' ? v : 'privacy' : legalKind;\n  legalKind = kind;"
     },
     {
       "archivo": "account/privacy.js",
@@ -133,6 +236,24 @@
       "para": "Perfil (23-12): la sesión se cierra en Perfil, y no en Ajustes (movedTexts)",
       "busca": "out('Esa cuenta ya no es la de este móvil. Cierra la sesión en Ajustes y vuelve a entrar.');",
       "pon": "out(ffP.movedTexts ? ffP.movedTexts.relogin : 'Esa cuenta ya no es la de este móvil. Cierra la sesión en Ajustes y vuelve a entrar.');"
+    },
+    {
+      "archivo": "core/boot.js",
+      "para": "Una sola página (25-12): si algo falla, dónde contarlo (movedTexts)",
+      "busca": "toast('Algo ha fallado. Si se repite, cuéntalo en Ajustes → Informar de un fallo.')",
+      "pon": "toast(globalThis.ffPruebas.movedTexts.fail)"
+    },
+    {
+      "archivo": "system/welcome.js",
+      "para": "Una sola página (25-12): en la bienvenida, dónde contar un fallo (movedTexts)",
+      "busca": "StrataFit está en fase de pruebas, así que puede haber errores. Si encuentras alguno, cuéntanoslo en Ajustes → Informar de un fallo: nos ayuda mucho a mejorarla.",
+      "pon": "${globalThis.ffPruebas.movedTexts.welcome}"
+    },
+    {
+      "archivo": "account/reports.js",
+      "para": "Una sola página (25-12): al contestar un aviso, dónde verá la respuesta quien lo envió (movedTexts)",
+      "busca": "placeholder=\"La verá el usuario en su Perfil\"",
+      "pon": "placeholder=\"${globalThis.ffPruebas.movedTexts.reply}\""
     },
     {
       "archivo": "extras/measures.js",

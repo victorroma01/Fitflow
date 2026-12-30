@@ -6,9 +6,9 @@ Ajustes → Estilo (src/js/profile/tema). En el navegador, con datos sintéticos
   biométricos, con el gasto diario (o que faltan datos), y Medidas, con la fecha de la última; las filas, sus cifras y sus avisos. Todo lleva a su sitio, también lo del admin, que solo ve él. El plan no
   sale, ni con programa ni sin él: se ve y se cambia en Workout.
 - Desde el 23-12-2026: Ajustes, solo con su icono (y su nombre para quien no lo ve), con un punto si hay una respuesta nueva;
-  abajo del todo, Información (Privacidad y Aviso legal, que al cerrarse vuelven a Perfil), Contacto (desde el 25-12: tests/contacto.py) y, al
-  final, «Cerrar sesión», que pregunta antes. En Ajustes, Soporte, con «Informar de un fallo», «Fallos y sugerencias» y «Diagnóstico», cuyas «←» vuelven a
-  Ajustes, y ni Información ni «Cerrar sesión», tampoco en Cuenta.
+  abajo del todo, Información (Privacidad y Aviso legal, que al cerrarse vuelven a Perfil), Contacto y Compartir App (desde el 25-12: tests/contacto.py
+  y tests/compartir.py) y, al final, «Cerrar sesión», que pregunta antes. En Ajustes, Soporte, con «Fallos y sugerencias» (tests/avisos.py) y
+  «Diagnóstico», cuyas «←» vuelven a Ajustes, y ni Información ni «Cerrar sesión», tampoco en Cuenta.
 - El Aviso legal (1.0.5) y la Política de privacidad (1.0.6) dicen que el contacto está en Perfil → Contacto (tests/contacto.py) y en Ajustes → Fallos y sugerencias, y su enlace
   abre el aviso de «Privacidad y datos».
 - La foto: sin ella, el consentimiento de siempre y el selector del móvil; con ella, se pregunta si cambiarla o quitarla.
@@ -137,8 +137,9 @@ def main(path, prod):
         name = ev("PROGRAM_NAMES[S.program]")
         check('sin el plan, que se ve y se cambia en Workout', s['plan'] == 0 and name and name not in ev("document.getElementById('app').textContent"), str([s['plan'], name]))
         check('las filas: el análisis mensual, sin Administración; los logros ya no (están en el Dashboard)', s['rows'] == [['openAnalysis', 'Análisis mensual', '']], str(s['rows']))
-        check('abajo del todo, Información, Contacto y, al final, «Cerrar sesión»; debajo, solo la marca',
-              s['end'] == ['# Información', 'openLegal:privacy Privacidad | openLegal:terms Aviso legal', '# Contacto', s['end'][3], 'signOut Cerrar sesión', 'STRATAFIT'] and s['end'][3].startswith('openChat Chat'), str(s['end']))
+        check('abajo del todo, Información, Contacto, Compartir App y, al final, «Cerrar sesión»; debajo, solo la marca',
+              s['end'] == ['# Información', 'openLegal:privacy Privacidad | openLegal:terms Aviso legal', '# Contacto', s['end'][3], '# Compartir App', s['end'][5], 'signOut Cerrar sesión', 'STRATAFIT']
+              and s['end'][3].startswith('openChat Chat') and s['end'][5].startswith('shareApp Compartir enlace'), str(s['end']))
         for sel, title in [('.page-head [data-a=openSettings]', 'Ajustes'),
                            ('.pf-rows [data-a=openAnalysis]', 'Análisis mensual'), ('.pf-card [data-a=openBody]', 'Datos biométricos'), ('.pf-card [data-a=openMeasures]', 'Medidas'),
                            ('[data-a=openLegal][data-v=privacy]', 'Política de privacidad de STRATAFIT Training & Nutrition'), ('[data-a=openLegal][data-v=terms]', 'Aviso legal')]:
@@ -153,9 +154,6 @@ def main(path, prod):
         pg.click('#dg button:has-text("Cancelar")')
         pg.wait_for_timeout(400)
 
-        ev("A.openReport()")
-        pg.wait_for_timeout(400)
-        check('el aviso nuevo dice dónde se verá la respuesta', 'en Ajustes → Fallos y sugerencias' in ev("document.getElementById('rpp').textContent"), ev("document.getElementById('rpp').textContent")[:300])
         texts = [ev(CONTACT + "('%s')" % v) for v in ('terms', 'privacy')]
         check('el Aviso legal y la Política de privacidad, al día: el contacto, en Ajustes → Fallos y sugerencias, y su enlace abre el aviso de privacidad',
               [x['v'] for x in texts] == ['25 de diciembre de 2026 · Versión 1.0.5', '25 de diciembre de 2026 · Versión 1.0.6']
@@ -186,13 +184,13 @@ def main(path, prod):
         check('el admin: lo dice su ficha y tiene su fila', adm['role'] == 'Administrador' and adm['rows'][1][:2] == ['openAdmin', 'Administración'] and adm['folds'] == 0, str(adm))
         check('una respuesta nueva se avisa con un punto en Ajustes, y su nombre lo dice', adm['settings'] == ['Ajustes, 1 respuesta nueva', '', 44, 44, True], str(adm['settings']))
         help_ = dict(ev(SECTIONS)).get('Soporte') or []
-        check('y dentro, en Soporte, en su fila', [r[1] for r in help_] == ['Informar de un fallo', 'Fallos y sugerencias1 respuesta nueva', 'Diagnóstico'], str(help_))
+        check('y dentro, en Soporte, en su fila', [r[1] for r in help_] == ['Fallos y sugerencias1 respuesta nueva', 'Diagnóstico'], str(help_))
         pg.click('#sh [data-a=openMyReports]')
         wait(pg, "%s=='Fallos y sugerencias'" % TITLE)
         pg.wait_for_timeout(500)
         back(pg)
         seen = dict(ev(SECTIONS)).get('Soporte') or []
-        check('al verla, deja de avisarse', ev(TITLE) == 'Ajustes' and [r[1] for r in seen][1:2] == ['Fallos y sugerencias'] and ev(PROFILE)['settings'][4] is False, str([seen, ev(PROFILE)['settings']]))
+        check('al verla, deja de avisarse', ev(TITLE) == 'Ajustes' and [r[1] for r in seen][:1] == ['Fallos y sugerencias'] and ev(PROFILE)['settings'][4] is False, str([seen, ev(PROFILE)['settings']]))
         pg.context.close()
 
         print('La foto')
@@ -291,11 +289,11 @@ def main(path, prod):
         print('Ajustes')
         secs = ev(SECTIONS)
         check('sus apartados, con Soporte al final y sin Información', [x[0] for x in secs] == ['Cuenta', 'Apariencia', 'Entreno', 'Datos', 'App', 'Ajustes avanzados', 'Soporte'], str([x[0] for x in secs]))
-        check('Soporte: informar de un fallo, los fallos y sugerencias y el diagnóstico, que salen de App',
-              [r[:2] for r in secs[-1][1]] == [['openReport', 'Informar de un fallo'], ['openMyReports', 'Fallos y sugerencias'], ['openDiagnostics', 'Diagnóstico']]
+        check('Soporte: los fallos y sugerencias, y el diagnóstico, que sale de App. «Informar de un fallo» ya no está',
+              [r[:2] for r in secs[-1][1]] == [['openMyReports', 'Fallos y sugerencias'], ['openDiagnostics', 'Diagnóstico']]
               and not {'openReport', 'openDiagnostics'} & {r[0] for x in secs[:-1] for r in x[1]}, str(secs))
         check('y sin «Cerrar sesión»', not any(r[0] == 'signOut' for x in secs for r in x[1]) and not ev("!!document.querySelector('#ajs [data-a=signOut]')"), str(secs))
-        for act, title in [('openReport', 'Informar de un fallo'), ('openMyReports', 'Fallos y sugerencias'), ('openDiagnostics', 'Diagnóstico')]:
+        for act, title in [('openMyReports', 'Fallos y sugerencias'), ('openDiagnostics', 'Diagnóstico')]:
             pg.click('#sh [data-a=%s]' % act)
             got = wait(pg, "%s=='%s'" % (TITLE, title))
             pg.wait_for_timeout(400)
@@ -324,7 +322,7 @@ def main(path, prod):
         ev("A.closeSheet()")
         pg.wait_for_timeout(400)
         s7 = ev(PROFILE)
-        check('con Clásico, Perfil es igual', s7['folds'] == 0 and s7['settings'][:4] == ['Ajustes', '', 44, 44] and len(s7['end']) == 6, str(s7))
+        check('con Clásico, Perfil es igual', s7['folds'] == 0 and s7['settings'][:4] == ['Ajustes', '', 44, 44] and len(s7['end']) == 8, str(s7))
         check('sin errores de página', not errs, str(errs[:5]))
         pg.context.close()
 
@@ -335,7 +333,7 @@ def main(path, prod):
         s = profile(pg)
         check('Perfil, traducido', s['h1'] == 'Profile' and s['settings'][:2] == ['Settings', ''] and s['line'] == '42 workouts since October 2025' and s['figures'] == ['34years', '178cm', '79.5kg'] and [r[1:] for r in s['card']][1] == ['Measurements', 'Dec 15'] and s['card'][0][1] == 'Body data' and ',' in s['card'][0][2]
               and [r[1] for r in s['rows']] == ['Monthly analysis']
-              and s['end'][:3] == ['# Information', 'openLegal:privacy Privacy | openLegal:terms Legal notice', '# Contact'] and s['end'][4] == 'signOut Sign out', str(s))
+              and s['end'][:3] == ['# Information', 'openLegal:privacy Privacy | openLegal:terms Legal notice', '# Contact'] and s['end'][4] == '# Share the App' and s['end'][6] == 'signOut Sign out', str(s))
         ev("A.openBody()")
         pg.wait_for_timeout(400)
         i = ev(BODY)
@@ -346,10 +344,7 @@ def main(path, prod):
         row = next((r for r in rows if r[0] == 'openSettingsPage:tema'), ['', '', ''])
         check('Ajustes: «Style» y «Export data (CSV)»', row[1] == 'Style' and row[2] in ('Glass', 'Classic') and any(r[0] == 'openCsvExport' and 'CSV' in r[1] and 'Export' in r[1] for r in rows), str(rows))
         secs = ev(SECTIONS)
-        check('y Soporte', secs[-1][0] == 'Support' and [r[1] for r in secs[-1][1]] == ['Report a bug', 'Bugs and suggestions', 'Diagnostics'], str(secs[-1]))
-        ev("A.openReport()")
-        pg.wait_for_timeout(400)
-        check('y dónde se ve la respuesta', 'in Settings → Bugs and suggestions' in ev("document.getElementById('rpp').textContent"), ev("document.getElementById('rpp').textContent")[:300])
+        check('y Soporte', secs[-1][0] == 'Support' and [r[1] for r in secs[-1][1]] == ['Bugs and suggestions', 'Diagnostics'], str(secs[-1]))
         texts = [ev(CONTACT + "('%s')" % v) for v in ('terms', 'privacy')]
         check('y los textos legales, el contacto en Settings', [x['v'] for x in texts] == ['December 25, 2026 · Version 1.0.5', 'December 25, 2026 · Version 1.0.6']
               and all(x['path'] == ['Settings → Bugs and suggestions'] and not x['old'] and x['kind'] == 'Privacy and data' for x in texts), str(texts))

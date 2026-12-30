@@ -65,7 +65,12 @@ addEnglish({
   "Ajustes, {0}": "Settings, {0}",
   "Soporte": "Support",
   "errores": "errors",
-  "Cuéntanos qué ha fallado, qué mejorarías o qué necesitas sobre tus datos. Te contestamos aquí: verás el estado y la respuesta en Ajustes → Fallos y sugerencias.": "Tell us what went wrong, what you'd improve, or what you need regarding your data. We'll answer here: you'll see the status and the reply in Settings → Bugs and suggestions.",
+  "Cuéntanos qué ha fallado, qué mejorarías o qué necesitas sobre tus datos. Te contestamos aquí mismo.": "Tell us what went wrong, what you'd improve, or what you need regarding your data. We'll answer right here.",
+  "¿Qué quieres contarnos?": "What would you like to tell us?",
+  "Tus avisos": "Your reports",
+  "La verá el usuario en Ajustes → Fallos y sugerencias": "The user will see it in Settings → Bugs and suggestions",
+  "StrataFit está en fase de pruebas, así que puede haber errores. Si encuentras alguno, cuéntanoslo en Ajustes → Fallos y sugerencias: nos ayuda mucho a mejorarla.": "StrataFit is in its testing phase, so there may be bugs. If you find one, tell us in Settings → Bugs and suggestions: it really helps us improve it.",
+  "Algo ha fallado. Si se repite, cuéntalo en Ajustes → Fallos y sugerencias.": "Something went wrong. If it happens again, tell us in Settings → Bugs and suggestions.",
   "Enviado. Te contestaremos en Ajustes → Fallos y sugerencias": "Sent. We'll answer in Settings → Bugs and suggestions",
   "Tus datos se han borrado, pero el servidor no deja eliminar la cuenta desde la app. Pídelo en Ajustes → Fallos y sugerencias, con el tipo «Privacidad y datos».": "Your data has been deleted, but the server doesn't allow deleting the account from the app. Request it in Settings → Bugs and suggestions, with the type “Privacy and data”.",
   "Esa cuenta ya no es la de este móvil. Cierra la sesión en Perfil y vuelve a entrar.": "That account is no longer the one on this phone. Sign out in Profile and sign in again."

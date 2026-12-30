@@ -63,8 +63,9 @@ addEnglish({
   "Elige el estilo, Cristal o Clásico, tu color de acento y el idioma.": "Choose the style, Glass or Classic, your accent color, and the language.",
   "Guarda una copia de seguridad cuando quieras, y recupérala si cambias de móvil. También puedes exportar tus datos en CSV.": "Save a backup whenever you like, and restore it if you change phones. You can also export your data as CSV.",
   "Tu privacidad": "Your privacy",
-  "¿Algo falla o se te ocurre una mejora? Cuéntanoslo aquí: te contestamos en «Fallos y sugerencias».": "Is something not working, or do you have an idea to improve it? Tell us here: we reply in “Bugs and suggestions”.",
+  "¿Algo falla o se te ocurre una mejora? Cuéntanoslo en «Fallos y sugerencias» y te contestamos ahí mismo.": "Is something not working, or do you have an idea to improve it? Tell us in “Bugs and suggestions” and we'll reply right there.",
   "Cómo tratamos tus datos. En Privacidad puedes retirar tu consentimiento para los datos de salud cuando quieras.": "How we handle your data. In Privacy you can withdraw your consent for health data at any time.",
+  "¿Se la recomiendas a alguien? Mándale el enlace o enséñale el código QR: lo escanea con su cámara y llega a la página para crear su cuenta.": "Recommending it to someone? Send them the link or show them the QR code: they scan it with their camera and get to the page to create their account.",
   "¿Tienes una duda? Escríbenos por el chat y te contestamos en la propia app, o mándanos un correo.": "Have a question? Write to us in the chat and we'll reply right in the app, or send us an email.",
   "Vuelve a verlo": "See it again",
   "Este recorrido está aquí, en Ajustes, siempre que quieras verlo otra vez.": "This tour is here in Settings whenever you want to see it again."

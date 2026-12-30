@@ -7,13 +7,13 @@
    - El plan no está: se ve y se cambia en Workout, y aquí se repetía (lo quitó el propietario al verlo).
    - Análisis mensual y, para el admin, Administración. Los logros están en el Dashboard desde el 24-12-2026 (dashboard/logros), y
      «Exportar datos (CSV)», en Ajustes → Datos, junto a la copia de seguridad.
-   - Abajo del todo, Información (Privacidad y Aviso legal), Contacto (system/contacto, desde el 25-12-2026) y, al final, «Cerrar sesión»:
-     Información y «Cerrar sesión» salen de Ajustes (23-12-2026).
-   Ajustes tiene, en su lugar, Soporte (supportCard): «Informar de un fallo», «Fallos y sugerencias» y «Diagnóstico». Lo que otras
-   pantallas dicen de dónde están estas cosas, en movedTexts.
+   - Abajo del todo, Información (Privacidad y Aviso legal), Contacto (system/contacto) y Compartir App (system/compartir), estos dos desde el
+     25-12-2026, y, al final, «Cerrar sesión»: Información y «Cerrar sesión» salen de Ajustes (23-12-2026).
+   Ajustes tiene, en su lugar, Soporte (supportCard): «Fallos y sugerencias» (avisos.js), donde también se informa de un fallo, y «Diagnóstico».
+   Lo que otras pantallas dicen de dónde están estas cosas, en movedTexts.
    Todo lo pinta profilePage, que va en lugar de profileTab (profile/home) por un parche (pruebas/parches/11-perfil.json). Los
    datos y sus acciones son los de siempre: nada de lo guardado cambia.
-   Define: profileHooks, lineIcon, trendIcon, talkIcon, newsLine, settingsButton, photoButton, trainedLine, bodyFigures, personCard, profileRow, analysisNote, profileRows, legalRows  · acciones/registros: 2
+   Define: profileHooks, lineIcon, trendIcon, newsLine, settingsButton, photoButton, trainedLine, bodyFigures, personCard, profileRow, analysisNote, profileRows, legalRows  · acciones/registros: 2
 */
 import { html, raw } from '../../core/html.js';
 import { say } from '../../core/i18n.js';
@@ -28,6 +28,7 @@ import { reportsUnseen } from '../../system/report.js';
 import { analysisFrom } from '../home.js';
 import { tdee } from '../../nutrition/diet.js';
 import { measureList } from '../../extras/measures.js';
+import './avisos.js';
 import { bioText } from './biometricos.js';
 import { askBodyPhoto } from './medidas.js';
 import '../../i18n/en-perfil.js';
@@ -38,8 +39,6 @@ export const lineIcon = (paths, size = 20) => html`
       stroke-linejoin="round">${paths.map(d => html`<path d="${d}"></path>`)}</svg>`;
 /* el del análisis mensual: una línea que sube, con sus ejes (hasta ahora llevaba el del código de barras) */
 const trendIcon = lineIcon(['M4 4v14.5A1.5 1.5 0 0 0 5.5 20H20', 'M8 14.5l3.6-4.2 3 2.4L19.5 7', 'M15.8 7h3.7v3.7']);
-/* el de «Fallos y sugerencias»: un bocadillo, porque ahí se contesta (el del bicho es el de «Informar de un fallo», justo encima) */
-const talkIcon = lineIcon(['M5.5 5h13A2.5 2.5 0 0 1 21 7.5v7a2.5 2.5 0 0 1-2.5 2.5H12l-4.5 3.5V17h-2A2.5 2.5 0 0 1 3 14.5v-7A2.5 2.5 0 0 1 5.5 5z', 'M8 9.3h8M8 12.7h5']);
 /** «1 respuesta nueva», o '' si no hay ninguna sin ver en Fallos y sugerencias. */
 const newsLine = () => {
   const n = reportsUnseen();
@@ -98,9 +97,9 @@ const personCard = () => {
     </div>`;
 };
 /** Una fila: su icono, su nombre y a dónde lleva (`v`, su data-v). Si los hay, una cifra a la derecha (`value`) y un aviso debajo
-    (`note`; con `news`, resaltado). `red`: en rojo y sin la flecha, porque no abre ninguna página.
+    (`note`; con `news`, resaltado). `act`: sin la flecha, porque no abre ninguna página; `red`: además, en rojo.
     @param {any} ic @param {string} label @param {string} action
-    @param {{ value?: any, note?: any, news?: boolean, v?: string, red?: boolean }} [o] */
+    @param {{ value?: any, note?: any, news?: boolean, v?: string, act?: boolean, red?: boolean }} [o] */
 export const profileRow = (ic, label, action, o = {}) => html`
   <button class="setting-row" data-a="${action}"${o.v ? html` data-v="${o.v}"` : ''}>
     <span class="setting-icon${o.red ? ' red' : ''}">${ic}</span>
@@ -109,7 +108,7 @@ export const profileRow = (ic, label, action, o = {}) => html`
       ${o.note ? html`<small class="${o.news ? 'pf-news' : ''}">${o.note}</small>` : ''}
     </span>
     ${o.value ? html`<span class="setting-value">${o.value}</span>` : ''}
-    ${o.red ? '' : icon('chr', 18)}
+    ${o.act || o.red ? '' : icon('chr', 18)}
   </button>`;
 /** El análisis de cada mes: desde cuándo se puede ver, si aún no ha pasado el primero. */
 const analysisNote = () => {
@@ -137,6 +136,7 @@ profileHooks.profilePage = () => {
     ${profileRows()}
     ${legalRows()}
     ${profileHooks.contactCard ? profileHooks.contactCard() : ''}
+    ${profileHooks.shareCard ? profileHooks.shareCard() : ''}
     <div class="card setting-group pf-signout">${profileRow(icon('out', 20), 'Cerrar sesión', 'signOut', { red: true })}</div>
     <div class="brand" aria-label="${say `StrataFit, versión ${APPV}`}">
       <span class="brand-word">STRATAFIT</span>
@@ -149,16 +149,18 @@ profileHooks.supportCard = () => {
   return html`
     <div class="section-label">Soporte</div>
     <div class="card setting-group">
-      ${profileRow(icon('bug', 20), 'Informar de un fallo', 'openReport')}
-      ${profileRow(talkIcon, 'Fallos y sugerencias', 'openMyReports', { note: newsLine(), news: true })}
+      ${profileRow(icon('bug', 20), 'Fallos y sugerencias', 'openMyReports', { note: newsLine(), news: true })}
       ${profileRow(icon('pulse', 20), 'Diagnóstico', 'openDiagnostics', { value: errors ? say `${errors}${errors == 1 ? ' error' : ' errores'}` : '' })}
     </div>`;
 };
-/** Lo que dicen otras pantallas de dónde están las cosas que han cambiado de sitio: al escribir un aviso y al enviarlo
-    (system/report), si el servidor no deja eliminar la cuenta (account/privacy) y si se entra con otra (account/login). */
+/** Lo que dicen otras pantallas de dónde están las cosas que han cambiado de sitio: al enviar un aviso (system/report) y al contestarlo
+    (account/reports), en la bienvenida (system/welcome), si algo falla (core/boot), si el servidor no deja eliminar la cuenta (account/privacy) y si se
+    entra con otra (account/login). */
 profileHooks.movedTexts = {
-  report: 'Cuéntanos qué ha fallado, qué mejorarías o qué necesitas sobre tus datos. Te contestamos aquí: verás el estado y la respuesta en Ajustes → Fallos y sugerencias.',
   sent: 'Enviado. Te contestaremos en Ajustes → Fallos y sugerencias',
+  reply: 'La verá el usuario en Ajustes → Fallos y sugerencias',
+  welcome: 'StrataFit está en fase de pruebas, así que puede haber errores. Si encuentras alguno, cuéntanoslo en Ajustes → Fallos y sugerencias: nos ayuda mucho a mejorarla.',
+  fail: 'Algo ha fallado. Si se repite, cuéntalo en Ajustes → Fallos y sugerencias.',
   erase: 'Tus datos se han borrado, pero el servidor no deja eliminar la cuenta desde la app. Pídelo en Ajustes → Fallos y sugerencias, con el tipo «Privacidad y datos».',
   relogin: 'Esa cuenta ya no es la de este móvil. Cierra la sesión en Perfil y vuelve a entrar.'
 };

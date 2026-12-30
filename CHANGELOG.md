@@ -73,6 +73,13 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   `tests/android.py`). «Atrás» cierra lo de arriba las veces que haga falta: pulsado dos veces seguidas, la segunda salía de la app, porque Chrome se salta las entradas que
   se añaden al historial sin tocar la pantalla. La versión de pruebas se puede instalar, con su manifiesto. Bajar el dedo arriba del todo ya no recarga la app. Y lo que cierra una
   ventana bajándola solo escucha al dedo mientras hay una, y no en todas las páginas, también en el iPhone.
+- Versión de pruebas (25-12-2026), a petición del propietario: **una sola opción para los fallos y las sugerencias**. «Informar de un fallo» y «Fallos y sugerencias»
+  venían a ser lo mismo. Queda la segunda, en Ajustes → Soporte, en una página: arriba se elige qué se quiere contar y se escribe, y debajo están los avisos enviados con su
+  respuesta. El contacto de privacidad abre la misma, y su «←» vuelve al texto legal desde el que se abre; antes, a Ajustes. Se ha quitado lo que sobraba: la otra página, sus
+  acciones y las frases que mandaban a ella (`src/js/profile/perfil`, `pruebas/parches/11-perfil.json`; `tests/avisos.py`).
+- Versión de pruebas (25-12-2026), a petición del propietario: **Compartir App**, en Perfil, debajo de Contacto. El enlace, por el «Compartir» del móvil, y un código QR con la dirección
+  de la app publicada, que lleva a la página para entrar o crear la cuenta. El código lo hace `tools/qr.js`, sin dependencias, y va dentro de la app. El recorrido, con un paso más: 33
+  (`src/js/system/compartir`; `tests/compartir.py` y `tests/qr.test.mjs`).
 - Versión de pruebas (25-12-2026): en inglés, volver desde una página de dentro (con «atrás» o deslizando) cerraba también la de fuera. Pasa también en la app publicada.
 - `tests/arreglos.py` lo comprueba todo en las dos versiones, tocando los botones donde se ven. `tests/layout.py` mira también en la app publicada el
   móvil tumbado, las etiquetas partidas y lo que se toca (que se llegue y que nada lo tape), y ocho pantallas más, las que salen tocando algo dentro

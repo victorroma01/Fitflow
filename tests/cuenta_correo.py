@@ -123,7 +123,7 @@ def main(path, prod):
 
         def signed(pg, uid):
             """Envía un aviso y dice con qué usuario ha llegado a la nube ('' si no ha llegado)."""
-            pg.evaluate("A.closeSheet();A.openReport();A.reportChooseKind(0,{dataset:{v:'s'}})")
+            pg.evaluate("A.closeSheet();(A.openReport||A.openMyReports)();A.reportChooseKind(0,{dataset:{v:'s'}})")
             pg.wait_for_timeout(300)
             pg.fill('#rpx', 'Que el descanso se pueda alargar')
             pg.evaluate('A.reportSend()')
