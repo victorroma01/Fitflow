@@ -143,6 +143,7 @@ if [ "$parte" != app ]; then
   run python3 tests/cristal.py dist/pruebas/index.html dist/stratafit.html
   run python3 tests/gota.py dist/pruebas/index.html
   run python3 tests/nombre.py dist/pruebas/index.html dist/stratafit.html
+  run python3 tests/ficha.py dist/pruebas/index.html dist/stratafit.html
   run python3 tests/mapa.py dist/pruebas/index.html dist/stratafit.html
   run python3 tests/carta.py dist/pruebas/index.html dist/stratafit.html
   run python3 tests/cardio.py dist/pruebas/index.html dist/stratafit.html

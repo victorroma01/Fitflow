@@ -32,8 +32,8 @@ La app publicada no cambia.
 | L08-04 | Cruce de poleas | Cruce de poleas alto | High cable crossover |
 | L09-01 | Fondos | Fondos en paralelas inclinado adelante | Forward-leaning parallel bar dips |
 
-- **En toda la app** se ven con el nombre de su lote: en la librería, el buscador, el día, el entreno, la ficha, «Cómo se
-  hace», los programas, el historial y lo demás. También en lo que se exporta a CSV, que lleva los nombres como se ven (en inglés,
+- **En toda la app** se ven con el nombre de su lote: en la librería, el buscador, el día, el entreno, la ficha, los
+  programas, el historial y lo demás. También en lo que se exporta a CSV, que lleva los nombres como se ven (en inglés,
   los suyos).
 - **Se encuentran al buscarlos** por el nombre de su lote y también por el de siempre.
 - **El cruce de poleas nuevo** es el de las poleas a la altura de los hombros: los brazos abiertos en cruz se cierran hasta
@@ -140,13 +140,14 @@ herramienta mira también los ejercicios de `LOT_EXERCISES`.
   - la app publicada no lleva nada.
 - `tests/nombres.py`, en el navegador:
   - la app publicada, igual;
-  - las 11 fichas con el nombre de su lote y su animación, y su `data-n`, el de siempre;
+  - las 11 fichas con el nombre de su lote, su animación y cómo se hace;
   - el buscador, por el nombre del lote y por el de siempre;
   - la lista de Pecho, con los cruces en su sitio;
   - los dos cruces de poleas, con su animación y su explicación;
   - los pájaros que vuelven y los que se cuentan como se ven, cada uno con su animación, su consejo y cómo se hace; los que vuelven, en la
     lista de Hombros, en el buscador y con lo que se guardó con su nombre; y el equipamiento;
-  - el día, la sesión y la ficha con un historial guardado con el nombre de siempre, que no cambia;
+  - el día, con el nombre de siempre en lo que identifica a cada ejercicio (el `data-n` de su imagen), la sesión y la ficha con un historial guardado con
+    ese nombre, que no cambia;
   - en inglés, sin frases sin traducir.
 - `tests/animaciones.test.mjs` y `tests/animaciones.py` cuentan las fichas vinculadas y sus archivos.
 

@@ -2,16 +2,16 @@
    Versión de pruebas (pedido el 15-12-2026): la tarjeta de los finales del Híbrido ondulante (programs/ondulante/finales), en
    lugar de sus ejercicios sueltos y sin tempo, RIR ni descanso:
    - En el Overview (parche de workout/overview, overviewBlock): la letra de su bloque y su modo; el reloj quieto en su duración,
-     «EMOM · 16 min» o «AMRAP · 15 min» y lo que se hace; y sus ejercicios en filas cortas (imagen, minuto del EMOM, nombre y
-     repeticiones). Al editar, cada fila lleva sus botones (en un predefinido, solo «Cambiar»: programs/fijos).
+     «EMOM · 16 min» o «AMRAP · 15 min» y lo que se hace; y sus ejercicios en filas cortas (la imagen, que abre su ficha, el
+     minuto del EMOM, el nombre y las repeticiones). Al editar, cada fila lleva sus botones (en un predefinido, solo «Cambiar»: programs/fijos).
    - En el entreno (parche de workout/session, exerciseSection): la cabecera de su bloque, el reloj con sus botones
-     (programs/ondulante/reloj) y sus ejercicios en filas: la imagen (al tocarla, cómo se hace), el minuto del EMOM, el nombre con
+     (programs/ondulante/reloj) y sus ejercicios en filas: la imagen (al tocarla, su ficha), el minuto del EMOM, el nombre con
      «Cambiar», las repeticiones y el peso (si lleva: no en los de peso corporal), que valen para todas sus rondas, y una casilla
      por ronda; debajo, «− Ronda» y «+ Ronda». La fila con la serie que toca lleva «set-row current», como las series de los
      demás ejercicios (la barra de abajo y «Siguiente serie» van a ella), y la del ejercicio del minuto del EMOM, «final-now».
    Las series siguen siendo las de siempre (W.sets: una fila por ronda), así que el historial, los récords y guardar el entreno
    no cambian: aquí solo se pintan de otro modo y se marcan por rondas.
-   Define: cardHooks, heavyGear, finishTitle, finishRow, finishOverviewRow, liveFinish  · acciones/registros: 5
+   Define: cardHooks, heavyGear, finishTitle, finishThumb, finishRow, finishOverviewRow, liveFinish  · acciones/registros: 5
 */
 import { say } from '../../core/i18n.js';
 import { A, C } from '../../core/registry.js';
@@ -37,6 +37,11 @@ const heavyGear = e => {
 };
 /** «EMOM · 16 min» o «AMRAP · 15 min». @param {Finish} f */
 const finishTitle = f => f.m == 'emom' ? html`EMOM · ${raw(f.min)} min` : html`AMRAP · ${raw(f.min)} min`;
+/** La imagen de un ejercicio del final, que abre su ficha (library/ficha). @param {PlanExercise} e */
+const finishThumb = e => html`
+  <div class="thumb" data-a="exerciseHowTo" data-n="${e.n}" role="button" tabindex="0" aria-label="${say `Cómo se hace: ${e.n}`}">
+    ${exPicture(e.n, 48)}
+  </div>`;
 /** Un ejercicio del final en el entreno (ver arriba). `j`: su posición en el final; `cur`: la serie que toca; `v`: lo que enseña
     el reloj (programs/ondulante/reloj, clockView).
     @param {PlanDay} d @param {Finish} f @param {number} i @param {number} j @param {number[] | null} cur @param {any} v */
@@ -53,9 +58,7 @@ const finishRow = (d, f, i, j, cur, v) => {
     </label>` : '';
   return html`
     <div class="final-row set-row${cur && cur[0] == i ? ' current' : ''}${v.st == j ? ' final-now' : ''}" id="ex${i}">
-      <div class="thumb" data-a="exerciseHowTo" data-n="${e.n}" role="button" tabindex="0" aria-label="${say `Cómo se hace: ${e.n}`}">
-        ${exPicture(e.n, 48)}
-      </div>
+      ${finishThumb(e)}
       <div class="fx-1 minw-0">
         <div class="final-name">
           ${f.m == 'emom' ? html`<span class="final-tag">Min ${raw(j + 1)}</span>` : ''}
@@ -87,7 +90,7 @@ const finishOverviewRow = (d, f, i, j, editing, edit) => {
   const e = d.ex[i];
   return html`
     <div class="final-item">
-      <div class="thumb">${exPicture(e.n, 48)}</div>
+      ${editing ? html`<div class="thumb">${exPicture(e.n, 48)}</div>` : finishThumb(e)}
       <div class="fx-1 minw-0">
         <div class="final-name">${f.m == 'emom' ? html`<span class="final-tag">Min ${raw(j + 1)}</span>` : ''}<b>${e.n}</b></div>
         <div class="muted fs-13">${raw(targetText(e))}</div>
