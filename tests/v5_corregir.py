@@ -1,5 +1,6 @@
 """Versión de pruebas (30-12-2026): corregir un producto de la Librería cuando algún valor no es el de su etiqueta (src/js/nutrition/v5/fix.js), en vez de crear
-otro entero. Con el Supabase de prueba de tests/nutricion_v5.py. Las reglas, sin pantalla, en tests/nutricion_v5.test.mjs.
+otro entero. Con el Supabase de prueba de tests/nutricion_v5.py y sin Firebase: lo que pasa después con la corrección (se revisa y se verifica), en
+tests/verificar.py. Las reglas, sin pantalla, en tests/nutricion_v5.test.mjs.
 - Al escanear uno que está: «Corregir», en la tarjeta de sus valores, y «Algún valor de mi etiqueta es distinto: corregirlo», bajo la comprobación. Nada obliga a
   crearlo a mano; se ofrece solo por si es otro producto.
 - Los campos llevan lo que hay (vacío, sin dato). Lo escrito no se pierde al cambiar de comida. Lo que no cuadra se dice, lleva a su campo y no se guarda.
@@ -59,6 +60,11 @@ def fix(pg, **values):
         pg.fill('#n5f-' + k, v)
 
 
+def unit(pg, u='g'):
+    """En el formulario, a qué se refiere la etiqueta."""
+    pg.evaluate(CLICK % ('[data-a=labelUnit][data-v=%s]' % u))
+
+
 def save(pg):
     pg.evaluate(CLICK % '[data-a=n5FixSave]')
     pg.wait_for_timeout(200)
@@ -101,9 +107,11 @@ def main(path):
         pg.wait_for_timeout(200)
         t = ev(TABLE)
         check('al guardar, lo corregido queda resaltado, con lo de antes tachado; lo demás, igual', t.get('Energía') == 'Antes: 245 kcal 215 kcal' and t.get('Grasas') == 'Antes: 17 g 12,5 g' and t.get('Proteínas') == '24 g' and t.get('Fibra') == '—'
-              and ev("document.querySelectorAll('.n5-fixed').length") == 2 and 'Lo resaltado lo has corregido tú, solo en tu cuenta.' in ev("document.getElementById('n5vals').innerText") and ev(TOAST) == 'Guardado: este producto saldrá así a partir de ahora', [t, ev(TOAST)])
+              and ev("document.querySelectorAll('.n5-fixed').length") == 2 and 'Lo resaltado lo has corregido tú. Se enviará a revisar al volver la conexión.' in ev("document.getElementById('n5vals').innerText") and ev(TOAST) == 'Guardado: te sale así desde ahora, y lo revisaremos', [t, ev(TOAST)])
         check('la etiqueta queda comprobada y la cantidad se calcula con lo corregido', ev("document.querySelector('[data-c=n5Check]').checked") and not ev("document.getElementById('n5add').disabled")
               and '215 kcal' in ev("document.getElementById('n5pv').innerText") and 'Grasas 12,5 g' in ev("document.getElementById('n5pv').innerText"), ev("document.getElementById('n5pv').innerText"))
+        conf = ev("S.foodLib.c[%s]" % json.dumps(nv.TUNA))
+        check('y ya no hay que decirlo otra vez, aunque no se anote', conf and conf['u'] == 'g' and conf['ok'] == 1, conf)
         ev(CLICK % '#n5add')
         pg.wait_for_timeout(500)
         it = (ev("S.meals[%s]" % json.dumps(today)) or {}).get('2', [{}])[-1]
@@ -150,9 +158,10 @@ def main(path):
         check('«Volver a los valores de la Librería» quita lo corregido, y la etiqueta hay que comprobarla otra vez', links[0] == 'Volver a los valores de la Librería' and t.get('Grasas') == '17 g' and t.get('Fibra') == '—' and not ev("S.foodLib.x[%s]" % json.dumps(nv.TUNA)) and not ev("document.querySelectorAll('.n5-fixed').length")
               and not ev("document.querySelector('[data-c=n5Check]').checked"), [links, t])
         fix(pg, kcal='225')
+        unit(pg, 'ml')
         save(pg)
-        ev(CLICK % '[data-a=n5Unit][data-v=ml]')
-        check('si se corrige antes de elegir la referencia, al elegirla ya está comprobada', ev("document.querySelector('[data-c=n5Check]').checked") and not ev("document.getElementById('n5add').disabled"))
+        check('la referencia es la que se dice al corregir, y la etiqueta queda comprobada', ev("document.querySelector('[data-a=n5Unit][data-v=ml]').getAttribute('aria-pressed')") == 'true' and ev("document.querySelector('[data-c=n5Check]').checked")
+              and not ev("document.getElementById('n5add').disabled"))
         ev(CLICK % '#n5vals [data-a=n5Fix]')
         ev(CLICK % '#n5fix [data-a=n5Manual]')
         check('si es otro producto, se puede crear a mano, como antes', ev("document.querySelector('[data-a=n5Tab][data-v=new]').getAttribute('aria-selected')") == 'true')
@@ -171,6 +180,7 @@ def main(path):
         seen, keys = [], []
         for k, v in (('kcal', '950'), ('sat', '18'), ('protein', '90'), ('salt', '101')):
             pg.evaluate("document.getElementById('n5fix')||document.querySelector('#n5vals [data-a=n5Fix]').click()")
+            unit(pg)
             was = pg.evaluate(FORM)['v'][k]
             pg.fill('#n5f-' + k, v)
             pg.evaluate("(b=>{b.scrollIntoView({block:'end'});b.focus();b.click()})(document.querySelector('[data-a=n5FixSave]'))")
@@ -195,6 +205,7 @@ def main(path):
             pg = nv.page(b, path, nv.Library(), errs, width=320, lang=lang)
             scan(pg)
             fix(pg, fat='12.5' if lang == 'en' else '12,5')
+            unit(pg)
             f = pg.evaluate(FORM)
             save(pg)
             pg.evaluate(CLICK % '#n5vals [data-a=n5Fix]')

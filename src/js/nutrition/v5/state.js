@@ -5,16 +5,19 @@
    código físico, el de la fila o el leído, con la huella de los datos que se confirmaron: catalog.confirmation), h: [{ c, n,
    u, g, at, v }] (los elegidos hace poco; v: 'g' si se eligió de una lista, 's' si se escaneó o escribió), p: [{ at, d, c, n,
    f }] (lo copiado sin poder comprobarlo en la Librería, para comprobarlo después: reuse.js), x: { <código físico>: { v: { <valor>: [el
-   de la Librería, el de su etiqueta] }, at } } (los valores que ha corregido el usuario: fix.js, catalog.applyFix) }. Va con el resto de
+   de la Librería, el de su etiqueta] }, at, r } } (los valores que ha corregido el usuario: fix.js, label.applyFix; y, en r, en qué va su revisión:
+   nutrition/verificar/propuestas) }. Va con el resto de
    los datos privados de la cuenta (la parte core de S, en el móvil y en Firestore: users/{uid}/data/core, que solo lee y
    escribe su cuenta), nunca en Supabase. No guarda nada del catálogo ni de las búsquedas.
-   Define: st, ui, bodyScroll, isOpen, LAST_ADD_MS, lastAdd, noteAdd, mealCount, mealLabel, mealOptions, mealWithCount, dayMeal, defaultMeal, setMeal, libData, HISTORY_KEEP, CONFIRM_KEEP, confirmationOf, rememberPick, fixOf, rememberFix, kcalNow, NUM_FORMATS, fmtNum, fmtVal, nutriScale, PATHS, ico
+   Define: st, ui, bodyScroll, isOpen, LAST_ADD_MS, lastAdd, noteAdd, mealCount, mealLabel, mealOptions, mealWithCount, dayMeal, defaultMeal, setMeal, libData, HISTORY_KEEP, CONFIRM_KEEP, confirmationOf, rememberConf, rememberPick, fixesNow, fixEntry, fixOf, reviewOf, keepEntry, rememberFix, setReview, kcalNow, NUM_FORMATS, fmtNum, fmtVal, nutriScale, PATHS, ico
 */
 import { S, addState, nutriDate, saveState, setAddState } from '../../core/state.js';
 import { LOCALE, dayKey } from '../../core/util.js';
 import { say, tr } from '../../core/i18n.js';
 import { mealName } from '../home.js';
 import { html, raw } from '../../core/html.js';
+import { verifiedOf } from '../verificar/verificados.js';
+import { unpackLabel } from './label.js';
 /** La hoja: tab ('foods' Alimentos, 'lib' Librería, 'new' Nuevo, 'dishes' Platos guardados), view ('' las pestañas, 'pick' un
     alimento de Alimentos, 'detail' una ficha de la Librería o del escáner, 'save' guardar plato, 'scan' el escáner), meal (la
     comida de destino), fq (lo buscado en Alimentos), q y cat (lo buscado y la tarjeta abierta de la Librería), res (lo
@@ -111,42 +114,70 @@ export const confirmationOf = code => {
   const c = d && typeof d == 'object' && Object.prototype.hasOwnProperty.call(d, code) ? d[code] : null;
   return c && typeof c == 'object' ? c : null;
 };
+/** Apunta lo que ha confirmado de ese código (catalog.confirmation). Por encima del tope, fuera las más antiguas (por su `at`, no por el orden de las
+    claves: un código de 8 cifras sin ceros delante es una clave numérica, y JavaScript las pone siempre primero). @param {string} code  el código físico
+    @param {Record<string, any>} conf */
+export const rememberConf = (code, conf) => {
+  const { c } = libData();
+  c[code] = conf;
+  const ks = Object.keys(c);
+  if (ks.length > CONFIRM_KEEP)
+    ks.sort((a, b) => (+(c[a] && c[a].at) || 0) - (+(c[b] && c[b].at) || 0)).slice(0, ks.length - CONFIRM_KEEP).forEach(k => delete c[k]);
+};
 /** Apunta lo anotado: la confirmación de su código y, el primero, en los elegidos hace poco (sin repetirse).
     @param {string} code  el código físico (el de la fila, o el leído)
     @param {Record<string, any>} conf
     @param {{ n: string, u: string, g: number, v: string }} pick */
 export const rememberPick = (code, conf, pick) => {
+  rememberConf(code, conf);
   const d = libData();
-  d.c[code] = conf;
-  /* por encima del tope, fuera las confirmaciones más antiguas (por su `at`, no por el orden de las claves: un código de 8
-     cifras sin ceros delante es una clave numérica, y JavaScript las pone siempre primero) */
-  const ks = Object.keys(d.c);
-  if (ks.length > CONFIRM_KEEP)
-    ks.sort((a, b) => (+(d.c[a] && d.c[a].at) || 0) - (+(d.c[b] && d.c[b].at) || 0)).slice(0, ks.length - CONFIRM_KEEP).forEach(k => delete d.c[k]);
-  d.h = [{ c: code, n: pick.n, u: pick.u, g: pick.g, at: conf.at, v: pick.v }].concat(d.h.filter(x => x && x.c != code)).slice(0, HISTORY_KEEP);
+  d.h = [{ c: code, n: pick.n, u: pick.u, g: pick.g, at: conf.at, v: pick.v }].concat(d.h.filter((/** @type {any} */ x) => x && x.c != code)).slice(0, HISTORY_KEEP);
 };
-/** Los valores que ha corregido el usuario en ese código físico (catalog.applyFix), o null. @param {string} code */
+/** Lo que hay de cada código que ha corregido o ha pedido revisar: { <código>: { v, at, r } }. @returns {Record<string, any>} */
+export const fixesNow = () => {
+  const x = S.foodLib && S.foodLib.x;
+  return x && typeof x == 'object' && !Array.isArray(x) ? x : {};
+};
+const fixEntry = (/** @type {string} */ code) => {
+  const x = fixesNow();
+  return Object.prototype.hasOwnProperty.call(x, code) && x[code] && typeof x[code] == 'object' ? x[code] : null;
+};
+/** Los valores que ha corregido el usuario en ese código físico (label.applyFix), o null. @param {string} code */
 export const fixOf = code => {
-  const d = S.foodLib && S.foodLib.x;
-  const x = d && typeof d == 'object' && Object.prototype.hasOwnProperty.call(d, code) ? d[code] : null;
+  const x = fixEntry(code);
   return x && x.v && typeof x.v == 'object' ? x.v : null;
 };
-/** Guarda lo que ha corregido en ese código (`fix`: catalog.fixFrom) o, con null, lo quita. Por encima del tope, fuera las más antiguas.
-    @param {string} code @param {Record<string, (number | null)[]> | null} fix */
-export const rememberFix = (code, fix) => {
+/** En qué va la revisión de ese código (nutrition/verificar/propuestas), o null si no hay ninguna. @param {string} code */
+export const reviewOf = code => {
+  const x = fixEntry(code);
+  return x && x.r && typeof x.r == 'object' ? x.r : null;
+};
+/* guarda lo de ese código o, sin nada, lo quita. Por encima del tope, fuera las más antiguas */
+const keepEntry = (/** @type {string} */ code, /** @type {any} */ entry) => {
   const d = libData();
-  const x = d.x && typeof d.x == 'object' && !Array.isArray(d.x) ? d.x : {};
+  const x = fixesNow();
   delete x[code];
-  if (fix)
-    x[code] = { v: fix, at: Date.now() };
+  if (entry)
+    x[code] = { ...entry, at: Date.now() };
   const ks = Object.keys(x).sort((a, b) => (+(x[b] && x[b].at) || 0) - (+(x[a] && x[a].at) || 0));
   ks.slice(CONFIRM_KEEP).forEach(k => delete x[k]);
   d.x = x;
   saveState('core');
 };
-/** Las kcal de una fila de una lista de la Librería, con las que haya corregido el usuario, si las de la Librería siguen siendo las de entonces.
-    @param {{ code: string, kcal: number | null }} row */
+/** Guarda lo que ha corregido en ese código (`fix`: label.fixFrom) o, con null, lo quita, con su revisión. @param {string} code
+    @param {Record<string, (number | null)[]> | null} fix */
+export const rememberFix = (code, fix) => keepEntry(code, fix && { v: fix });
+/** Guarda en qué va la revisión de ese código o, con null, la quita (lo corregido se queda). @param {string} code @param {any} r */
+export const setReview = (code, r) => {
+  const v = fixOf(code);
+  keepEntry(code, r || v ? { ...(v ? { v } : {}), ...(r ? { r } : {}) } : null);
+};
+/** Las kcal de una fila de una lista de la Librería: las verificadas (nutrition/verificar) o, si no lo está, las que haya corregido el usuario, si las de la
+    Librería siguen siendo las de entonces. @param {{ code: string, kcal: number | null }} row */
 export const kcalNow = row => {
+  const r = verifiedOf(row.code);
+  if (r)
+    return unpackLabel(r).kcal;
   const k = (fixOf(row.code) || {}).kcal;
   return Array.isArray(k) && k[0] === (row.kcal == null ? null : Math.round(row.kcal * 10)) ? k[1] == null ? null : k[1] / 10 : row.kcal;
 };

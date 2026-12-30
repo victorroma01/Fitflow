@@ -23,13 +23,15 @@ import { mealsPart } from '../../core/parts.js';
 import { R } from '../../core/render.js';
 import { isOffline } from '../../core/platform.js';
 import { html } from '../../core/html.js';
+import { isAdmin } from '../../cloud/session.js';
 import { categoryName } from './categories.js';
-import { LABEL_FIELDS, MINERALS, QTY_MAX, QTY_MIN, VITAMINS, applyFix, checkNeeded, cleanCode, confirmation, confirmedFor, foodName, hintUnit, nutrients, perAmount, registerBlock, snapshot, upcA, validQty } from './catalog.js';
+import { MINERALS, QTY_MAX, QTY_MIN, VITAMINS, checkNeeded, cleanCode, confirmation, confirmedFor, foodName, hintUnit, nutrients, perAmount, registerBlock, snapshot, upcA, validQty } from './catalog.js';
 import { catalogVersion } from './cache.js';
 import { getFood, lookupFood } from './api.js';
-import { fixCard, foodNow } from './fix.js';
+import { fixCard, foodNow, valuesNote } from './fix.js';
+import { LABEL_FIELDS } from './label.js';
 import { attributionLine, errorBlock, errorText } from './messages.js';
-import { bodyScroll, confirmationOf, fixOf, fmtNum, fmtVal, mealLabel, noteAdd, nutriScale, rememberPick, st, ui } from './state.js';
+import { bodyScroll, confirmationOf, fmtNum, fmtVal, mealLabel, noteAdd, nutriScale, rememberPick, st, ui } from './state.js';
 /** Una ficha que llegó del servidor hace menos que esto (ms) vale para anotar sin volver a pedirla. */
 const FRESH_OK = 12e4;
 /* la ficha que se está pidiendo (una a la vez) */
@@ -43,8 +45,9 @@ export const detailAbort = () => {
 };
 /** Lo que confirmó el usuario de ese código para esta ficha (catalog.confirmedFor): la unidad, si la comprobación ya está hecha,
     la que confirmó la última vez (known) y si su confirmación ya no vale porque la ficha ha cambiado (reconfirm).
-    @param {any} it @param {any} f */
-const applyConfirmation = (it, f) => {
+    Con un producto verificado no hay nada que confirmar. @param {any} it @param {any} food */
+const applyConfirmation = (it, food) => {
+  const f = foodNow(food);
   const conf = confirmationOf(f.scanned);
   const c = confirmedFor(f, conf);
   it.u = c.u;
@@ -64,7 +67,7 @@ export const openFood = async (code, from, via, alt = '', shown = '') => {
     st.scroll = bodyScroll();
   detailAbort();
   const ctl = detailCtl = new AbortController();
-  const it = st.item = { code, alt, shown: shown || code, from, via, state: 'loading', r: null, err: '', u: '', checked: false, qty: '100', unsure: false, known: '', reconfirm: false, note: '', edit: null, was: null, typed: false };
+  const it = st.item = { code, alt, shown: shown || code, from, via, state: 'loading', r: null, err: '', u: '', checked: false, qty: '100', unsure: false, known: '', reconfirm: false, note: '', edit: false, typed: false };
   st.view = 'detail';
   ui.paint();
   try {
@@ -126,13 +129,13 @@ const detailHead = (r, f) => html`
     <span>${f.scanned != f.code ? say `Código leído ${f.scanned} · ficha ${f.code}` : say `Código ${f.code}`}</span>
   </p>
   <div class="n5-tags">
-    ${r.status == 'review' ? html`<span class="n5-tag n5-tag-warn">Revisar con la etiqueta</span>` : html`<span class="n5-tag">Sin alertas detectadas</span>`}
+    ${f.ver ? html`<span class="n5-tag n5-tag-ok">Verificado</span>` : f.status == 'review' ? html`<span class="n5-tag n5-tag-warn">Revisar con la etiqueta</span>` : html`<span class="n5-tag">Sin alertas detectadas</span>`}
     ${f.cat ? html`<span class="n5-tag">${categoryName(f.cat)}</span>` : ''}
     ${f.es ? html`<span class="n5-tag">España</span>` : ''}
     ${r.stale ? html`<span class="n5-tag n5-tag-warn">Sin conexión: datos guardados</span>` : ''}
   </div>
   ${f.ns ? nutriScale(f.ns) : html`<p class="n5-note">Sin Nutri-Score en la Librería.</p>`}
-  ${r.status == 'review' ? html`
+  ${f.status == 'review' ? html`
     <p class="n5-msg n5-warn">Esta ficha tiene alguna alerta en sus datos: compara los valores con la etiqueta antes de anotarla.</p>` : ''}
   ${f.flag ? html`
     <p class="n5-msg n5-warn">
@@ -151,10 +154,10 @@ const valuesCard = (it, f) => {
     <div class="n5-card" id="n5vals">
       <div class="n5-card-head">
         <span><b>Valores nutricionales</b><small>${per}</small></span>
-        <button class="n5-edit" data-a="n5Fix">Corregir</button>
+        <button class="n5-edit" data-a="n5Fix">${isAdmin() ? 'Verificar' : f.ver ? 'Pedir revisión' : 'Corregir'}</button>
       </div>
       ${nutrientTable(it, f, n)}
-      ${f.fixed.length ? html`<small class="n5-legend">Lo resaltado lo has corregido tú, solo en tu cuenta.</small>` : ''}
+      ${valuesNote(f)}
       ${micro.length ? html`
         <details class="n5-micro">
           <summary>${say `Vitaminas y minerales (${micro.length})`}</summary>
@@ -221,9 +224,9 @@ const addPart = (it, f) => {
 /** La ficha de un producto que se puede anotar: su cabecera, sus valores, la referencia si hay que confirmarla y lo de anotarla
     (con «No lo sé», no), con el aviso de «Añadir» (it.note) si lo hay. Mientras se corrigen sus valores, solo eso. @param {any} it */
 const detailBlock = it => {
-  const f = foodNow(it);
+  const f = foodNow(it.r.food);
   if (it.edit)
-    return html`${detailHead(it.r, f)}${fixCard(it)}`;
+    return html`${detailHead(it.r, f)}${fixCard(f)}`;
   return html`
     ${detailHead(it.r, f)}
     ${valuesCard(it, f)}
@@ -231,7 +234,7 @@ const detailBlock = it => {
     ${it.unsure ? '' : addPart(it, f)}
     ${it.note ? html`<p class="n5-msg n5-warn" id="n5note" role="alert">${it.note}</p>` : ''}
     ${attributionLine()}
-    <p class="n5-note">La Librería revisa sus datos con reglas automáticas, no etiqueta a etiqueta.</p>`;
+    ${f.ver ? '' : html`<p class="n5-note">La Librería revisa sus datos con reglas automáticas, no etiqueta a etiqueta.</p>`}`;
 };
 /** Lo que lleva la cantidad escrita: kcal, hidratos, proteínas y grasas (y fibra y sal), con «—» si no hay dato. @param {any} it */
 const qtyPreview = it => {
@@ -240,7 +243,7 @@ const qtyPreview = it => {
   const qty = validQty(it.qty);
   if (isNaN(qty))
     return html`<p class="n5-note">${say `Escribe una cantidad entre ${fmtNum(QTY_MIN)} y ${fmtNum(QTY_MAX, 0)}.`}</p>`;
-  const n = nutrients(foodNow(it));
+  const n = nutrients(foodNow(it.r.food));
   const v = k => perAmount(n[k], qty);
   const missing = ['kcal', 'carbs', 'protein', 'fat'].filter(k => n[k] == null);
   return html`
@@ -364,7 +367,7 @@ U.n5Qty = v => {
     pv.innerHTML = qtyPreview(it);
   const btn = /** @type {HTMLButtonElement | null} */ (document.getElementById('n5add'));
   if (btn && it.r && it.r.food)
-    btn.disabled = !!registerBlock(it.r.food, it.u, it.checked) || isNaN(validQty(it.qty)) || isOffline();
+    btn.disabled = !!registerBlock(foodNow(it.r.food), it.u, it.checked) || isNaN(validQty(it.qty)) || isOffline();
 };
 A.n5Manual = () => {
   detailAbort();
@@ -380,7 +383,7 @@ A.n5Add = async () => {
   if (!it || !it.r || !it.r.food || st.busy)
     return;
   const qty = validQty(it.qty);
-  if (registerBlock(it.r.food, it.u, it.checked) || isNaN(qty))
+  if (registerBlock(foodNow(it.r.food), it.u, it.checked) || isNaN(qty))
     return;
   st.busy = true;
   const btn = /** @type {HTMLButtonElement | null} */ (document.getElementById('n5add'));
@@ -402,7 +405,7 @@ A.n5Add = async () => {
       paintNote();
       return;
     }
-    const f = applyFix(r.food, fixOf(r.food.scanned));
+    const f = foodNow(r.food);
     const now = Date.now();
     const item = snapshot(f, it.u, qty, LANG, now);
     const k = dayKey(nutriDate());

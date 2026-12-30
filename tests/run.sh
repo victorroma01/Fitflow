@@ -119,6 +119,7 @@ if [ "$parte" != app ]; then
   run python3 tests/v5_fluidez.py dist/pruebas/index.html dist/stratafit.html
   run python3 tests/v5_plantilla.py dist/pruebas/index.html dist/stratafit.html
   run python3 tests/v5_corregir.py dist/pruebas/index.html
+  run python3 tests/verificar.py dist/pruebas/index.html dist/stratafit.html
   run python3 tests/programas_fijos.py dist/pruebas/index.html dist/stratafit.html
   run python3 tests/cuenta_correo.py dist/pruebas/index.html dist/stratafit.html
   run python3 tests/ondulante.py dist/pruebas/index.html dist/stratafit.html

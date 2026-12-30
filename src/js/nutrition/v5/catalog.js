@@ -15,10 +15,10 @@
      (DATA_REV) y para la huella de sus datos nutricionales y de calidad (foodPrint): si cambian, hay que confirmarla otra
      vez. Un alias no hereda la de su código canónico, ni al revés.
    · hold no se anota nunca desde el catálogo; review y un grupo con conflicto piden comprobar la etiqueta cada vez.
-   · Si un valor no es el de su etiqueta, el usuario lo corrige (30-12-2026: ./fix). Su corrección es suya, de ese código físico, y vale mientras la
-     Librería siga diciendo lo mismo de ese valor (applyFix).
+   · Si un valor no es el de su etiqueta, el usuario lo corrige (./fix), y la administración lo verifica para todos (nutrition/verificar). Lo puro de
+     esos valores, en ./label.
    · g y ml no se convierten entre sí.
-   Define: API_VERSION, DATA_REV, QUERY_MIN, QUERY_MAX, SEARCH_LIMIT, CATEGORY_MAX, CODE_RE, LIST_RE, MACRO_FIELDS, VITAMINS, MINERALS, MICROS, NUTRI_LETTERS, apiNum, apiInt, code14, cleanCode, upcA, listCode, offCode, cleanQuery, apiText, nutriLetter, categoryId, searchRow, parseSearch, parseBrowse, foodPrint, foodOf, parseLookup, parseGet, catalogRev, parseLookups, DNI_LETTERS, dniOk, ibanOk, ibanPrefix, gtinLike, TLD, AT, DOT, STREET, NUM_WORD, LOT_BEFORE, UNIT_AFTER, TEXT_CUT, CUT_AS, TEXT_DOUBT, keepMatch, screenText, usableName, foodName, foodLabel, nutrients, BASIS_UNIT, hintUnit, confValid, unitFor, confirmedFor, checkNeeded, registerBlock, LABEL_FIELDS, applyFix, fixFrom, labelProblem, perAmount, QTY_MIN, QTY_MAX, validQty, snapshot, confirmation
+   Define: API_VERSION, DATA_REV, QUERY_MIN, QUERY_MAX, SEARCH_LIMIT, CATEGORY_MAX, CODE_RE, LIST_RE, MACRO_FIELDS, VITAMINS, MINERALS, MICROS, NUTRI_LETTERS, apiNum, apiInt, code14, cleanCode, upcA, listCode, offCode, cleanQuery, apiText, nutriLetter, categoryId, searchRow, parseSearch, parseBrowse, foodPrint, foodOf, parseLookup, parseGet, catalogRev, parseLookups, DNI_LETTERS, dniOk, ibanOk, ibanPrefix, gtinLike, TLD, AT, DOT, STREET, NUM_WORD, LOT_BEFORE, UNIT_AFTER, TEXT_CUT, CUT_AS, TEXT_DOUBT, keepMatch, screenText, usableName, foodName, foodLabel, nutrients, BASIS_UNIT, hintUnit, confValid, unitFor, confirmedFor, checkNeeded, registerBlock, perAmount, QTY_MIN, QTY_MAX, validQty, snapshot, confirmation
 */
 /** La versión de la API y la de los datos importados (la revisión de Open Food Facts de la importación): van en las claves de la
     caché y en lo anotado, y una confirmación de unidad de otra versión ya no vale. */
@@ -37,7 +37,7 @@ const CODE_RE = /^(?:\d{8}|\d{12,14})$/;
 /** El identificador de una fila de las listas y de get_food_v1: de 1 a 64 cifras ASCII. */
 const LIST_RE = /^[0-9]{1,64}$/;
 /** Lo que trae cada ficha por 100 de su referencia: [clave de la app, campo de la API, divisor, unidad]. */
-const MACRO_FIELDS = [['kcal', 'kcal_x10', 10, 'kcal'], ['fat', 'fat_x100', 100, 'g'], ['sat', 'sat_x100', 100, 'g'], ['carbs', 'carbs_x100', 100, 'g'], ['sugar', 'sugar_x100', 100, 'g'], ['fiber', 'fiber_x100', 100, 'g'], ['protein', 'protein_x100', 100, 'g'], ['salt', 'salt_x100', 100, 'g']];
+export const MACRO_FIELDS = [['kcal', 'kcal_x10', 10, 'kcal'], ['fat', 'fat_x100', 100, 'g'], ['sat', 'sat_x100', 100, 'g'], ['carbs', 'carbs_x100', 100, 'g'], ['sugar', 'sugar_x100', 100, 'g'], ['fiber', 'fiber_x100', 100, 'g'], ['protein', 'protein_x100', 100, 'g'], ['salt', 'salt_x100', 100, 'g']];
 /** Las 13 vitaminas y los 15 minerales: [campo de la API (en mg), nombre, unidad en la que se enseña]. En µg, el valor por 1000. */
 export const VITAMINS = [['vitamin_a_mg', 'Vitamina A', 'µg'], ['vitamin_b1_mg', 'Vitamina B1', 'mg'], ['vitamin_b2_mg', 'Vitamina B2', 'mg'], ['vitamin_pp_mg', 'Vitamina B3', 'mg'], ['pantothenic_acid_mg', 'Vitamina B5', 'mg'], ['vitamin_b6_mg', 'Vitamina B6', 'mg'], ['biotin_mg', 'Vitamina B7', 'µg'], ['vitamin_b9_mg', 'Vitamina B9', 'µg'], ['vitamin_b12_mg', 'Vitamina B12', 'µg'], ['vitamin_c_mg', 'Vitamina C', 'mg'], ['vitamin_d_mg', 'Vitamina D', 'µg'], ['vitamin_e_mg', 'Vitamina E', 'mg'], ['vitamin_k_mg', 'Vitamina K', 'µg']];
 export const MINERALS = [['calcium_mg', 'Calcio', 'mg'], ['iron_mg', 'Hierro', 'mg'], ['magnesium_mg', 'Magnesio', 'mg'], ['potassium_mg', 'Potasio', 'mg'], ['phosphorus_mg', 'Fósforo', 'mg'], ['zinc_mg', 'Zinc', 'mg'], ['sodium_mg', 'Sodio', 'mg'], ['copper_mg', 'Cobre', 'mg'], ['manganese_mg', 'Manganeso', 'mg'], ['selenium_mg', 'Selenio', 'µg'], ['iodine_mg', 'Yodo', 'µg'], ['fluoride_mg', 'Flúor', 'mg'], ['chloride_mg', 'Cloruro', 'mg'], ['chromium_mg', 'Cromo', 'µg'], ['molybdenum_mg', 'Molibdeno', 'µg']];
@@ -46,7 +46,7 @@ const MICROS = VITAMINS.concat(MINERALS);
 /** Nutri-Score: 1 a 5 son A a E. */
 const NUTRI_LETTERS = ['', 'a', 'b', 'c', 'd', 'e'];
 /** Un número que vale: finito y no negativo; cualquier otra cosa (null, un texto, NaN) es «sin dato». @param {any} v */
-const apiNum = v => typeof v == 'number' && isFinite(v) && v >= 0 ? v : null;
+export const apiNum = v => typeof v == 'number' && isFinite(v) && v >= 0 ? v : null;
 /** Un entero de la API, o 0 si no lo es (los indicios y las marcas de la referencia: 0 es «nada»). @param {any} v */
 const apiInt = v => Number.isInteger(v) ? v : 0;
 /** El código con 14 cifras, como lo guarda el servidor. @param {string} c */
@@ -454,57 +454,6 @@ export const registerBlock = (f, u, checked) => {
   if (checkNeeded(f) && !checked)
     return 'check';
   return '';
-};
-/** Los valores de una etiqueta, en su orden: [clave, nombre, unidad, lo más que puede ser por 100]. */
-export const LABEL_FIELDS = /** @type {[string, string, string, number][]} */ ([['kcal', 'Energía', 'kcal', 900], ['fat', 'Grasas', 'g', 100], ['sat', 'de las cuales saturadas', 'g', 100], ['carbs', 'Hidratos de carbono', 'g', 100], ['sugar', 'de los cuales azúcares', 'g', 100], ['fiber', 'Fibra', 'g', 100], ['protein', 'Proteínas', 'g', 100], ['salt', 'Sal', 'g', 100]]);
-/** La ficha con lo que ha corregido el usuario. `fix`: de cada valor corregido, { clave: [lo que decía la Librería, lo de su etiqueta] }, en las unidades de la
-    API (null: sin dato). Una corrección vale mientras la Librería siga diciendo lo mismo: si cambia ese valor, manda el suyo. Lo demás de la ficha no cambia,
-    tampoco su huella. `fixed`: las claves corregidas. @param {any} f @param {any} fix */
-export const applyFix = (f, fix) => {
-  /** @type {Record<string, any>} */
-  const out = { ...f, fixed: [] };
-  for (const [key, api] of /** @type {string[][]} */ (MACRO_FIELDS)) {
-    const x = fix && fix[key];
-    if (Array.isArray(x) && x[0] === f[api] && x[1] !== x[0]) {
-      out[api] = apiNum(x[1]);
-      out.fixed.push(key);
-    }
-  }
-  return out;
-};
-/** Lo que hay que recordar de lo que dice la etiqueta, para applyFix: solo lo que no es lo de la Librería, o null si es todo igual. `label`: los valores
-    por 100, por clave (null: sin dato); los que no estén, como los tenga `now`, la ficha que se estaba viendo. @param {any} f @param {any} now
-    @param {Record<string, number | null>} label */
-export const fixFrom = (f, now, label) => {
-  /** @type {Record<string, (number | null)[]>} */
-  const fix = {};
-  for (const [key, api, div] of /** @type {[string, string, number][]} */ ( /** @type {any} */(MACRO_FIELDS))) {
-    const x = label[key];
-    const v = x === undefined ? now[api] : x === null ? null : Math.round(x * div);
-    if (v !== f[api])
-      fix[key] = [f[api], v];
-  }
-  return Object.keys(fix).length ? fix : null;
-};
-/** Lo que no cuadra en los valores de una etiqueta (`v`: por clave; null, sin dato), o null: [clave, por qué]. 'range': no es un número entre 0 y su tope;
-    'part': es más que aquello de lo que forma parte (las saturadas, de las grasas; los azúcares, de los hidratos); 'sum': las grasas, los hidratos y las
-    proteínas pasan de 100 g. Solo se mira lo que tiene que ver con los que se han cambiado (`touched`): lo demás es lo de la Librería.
-    @param {Record<string, number | null>} v @param {string[]} touched @returns {[string, string] | null} */
-export const labelProblem = (v, touched) => {
-  const has = (/** @type {string[]} */ ...keys) => keys.some(k => touched.includes(k));
-  for (const [key, , , max] of LABEL_FIELDS) {
-    const x = v[key];
-    if (has(key) && x != null && !(x >= 0 && x <= max))
-      return [key, 'range'];
-  }
-  for (const [part, all] of [['sat', 'fat'], ['sugar', 'carbs']]) {
-    const x = v[part];
-    const whole = v[all];
-    if (has(part, all) && x != null && whole != null && x > whole)
-      return [has(part) ? part : all, 'part'];
-  }
-  const sum = ['fat', 'carbs', 'protein'];
-  return has(...sum) && sum.reduce((t, k) => t + (v[k] || 0), 0) > 100.5 ? [/** @type {string} */ (sum.find(k => has(k))), 'sum'] : null;
 };
 /** Lo que hay en `qty` (g o ml) de un valor por 100: null si no hay dato. @param {number | null} per100 @param {number} qty */
 export const perAmount = (per100, qty) => per100 == null ? null : per100 * qty / 100;

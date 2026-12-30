@@ -21,8 +21,12 @@ rules_version = '2';
 // · El chat de Contacto (chats/{uid}, desde el 25-12-2026: src/js/system/contacto): una conversación por cuenta, que solo leen ella
 //   y el admin. Cada parte añade sus mensajes, de uno en uno, y marca lo que ha leído; ninguna cambia ni quita lo ya escrito. La
 //   pueden borrar entera las dos.
-// · «Eliminar cuenta» (cloud/erase): cada cuenta puede borrar su perfil y sus avisos, además de sus datos; para dar con sus
-//   avisos puede listarlos, pero solo pidiendo los suyos (where uid == el suyo).
+// · Los productos de la Librería que corrigen los usuarios (desde el 30-12-2026: src/js/nutrition/verificar). Cada cuenta propone lo
+//   que pone la etiqueta (foodReviews/{uid}-{0…9}: diez a la vez, como mucho), que solo leen ella y el admin; no se admiten valores que
+//   no puedan ser los de un alimento. Lo que vale para todos (foodVerified/index) lo lee cualquier cuenta y solo lo escribe el admin:
+//   un producto verificado ya no se puede corregir, solo pedir que se revise.
+// · «Eliminar cuenta» (cloud/erase): cada cuenta puede borrar su perfil, sus avisos y sus propuestas, además de sus datos; para dar
+//   con ellos puede listarlos, pero solo pidiendo los suyos (where uid == el suyo).
 // · La constancia de la aceptación de las condiciones y del consentimiento (cs, en el perfil: cloud/consent) la escribe su
 //   cuenta y, como el resto del perfil, la lee también el admin.
 // · Lo que no está aquí está denegado.
@@ -155,6 +159,48 @@ service cloud.firestore {
       return addsMessage(d, old, who) || readsTalk(d, old, who);
     }
 
+    // lo que pone una etiqueta por 100 g o por 100 ml, en este orden: energía (décimas de kcal), grasas, saturadas, hidratos,
+    // azúcares, fibra, proteínas y sal (centésimas de gramo); −1, sin dato
+    function isGrams(x) {
+      return x is int && x >= -1 && x <= 10000;
+    }
+    function validValues(v) {
+      return v is list && v.size() == 8 && v[0] is int && v[0] >= -1 && v[0] <= 9000 && isGrams(v[1]) && isGrams(v[2])
+        && isGrams(v[3]) && isGrams(v[4]) && isGrams(v[5]) && isGrams(v[6]) && isGrams(v[7]);
+    }
+    // ¿pueden ser los de un alimento? Lo mismo que mira la app (src/js/nutrition/v5/label.js: labelProblem), que lo explica, con un
+    // poco más de margen en la energía por los redondeos: las saturadas son parte de las grasas y los azúcares, de los hidratos;
+    // grasas, hidratos y proteínas no suman más de 100 g, y con ellos tienen que poder salir esas kcal
+    function possibleLabel(v, unit) {
+      return validValues(v) && (v[1] < 0 || v[2] <= v[1]) && (v[3] < 0 || v[4] <= v[3]) && v[1] + v[3] + v[6] <= 10050
+        && (v[0] < 0 || v[1] < 0 || v[3] < 0 || v[6] < 0 || possibleEnergy(v, unit, 10000 - v[1] - v[3] - v[6]));
+    }
+    // `rest`: lo que queda hasta 100 g, en centésimas. Las cuentas van en diezmilésimas de kcal (la de arriba, por 100: lleva un 5 % más)
+    function possibleEnergy(v, unit, rest) {
+      let other = rest <= 0 ? 0 : unit == 'ml' ? 700 * rest : 70 * rest + (v[5] < 0 ? 80 * rest : v[5] < rest ? 200 * v[5] : 200 * rest);
+      return 1000 * v[0] >= 765 * v[1] + 300 * v[6] - 160000
+        && 100000 * v[0] <= 105 * (900 * v[1] + 400 * (v[3] + v[6]) + other) + 16000000;
+    }
+    // el hueco de una propuesta es de quien la envía: su uid y un número del 0 al 9
+    function ownSlot(id) {
+      return appUser() && id in [request.auth.uid + '-0', request.auth.uid + '-1', request.auth.uid + '-2', request.auth.uid + '-3',
+        request.auth.uid + '-4', request.auth.uid + '-5', request.auth.uid + '-6', request.auth.uid + '-7', request.auth.uid + '-8',
+        request.auth.uid + '-9'];
+    }
+    function isVerified(code) {
+      return exists(/databases/$(database)/documents/foodVerified/index)
+        && code in get(/databases/$(database)/documents/foodVerified/index).data.p;
+    }
+    // una propuesta nueva: quién, qué producto, lo que había (l), lo que pone su etiqueta (p) y si es una corrección ('c') o la
+    // petición de revisar un producto ya verificado ('r'); pendiente y sin respuesta
+    function validProposal(d) {
+      return d.keys().hasOnly(['uid', 'u', 'c', 'n', 'b', 'g', 'l', 'p', 'k', 'at', 'st'])
+        && d.uid == request.auth.uid && signedBy(d.u) && d.c is string && d.c.matches('^[0-9]{1,64}$')
+        && d.n is string && d.n.size() <= 120 && d.b is string && d.b.size() <= 60 && d.at is int && d.st == 'p'
+        && d.g in ['g', 'ml'] && validValues(d.l) && possibleLabel(d.p, d.g)
+        && (d.k == 'r' || d.k == 'c' && !isVerified(d.c));
+    }
+
     match /users/{uid} {
       allow read: if isOwner(uid) || isAdmin();
       // al registrarse: el usuario tiene que ser el de la cuenta (ownName)
@@ -228,6 +274,26 @@ service cloud.firestore {
         || isAdmin() && changesTalk(request.resource.data, resource.data, 'a');
       // la borra quien la empezó (también al eliminar su cuenta) o el admin
       allow delete: if isOwner(uid) || isAdmin();
+    }
+
+    // lo que proponen los usuarios para un producto de la Librería. Un hueco se puede volver a usar: con la misma propuesta, cambiada,
+    // o con otra
+    match /foodReviews/{id} {
+      allow get: if ownSlot(id) || isAdmin();
+      allow list: if isAdmin() || appUser() && resource.data.uid == request.auth.uid;
+      allow create: if ownSlot(id) && validProposal(request.resource.data);
+      allow update: if ownSlot(id) && validProposal(request.resource.data)
+        || isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st', 'rp', 'ra'])
+          && request.resource.data.st in ['p', 'v', 'n'] && request.resource.data.rp is string && request.resource.data.rp.size() <= 300
+          && request.resource.data.ra is int;
+      allow delete: if ownSlot(id) || isAdmin();
+    }
+
+    // los productos verificados, para todos: en un solo documento, su línea por código (p) y cuándo cambió (m)
+    match /foodVerified/{doc} {
+      allow get: if appUser();
+      allow create, update: if isAdmin() && doc == 'index' && request.resource.data.keys().hasOnly(['p', 'm'])
+        && request.resource.data.p is map && request.resource.data.p.size() <= 9000 && request.resource.data.m is int;
     }
   }
 }

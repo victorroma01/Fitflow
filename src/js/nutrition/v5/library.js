@@ -16,7 +16,7 @@
      ninguna); al borrar lo escrito, vuelve su lista.
    · Cada fila trae sus kcal y su Nutri-Score, sin pedir la ficha de cada una: las kcal van con «referencia pendiente de
      confirmar» mientras el servidor no confirme si son por 100 g o por 100 ml; sin dato, «—».
-   Define: SEARCH_DELAY, searchTimer, searchCtl, searchId, browseCtl, browseId, apiLang, cardsHtml, categoryCards, libraryTab, rowKcal, rowHtml, rowsHtml, countNote, staleLine, searchHtml, moreHtml, browseHtml, resultsHtml, renderResults, browseParts, renderMore, appendRows, runSearch, scheduleSearch, runBrowse, stopSearch, libraryAbort  · acciones/registros: 9
+   Define: SEARCH_DELAY, searchTimer, searchCtl, searchId, browseCtl, browseId, apiLang, cardsHtml, categoryCards, libraryTab, rowNow, rowKcal, rowHtml, rowsHtml, countNote, staleLine, searchHtml, moreHtml, browseHtml, resultsHtml, renderResults, browseParts, renderMore, appendRows, runSearch, scheduleSearch, runBrowse, stopSearch, libraryAbort  · acciones/registros: 9
 */
 import { LANG } from '../../core/util.js';
 import { say, tr } from '../../core/i18n.js';
@@ -31,6 +31,7 @@ import { browseCategory, searchFoods } from './api.js';
 import { detailAbort, openFood } from './detail.js';
 import { attributionLine, errorBlock } from './messages.js';
 import { historyList } from './recent.js';
+import { verifiedOf } from '../verificar/verificados.js';
 import { fmtVal, ico, kcalNow, st, ui } from './state.js';
 /** Lo que se espera desde la última letra antes de buscar (ms). */
 const SEARCH_DELAY = 400;
@@ -79,27 +80,30 @@ export const libraryTab = () => {
       </div>` : ''}
     <div id="n5res" aria-live="polite">${resultsHtml()}</div>`;
 };
-/** Las kcal de una fila (con lo que haya corregido el usuario), por 100 de su referencia: mientras el servidor no la confirme (basis 0), con
-    «referencia pendiente de confirmar» junto al valor (no se rotula como si fuera por 100 g o por 100 ml); sin dato, «—». @param {any} x */
-const rowKcal = x => {
-  const kcal = kcalNow(x);
-  return html`
-    <small class="n5-kcal">
-      ${kcal == null ? '— kcal' : html`
-        ${fmtVal(kcal, 'kcal')} · ${x.basis == 1 ? 'por 100 g' : x.basis == 2 ? 'por 100 ml' : 'referencia pendiente de confirmar'}`}
-    </small>`;
+/** Una fila con lo que vale ahora: sus kcal (./state, kcalNow) y, si el producto está verificado (nutrition/verificar), su referencia y sin alertas.
+    @param {any} x */
+const rowNow = x => {
+  const r = verifiedOf(x.code);
+  return { ...x, kcal: kcalNow(x), ...r ? { basis: r[8], q: 'ver' } : {} };
 };
+/** Las kcal de una fila (rowNow), por 100 de su referencia: mientras el servidor no la confirme (basis 0), con
+    «referencia pendiente de confirmar» junto al valor (no se rotula como si fuera por 100 g o por 100 ml); sin dato, «—». @param {any} x */
+const rowKcal = x => html`
+  <small class="n5-kcal">
+    ${x.kcal == null ? '— kcal' : html`
+      ${fmtVal(x.kcal, 'kcal')} · ${x.basis == 1 ? 'por 100 g' : x.basis == 2 ? 'por 100 ml' : 'referencia pendiente de confirmar'}`}
+  </small>`;
 /** Una fila de una lista (`from`: 'search' o 'browse'; `i`: su sitio en ella): nombre, marca, kcal, Nutri-Score y «Revisar» en
-    review. @param {any} x @param {number} i @param {string} from */
+    review o «Verificado». @param {any} x  rowNow @param {number} i @param {string} from */
 const rowHtml = (x, i, from) => html`
   <button class="n5-row" data-a="n5Open" data-v="${from}" data-i="${i}">
     <span class="n5-row-main"><b>${x.name}</b>${x.brand ? html`<small>${x.brand}</small>` : ''}${rowKcal(x)}</span>
     ${nutriScoreBadge(x.ns)}
-    ${x.q == 'review' ? html`<span class="n5-tag n5-tag-warn">Revisar</span>` : ''}
+    ${x.q == 'review' ? html`<span class="n5-tag n5-tag-warn">Revisar</span>` : x.q == 'ver' ? html`<span class="n5-tag n5-tag-ok">Verificado</span>` : ''}
     ${ico('next', 16)}
   </button>`;
 /** Las filas de una lista. @param {any[]} rows @param {string} from */
-const rowsHtml = (rows, from) => html`<div class="n5-list">${rows.map((x, i) => rowHtml(x, i, from))}</div>`;
+const rowsHtml = (rows, from) => html`<div class="n5-list">${rows.map((x, i) => rowHtml(rowNow(x), i, from))}</div>`;
 /** Cuántas son: todas las que hay o, si llegan las que caben (SEARCH_LIMIT, sin más páginas), que son las primeras. @param {any} r */
 const countNote = r => {
   const n = r.rows.length;
@@ -199,7 +203,7 @@ const appendRows = (add, before) => {
   if (!p || p.list.children.length != before.rows.length || !!st.br.stale != !!before.stale)
     return false;
   if (add.length)
-    p.list.insertAdjacentHTML('beforeend', html`${add.map((x, k) => rowHtml(x, before.rows.length + k, 'browse'))}`);
+    p.list.insertAdjacentHTML('beforeend', html`${add.map((x, k) => rowHtml(rowNow(x), before.rows.length + k, 'browse'))}`);
   p.more.innerHTML = moreHtml(st.br);
   return true;
 };

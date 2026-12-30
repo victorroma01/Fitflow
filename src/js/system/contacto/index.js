@@ -106,9 +106,10 @@ contactHooks.contactCard = () => html`
   <div class="section-label">Contacto</div>
   <div class="card setting-group">${profileRow(chatIcon(), 'Chat', 'openChat', chatNote())}${mailRow()}</div>`;
 /** Lo que dice la fila de Administración (profile/perfil), o ''. */
-contactHooks.adminNote = () => talkNews.admin ? say `${talkNews.admin}${talkNews.admin == 1 ? ' mensaje por leer' : ' mensajes por leer'}` : '';
+contactHooks.adminNote = () => [talkNews.admin ? say `${talkNews.admin}${talkNews.admin == 1 ? ' mensaje por leer' : ' mensajes por leer'}` : '', contactHooks.adminFoodsNote ? contactHooks.adminFoodsNote() : ''].filter(Boolean).join(' · ');
 /** Lo que añade a la página «Eliminar cuenta» (account/privacy). */
-contactHooks.eraseNote = () => html`<p class="m-0-0-10">También se borra tu conversación del chat de Contacto.</p>`;
+contactHooks.eraseNote = () => html`
+  <p class="m-0-0-10">También se borran tu conversación del chat de Contacto y tus correcciones de productos.</p>`;
 /** Lo que suma al globo del icono, y cómo se cuenta en Ajustes → Sonido y avisos (system/phone). */
 contactHooks.unreadTalks = () => talkNews.mine + talkNews.admin;
 contactHooks.badgeNote = () => html`

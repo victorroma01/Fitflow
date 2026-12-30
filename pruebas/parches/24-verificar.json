@@ -1,0 +1,56 @@
+{
+  "qué es": "Los productos de la Librería que corrige un usuario los verifica la administración: su entrada en Administración, lo que se borra con la cuenta y lo que dice la Política de privacidad.",
+  "código": "src/js/nutrition/verificar",
+  "parches": [
+    {
+      "archivo": "account/admin.js",
+      "para": "verificar (30-12): Administración → Productos por revisar, debajo de los mensajes (nutrition/verificar/administracion, adminFoods)",
+      "busca": "${ffP.adminTalks ? ffP.adminTalks() : ''}",
+      "pon": "${ffP.adminTalks ? ffP.adminTalks() : ''}${ffP.adminFoods ? ffP.adminFoods() : ''}"
+    },
+    {
+      "archivo": "cloud/erase.js",
+      "para": "verificar (30-12): con sus registros se borran también las correcciones de productos que haya enviado (foodReviews)",
+      "busca": "  return lists.flat();",
+      "pon": "  return (await queryDocs('foodReviews', 'uid', uid)).map(d => 'foodReviews/' + d.id).concat(lists.flat());"
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "verificar (30-12), con permiso del propietario: Privacidad 1.0.7, 2: qué se guarda de una corrección, quién la lee y cuándo se borra",
+      "busca": [
+        "y nunca te pediremos la contraseña.",
+        "",
+        "**Información técnica.**"
+      ],
+      "pon": [
+        "y nunca te pediremos la contraseña.",
+        "",
+        "**Correcciones de productos.** Si corriges los valores de un producto de la Librería, guardamos tu propuesta para revisarla: el producto, los valores de tu etiqueta, tu nombre de usuario y la fecha. La lee la administración; los demás usuarios solo ven los valores ya verificados, nunca quién los propuso. Se borra al eliminar tu cuenta.",
+        "",
+        "**Información técnica.**"
+      ]
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "verificar (30-12), con permiso del propietario: en inglés, Privacidad 1.0.7, 2",
+      "busca": [
+        "and we will never ask you for your password.",
+        "",
+        "**Technical information.**"
+      ],
+      "pon": [
+        "and we will never ask you for your password.",
+        "",
+        "**Product corrections.** If you correct the values of a product in the Library, we keep your proposal so that we can review it: the product, the values on your label, your username, and the date. The administrator reads it; other users only see the verified values, never who proposed them. It is deleted when you delete your account.",
+        "",
+        "**Technical information.**"
+      ]
+    },
+    {
+      "archivo": "cloud/consent.js",
+      "para": "verificar (30-12): la versión y la fecha de la Política de privacidad. Lo aceptado sigue valiendo: solo se añade qué se guarda de una corrección",
+      "busca": "  privacy: { v: '1.0.6', date: '2026-12-25' },",
+      "pon": "  privacy: { v: '1.0.7', date: '2026-12-30' },"
+    }
+  ]
+}
