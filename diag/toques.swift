@@ -285,7 +285,7 @@ final class Toques: XCTestCase {
     sleep(1)
     shot("l2")
   }
-  func test10Kcal() { mal(8149, "kcal:950", "g") }
+  func test10Kcal() { mal(8149, "kcal:690", "g") }
   /* las animaciones de los lotes 11 a 20: lo hace la página (driver.js); aquí se espera y se mira */
   func test14Lotes() {
     let a = XCUIApplication()
@@ -297,6 +297,25 @@ final class Toques: XCTestCase {
     while !fin.exists && t < 120 { sleep(5); t += 1 }
     say("lotes: fin \(fin.exists) tras \(t * 5) s"); shot("o2")
     sleep(16); shot("o3"); sleep(8); shot("o4")
+  }
+  /* Administración → Productos por revisar: la lista, un producto y unas kcal que no pueden ser */
+  func test15Verificar() {
+    let a = XCUIApplication()
+    a.launchArguments = ["http://127.0.0.1:8153/pruebas/index.html?e=fvmal"]
+    a.launch()
+    sleep(14)
+    let row = boton(a, "Atún claro")
+    say("p fila \(row.waitForExistence(timeout: 40)) \(f(row.frame))"); shot("p1")
+    at(a, row.frame.midX, row.frame.midY).tap()
+    sleep(5); shot("p2")
+    let save = boton(a, "Verificar"), k = a.keyboards.firstMatch
+    say("p verificar \(save.exists) \(f(save.frame))")
+    at(a, save.frame.midX, save.frame.midY).tap()
+    sleep(6)
+    say("p teclado \(k.exists ? f(k.frame) : "no")"); shot("p3")
+    let hecho = a.toolbars.buttons.matching(NSPredicate(format: "label IN {'Done','OK','Listo','Hecho'}")).firstMatch
+    if hecho.exists { hecho.tap(); sleep(3) }
+    shot("p4")
   }
   func test11Sal() { mal(8150, "salt:101", "i") }
   func test12Sat() { mal(8151, "sat:18", "j") }

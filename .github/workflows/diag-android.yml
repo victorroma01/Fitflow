@@ -13,8 +13,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: 36, target: google_apis, gpu: lavapipe, escenas: lotes }
-          - { api: 34, target: google_apis, gpu: swiftshader_indirect, escenas: lotes }
+          - { api: 36, target: google_apis, gpu: lavapipe, escenas: verificar }
+          - { api: 34, target: google_apis, gpu: swiftshader_indirect, escenas: verificar }
     steps:
       - uses: actions/checkout@v6
         with:

@@ -21,6 +21,11 @@ FAKE = r''';
       if(/documents\/chats\//.test(u)&&/e=corto/.test(location.search)&&!window.__hay)return Promise.resolve(J({error:{code:404,status:'NOT_FOUND',message:'no'}},404));
       if(/documents\/chats\//.test(u)&&(!o||!o.method||o.method=='GET'))return Promise.resolve(J(Object.assign({name:'x/chats/prueba'},doc)));
       if(/:commit$/.test(u)&&/chats\//.test(String(o.body))){var w=JSON.parse(o.body).writes[0];window.__hay=1;doc={fields:Object.assign({},w.updateMask?doc.fields:{},w.update.fields),updateTime:stamp()};return new Promise(function(r){setTimeout(function(){r(J({writeResults:[{updateTime:doc.updateTime}]}))},350)})}
+      if(/:runQuery$/.test(u)&&/foodReviews/.test(String(o.body))){var F=function(id,d){return {document:{name:'x/foodReviews/'+id,fields:enc(d).mapValue.fields,updateTime:stamp()}}},L=[2450,1700,-1,0,-1,-1,2400,100];
+        return Promise.resolve(J([F('uidana-0',{uid:'uidana',u:'Ana_1',c:'8410090051363',n:'Atún claro en aceite de oliva',b:'Calvo',g:'g',l:L,p:[2150,1250,210,0,-1,-1,2400,100],k:'c',at:now-D,st:'p'}),
+          F('uidleo-3',{uid:'uidleo',u:'@leo_27',c:'8410090051363',n:'Atún claro en aceite de oliva',b:'Calvo',g:'g',l:L,p:[2200,1300,-1,0,-1,-1,2400,100],k:'c',at:now-36e5,st:'p'}),
+          F('uidana-1',{uid:'uidana',u:'Ana_1',c:'8480000123459',n:'Galletas de avena con chocolate negro 85 %',b:'Hacendado',g:'g',l:[4700,2000,900,6000,2100,700,700,60],p:[4700,2000,900,4200,2100,700,700,60],k:'r',at:now-72e5,st:'p'})]))}
+      if(/:commit$/.test(u)&&/food(Reviews|Verified)/.test(String(o.body)))return new Promise(function(r){setTimeout(function(){r(J({writeResults:JSON.parse(o.body).writes.map(function(){return {updateTime:stamp()}})}))},350)});
       return Promise.reject(new TypeError('sin red'));
     }
     return real.apply(this,arguments)};
