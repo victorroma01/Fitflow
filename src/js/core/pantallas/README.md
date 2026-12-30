@@ -90,9 +90,6 @@ el simulador del iPhone, parando el programa cada vez que pintaba algo grande y 
 - **Mover `#app` con `left`**, como hace la app publicada para que su botón siga fijo mientras se desliza con el dedo, obliga a colocarla y a pintarla en
   cada movimiento. Aquí va con `transform`, con el botón y su fundido dentro (`screenGrab`, `pinFixed`).
 
-**Y lo que asoma al escribir** (30-12-2026). Al tocar un campo de abajo, el iPhone sube la pantalla entera, con la página: entre ella y el teclado se veía la pestaña de detrás (en
-«Rechazar» un producto, el «Cerrar sesión» de Perfil). Por debajo de `#sh`, más allá del borde, sigue el fondo de la página.
-
 Y dos cosas que valen en cualquier navegador:
 
 - **Preguntar lo que mide algo, o ponerle `scrollTop`, obliga a colocar la página en ese momento.** Lo que mide la que se deja se mira antes de tocar nada
