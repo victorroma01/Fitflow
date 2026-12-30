@@ -9,7 +9,7 @@ const back = () => adb('shell input keyevent 4');
 const accion = async () => { const h = await js('Math.round(visualViewport.height)'), t = await js('window.__top'); const y0 = t + h * 3, y1 = 2340 - 144; adb(`shell input tap 985 ${Math.round(y0 + (y1 - y0) * 0.875)}`); await wait(1500); };
 const go = async (port, e, y = 1500) => { await open(`http://127.0.0.1:${port}/pruebas/index.html?e=${e}`); await wait(11000); const t = await findTop(y); await js(`window.__top=${t};1`); };
 const cardio = async () => {
-  await go(8137, 'cardio', 300);
+  await go(8137, 'cardio');
   say('CARDIO', await now(), await state()); shot('c1');
   await tapOn('#cdm'); await wait(4500);
   say('minutos tocados', await state(), await near('#cdm'), adb("shell dumpsys input_method | grep -m3 -E 'mInputShown|inputType=|imeOptions='").replace(/\s+/g, ' ')); shot('c2');
@@ -36,7 +36,7 @@ const cardio = async () => {
   await js("A.openCardio();1"); await wait(2000); say('abierta otra vez', await now()); shot('c11'); back(); await wait(2000); say('atrás: cierra la página', await now());
 };
 const borrar = async () => {
-  await go(8138, 'borrar', 300);
+  await go(8138, 'borrar');
   say('BORRAR', await now()); shot('e1');
   await tapOn('#sh .pf-erase [data-a=resetAllAsk]'); await wait(2000); shot('e2');
   await tapOn('#erw'); await wait(4500);
@@ -48,7 +48,7 @@ const borrar = async () => {
   back(); await wait(2000); say('atrás: cierra Ajustes', await now());
 };
 const corregir = async () => {
-  await go(8139, 'corregir', 300);
+  await go(8139, 'corregir');
   say('CORREGIR', await now(), await js("JSON.stringify([window.__sb||[],(document.getElementById('n5body')||{innerText:''}).innerText.slice(0,200)])")); shot('n1');
   await js("(e=>e&&e.scrollIntoView({block:'center'}))(document.querySelector('[data-a=n5Fix]'));1"); await wait(800);
   await tapOn('[data-a=n5Fix]'); await wait(2500); shot('n2');
