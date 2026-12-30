@@ -21,13 +21,14 @@ export default async () => {
   await tapOn('[data-a=fvOpen]'); await wait(2000); say('el siguiente', await now());
   await js("document.querySelector('[data-a=fvNo]').scrollIntoView({block:'center'});1"); await wait(600);
   await tapOn('[data-a=fvNo]'); await wait(4500); say('rechazar: el campo', await state(), await near('#fvwhy'), 'botón', await near('[data-a=fvRefuse]')); shot('v7');
-  adb("shell input text 'No%sse%slee%sla%setiqueta'"); await wait(1200); back(); await wait(2500);
+  adb("shell input text 'No%sse%slee%sla%setiqueta'"); await wait(1200); say('escrito', await near('#fvwhy'), 'botón', await near('[data-a=fvRefuse]')); back(); await wait(2500);
+  await js("document.querySelector('[data-a=fvRefuse]').scrollIntoView({block:'center'});1"); await wait(600); say('sin teclado', await near('[data-a=fvRefuse]')); shot('v9');
   await tapOn('[data-a=fvRefuse]'); await wait(1800); say('rechazado', await now()); shot('v8');
   back(); await wait(2000); say('atrás', await now()); back(); await wait(2000); say('atrás', await now());
   /* un usuario: la referencia, lo que hay que mirar dos veces y lo que no puede ser */
   await go(8148, 'corregir'); await js("(e=>e&&e.scrollIntoView({block:'center'}))(document.querySelector('[data-a=n5Fix]'));1"); await wait(800);
   await tapOn('[data-a=n5Fix]'); await wait(2500); say('FORMULARIO', await near('#lfunit')); shot('u1');
-  await js("(e=>{e.value='150';e.dispatchEvent(new Event('input',{bubbles:true}))})(document.getElementById('n5f-kcal'));document.querySelector('[data-a=n5FixSave]').scrollIntoView({block:'center'});1"); await wait(700);
+  await js("(e=>{e.value='190';e.dispatchEvent(new Event('input',{bubbles:true}))})(document.getElementById('n5f-kcal'));document.querySelector('[data-a=n5FixSave]').scrollIntoView({block:'center'});1"); await wait(700);
   await tapOn('[data-a=n5FixSave]'); await wait(1800); say('falta la referencia', await near('#lfunit'), await near('#lfask')); shot('u2');
   await tapOn('[data-a=labelUnit][data-v=g]'); await wait(600);
   await js("document.querySelector('[data-a=n5FixSave]').scrollIntoView({block:'center'});1"); await wait(600);

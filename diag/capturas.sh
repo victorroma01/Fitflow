@@ -25,6 +25,7 @@ prueba() { # nombre del vídeo, prueba
 }
 : > /tmp/medidas.txt
 prueba p test15Verificar
+prueba r test16Rechazar
 prueba g test10Kcal
 prueba i test11Sal
 prueba o test14Lotes

@@ -317,6 +317,28 @@ final class Toques: XCTestCase {
     if hecho.exists { hecho.tap(); sleep(3) }
     shot("p4")
   }
+  /* rechazar una propuesta: lo que se escribe y el botón de enviarlo, con el teclado abierto */
+  func test16Rechazar() {
+    let a = XCUIApplication()
+    a.launchArguments = ["http://127.0.0.1:8147/pruebas/index.html?e=fv"]
+    a.launch()
+    sleep(14)
+    let row = boton(a, "Atún claro"), k = a.keyboards.firstMatch
+    _ = row.waitForExistence(timeout: 40)
+    at(a, row.frame.midX, row.frame.midY).tap()
+    sleep(4); a.swipeUp(); sleep(3)
+    let no = boton(a, "Rechazar")
+    say("r rechazar \(no.exists) \(f(no.frame))")
+    at(a, no.frame.midX, no.frame.midY).tap()
+    _ = k.waitForExistence(timeout: 12); sleep(3)
+    let send = boton(a, "Rechazar y avisar"), t = a.webViews.textViews.firstMatch
+    say("r teclado \(k.exists ? f(k.frame) : "no") texto \(t.exists ? f(t.frame) : "no") botón \(f(send.frame))"); shot("r1")
+    if k.exists { a.typeText("No se lee la etiqueta"); sleep(4) }
+    say("r escrito «\(t.value as? String ?? "")» botón \(f(send.frame))"); shot("r2")
+    at(a, send.frame.midX, send.frame.midY).tap()
+    sleep(5)
+    say("r de vuelta en la lista: \(boton(a, "Galletas").exists)"); shot("r3")
+  }
   func test11Sal() { mal(8150, "salt:101", "i") }
   func test12Sat() { mal(8151, "sat:18", "j") }
   func test2Safari() { pasos(safari(8131, "chat"), "s") }
