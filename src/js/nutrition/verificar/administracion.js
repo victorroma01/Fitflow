@@ -226,11 +226,10 @@ A.fvWho = i => {
 A.fvNo = () => {
   foodPage.no = true;
   sheet(foodView());
-  const why = $('#fvwhy');
   /* arriba, con sitio debajo (.fv-room): así el teclado no tapa «Rechazar y avisar». Y primero se coloca y después se entra: el iPhone sube la pantalla
      entera según dónde está el campo al entrar, y si está abajo asoma la pestaña de detrás */
-  why.scrollIntoView({ block: 'start' });
-  why.focus({ preventScroll: true });
+  $('#fvone .fv-why').scrollIntoView({ block: 'start' });
+  $('#fvwhy').focus({ preventScroll: true });
 };
 A.fvRefuse = () => {
   const why = $('#fvwhy').value;

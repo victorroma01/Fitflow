@@ -45,9 +45,10 @@
   color:var(--mu);
   font-size:13px;
 }
-/* al rechazar, lo que se escribe se pone debajo de la cabecera (administracion.js, fvNo); para que pueda subir hasta ahí, sitio de sobra al final */
-#fvwhy {
-  scroll-margin-top:calc(env(safe-area-inset-top,0px) + 128px);
+/* al rechazar, lo que se escribe se pone debajo de la cabecera (administracion.js, fvNo); para que pueda subir hasta ahí, sitio de sobra al final. (El
+   margen va en su rótulo: en el propio campo, Chrome para Android lo descuenta al salir el teclado y lo mete debajo de la cabecera) */
+.fv-why {
+  scroll-margin-top:calc(env(safe-area-inset-top,0px) + 100px);
 }
 .fv-room {
   height:calc(100vh - 300px);

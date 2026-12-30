@@ -20,7 +20,8 @@ export default async () => {
   await tapOn('#dg button.primary'); await wait(1800); say('verificado', await now()); shot('v6');
   await tapOn('[data-a=fvOpen]'); await wait(2000); say('el siguiente', await now());
   await js("document.querySelector('[data-a=fvNo]').scrollIntoView({block:'center'});1"); await wait(600);
-  await tapOn('[data-a=fvNo]'); await wait(4500); say('rechazar: el campo', await state(), await near('#fvwhy'), 'botón', await near('[data-a=fvRefuse]')); shot('v7');
+  await js("window.__log=[];document.addEventListener('scroll',e=>{const p=e.target;if(p.scrollTop!=null)__log.push([Math.round(performance.now()),Math.round(p.scrollTop),p.scrollHeight-p.clientHeight,Math.round(visualViewport.height)])},true);const f0=A.fvNo;A.fvNo=(...a)=>{f0(...a);const t=document.getElementById('fvwhy');__log.push(['tras fvNo',Math.round(performance.now()),Math.round(t.getBoundingClientRect().top),innerHeight,document.querySelector('.fv-room').offsetHeight])};1");
+  await tapOn('[data-a=fvNo]'); await wait(4500); say('desplazamientos', await js('JSON.stringify(__log)')); say('rechazar: el campo', await state(), await near('#fvwhy'), 'botón', await near('[data-a=fvRefuse]')); shot('v7');
   adb("shell input text 'No%sse%slee%sla%setiqueta'"); await wait(1200); say('escrito', await near('#fvwhy'), 'botón', await near('[data-a=fvRefuse]')); back(); await wait(2500);
   await js("document.querySelector('[data-a=fvRefuse]').scrollIntoView({block:'center'});1"); await wait(600); say('sin teclado', await near('[data-a=fvRefuse]')); shot('v9');
   await tapOn('[data-a=fvRefuse]'); await wait(1800); say('rechazado', await now()); shot('v8');
