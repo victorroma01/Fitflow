@@ -242,7 +242,7 @@ Facts, y algunos llegan mal: los kJ en el sitio de las kcal, un cero de menos o 
   un quinto, dice las que saldrían, pone la etiqueta «Revisar con la etiqueta» y manda comparar (`label.energyOdd`). No avisa de lo que tiene su explicación: el alcohol de una bebida, la
   fibra que la ficha no dice y los edulcorantes, que van con los hidratos y dan menos. Tampoco si el usuario ya la ha corregido o si está [verificada](../verificar/README.md).
 - **Dice cuáles ha corregido ya la Librería.** Una ficha corregida llega con tres campos más y los valores nuevos en su sitio: `fix` (por qué), `fix_at` (cuándo) y `fix_src` (la página de la que
-  salen, si es la de la marca o la tienda). Debajo de sus valores se lee «Valores de la web …, comprobados el …» o «Valores corregidos por StrataFit el …: en la Librería había un error»
+  salen, si es de una web). Debajo de sus valores se lee «Valores de la web …, comprobados el …» o «Valores corregidos por StrataFit el …: en la Librería había un error»
   (`fix.fixNote`). Sin esos campos, la ficha es la de siempre.
 
 | `fix` | Por qué se sabe |
@@ -253,6 +253,7 @@ Facts, y algunos llegan mal: los kJ en el sitio de las kcal, un cero de menos o 
 | 4 | Una coma corrida o un valor convertido dos veces, en un alimento que solo puede tener el otro |
 | 5 | Los valores de la web de la marca o de la tienda (`fix_src`) |
 | 6 | Se ha revisado y estaba bien (dulces sin azúcar, sobre todo): los valores no cambian y no se dice nada |
+| 7 | Los que publica otra web, como los comparadores de la OCU, si la tienda no da la tabla en texto (`fix_src`) |
 
 - **Lo que no se puede demostrar, no se corrige**: se queda con su aviso, y el usuario lo cambia con su etiqueta delante ([arriba](#corregir-un-valor)).
 - **Manda, por este orden**: lo verificado por la administración, lo que ha corregido el usuario, lo corregido en la Librería y lo que venía de Open Food Facts. Lo que el usuario corrigió antes que

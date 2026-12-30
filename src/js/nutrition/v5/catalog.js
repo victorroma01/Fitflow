@@ -146,7 +146,7 @@ const foodPrint = f => {
     leído), name, name_es, name_en, brand, es, basis, hint (el indicio de la referencia de ese código físico), flag, ns, cat (la
     categoría: solo la da get_food_v1), via ('get' o 'scan': por dónde se vuelve a pedir antes de anotarla), los valores por 100
     (con su nombre de la API), fp (foodPrint) y, si la propia Librería lleva esos valores corregidos, fix (por qué: README, «Valores corregidos»), fixAt
-    (cuándo, AAAA-MM-DD) y fixSrc (la página de la que salen, si es de la web de la marca).
+    (cuándo, AAAA-MM-DD) y fixSrc (la página de la que salen, si es de una web).
     @param {any} f @param {string} status @param {string} scanned @param {any} hint @param {number} cat @param {string} via */
 const foodOf = (f, status, scanned, hint, cat, via) => {
   /** @type {Record<string, any>} */
