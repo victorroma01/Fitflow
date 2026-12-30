@@ -2,10 +2,11 @@
 README.md; lo que cambia en extras/pictures, en pruebas/parches/06-animaciones.json), en el navegador.
 - La app publicada, igual: sus figuras 3D, sin vídeos ni nada de media/.
 - Las miniaturas: la de un ejercicio con animación es la de su portada (cuadrada, 216 × 216, en todo su recuadro); la de uno
-  sin animación, su figura 3D. Las 195 miniaturas, las 195 portadas y los 195 vídeos están en la web (media/ejercicios/m/),
+  sin animación, su figura 3D. Las 197 miniaturas, las 197 portadas y los 197 vídeos están en la web (media/ejercicios/m/),
   con el tamaño de su archivo. (Los ejercicios se ven con el nombre de su lote, si lo tienen: library/nombres.)
-- Cada uno de los 196 ejercicios con animación, la suya, y ninguno más: la de su ficha en el JSON. También con su nombre de antes, si
-  era el mismo que otro («Prensa 45°», la de la prensa).
+- Cada uno de los 198 ejercicios con animación, la suya, y ninguno más: la de su ficha en el JSON. También con su nombre de antes, si
+  era el mismo que otro («Prensa 45°», la de la prensa); los pájaros con banda, que vuelven a la librería, la suya y no la del
+  pull-apart.
 - «Cómo se hace» de un ejercicio con animación: su vídeo en 16:9 sobre negro, sin sonido, en bucle, sin controles y en su
   sitio, que se mueve; con la duración, el tamaño (960 × 540) y la velocidad de la entrega (2,8 s; las flexiones arqueras,
   5,6; con palmada, 2,85; las dominadas excéntricas, 5; el peso muerto con pausa y las elevaciones frontales alternas, 4,2). L10-02 usa
@@ -111,12 +112,14 @@ def main(path, prod):
                    % json.dumps(['media/ejercicios/m/' + f for f in FILES]))
         size_of = {'media/ejercicios/m/' + f: os.path.getsize(os.path.join(ROOT, 'src', 'media', 'ejercicios', 'm', f)) for f in FILES}
         bad = [s for s in sizes if s[1] != 200 or (s[2] and s[2] != size_of[s[0]])]
-        check('las 195 miniaturas, las 195 portadas y los 195 vídeos están en la web, con el tamaño de su archivo', len(sizes) == 585 and not bad, str(bad[:5]))
-        got = ev("L=>L.map(n=>{const a=ffPruebas.animOf(n);return a&&[a.id,a.mp4,a.portada,a.mini,a.s]})", LIB + sorted(BY) + ['Prensa 45°', 'Pájaros con banda'])
+        check('las 197 miniaturas, las 197 portadas y los 197 vídeos están en la web, con el tamaño de su archivo', len(sizes) == 591 and not bad, str(bad[:5]))
+        before = {'Prensa 45°': 'Prensa', 'Jalón con brazos rectos': 'Pullover en polea', 'Remo con mancuernas apoyado en banco inclinado': 'Remo con apoyo en pecho'}
+        names = LIB + sorted(BY) + list(before)
+        got = ev("L=>L.map(n=>{const a=ffPruebas.animOf(n);return a&&[a.id,a.mp4,a.portada,a.mini,a.s]})", names)
         want = [r and [r['id']] + ['media/ejercicios/m/' + r[k] for k in ('mp4', 'portada', 'mini')] + [r['duracion_s']]
-                for r in [BY.get(n) for n in LIB + sorted(BY)] + [BY['Prensa'], BY['Pull-apart con banda']]]
-        bad = [[n, g, w] for n, g, w in zip(LIB + sorted(BY) + ['Prensa 45°', 'Pájaros con banda'], got, want) if g != w]
-        check('cada ejercicio con animación, la de su ficha (los 196), y los demás de la librería, ninguna', not bad and len(BY) == 196, str(bad[:3]))
+                for r in [BY.get(before.get(n, n)) for n in names]]
+        bad = [[n, g, w] for n, g, w in zip(names, got, want) if g != w]
+        check('cada ejercicio con animación, la de su ficha (los 198), y los demás de la librería, ninguna', not bad and len(BY) == 198, str(bad[:3]))
         ev("A.overviewBack()")
         pg.wait_for_timeout(300)
 

@@ -30,7 +30,7 @@ cómo volver atrás y qué hay que hacer para llevarla a la app publicada.
 | **Mover días y ejercicios arrastrando** | 16-12-2026 | `programas.js` | [programs/arrastrar](../src/js/programs/arrastrar/README.md) | `05-arrastrar` | `arrastrar.py` |
 | **Las animaciones de los ejercicios** (lotes 01 a 20) en lugar de la figura 3D | 16-12-2026 (lotes 11 a 20, 30-12) | `animaciones.js` | [extras/animaciones](../src/js/extras/animaciones/README.md) | `06-animaciones` | `animaciones.py` |
 | **La protección de datos al día**, el consentimiento de salud y la edad mínima de 18 años (borradores) | 16-12-2026 | `privacidad.js` | [account/privacidad](../src/js/account/privacidad/README.md) | `07-privacidad` | `privacidad.py` |
-| **Los nombres de los lotes** en los ejercicios vinculados a mano | 16-12-2026 | `nombres.js` | [library/nombres](../src/js/library/nombres/README.md) | `08-nombres` | `nombres.py` |
+| **Los nombres de los lotes** en los ejercicios vinculados a mano, los tres que la librería no tenía y los que se cuentan como en su animación | 16-12-2026 (lotes 11 a 20, 30-12) | `nombres.js` | [library/nombres](../src/js/library/nombres/README.md) | `08-nombres` | `nombres.py` |
 | **Las tarjetas de Programas**, más grandes | 16-12-2026 | — | [solo estilos](#lo-que-se-hace-solo-con-estilos) | — | `ondulante.py` |
 | **Solo el tema oscuro** | 16-12-2026 | `tema.js` | [profile/tema](../src/js/profile/tema/README.md) | `09-tema` | `tema.py` |
 | **Abrir siempre en Workout** | 17-12-2026 | `inicio.js` | [profile/inicio](../src/js/profile/inicio/README.md) | `10-inicio` | `inicio.py` |

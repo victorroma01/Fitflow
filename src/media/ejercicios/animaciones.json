@@ -113,7 +113,7 @@
    "version": "11-20 · pruebas · 2026-12-30",
    "fichas": 100,
    "videos": 100,
-   "portadas": "95 de la entrega, tal cual, y 0 del primer fotograma del vídeo"
+   "portadas": "100 de la entrega, tal cual, y 0 del primer fotograma del vídeo"
   }
  ],
  "m": [
@@ -528,30 +528,6 @@
    ]
   },
   {
-   "id": "L02-08",
-   "ejercicio": "Remo con apoyo en pecho",
-   "nombre_entrega": "Remo con apoyo en pecho",
-   "lote": "02",
-   "reutiliza": null,
-   "duracion_s": 2.8,
-   "fotogramas": 168,
-   "fps": 60,
-   "vestuario": "Original conservado",
-   "mp4_entrega": "Lote_02/videos/L02-08_remo_apoyo_pecho_fundido_60fps.mp4",
-   "sha256": "840c0ec2de88c62865ad89c79082f4f575431669620aa806d754055055618838",
-   "portada_entrega": "Lote_02/portadas/L02-08.webp",
-   "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
-   "vinculo": "nombre exacto",
-   "mp4": "L02-08.840c0ec2.mp4",
-   "portada": "L02-08-portada.d153cb92.webp",
-   "mini": "L02-08-mini.3fa8ffed.webp",
-   "sha256_portada": "d153cb92a37b773be27d535b2568144a1e9ae84836332c01b8f301b8885b56c5",
-   "sha256_mini": "3fa8ffedbeb36918d431d381afd55cecd1a686c21134ee524e2deb0f92743920",
-   "retoques": [
-    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
-   ]
-  },
-  {
    "id": "L02-09",
    "ejercicio": "Remo invertido",
    "nombre_entrega": "Remo invertido",
@@ -576,30 +552,6 @@
    ]
   },
   {
-   "id": "L02-10",
-   "ejercicio": "Pullover en polea",
-   "nombre_entrega": "Pullover en polea",
-   "lote": "02",
-   "reutiliza": null,
-   "duracion_s": 2.8,
-   "fotogramas": 168,
-   "fps": 60,
-   "vestuario": "Original conservado",
-   "mp4_entrega": "Lote_02/videos/L02-10_pullover_polea_fundido_60fps.mp4",
-   "sha256": "3dfdfbe1c8f8a06a4cee379e234aa3b478e7451815f0dfc830e03d5423e2b655",
-   "portada_entrega": "Lote_02/portadas/L02-10.webp",
-   "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
-   "vinculo": "nombre exacto",
-   "mp4": "L02-10.3dfdfbe1.mp4",
-   "portada": "L02-10-portada.2c30adf5.webp",
-   "mini": "L02-10-mini.1983e33d.webp",
-   "sha256_portada": "2c30adf57b67671244d52a69b28d2817b638cee3f4e1026fe61f3fcf6f04e836",
-   "sha256_mini": "1983e33d109f151dee559d06549fee302558d56f2d6517f67dc313e4ca73900f",
-   "retoques": [
-    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
-   ]
-  },
-  {
    "id": "L03-01",
    "ejercicio": "Sentadilla",
    "nombre_entrega": "Sentadilla",
@@ -619,30 +571,6 @@
    "mini": "L03-01-mini.00b6bff9.webp",
    "sha256_portada": "6f234f2fb19c2428e85f7c65d675b0eb54cc8979b40833cdde54a4aa1252d4d4",
    "sha256_mini": "00b6bff9cb5ca037037205b7067de3599bf17807e5e82da683c39e99474ca396",
-   "retoques": [
-    "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
-   ]
-  },
-  {
-   "id": "L03-02",
-   "ejercicio": "Prensa",
-   "nombre_entrega": "Prensa",
-   "lote": "03",
-   "reutiliza": null,
-   "duracion_s": 2.8,
-   "fotogramas": 168,
-   "fps": 60,
-   "vestuario": "Original conservado",
-   "mp4_entrega": "Lote_03/videos/L03-02_prensa_fundido_60fps.mp4",
-   "sha256": "eb5624182ac26327e41e3db4408179be299737484215282bc2a60bfe608fc25c",
-   "portada_entrega": "Lote_03/portadas/L03-02.webp",
-   "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
-   "vinculo": "nombre exacto",
-   "mp4": "L03-02.eb562418.mp4",
-   "portada": "L03-02-portada.d7fec3ab.webp",
-   "mini": "L03-02-mini.9084b320.webp",
-   "sha256_portada": "d7fec3abcfb000b1401325bca673af4b399a1bc70f8df9bf05a001694cff0887",
-   "sha256_mini": "9084b3207f54f54bbb12d9f253d8ac61696ad4dba8cf777afa05ab44629809e1",
    "retoques": [
     "2026-12-17: portada del primer fotograma del vídeo (960 × 540, WebP calidad 80)"
    ]
@@ -2888,6 +2816,31 @@
    "sha256_mini": "7ec4a03c2ef559a4d87558222eb82e18a9026b1ad96852588f6309a4dd5ac7b4"
   },
   {
+   "id": "L12-05",
+   "ejercicio": "Remo con apoyo en pecho",
+   "nombre_entrega": "Remo con mancuernas apoyado en banco inclinado",
+   "lote": "12",
+   "reutiliza": null,
+   "duracion_s": 2.8,
+   "fotogramas": 168,
+   "fps": 60,
+   "vestuario": null,
+   "mp4_entrega": "Lote_12/videos/L12-05_remo_con_mancuernas_apoyado_en_banco_inclinado_fundido_60fps.mp4",
+   "sha256": "23eb0422695515b8e85602096f84b96c83613e88ee9d5707be82a3a3088617ce",
+   "portada_entrega": "Lote_12/portadas/L12-05.webp",
+   "entrega": "StrataFit_Maestro_Lotes_11_a_20_Claude.zip",
+   "vinculo": "su nombre de antes en la librería",
+   "version": "V6",
+   "grupo": "Espalda",
+   "material": "Mancuernas",
+   "en_lugar_de": "L02-08",
+   "mp4": "L12-05.23eb0422.mp4",
+   "portada": "L12-05-portada.84c6844f.webp",
+   "mini": "L12-05-mini.c7941250.webp",
+   "sha256_portada": "84c6844f572faedfb44317eb6eb9601cb91412db0b79227bd35e3b85ac3658b1",
+   "sha256_mini": "c79412503868e0d0409835608fd42026e35a6d8652059503cd96d9de3a075237"
+  },
+  {
    "id": "L12-06",
    "ejercicio": "Remo en anillas",
    "nombre_entrega": "Remo en anillas",
@@ -3006,6 +2959,31 @@
    "mini": "L12-10-mini.df28b5f1.webp",
    "sha256_portada": "184827a105a502abf143bb99d6bf9369b8cd61353938630964fa123c83405183",
    "sha256_mini": "df28b5f1b2a14629096210068b569a6b942c13a37c49606138aaa04dff0ba179"
+  },
+  {
+   "id": "L13-01",
+   "ejercicio": "Pullover en polea",
+   "nombre_entrega": "Jalón con brazos rectos",
+   "lote": "13",
+   "reutiliza": null,
+   "duracion_s": 2.8,
+   "fotogramas": 168,
+   "fps": 60,
+   "vestuario": null,
+   "mp4_entrega": "Lote_13/videos/L13-01_jalon_con_brazos_rectos_fundido_60fps.mp4",
+   "sha256": "8ce57043048de6fb4e9bb54c060d6873db23513abacf58b083129e09a0181d41",
+   "portada_entrega": "Lote_13/portadas/L13-01.webp",
+   "entrega": "StrataFit_Maestro_Lotes_11_a_20_Claude.zip",
+   "vinculo": "su nombre de antes en la librería",
+   "version": "V3",
+   "grupo": "Espalda",
+   "material": "Polea",
+   "en_lugar_de": "L02-10",
+   "mp4": "L13-01.8ce57043.mp4",
+   "portada": "L13-01-portada.f5c1eeda.webp",
+   "mini": "L13-01-mini.73850163.webp",
+   "sha256_portada": "f5c1eeda175ab74fc49ec8ed66f5825881a5a3a0dec4e1363883bbf33b0362a8",
+   "sha256_mini": "73850163e546e0851beac3664593d5d5c40bdd377630c058de1ce4ba7a124915"
   },
   {
    "id": "L13-02",
@@ -4184,6 +4162,30 @@
    "sha256_mini": "f7a15fbdbf9c6ee36db2c65d524068aa9b741f975afb3686bf867f19ee206212"
   },
   {
+   "id": "L18-01",
+   "ejercicio": "Pájaros en polea cruzada",
+   "nombre_entrega": "Pájaros en polea cruzada",
+   "lote": "18",
+   "reutiliza": null,
+   "duracion_s": 2.8,
+   "fotogramas": 168,
+   "fps": 60,
+   "vestuario": null,
+   "mp4_entrega": "Lote_18/videos/L18-01_pajaros_en_polea_cruzada_fundido_60fps.mp4",
+   "sha256": "d94446ea9ab54acd3da72baa84015427a88be6f7c17bb85ffa8b3a3537b96a8d",
+   "portada_entrega": "Lote_18/portadas/L18-01.webp",
+   "entrega": "StrataFit_Maestro_Lotes_11_a_20_Claude.zip",
+   "vinculo": "nombre exacto",
+   "version": "V6",
+   "grupo": "Hombros",
+   "material": "Polea",
+   "mp4": "L18-01.d94446ea.mp4",
+   "portada": "L18-01-portada.4e3d86f9.webp",
+   "mini": "L18-01-mini.0083e71f.webp",
+   "sha256_portada": "4e3d86f95e918373cf2b7d9e6e9fd6e82ca5afa445789f1ed1eefb47067fea27",
+   "sha256_mini": "0083e71f5a8ac97fcf47d1f3f41e1d863d9d48c0b9b564f8e4da223edab15814"
+  },
+  {
    "id": "L18-02",
    "ejercicio": "Face pull con banda",
    "nombre_entrega": "Face pull con banda",
@@ -4278,6 +4280,30 @@
    "mini": "L18-05-mini.9cfdbed8.webp",
    "sha256_portada": "0e64e30bc0d952766badcb5189f72c0024226bfee6e89627bc3629b79634fb01",
    "sha256_mini": "9cfdbed8b3b19458d23f9a90d46885506d0a613b9d9d753df3b5d4942d534a22"
+  },
+  {
+   "id": "L18-06",
+   "ejercicio": "Pájaros con banda",
+   "nombre_entrega": "Pájaros con banda",
+   "lote": "18",
+   "reutiliza": null,
+   "duracion_s": 2.8,
+   "fotogramas": 168,
+   "fps": 60,
+   "vestuario": null,
+   "mp4_entrega": "Lote_18/videos/L18-06_pajaros_con_banda_fundido_60fps.mp4",
+   "sha256": "48c1bff08178ac4fb141eb5f4ea6c9bc4b392261ed1fc066a85f87013d23d80f",
+   "portada_entrega": "Lote_18/portadas/L18-06.webp",
+   "entrega": "StrataFit_Maestro_Lotes_11_a_20_Claude.zip",
+   "vinculo": "nombre exacto",
+   "version": "V4",
+   "grupo": "Hombros",
+   "material": "Banda",
+   "mp4": "L18-06.48c1bff0.mp4",
+   "portada": "L18-06-portada.b57629ce.webp",
+   "mini": "L18-06-mini.0a788697.webp",
+   "sha256_portada": "b57629cebb8644e05d8045596e18611cbc0800308870c405ce3d7359ae0325e8",
+   "sha256_mini": "0a788697277465107ec9ff36f1409da1f5a4cbd184ecc3cf8dc29e838e69508d"
   },
   {
    "id": "L18-07",
@@ -4664,6 +4690,31 @@
    "sha256_mini": "886140ecc94b85c6bd7cc5f5a50c0488c08b2a3e0c1311351f6ebe4d953dd725"
   },
   {
+   "id": "L20-03",
+   "ejercicio": "Prensa",
+   "nombre_entrega": "Prensa 45°",
+   "lote": "20",
+   "reutiliza": null,
+   "duracion_s": 2.8,
+   "fotogramas": 168,
+   "fps": 60,
+   "vestuario": null,
+   "mp4_entrega": "Lote_20/videos/L20-03_prensa_45_fundido_60fps.mp4",
+   "sha256": "86f7705c9a714293705f3e6e826a421f3a26928175bdc7478c8dcef5d32b3c73",
+   "portada_entrega": "Lote_20/portadas/L20-03.webp",
+   "entrega": "StrataFit_Maestro_Lotes_11_a_20_Claude.zip",
+   "vinculo": "su nombre de antes en la librería",
+   "version": "V9",
+   "grupo": "Cuádriceps",
+   "material": "Máquina",
+   "en_lugar_de": "L03-02",
+   "mp4": "L20-03.86f7705c.mp4",
+   "portada": "L20-03-portada.d6557e82.webp",
+   "mini": "L20-03-mini.00493112.webp",
+   "sha256_portada": "d6557e82aa12c991e05ec427d08b2d4b5d5b900be06f9c24ee7e7ec0d0528279",
+   "sha256_mini": "004931128b2b367d1bfc50bf6d7338bca32f0217629d23efe491ec1eb7a27d33"
+  },
+  {
    "id": "L20-04",
    "ejercicio": "Prensa unilateral",
    "nombre_entrega": "Prensa unilateral",
@@ -4833,68 +4884,7 @@
   }
  ],
  "f": [],
- "sin_vincular": [
-  {
-   "id": "L12-05",
-   "nombre": "Remo con mancuernas apoyado en banco inclinado",
-   "sexo": "m",
-   "motivo": "«Remo con mancuernas apoyado en banco inclinado» salió de la librería por ser el mismo que «Remo con apoyo en pecho», y «Remo con apoyo en pecho» ya tiene la animación de L02-08",
-   "parecidos": [
-    "Remo con apoyo en pecho"
-   ],
-   "mp4": "Lote_12/videos/L12-05_remo_con_mancuernas_apoyado_en_banco_inclinado_fundido_60fps.mp4",
-   "sha256": "23eb0422695515b8e85602096f84b96c83613e88ee9d5707be82a3a3088617ce",
-   "entrega": "StrataFit_Maestro_Lotes_11_a_20_Claude.zip"
-  },
-  {
-   "id": "L13-01",
-   "nombre": "Jalón con brazos rectos",
-   "sexo": "m",
-   "motivo": "«Jalón con brazos rectos» salió de la librería por ser el mismo que «Pullover en polea», y «Pullover en polea» ya tiene la animación de L02-10",
-   "parecidos": [
-    "Pullover en polea"
-   ],
-   "mp4": "Lote_13/videos/L13-01_jalon_con_brazos_rectos_fundido_60fps.mp4",
-   "sha256": "8ce57043048de6fb4e9bb54c060d6873db23513abacf58b083129e09a0181d41",
-   "entrega": "StrataFit_Maestro_Lotes_11_a_20_Claude.zip"
-  },
-  {
-   "id": "L18-01",
-   "nombre": "Pájaros en polea cruzada",
-   "sexo": "m",
-   "motivo": "«Pájaros en polea cruzada» salió de la librería por ser el mismo que «Pájaros en polea», y «Pájaros en polea» ya tiene la animación de L17-09",
-   "parecidos": [
-    "Pájaros en polea"
-   ],
-   "mp4": "Lote_18/videos/L18-01_pajaros_en_polea_cruzada_fundido_60fps.mp4",
-   "sha256": "d94446ea9ab54acd3da72baa84015427a88be6f7c17bb85ffa8b3a3537b96a8d",
-   "entrega": "StrataFit_Maestro_Lotes_11_a_20_Claude.zip"
-  },
-  {
-   "id": "L18-06",
-   "nombre": "Pájaros con banda",
-   "sexo": "m",
-   "motivo": "«Pájaros con banda» salió de la librería por ser el mismo que «Pull-apart con banda», y «Pull-apart con banda» ya tiene la animación de L15-01",
-   "parecidos": [
-    "Pull-apart con banda"
-   ],
-   "mp4": "Lote_18/videos/L18-06_pajaros_con_banda_fundido_60fps.mp4",
-   "sha256": "48c1bff08178ac4fb141eb5f4ea6c9bc4b392261ed1fc066a85f87013d23d80f",
-   "entrega": "StrataFit_Maestro_Lotes_11_a_20_Claude.zip"
-  },
-  {
-   "id": "L20-03",
-   "nombre": "Prensa 45°",
-   "sexo": "m",
-   "motivo": "«Prensa 45°» salió de la librería por ser el mismo que «Prensa», y «Prensa» ya tiene la animación de L03-02",
-   "parecidos": [
-    "Prensa"
-   ],
-   "mp4": "Lote_20/videos/L20-03_prensa_45_fundido_60fps.mp4",
-   "sha256": "86f7705c9a714293705f3e6e826a421f3a26928175bdc7478c8dcef5d32b3c73",
-   "entrega": "StrataFit_Maestro_Lotes_11_a_20_Claude.zip"
-  }
- ],
+ "sin_vincular": [],
  "retoques": [
   {
    "fecha": "2026-12-17",
@@ -5019,6 +5009,32 @@
     "L08-09",
     "L08-10"
    ]
+  }
+ ],
+ "relevadas": [
+  {
+   "id": "L02-08",
+   "ejercicio": "Remo con apoyo en pecho",
+   "sexo": "m",
+   "sha256": "840c0ec2de88c62865ad89c79082f4f575431669620aa806d754055055618838",
+   "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
+   "por": "L12-05"
+  },
+  {
+   "id": "L02-10",
+   "ejercicio": "Pullover en polea",
+   "sexo": "m",
+   "sha256": "3dfdfbe1c8f8a06a4cee379e234aa3b478e7451815f0dfc830e03d5423e2b655",
+   "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
+   "por": "L13-01"
+  },
+  {
+   "id": "L03-02",
+   "ejercicio": "Prensa",
+   "sexo": "m",
+   "sha256": "eb5624182ac26327e41e3db4408179be299737484215282bc2a60bfe608fc25c",
+   "entrega": "StrataFit_Maestro_Lotes_01_a_10_Pruebas.zip",
+   "por": "L20-03"
   }
  ]
 }

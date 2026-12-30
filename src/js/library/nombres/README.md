@@ -1,12 +1,18 @@
 # Los nombres de los lotes (versión de pruebas)
 
-Solo en la versión de pruebas (<https://victorroma01.github.io/Fitflow/pruebas/>), desde el 16-12-2026. Con las animaciones
-de los lotes 01 a 10 ([extras/animaciones](../../extras/animaciones/README.md)), el propietario pidió:
+Solo en la versión de pruebas (<https://victorroma01.github.io/Fitflow/pruebas/>), desde el 16-12-2026: lo que la librería cuenta
+de otra forma por las animaciones de los lotes. Con las de los lotes 01 a 10
+([extras/animaciones](../../extras/animaciones/README.md)), el propietario pidió:
 
 - que L08-04 («Cruce de poleas alto») fuera con el cruce de poleas de la librería, y que este se llamara «Cruce de poleas alto»;
 - que L08-02 («Cruce de poleas») fuera un ejercicio nuevo de la librería, «Cruce de poleas», con su explicación y todo lo demás,
   como el resto;
 - y que los demás ejercicios que se vincularon a mano (los que en la librería tenían otro nombre) se llamaran como en su lote.
+
+Y con las de los lotes 11 a 20, el 30-12-2026:
+
+- que los pájaros en polea cruzada (L18-01) y los pájaros con banda (L18-06) fueran ejercicios de la librería;
+- y que los diez que en su animación se hacen de otra forma se contaran como se ven.
 
 La app publicada no cambia.
 
@@ -38,11 +44,33 @@ La app publicada no cambia.
 - **El cruce de poleas de siempre**, el de las poleas altas, sigue con su consejo y cómo se hace, que ya hablaban de las poleas
   altas, y ahora con la animación de L08-04.
 
-- **El remo con mancuerna se cuenta como se ve.** Su animación (L02-04, corregida el 23-12-2026) lo enseña de pie, con los dos
-  pies en el suelo y la mano libre en lo alto del respaldo del banco, a 45°. La librería cuenta otra variante, con la rodilla
-  en un banco plano, que es la de la figura de la app publicada. Aquí, su consejo y cómo se hace son los de la suya
-  (`LOT_HOWTO`): el texto es el de la entrega del propietario. El ejercicio es el mismo, con su nombre, sus músculos y su
-  historial.
+- **Los pájaros en polea cruzada y los pájaros con banda vuelven a la librería.** Los tuvo y los quitó por ser el mismo que otro
+  (`data/aliases`, `EX_RETIRED`): los pájaros en polea y el pull-apart con banda. Sus animaciones enseñan otro movimiento, de pie y con
+  el tronco inclinado, con dos poleas bajas o pisando la banda. Están en Hombros, «Deltoides posterior», entre los pájaros, con los
+  mismos músculos y el mismo material que el que ocupó su sitio y, donde no hay animación, con su figura 3D. Lo que alguien
+  guardara con ese nombre vuelve a ser suyo: su ficha, su animación y su explicación. En la app publicada, que no los tiene, un
+  entreno hecho con uno de ellos se ve con su nombre y con la ficha del que quedó.
+- **Once ejercicios se cuentan como se ven.** Su animación enseña otra variante que la que contaba la librería, que es la de la figura
+  de la app publicada. Aquí, su consejo y cómo se hace son los de la animación (`LOT_HOWTO`), en español y en inglés. El ejercicio es
+  el mismo, con su nombre, sus músculos y su historial:
+
+| Ficha | Ejercicio | Cómo se ve, y se cuenta | Lo que cuenta la app publicada |
+| --- | --- | --- | --- |
+| L02-04 | Remo mancuerna | De pie, con la mano libre en lo alto del respaldo, a 45° (el texto, el de la entrega) | Con la rodilla en un banco plano |
+| L12-09 | Remo en polea alta | Sentado, con el agarre estrecho y los codos cerca del cuerpo | Con barra o cuerda y los codos abiertos |
+| L15-09 | Press hombro en polea | De pie, con una polea y un brazo | Entre dos poleas, con los dos |
+| L16-04 | Elevaciones laterales en polea | Entre dos poleas bajas cruzadas, con los dos brazos | Con una polea y una mano |
+| L16-05 | Elevaciones laterales inclinado | De pie, agarrado a un poste y con el cuerpo inclinado (en inglés, «Leaning lateral raises») | De lado en un banco inclinado |
+| L16-07 | Elevaciones laterales a una mano en polea | Erguido, con la otra mano en la cintura | Agarrado al poste e inclinado hacia fuera |
+| L16-10 | Elevaciones laterales tumbado de lado | En un banco inclinado | En un banco plano o en el suelo |
+| L17-05 | Elevaciones frontales en polea | Con la polea a un lado | De espaldas a la polea, con el cable entre las piernas |
+| L17-09 | Pájaros en polea | De lado a una polea, con un brazo | Entre dos poleas, con los cables cruzados |
+| L19-03 | Sentadilla frontal | Con los brazos cruzados sobre la barra (y, si se puede, con los dedos debajo) | Con los dedos debajo de la barra |
+| L20-02 | Sentadilla con bandas | Con los extremos en las manos, a la altura de los hombros | Con la banda por detrás del cuello |
+
+- **El equipamiento de tres**, al final del día (`workout/equipmap`): las elevaciones laterales tumbado de lado, con el banco inclinado; el
+  remo posterior con mancuernas (L18-03), que es de pie, sin banco; y la máquina de elevaciones laterales (L16-06), en la que se está
+  sentado, ya no dice que es «de pie».
 
 ## Por qué no cambia el nombre de siempre
 
@@ -54,16 +82,16 @@ app publicada, que comparte la cuenta, no lo reconocería. Por eso solo cambia *
   app publicada lo sigue viendo así.
 - El cruce de poleas de siempre sigue siendo «Cruce de poleas». Lo que se guardó con él (que eran las poleas altas, como decía
   su explicación) sigue con él, ahora con el nombre «Cruce de poleas alto». Los programas que lo llevan, igual.
-- El nuevo se guarda como «Cruce de poleas medio». En la app publicada, que no lo tiene, un entreno hecho con él se ve con ese
+- El cruce nuevo se guarda como «Cruce de poleas medio». En la app publicada, que no lo tiene, un entreno hecho con él se ve con ese
   nombre, que dice lo que es.
 
 ## Cómo funciona por dentro
 
 | Archivo | Qué |
 | --- | --- |
-| `datos.js` | Solo datos: `LOT_NAMES` (nombre de siempre → el de su lote), `LOT_EXERCISES` (el ejercicio nuevo: sus datos, su figura, otros nombres para buscarlo, su consejo y cómo se hace) y `LOT_HOWTO` (el consejo y cómo se hace de los que se cuentan como en su animación). Los leen también `tools/animaciones.py` y `tools/pruebas_figuras.js`. |
-| `index.js` | Añade el nuevo a la librería al cargar (`EXERCISES`, `EX_ALIASES` y `FIG_POSES`), los nombres de los lotes a lo que se busca (`EX_ALIASES`), y deja en `globalThis.ffPruebas` `exShown` y `lotExInfo` (el consejo y cómo se hace del nuevo y de los de `LOT_HOWTO`). |
-| `src/js/i18n/en-nombres.js` | El inglés del nuevo (su nombre, su consejo y cómo se hace) y de los nombres de los lotes. |
+| `datos.js` | Solo datos: `LOT_NAMES` (nombre de siempre → el de su lote), `LOT_EXERCISES` (los ejercicios nuevos: sus datos, su figura, otros nombres para buscarlos, su consejo y cómo se hace) y `LOT_HOWTO` (el consejo y cómo se hace de los que se cuentan como en su animación). Los leen también `tools/animaciones.py` y `tools/pruebas_figuras.js`. |
+| `index.js` | Añade los nuevos a la librería al cargar (`EXERCISES`, `EX_ALIASES` y `FIG_POSES`), los nombres de los lotes a lo que se busca (`EX_ALIASES`), y deja en `globalThis.ffPruebas` `exShown` y `lotExInfo` (el consejo y cómo se hace de los nuevos y de los de `LOT_HOWTO`). |
+| `src/js/i18n/en-nombres.js` | El inglés del cruce nuevo, de los nombres de los lotes y de todos esos textos. El nombre en inglés de los pájaros que vuelven ya estaba en `i18n/en-library`. |
 | `pruebas/nombres.js` | La entrada de la versión de pruebas. |
 
 **Cómo se ve.** Es lo mismo que en inglés traduce los nombres de los ejercicios ([core/i18n](../../core/i18n.js)): lo que se
@@ -74,20 +102,28 @@ cambia el nombre de los once allí donde se enseña y nada más:
   `shownHoles` dice, una vez por plantilla, qué valores van donde se lee texto.
 - `core/html` (tres parches): en español, esos valores de una plantilla pasan por `tr`, como en inglés; también los de
   `raw()`. Lo que va en un `value`, un `data-…` o una clase no cambia: ahí van las claves con las que trabaja la app.
-- `i18n/en-library` (cinco parches): en inglés, el nombre de siempre de cinco de ellos dice lo mismo que el de su lote
-  («Bench press» → «Barbell bench press»…); los otros seis ya lo decían.
-- `library/howto` (uno): el consejo y cómo se hace del nuevo y de los de `LOT_HOWTO` (`lotExInfo`), detrás de los del Híbrido
+- `i18n/en-library` (siete parches): en inglés, el nombre de siempre de cinco de ellos dice lo mismo que el de su lote
+  («Bench press» → «Barbell bench press»…); los otros seis ya lo decían. Los otros dos, de los lotes 11 a 20: «Leaning lateral raises» y
+  la máquina de elevaciones laterales.
+- `library/howto` (uno): el consejo y cómo se hace de los nuevos y de los de `LOT_HOWTO` (`lotExInfo`), detrás de los del Híbrido
   ondulante y en lugar de los de la librería.
+- `workout/equipmap` (dos) y `data/equipment` (uno): el equipamiento de los tres de arriba.
 
 **Un nombre que es de dos.** «Cruce de poleas» es el nombre de siempre del de las poleas altas y el que se ve del nuevo. Para que
 el del nuevo no se convierta en «Cruce de poleas alto» si algo lo vuelve a pasar por `tr`, lleva un espacio duro antes de
 «poleas»: se ve igual. Lo hace `index.js` con cualquier nombre de un lote que sea también el de siempre de otro.
 
-**La figura y los encuadres.** La figura del nuevo es la de las aperturas en polea (`cross mid cable`). Sus encuadres van en el
-parche de `data/figboxes`, que calcula `tools/pruebas_figuras.js`, junto con los del Híbrido ondulante.
+**Un nombre que vuelve.** `library/model` mira antes si un nombre está en la librería que si se quitó de ella (`exByName`, `liveName`):
+al añadirlo otra vez, todo lo que lo lleve vuelve a ser suyo sin tocar lo guardado. `index.js` lo quita además de los otros nombres
+del que ocupó su sitio, para que al buscarlo salga solo el suyo.
+
+**La figura y los encuadres.** La figura del cruce nuevo es la de las aperturas en polea (`cross mid cable`); las de los pájaros que
+vuelven, las del que ocupó su sitio. Sus encuadres van en el parche de `data/figboxes`, que calcula `tools/pruebas_figuras.js`, junto
+con los del Híbrido ondulante.
 
 **Las animaciones.** L08-02 pasó del de siempre al nuevo con `tools/animaciones.py --revincular`, con los mismos archivos, y
-L08-04 se vinculó al de siempre con `--anadir`.
+L08-04 se vinculó al de siempre con `--anadir`. L18-01 y L18-06 se vincularon al importar su entrega, por su nombre exacto: la
+herramienta mira también los ejercicios de `LOT_EXERCISES`.
 
 ## Pruebas
 
@@ -96,8 +132,11 @@ L08-04 se vinculó al de siempre con `--anadir`.
   - ninguno de esos nombres es el de siempre de otro, salvo «Cruce de poleas», con su espacio duro;
   - se encuentran por el nombre de su lote;
   - en inglés, el de siempre dice lo mismo que el de su lote;
-  - el nuevo, con sus datos, su sitio en la lista, su figura, su consejo y cómo se hace (que no se parecen a los de ningún
-    otro) y su inglés;
+  - los nuevos, con sus datos, su sitio en la lista y su figura; los que vuelven, con los del que ocupó su sitio, que deja de llevar su
+    nombre entre los suyos;
+  - el consejo y cómo se hace de los nuevos y de los once que se cuentan como se ven: de longitud razonable, sin parecerse a los de
+    ningún otro de la librería, con lo que se ve en su animación y con su inglés;
+  - el equipamiento, con sus parches;
   - la app publicada no lleva nada.
 - `tests/nombres.py`, en el navegador:
   - la app publicada, igual;
@@ -105,6 +144,8 @@ L08-04 se vinculó al de siempre con `--anadir`.
   - el buscador, por el nombre del lote y por el de siempre;
   - la lista de Pecho, con los cruces en su sitio;
   - los dos cruces de poleas, con su animación y su explicación;
+  - los pájaros que vuelven y los que se cuentan como se ven, cada uno con su animación, su consejo y cómo se hace; los que vuelven, en la
+    lista de Hombros, en el buscador y con lo que se guardó con su nombre; y el equipamiento;
   - el día, la sesión y la ficha con un historial guardado con el nombre de siempre, que no cambia;
   - en inglés, sin frases sin traducir.
 - `tests/animaciones.test.mjs` y `tests/animaciones.py` cuentan las fichas vinculadas y sus archivos.
@@ -117,15 +158,19 @@ L08-04 se vinculó al de siempre con `--anadir`.
 - **Quitar el cruce de poleas nuevo.** Quitarlo de `LOT_EXERCISES` y de `LOT_NAMES`, volver a vincular L08-02 con el de siempre
   o dejarla sin vincular, y volver a calcular los encuadres (`node tools/pruebas_figuras.js`). Un entreno ya hecho con él
   seguiría con su nombre, «Cruce de poleas medio».
+- **Quitar los pájaros que vuelven.** Lo mismo, con L18-01 y L18-06. Un entreno ya hecho con ellos conserva su nombre y se ve con la
+  ficha del que quedó, como antes.
+- **Los textos de siempre.** Quitar el ejercicio de `LOT_HOWTO`: vuelve a contar lo de la librería.
 - **Los datos de los usuarios no cambian en ningún caso.**
 
 ## Para llevarlo a la app publicada
 
 Con autorización:
 
-1. El nuevo, a `data/library` (con su línea en `data/exinfo` y en `i18n/en-exinfo`, su figura en `data/figposes` y sus
-   encuadres con `tools/figboxes.js`).
+1. Los nuevos, a `data/library` (con su línea en `data/exinfo` y en `i18n/en-exinfo`, su figura en `data/figposes` y sus
+   encuadres con `tools/figboxes.js`); los pájaros que vuelven salen además de `data/aliases` (`EX_RETIRED` y `EX_ALIASES`). Los textos de
+   `LOT_HOWTO`, a su línea de `data/exinfo` y de `i18n/en-exinfo`, y los parches del equipamiento, a su sitio.
 2. Los nombres: decidir entre seguir con «cómo se ve» (llevar `exShown` y los parches de `core/i18n` y `core/html` a su sitio)
    o cambiar el nombre de siempre de los once. Esto último exige pasar lo guardado de cada cuenta al nombre nuevo (historial,
    récords, rutinas y planes, en el móvil y en la nube), como se hizo con los retirados (`data/aliases`, `EX_RETIRED`).
-3. En inglés, los cinco nombres de `i18n/en-library`.
+3. En inglés, los siete de `i18n/en-library`.
