@@ -1,4 +1,4 @@
-import { wait, adb, say, shot, js, open, findTop, tapOn, tap, film, state } from './lib.mjs';
+import { wait, adb, say, shot, js, open, findTop, tapOn, tap, film, state, rect } from './lib.mjs';
 /* las pantallas del 30-12: Registrar cardio, «Borrar todos los datos», corregir un producto y la página del chat */
 const near = s => js(`(e=>{if(!e)return null;const b=e.getBoundingClientRect(),v=visualViewport;return JSON.stringify([Math.round(b.top-v.offsetTop),Math.round(b.bottom-v.offsetTop),'de',Math.round(v.height),e.value,e.selectionStart,e.selectionEnd,document.activeElement===e])})(document.querySelector(${JSON.stringify(s)}))`);
 const foco = () => js("(e=>e?(e.id||e.className||e.tagName)+' «'+(e.value||'')+'»':'')(document.activeElement)");
@@ -28,9 +28,9 @@ const cardio = async () => {
   adb('shell input keyevent 66'); await wait(1500); say('Intro:', await foco(), await vals());
   back(); await wait(2500); say('atrás: cierra el teclado', await now(), await vals()); shot('c7');
   await js("document.activeElement.blur();1");
-  await tapOn('.cd-day [data-v=x]'); await wait(1500); shot('c8');
-  await tapOn('#cddate'); await wait(4000); shot('c9'); say('calendario', await now());
-  back(); await wait(2000); say('atrás: cierra el calendario', await now());
+  await tapOn('.cd-day [data-v=x]'); await wait(4000); shot('c8'); say('«Otro día»', await now(), await near('#cddate'), await rect('#sh>.sticky-btn'));
+  back(); await wait(2500); say('atrás: cierra el calendario', await now()); shot('c9');
+  await tapOn('#cddate'); await wait(3500); shot('c9b'); back(); await wait(2500); say('tocada y cerrado otra vez', await now(), await near('#cddate'));
   await tapOn('[data-a=cdSave]'); await wait(1200); shot('c10'); await wait(1500);
   say('guardado', await now(), await js("JSON.stringify(S.logs[S.logs.length-1])"));
   await js("A.openCardio();1"); await wait(2000); say('abierta otra vez', await now()); shot('c11'); back(); await wait(2000); say('atrás: cierra la página', await now());
@@ -53,9 +53,13 @@ const corregir = async () => {
   await js("(e=>e&&e.scrollIntoView({block:'center'}))(document.querySelector('[data-a=n5Fix]'));1"); await wait(800);
   await tapOn('[data-a=n5Fix]'); await wait(2500); shot('n2');
   await tapOn('#n5f-kcal'); await wait(4500); say('kcal tocado', await state(), await near('#n5f-kcal')); shot('n3');
-  adb('shell input keyevent 123 67 67 67 67'); adb("shell input text '215'"); await wait(1200); say('escrito', await near('#n5f-kcal'));
-  await tapOn('#n5f-salt'); await wait(4000); say('sal tocada', await state(), await near('#n5f-salt')); shot('n4');
+  adb('shell input keyevent 123 67 67 67 67'); adb("shell input text '950'"); await wait(1200); say('escrito 950', await near('#n5f-kcal'));
   back(); await wait(2500); say('atrás: cierra el teclado', await now());
+  await js("document.querySelector('[data-a=n5FixSave]').scrollIntoView({block:'center'});1"); await wait(600);
+  await tapOn('[data-a=n5FixSave]'); await wait(4000); say('no vale', await state(), await near('#n5f-kcal'), await near('#n5fixmsg'), await js("document.getElementById('n5fixmsg').innerText")); shot('n4');
+  adb('shell input keyevent 123 67 67 67 67'); adb("shell input text '215'"); await wait(1200);
+  await accion(); say('«siguiente»:', await foco());
+  back(); await wait(2500);
   await js("document.querySelector('[data-a=n5FixSave]').scrollIntoView({block:'center'});1"); await wait(600);
   await tapOn('[data-a=n5FixSave]'); await wait(2500); say('guardado', await now(), await js('JSON.stringify(S.foodLib&&S.foodLib.x)')); shot('n5');
   back(); await wait(2000); say('atrás', await now()); back(); await wait(2000); say('atrás', await now());

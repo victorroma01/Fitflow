@@ -219,6 +219,9 @@ final class Toques: XCTestCase {
     shot("d5")
     toca(a, boton(a, "Otro día"))
     shot("d6")
+    say("d calendario al tocar «Otro día»: \(a.datePickers.firstMatch.exists)")
+    if a.datePickers.firstMatch.exists { at(a, 200, 90).tap(); sleep(4) }
+    shot("d6b")
     let day = a.webViews.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Fecha'")).allElementsBoundByIndex.last
     if let day { say("d fecha \(f(day.frame)) \(day.value ?? "")"); toca(a, day); shot("d7"); at(a, 200, 90).tap(); sleep(4) }
     shot("d8")
