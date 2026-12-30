@@ -121,10 +121,14 @@
 .pf-signout .red,.pf-erase .red {
   color:#ff3b30;
 }
-/* la pregunta antes de borrar: arriba, para que con el teclado abierto se vea entera, y la palabra que hay que escribir. El botón se enciende al escribirla */
+/* la pregunta antes de borrar: arriba, para que con el teclado abierto se vea entera (sin lo que se va a borrar, que ya se ha leído), y la palabra que hay que escribir. El
+   botón se enciende al escribirla */
 .dialog-backdrop:has(.erase-word) {
   align-items:start;
   padding-top:calc(max(24px,env(safe-area-inset-top,0px)) + 6vh);
+}
+.erase-short .erase-what {
+  display:none;
 }
 .erase-ask {
   display:block;

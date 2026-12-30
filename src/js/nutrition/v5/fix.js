@@ -37,9 +37,9 @@ export const fixCard = it => html`
               <span>${unit}</span>
             </td>
           </tr>`)}
+        <tr id="n5fixmsg" hidden><td colspan="2" class="n5-msg n5-err" role="alert"></td></tr>
       </tbody>
     </table>
-    <p id="n5fixmsg" class="n5-msg n5-err" role="alert" hidden></p>
     <button class="primary w-full" data-a="n5FixSave">Guardar</button>
     <button class="w-full" data-a="n5FixCancel">Cancelar</button>
     ${foodNow(it).fixed.length ? html`<button class="n5-link" data-a="n5FixUndo">Volver a los valores de la Librería</button>` : ''}
@@ -47,17 +47,18 @@ export const fixCard = it => html`
   </div>`;
 /* lo que se dice de unos valores que no cuadran (catalog.labelProblem) */
 const PROBLEMS = { sat: 'Las grasas saturadas no pueden ser más que las grasas.', sugar: 'Los azúcares no pueden ser más que los hidratos de carbono.', sum: 'Hidratos, proteínas y grasas no pueden sumar más de 100 g por 100 g.' };
-/** Lo dice y lleva a su campo. @param {string} key @param {string} why */
+/** Lo dice justo debajo de su campo, y lleva a él: con el teclado abierto, lo de más abajo no se ve. @param {string} key @param {string} why */
 const fixProblem = (key, why) => {
   const field = LABEL_FIELDS.find(x => x[0] == key);
-  const m = document.getElementById('n5fixmsg');
-  if (m && field) {
-    m.textContent = why == 'range' ? say `${tr(field[1])}: escribe un número de 0 a ${field[3]}.` : tr(PROBLEMS[why == 'sum' ? 'sum' : key == 'sat' || key == 'fat' ? 'sat' : 'sugar']);
-    m.hidden = false;
-  }
   const e = document.getElementById('n5f-' + key);
-  if (e)
-    e.focus();
+  const line = document.getElementById('n5fixmsg');
+  if (!field || !e || !line)
+    return;
+  /** @type {HTMLElement} */ (line.firstElementChild).textContent = why == 'range' ? say `${tr(field[1])}: escribe un número de 0 a ${field[3]}.` : tr(PROBLEMS[why == 'sum' ? 'sum' : key == 'sat' || key == 'fat' ? 'sat' : 'sugar']);
+  line.hidden = false;
+  /** @type {HTMLElement} */ (e.closest('tr')).after(line);
+  e.focus({ preventScroll: true });
+  line.scrollIntoView({ block: 'center' });
 };
 /** Pinta la ficha y lleva a la tarjeta de los valores, o a la de cambiarlos: una sustituye a la otra y no miden lo mismo. */
 const paintValues = () => {

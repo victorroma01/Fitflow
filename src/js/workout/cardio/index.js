@@ -6,7 +6,7 @@
    - Al final, las últimas sesiones: al tocar una, se rellena igual.
    - Lo que se guarda es lo de siempre, y la app publicada lo ve igual (S.logs, k: 'c').
    Se abre con A.openCardio (extras/cardio), por un parche (pruebas/parches/23-cardio.json).
-   Define: cardioHooks, RECENT, newCardio, cardioNow, recentList, typedPart, cardioSec, cardioKm, numText, timeParts, MAX_SEC, distField, distText, minutesText, amountText, paceParts, cardioDay, timeField, paceCell, cardioForm, dayCard, recentRow, recentRows, cardioPage, repaintCardio, entered  · acciones/registros: 8
+   Define: cardioHooks, RECENT, newCardio, cardioNow, recentList, typedPart, cardioSec, cardioKm, numText, timeParts, MAX_SEC, distField, distText, minutesText, amountText, paceParts, cardioDay, timeField, paceCell, cardioForm, dayCard, recentRow, recentRows, cardioPage, repaintCardio, cardioField, askDate  · acciones/registros: 8
 */
 import { $, LOCALE, clampInt, dayKey, fmtClock, fmtDateShort, round1, typedNum } from '../../core/util.js';
 import { html } from '../../core/html.js';
@@ -180,8 +180,19 @@ cardioHooks.cardioPage = () => {
 };
 /* en Registros (dashboard/history), lo que va a la derecha de una sesión de cardio */
 cardioHooks.cardioAmount = (/** @type {Log} */ l) => amountText(l, v => String(round1(v)));
-/** El campo en el que se acaba de entrar. @type {HTMLInputElement | null} */
-let entered = null;
+/** Un campo de la tarjeta, si no se está ya en él. @param {EventTarget | null} t */
+const cardioField = t => t instanceof HTMLInputElement && t.closest('.cd-main') && document.activeElement != t ? t : null;
+/** La fecha, a la vista (en un móvil pequeño quedaba detrás de «Guardar») y con el calendario ya abierto. */
+const askDate = () => {
+  const e = $('#cddate');
+  e.scrollIntoView({ block: 'center' });
+  try {
+    e.showPicker();
+  }
+  catch (err) {
+    /* donde no se puede, se abre al tocarla */
+  }
+};
 /* — manejadores (registros A / C / U) — */
 /* cambia la actividad; la distancia escrita pasa a su unidad */
 A.cdKind = (/** @type {number} */ i, /** @type {HTMLElement} */ b) => {
@@ -193,7 +204,6 @@ A.cdKind = (/** @type {number} */ i, /** @type {HTMLElement} */ b) => {
   repaintCardio();
 };
 U.cdType = () => {
-  entered = null;
   for (const k of /** @type {('h' | 'm' | 's')[]} */ (['h', 'm', 's']))
     cardioNow[k] = $('#cd' + k).value.replace(/\D/g, '');
   const e = $('#cddist');
@@ -211,21 +221,20 @@ C.cdTime = (/** @type {HTMLInputElement} */ e) => {
     cardioNow[k] = cardioNow[k].padStart(2, '0');
   repaintCardio();
 };
-/* al entrar en un campo se marca lo que hay, para escribir encima. El propio toque quita la marca, así que se vuelve a poner cuando acaba, si aún no se ha
-   escrito nada. Al tocarlo otra vez, ya no: es para corregir una cifra */
-document.addEventListener('focusin', e => {
-  const t = e.target;
-  entered = t instanceof HTMLInputElement && t.closest('.cd-main') ? t : null;
-  if (entered)
-    entered.select();
+/* al entrar en un campo se marca lo que hay, para escribir encima. Se entra al acabar el toque y no al empezarlo (mousedown): si no, el propio toque quita la marca,
+   y Android saca encima su menú de copiar y pegar. Con el campo ya abierto, el toque es el de siempre: pone el cursor para corregir una cifra */
+document.addEventListener('mousedown', e => {
+  if (cardioField(e.target))
+    e.preventDefault();
 });
-document.addEventListener('click', () => {
-  if (entered)
-    setTimeout(() => {
-      if (entered && document.activeElement == entered)
-        entered.select();
-      entered = null;
-    }, 0);
+document.addEventListener('click', e => {
+  const t = cardioField(e.target);
+  if (t)
+    t.focus();
+});
+document.addEventListener('focusin', e => {
+  if (e.target instanceof HTMLInputElement && e.target.closest('.cd-main'))
+    e.target.select();
 });
 /* Intro pasa al campo siguiente; en el último, cierra el teclado */
 A.cdNext = (/** @type {number} */ i, /** @type {HTMLElement} */ e) => {
@@ -241,6 +250,8 @@ A.cdDay = (/** @type {number} */ i, /** @type {HTMLElement} */ b) => {
   if (cardioNow.day == 'x')
     cardioNow.date = day;
   repaintCardio();
+  if (cardioNow.day == 'x')
+    askDate();
 };
 C.cdDate = (/** @type {HTMLInputElement} */ e) => {
   cardioNow.date = e.value;

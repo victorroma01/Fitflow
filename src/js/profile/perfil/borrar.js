@@ -14,13 +14,18 @@ const eraseHooks = globalThis.ffPruebas || (globalThis.ffPruebas = {});
     @param {string} action @param {string} label */
 eraseHooks.typedDialog = (title, text, action, label) => {
   dialog(title, html`
-    ${raw(text)}
+    <span class="erase-what">${raw(text)}</span>
     <label class="erase-ask" for="erw">Para confirmar, escribe <b>BORRAR</b> en mayúsculas.</label>
     <input id="erw" class="erase-word" type="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false"
         maxlength="20" data-u="eraseWord">
   `, [['Cancelar', 'doNothing', ''], [label, action, 'erase-go']]);
   $('#dg .erase-go').disabled = true;
 };
+/* al ir a escribir, la ventana se queda en lo justo, sin lo que ya se ha leído: así cabe entera encima del teclado, con sus dos botones */
+document.addEventListener('focusin', e => {
+  if (e.target instanceof HTMLElement && e.target.id == 'erw')
+    $('#dg .dialog-box').classList.add('erase-short');
+});
 /* — manejadores (registros A / C / U) — */
 U.eraseWord = v => {
   $('#dg .erase-go').disabled = String(v).trim() != tr('BORRAR');

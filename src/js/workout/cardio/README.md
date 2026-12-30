@@ -11,7 +11,7 @@ app y poder apuntar también las horas. La app publicada no cambia: sigue con su
 - **El tiempo**, en grande: horas, minutos y segundos. Al tocar un campo se marca lo que hay, para escribir encima. Si se escriben 90 minutos, al salir pasan a ser 1 h 30 min.
 - **La distancia**, si la hay: en kilómetros o, en natación y remo, en metros, que es como se dice en ellos. Al cambiar de actividad, lo escrito pasa a su unidad.
 - **El ritmo o la velocidad**, que sale al escribir: por kilómetro a pie (y los km/h, que es lo que dice una cinta), por 100 m nadando, por 500 m en remo y en km/h en lo demás.
-- **El día**: hoy, ayer u otro.
+- **El día**: hoy, ayer u otro, que abre el calendario del móvil.
 - **Las últimas sesiones**, tres. Al tocar una se rellena igual, para quien hace lo mismo cada semana: solo queda darle a «Guardar».
 
 Hace falta al menos un minuto. Si algo no vale, se dice y se va a su campo.
