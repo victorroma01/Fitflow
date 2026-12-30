@@ -127,7 +127,7 @@
   letter-spacing:-.03em;
   font-variant-numeric:tabular-nums;
 }
-/* el campo de la distancia mide lo que lo escrito (el ::after, que no se ve), para que la unidad vaya justo detrás, como en el ritmo. Con width:0 el campo no
+/* el campo de la distancia mide lo mismo que lo escrito (el ::after, que no se ve), para que la unidad vaya justo detrás, como en el ritmo. Con width:0 el campo no
    cuenta al medirlo, y con min-width ocupa ese ancho */
 .cd-fit {
   display:inline-grid;
@@ -159,25 +159,25 @@
 .cd-num .cd-fit+i {
   margin-left:-4px;
 }
-@media(max-width:359px) {
-  .cd-num b,.cd-num input,html.glass .cd-num input,.cd-fit::after {
-    font-size:24px;
-  }
-  .cd-num i {
-    font-size:14px;
-  }
-  .cd-num {
-    gap:4px;
-  }
-  .cd-cell+.cd-cell {
-    padding-left:11px;
-  }
-}
 .cd-num i {
   flex:none;
   font-size:15px;
   font-style:normal;
   color:var(--mu);
+}
+@media(max-width:359px) {
+  .cd-num b,.cd-num input,html.glass .cd-num input,.cd-fit::after {
+    font-size:23px;
+  }
+  .cd-num i {
+    font-size:14px;
+  }
+  .cd-num {
+    gap:3px;
+  }
+  .cd-cell+.cd-cell {
+    padding-left:11px;
+  }
 }
 .cd-pace {
   color:var(--at);

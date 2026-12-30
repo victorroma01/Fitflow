@@ -200,7 +200,8 @@ def main(path, prod):
         want = {'d': day[0], 'n': 'Cardio · Carrera', 'v': 0, 's': 0, 'm': 63, 'q': 0, 'k': 'c', 'x': '12.34 km · 1:03:05 · 5:07 /km', 'c': {'t': 'run', 'km': 12.34, 'sec': 3785}}
         got = {k: v for k, v in L[-1].items() if k != 'id'} if L else None
         check('una carrera de hoy, como siempre se han guardado', len(L) == n + 1 and got == want, got)
-        check('se cierra la página y se dice', ev("!document.getElementById('cdp')") and ev(TOAST) == 'Cardio guardado', ev(TOAST))
+        said = ev(TOAST)
+        check('se dice, y la página se cierra', said == 'Cardio guardado' and nv.until(pg, "!document.getElementById('cdp')", 4000), said)
         for t, times, dist, pick in (('swim', ('', '15', ''), '750', '1'), ('ell', ('2', '30', ''), '', 'x'), ('stair', ('', '20', '30'), '', '0'), ('row', ('', '8', '5'), '2000', '0')):
             open_it(pg)
             kind(pg, t)
