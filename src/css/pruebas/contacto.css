@@ -369,8 +369,11 @@ html.glass #sh.full:has(>.talk-bar)::after {
   margin-bottom:20px;
 }
 .chat-start>b {
+  max-width:300px;
   font-size:21px;
+  line-height:1.25;
   letter-spacing:-.01em;
+  text-wrap:balance;
 }
 .chat-start>p {
   max-width:290px;
