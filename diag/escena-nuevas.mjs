@@ -83,4 +83,4 @@ const chat = async () => {
   back(); await wait(2500); say('atrás: vuelve a la página del chat', await now(), await js("(document.getElementById('chat')||{innerText:''}).innerText")); shot('h4');
   back(); await wait(2500); say('atrás: vuelve a Perfil', await now()); shot('h5');
 };
-export default async () => { for (const f of [mal]) try { await f(); } catch (e) { say('fallo', f.name, e && e.stack); } };
+export default async () => { for (const f of [cardio, borrar, mal]) try { await f(); } catch (e) { say('fallo', f.name, e && e.stack); } };

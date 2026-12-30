@@ -2,7 +2,7 @@
 name: Diagnóstico en el simulador del iPhone
 on:
   push:
-    branches: [diag-iphone-parado]
+    branches: [diag-iphone]
 permissions:
   contents: read
 jobs:
