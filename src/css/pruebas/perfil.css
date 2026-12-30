@@ -127,14 +127,17 @@
   align-items:start;
   padding-top:calc(max(24px,env(safe-area-inset-top,0px)) + 6vh);
 }
-.erase-short .erase-what {
-  display:none;
-}
 .erase-ask {
   display:block;
   margin:16px 0 8px;
   color:var(--tx);
   font-size:15px;
+}
+.erase-short .erase-what {
+  display:none;
+}
+.erase-short .erase-ask {
+  margin-top:0;
 }
 .erase-word,html.glass .erase-word {
   width:100%;

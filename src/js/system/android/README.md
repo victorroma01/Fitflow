@@ -51,6 +51,15 @@ Si se quieren las dos en el mismo móvil, **primero la de pruebas**: su direcci�
 Al tocar un campo, Chrome corre la pantalla para que se vea. Pero lo que va fijo abajo se quedaba justo encima del teclado: la barra de pestañas y, en un entreno, los mandos,
 que tapaban las series de debajo. Con el teclado abierto no se ven, y vuelven al cerrarlo (`teclado.js`). El iPhone los deja detrás del teclado.
 
+### Al tocar un campo
+
+El navegador entra en un campo al empezar el toque, y el teléfono decide en ese momento lo que hace después. En dos pantallas eso daba problemas, y ahora se entra al acabar el toque
+(`campo.js`, 30-12-2026). Vale también para el iPhone:
+
+- en [Registrar cardio](../../workout/cardio/README.md), el propio toque quitaba la marca de lo que había escrito, y Android sacaba encima su menú de copiar y pegar;
+- en [«Borrar todos los datos»](../../profile/perfil/README.md), la ventana se encoge al ir a escribir. El iPhone sube la pantalla según dónde está el campo al entrar en él, así
+  que tiene que encogerse antes: si no, se quedaba con el título pegado a la barra de estado.
+
 ### El chat de Contacto
 
 Con el teclado de Android, lo cuenta [su README](../contacto/README.md#el-teclado). Y en un móvil, Intro cambia siempre de línea: para enviar está el botón.
@@ -66,6 +75,7 @@ nombre en español. También pasa en la publicada.
 | --- | --- |
 | `atras.js` | Las entradas del historial y lo que se hace al volver. |
 | `teclado.js` | Pone `html.typing` mientras el teclado está abierto. |
+| `campo.js` | Entrar en un campo al acabar el toque (`enterAfterTap`). |
 | `index.js` | Carga lo demás y pone `html.android`. |
 | `src/css/pruebas/android.css` | Lo que solo es de aspecto. |
 | `pruebas/android.js` | La entrada de la versión de pruebas. |

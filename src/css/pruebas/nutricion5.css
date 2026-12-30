@@ -714,9 +714,15 @@ body.n5-fab-on #app {
   border-top:0;
 }
 .n5-fix #n5fixmsg td {
-  padding:2px 0 8px;
+  padding:0 0 8px;
   text-align:left;
   white-space:normal;
+}
+/* (sin contar en el ancho de las columnas: una frase larga partía el nombre de los valores) */
+.n5-fix #n5fixmsg p {
+  width:0;
+  min-width:100%;
+  margin:2px 0 0;
 }
 .n5-fix .n5-table td span {
   display:inline-block;
