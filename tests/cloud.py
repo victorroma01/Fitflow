@@ -1147,6 +1147,10 @@ def main(path):
         p5.evaluate('sheet()')
 
         # ── retirar el consentimiento: se borran los registros (de la nube y del móvil) y la cuenta queda a la espera ──
+        # (el otro móvil, quieto entretanto: si sincroniza justo a la mitad, la app publicada deja en la nube unos datos de partida. Lo arregla la versión de
+        # pruebas, pruebas/parches/22-borrado.json, y lo prueba tests/borrado.py)
+        sync(p6)
+        p6.evaluate('stopSync()')
         wait(p5, "!!S.cloudBackup", 30000)
         sync(p5)
         before = fb.tree(leo)

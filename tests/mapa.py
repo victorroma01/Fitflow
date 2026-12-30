@@ -77,14 +77,21 @@ def main(path, prod):
             png = capture(pg, errs, lambda: pg.screenshot(clip=r, caret='initial'))
             return Image.open(io.BytesIO(png)).convert('RGB')
 
-        def same(name, a, b, most=1.5):
-            """¿Se ven igual? De media, menos de un tono de 256 de diferencia, y casi ningún punto distinto (el grano de un borde)."""
-            diff = ImageChops.difference(a, b).convert('L') if a.size == b.size else None
-            h = diff.histogram() if diff else [0]
-            n = sum(h) or 1
-            mean = sum(i * v for i, v in enumerate(h)) / n
-            far = sum(h[13:]) / n * 100
-            check(name, diff and mean < 1 and far < most, f'{a.size} {b.size} media {mean:.2f}, distintos {far:.2f} %')
+        def same(name, a, b, most=1.5, retry=None):
+            """¿Se ven igual? De media, menos de un tono de 256 de diferencia, y casi ningún punto distinto (el grano de un borde). Si no, se mira otra vez, con
+            la foto que hace `retry`: en un ordenador muy cargado, el navegador puede tardar en pintar las imágenes."""
+            for left in (2, 1, 0):
+                diff = ImageChops.difference(a, b).convert('L') if a.size == b.size else None
+                h = diff.histogram() if diff else [0]
+                n = sum(h) or 1
+                mean = sum(i * v for i, v in enumerate(h)) / n
+                far = sum(h[13:]) / n * 100
+                ok = diff and mean < 1 and far < most
+                if ok or not retry or not left:
+                    break
+                pg.wait_for_timeout(700)
+                b = retry()
+            check(name, ok, f'{a.size} {b.size} media {mean:.2f}, distintos {far:.2f} %')
 
         print('La app publicada, igual')
         pg, errs = open_page(prod)
@@ -109,7 +116,7 @@ def main(path, prod):
         check('el cuerpo, debajo de ellos; la trama, encima', all(o[0] == o[-1] == 'image' and 'image' not in o[1:-1] for o in order), str(order))
         size = pg.evaluate("""new Promise(r => { const i = new Image(); i.onload = () => r([i.naturalWidth, i.naturalHeight]); i.src = document.querySelector('#sh .anatomy-full image').getAttribute('href'); })""")
         check('con los píxeles del móvil, tres por punto', size == [396, 812], str(size))
-        same('se ve igual', drawn, photo(pg, errs))
+        same('se ve igual', drawn, photo(pg, errs), retry=lambda: photo(pg, errs))
         urls = pg.evaluate("[...document.querySelectorAll('#sh .anatomy-full image')].map(e => e.getAttribute('href'))")
         m = card(pg, 40)
         check('en otro ejercicio, las mismas imágenes con sus músculos', m and pg.evaluate("[...document.querySelectorAll('#sh .anatomy-full image')].map(e => e.getAttribute('href'))") == urls and m['use'] and m['use'] != plain_colors, str(m))

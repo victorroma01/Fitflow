@@ -31,7 +31,7 @@ import { browseCategory, searchFoods } from './api.js';
 import { detailAbort, openFood } from './detail.js';
 import { attributionLine, errorBlock } from './messages.js';
 import { historyList } from './recent.js';
-import { fmtVal, ico, st, ui } from './state.js';
+import { fmtVal, ico, kcalNow, st, ui } from './state.js';
 /** Lo que se espera desde la última letra antes de buscar (ms). */
 const SEARCH_DELAY = 400;
 /** @type {any} */
@@ -79,13 +79,16 @@ export const libraryTab = () => {
       </div>` : ''}
     <div id="n5res" aria-live="polite">${resultsHtml()}</div>`;
 };
-/** Las kcal de una fila, por 100 de su referencia: mientras el servidor no la confirme (basis 0), con «referencia pendiente de
-    confirmar» junto al valor (no se rotula como si fuera por 100 g o por 100 ml); sin dato, «—». @param {any} x */
-const rowKcal = x => html`
-  <small class="n5-kcal">
-    ${x.kcal == null ? '— kcal' : html`
-      ${fmtVal(x.kcal, 'kcal')} · ${x.basis == 1 ? 'por 100 g' : x.basis == 2 ? 'por 100 ml' : 'referencia pendiente de confirmar'}`}
-  </small>`;
+/** Las kcal de una fila (con lo que haya corregido el usuario), por 100 de su referencia: mientras el servidor no la confirme (basis 0), con
+    «referencia pendiente de confirmar» junto al valor (no se rotula como si fuera por 100 g o por 100 ml); sin dato, «—». @param {any} x */
+const rowKcal = x => {
+  const kcal = kcalNow(x);
+  return html`
+    <small class="n5-kcal">
+      ${kcal == null ? '— kcal' : html`
+        ${fmtVal(kcal, 'kcal')} · ${x.basis == 1 ? 'por 100 g' : x.basis == 2 ? 'por 100 ml' : 'referencia pendiente de confirmar'}`}
+    </small>`;
+};
 /** Una fila de una lista (`from`: 'search' o 'browse'; `i`: su sitio en ella): nombre, marca, kcal, Nutri-Score y «Revisar» en
     review. @param {any} x @param {number} i @param {string} from */
 const rowHtml = (x, i, from) => html`

@@ -113,9 +113,39 @@
 .pf-rows,.pf-signout {
   margin-top:12px;
 }
-/* «Cerrar sesión», en un rojo vivo (24-12-2026, lo pidió el propietario): el de .red (css/99-profile) tira a rosa, y más con Cristal */
-.pf-signout .red {
+/* «Borrar todos los datos», lo último de Ajustes, separado de todo lo demás */
+.pf-erase {
+  margin-top:26px;
+}
+/* él y «Cerrar sesión», en un rojo vivo (lo pidió el propietario): el de .red (css/99-profile) tira a rosa, y más con Cristal */
+.pf-signout .red,.pf-erase .red {
   color:#ff3b30;
+}
+/* la pregunta antes de borrar: arriba, para que con el teclado abierto se vea entera, y la palabra que hay que escribir. El botón se enciende al escribirla */
+.dialog-backdrop:has(.erase-word) {
+  align-items:start;
+  padding-top:calc(max(24px,env(safe-area-inset-top,0px)) + 6vh);
+}
+.erase-ask {
+  display:block;
+  margin:16px 0 8px;
+  color:var(--tx);
+  font-size:15px;
+}
+.erase-word,html.glass .erase-word {
+  width:100%;
+  margin:0;
+  text-align:center;
+  font-size:18px;
+  font-weight:650;
+  letter-spacing:.12em;
+}
+.erase-go,html.glass .erase-go {
+  color:#fff;
+  background:#d70015;
+}
+.erase-go:disabled,html.glass .erase-go:disabled {
+  opacity:.4;
 }
 .setting-label.pf-label {
   flex:1 1 auto;

@@ -81,6 +81,16 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   de la app publicada, que lleva a la página para entrar o crear la cuenta. El código lo hace `tools/qr.js`, sin dependencias, y va dentro de la app. El recorrido, con un paso más: 33
   (`src/js/system/compartir`; `tests/compartir.py` y `tests/qr.test.mjs`).
 - Versión de pruebas (25-12-2026): en inglés, volver desde una página de dentro (con «atrás» o deslizando) cerraba también la de fuera. Pasa también en la app publicada.
+- Versión de pruebas (30-12-2026), a petición del propietario:
+  - **El chat, con su página.** «Chat» ya no abre la conversación de golpe: si hay una, sale su fila para entrar, con lo último que se dijo; si no, el botón blanco «Iniciar Chat»
+    (`src/js/system/contacto/entrada.js`; `tests/contacto.py`).
+  - **Corregir un producto de la Librería.** Al escanear uno que está, si algún valor no es el de su etiqueta se cambia ese valor, y sale así en adelante; antes había que crear el
+    alimento entero. Es de cada cuenta: la Librería no cambia (`src/js/nutrition/v5/fix.js`; `tests/v5_corregir.py`).
+  - **Ajustes**: Datos, lo último, y «Borrar todos los datos», aparte y en un rojo vivo. Para borrar hay que escribir BORRAR, en mayúsculas, y confirmarlo
+    (`src/js/profile/perfil/borrar.js`; `tests/borrado.py`).
+- Versión de pruebas (30-12-2026): lo que se borraba de la cuenta podía volver a subir, si la app sincronizaba justo mientras lo borraba, también con el consentimiento ya retirado. Ahora se
+  borra de una vez y con la sincronización parada ([qué pasaba](pruebas/README.md#borrar-los-datos); `pruebas/parches/22-borrado.json`; `tests/borrado.py`). Pasa también en la app publicada.
+  `tests/syncfuzz.py` se pasa ya en las dos versiones.
 - `tests/arreglos.py` lo comprueba todo en las dos versiones, tocando los botones donde se ven. `tests/layout.py` mira también en la app publicada el
   móvil tumbado, las etiquetas partidas y lo que se toca (que se llegue y que nada lo tape), y ocho pantallas más, las que salen tocando algo dentro
   de otra (`INNER_SCR`, en `tests/shots.py`).

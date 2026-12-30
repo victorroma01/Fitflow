@@ -6,6 +6,9 @@
 */
 import { addEnglish } from '../core/i18n.js';
 addEnglish({
+  "Para confirmar, escribe": "To confirm, type",
+  "BORRAR": "DELETE",
+  "en mayúsculas.": "in capital letters.",
   "Aún sin entrenos": "No workouts yet",
   "1 entreno, en {0}": "1 workout, in {0}",
   "{0} entrenos desde {1}": "{0} workouts since {1}",

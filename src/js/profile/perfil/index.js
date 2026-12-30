@@ -9,7 +9,8 @@
      «Exportar datos (CSV)», en Ajustes → Datos, junto a la copia de seguridad.
    - Abajo del todo, Información (Privacidad y Aviso legal), Contacto (system/contacto) y Compartir App (system/compartir), estos dos desde el
      25-12-2026, y, al final, «Cerrar sesión»: Información y «Cerrar sesión» salen de Ajustes (23-12-2026).
-   Ajustes tiene, en su lugar, Soporte (supportCard): «Fallos y sugerencias» (avisos.js), donde también se informa de un fallo, y «Diagnóstico».
+   Ajustes tiene, en su lugar, Soporte (supportCard): «Fallos y sugerencias» (avisos.js), donde también se informa de un fallo, y «Diagnóstico». Y, lo último,
+   Datos, con «Borrar todos los datos» aparte, que pide escribir una palabra (borrar.js, 30-12-2026).
    Lo que otras pantallas dicen de dónde están estas cosas, en movedTexts.
    Todo lo pinta profilePage, que va en lugar de profileTab (profile/home) por un parche (pruebas/parches/11-perfil.json). Los
    datos y sus acciones son los de siempre: nada de lo guardado cambia.
@@ -29,6 +30,7 @@ import { analysisFrom } from '../home.js';
 import { tdee } from '../../nutrition/diet.js';
 import { measureList } from '../../extras/measures.js';
 import './avisos.js';
+import './borrar.js';
 import { bioText } from './biometricos.js';
 import { askBodyPhoto } from './medidas.js';
 import '../../i18n/en-perfil.js';
@@ -153,6 +155,9 @@ profileHooks.supportCard = () => {
       ${profileRow(icon('pulse', 20), 'Diagnóstico', 'openDiagnostics', { value: errors ? say `${errors}${errors == 1 ? ' error' : ' errores'}` : '' })}
     </div>`;
 };
+/** Ajustes, lo último, debajo de Datos: «Borrar todos los datos», aparte (profile/settings lo pide aquí). */
+profileHooks.eraseCard = () => html`
+  <div class="card setting-group pf-erase">${profileRow(icon('del', 20), 'Borrar todos los datos', 'resetAllAsk', { red: true })}</div>`;
 /** Lo que dicen otras pantallas de dónde están las cosas que han cambiado de sitio: al enviar un aviso (system/report) y al contestarlo
     (account/reports), en la bienvenida (system/welcome), si algo falla (core/boot), si el servidor no deja eliminar la cuenta (account/privacy) y si se
     entra con otra (account/login). */

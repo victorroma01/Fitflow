@@ -15,8 +15,10 @@
      (DATA_REV) y para la huella de sus datos nutricionales y de calidad (foodPrint): si cambian, hay que confirmarla otra
      vez. Un alias no hereda la de su código canónico, ni al revés.
    · hold no se anota nunca desde el catálogo; review y un grupo con conflicto piden comprobar la etiqueta cada vez.
+   · Si un valor no es el de su etiqueta, el usuario lo corrige (30-12-2026: ./fix). Su corrección es suya, de ese código físico, y vale mientras la
+     Librería siga diciendo lo mismo de ese valor (applyFix).
    · g y ml no se convierten entre sí.
-   Define: API_VERSION, DATA_REV, QUERY_MIN, QUERY_MAX, SEARCH_LIMIT, CATEGORY_MAX, CODE_RE, LIST_RE, MACRO_FIELDS, VITAMINS, MINERALS, MICROS, NUTRI_LETTERS, apiNum, apiInt, code14, cleanCode, upcA, listCode, offCode, cleanQuery, apiText, nutriLetter, categoryId, searchRow, parseSearch, parseBrowse, foodPrint, foodOf, parseLookup, parseGet, catalogRev, parseLookups, DNI_LETTERS, dniOk, ibanOk, ibanPrefix, gtinLike, TLD, AT, DOT, STREET, NUM_WORD, LOT_BEFORE, UNIT_AFTER, TEXT_CUT, CUT_AS, TEXT_DOUBT, keepMatch, screenText, usableName, foodName, foodLabel, nutrients, BASIS_UNIT, hintUnit, confValid, unitFor, confirmedFor, checkNeeded, registerBlock, perAmount, QTY_MIN, QTY_MAX, validQty, snapshot, confirmation
+   Define: API_VERSION, DATA_REV, QUERY_MIN, QUERY_MAX, SEARCH_LIMIT, CATEGORY_MAX, CODE_RE, LIST_RE, MACRO_FIELDS, VITAMINS, MINERALS, MICROS, NUTRI_LETTERS, apiNum, apiInt, code14, cleanCode, upcA, listCode, offCode, cleanQuery, apiText, nutriLetter, categoryId, searchRow, parseSearch, parseBrowse, foodPrint, foodOf, parseLookup, parseGet, catalogRev, parseLookups, DNI_LETTERS, dniOk, ibanOk, ibanPrefix, gtinLike, TLD, AT, DOT, STREET, NUM_WORD, LOT_BEFORE, UNIT_AFTER, TEXT_CUT, CUT_AS, TEXT_DOUBT, keepMatch, screenText, usableName, foodName, foodLabel, nutrients, BASIS_UNIT, hintUnit, confValid, unitFor, confirmedFor, checkNeeded, registerBlock, LABEL_FIELDS, applyFix, fixFrom, labelProblem, perAmount, QTY_MIN, QTY_MAX, validQty, snapshot, confirmation
 */
 /** La versión de la API y la de los datos importados (la revisión de Open Food Facts de la importación): van en las claves de la
     caché y en lo anotado, y una confirmación de unidad de otra versión ya no vale. */
@@ -453,6 +455,57 @@ export const registerBlock = (f, u, checked) => {
     return 'check';
   return '';
 };
+/** Los valores de una etiqueta, en su orden: [clave, nombre, unidad, lo más que puede ser por 100]. */
+export const LABEL_FIELDS = /** @type {[string, string, string, number][]} */ ([['kcal', 'Energía', 'kcal', 900], ['fat', 'Grasas', 'g', 100], ['sat', 'de las cuales saturadas', 'g', 100], ['carbs', 'Hidratos de carbono', 'g', 100], ['sugar', 'de los cuales azúcares', 'g', 100], ['fiber', 'Fibra', 'g', 100], ['protein', 'Proteínas', 'g', 100], ['salt', 'Sal', 'g', 100]]);
+/** La ficha con lo que ha corregido el usuario. `fix`: de cada valor corregido, { clave: [lo que decía la Librería, lo de su etiqueta] }, en las unidades de la
+    API (null: sin dato). Una corrección vale mientras la Librería siga diciendo lo mismo: si cambia ese valor, manda el suyo. Lo demás de la ficha no cambia,
+    tampoco su huella. `fixed`: las claves corregidas. @param {any} f @param {any} fix */
+export const applyFix = (f, fix) => {
+  /** @type {Record<string, any>} */
+  const out = { ...f, fixed: [] };
+  for (const [key, api] of /** @type {string[][]} */ (MACRO_FIELDS)) {
+    const x = fix && fix[key];
+    if (Array.isArray(x) && x[0] === f[api] && x[1] !== x[0]) {
+      out[api] = apiNum(x[1]);
+      out.fixed.push(key);
+    }
+  }
+  return out;
+};
+/** Lo que hay que recordar de lo que dice la etiqueta, para applyFix: solo lo que no es lo de la Librería, o null si es todo igual. `label`: los valores
+    por 100, por clave (null: sin dato); los que no estén, como los tenga `now`, la ficha que se estaba viendo. @param {any} f @param {any} now
+    @param {Record<string, number | null>} label */
+export const fixFrom = (f, now, label) => {
+  /** @type {Record<string, (number | null)[]>} */
+  const fix = {};
+  for (const [key, api, div] of /** @type {[string, string, number][]} */ ( /** @type {any} */(MACRO_FIELDS))) {
+    const x = label[key];
+    const v = x === undefined ? now[api] : x === null ? null : Math.round(x * div);
+    if (v !== f[api])
+      fix[key] = [f[api], v];
+  }
+  return Object.keys(fix).length ? fix : null;
+};
+/** Lo que no cuadra en los valores de una etiqueta (`v`: por clave; null, sin dato), o null: [clave, por qué]. 'range': no es un número entre 0 y su tope;
+    'part': es más que aquello de lo que forma parte (las saturadas, de las grasas; los azúcares, de los hidratos); 'sum': las grasas, los hidratos y las
+    proteínas pasan de 100 g. Solo se mira lo que tiene que ver con los que se han cambiado (`touched`): lo demás es lo de la Librería.
+    @param {Record<string, number | null>} v @param {string[]} touched @returns {[string, string] | null} */
+export const labelProblem = (v, touched) => {
+  const has = (/** @type {string[]} */ ...keys) => keys.some(k => touched.includes(k));
+  for (const [key, , , max] of LABEL_FIELDS) {
+    const x = v[key];
+    if (has(key) && x != null && !(x >= 0 && x <= max))
+      return [key, 'range'];
+  }
+  for (const [part, all] of [['sat', 'fat'], ['sugar', 'carbs']]) {
+    const x = v[part];
+    const whole = v[all];
+    if (has(part, all) && x != null && whole != null && x > whole)
+      return [has(part) ? part : all, 'part'];
+  }
+  const sum = ['fat', 'carbs', 'protein'];
+  return has(...sum) && sum.reduce((t, k) => t + (v[k] || 0), 0) > 100.5 ? [/** @type {string} */ (sum.find(k => has(k))), 'sum'] : null;
+};
 /** Lo que hay en `qty` (g o ml) de un valor por 100: null si no hay dato. @param {number | null} per100 @param {number} qty */
 export const perAmount = (per100, qty) => per100 == null ? null : per100 * qty / 100;
 /** Cantidades: de 0,1 a 5000 (como al anotar a mano: nutrition/add). */
@@ -469,8 +522,8 @@ export const validQty = v => {
 /** Lo que se anota en la comida: el alimento de siempre ({ n, g, b }, b por 100: kcal, hidratos, proteínas, grasas, fibra, sal,
     con null si no hay dato) y lo que dice de dónde sale, para que lo anotado no cambie aunque cambie el catálogo: u ('ml' si se
     midió en ml; si no, g), src ('off', Open Food Facts por la Librería), c (código de la ficha), sc (el leído, si era otro), q
-    (calidad al anotarlo), ns (Nutri-Score), mi (azúcares, saturadas, vitaminas y minerales que tenga, por 100), rv (versión de
-    los datos), fp (la huella de la ficha: foodPrint) y at (cuándo).
+    (calidad al anotarlo), fx (las claves de los valores que ha corregido el usuario, si alguno: applyFix), ns (Nutri-Score), mi (azúcares,
+    saturadas, vitaminas y minerales que tenga, por 100), rv (versión de los datos), fp (la huella de la ficha: foodPrint) y at (cuándo).
     @param {any} f  la ficha (parseGet().food o parseLookup().food)
     @param {string} u  'g' o 'ml'
     @param {number} qty
@@ -496,6 +549,8 @@ export const snapshot = (f, u, qty, lang, at) => {
   if (f.scanned && f.scanned != f.code)
     it.sc = f.scanned;
   it.q = f.status;
+  if (f.fixed && f.fixed.length)
+    it.fx = f.fixed;
   if (f.ns)
     it.ns = f.ns;
   if (Object.keys(mi).length)

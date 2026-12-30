@@ -118,6 +118,7 @@ if [ "$parte" != app ]; then
   run python3 tests/v5_codigos.py dist/pruebas/index.html dist/stratafit.html
   run python3 tests/v5_fluidez.py dist/pruebas/index.html dist/stratafit.html
   run python3 tests/v5_plantilla.py dist/pruebas/index.html dist/stratafit.html
+  run python3 tests/v5_corregir.py dist/pruebas/index.html
   run python3 tests/programas_fijos.py dist/pruebas/index.html dist/stratafit.html
   run python3 tests/cuenta_correo.py dist/pruebas/index.html dist/stratafit.html
   run python3 tests/ondulante.py dist/pruebas/index.html dist/stratafit.html
@@ -130,6 +131,8 @@ if [ "$parte" != app ]; then
   run python3 tests/perfil.py dist/pruebas/index.html dist/stratafit.html
   run python3 tests/avisos.py dist/pruebas/index.html dist/stratafit.html
   run python3 tests/contacto.py dist/pruebas/index.html dist/stratafit.html
+  run python3 tests/borrado.py dist/pruebas/index.html dist/stratafit.html
+  run python3 tests/syncfuzz.py dist/pruebas/index.html 1-6 80
   run python3 tests/compartir.py dist/pruebas/index.html dist/stratafit.html
   run python3 tests/android.py dist/pruebas/index.html dist/stratafit.html
   run python3 tests/logros.py dist/pruebas/index.html dist/stratafit.html

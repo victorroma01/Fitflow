@@ -657,7 +657,7 @@ def main(path, prod):
         t = ev("document.getElementById('n5body').innerText")
         check('«Por 100 g» y 150 g: 368 kcal (245 × 1,5, redondeado solo al enseñarlo); la primera vez, hay que confirmar la etiqueta',
               '368 kcal' in pv and 'Proteínas 36 g' in pv and 'Hidratos 0 g' in pv and ev("document.getElementById('n5add').disabled") and 'Marca que has comprobado' in t
-              and ev("!!document.querySelector('[data-a=n5Manual]')") and 'Los valores de mi etiqueta son distintos' in t, pv + t[-500:])
+              and ev("!!document.querySelector('.n5-link[data-a=n5Fix]')") and 'Algún valor de mi etiqueta es distinto' in t, pv + t[-500:])
         ev("document.querySelector('[data-c=n5Check]').click()")
         check('con la etiqueta comprobada, se puede añadir', not ev("document.getElementById('n5add').disabled"))
         n = len(lib.of('get_food_v1'))
