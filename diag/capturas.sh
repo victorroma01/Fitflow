@@ -25,8 +25,7 @@ prueba() { # nombre del vídeo, prueba
 }
 : > /tmp/medidas.txt
 prueba w test16Rechazar
-prueba r test7Avisos
-prueba i test11Sal
+prueba p test15Verificar
 rm -f /tmp/cap/*.mov
 python3 - >> /tmp/medidas.txt <<'PY'
 import re, urllib.parse
