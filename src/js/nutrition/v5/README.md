@@ -220,8 +220,8 @@ alimento, entero y a mano. El propietario pidió poder cambiar el valor que fall
   poner uno que faltaba o dejar uno vacío («—», sin dato). Lo que no puede ser se dice y no se guarda, y lo que es raro se pregunta antes
   ([qué se mira](../verificar/README.md#contra-los-valores-irreales-y-contra-el-abuso)). Se dice justo debajo de su campo, y con el teclado abierto se ven los dos: el navegador solo se ocupa
   de que se vea el campo (`showProblem`).
-- **Después**: lo corregido sale resaltado, con el valor de la Librería tachado. La etiqueta queda comprobada, porque se acaba de mirar, y se recuerda para ese código. La cantidad se calcula y
-  se anota con lo corregido.
+- **Después**: lo corregido sale resaltado, con el valor de la Librería tachado. La etiqueta queda comprobada, porque se acaba de mirar, y se recuerda para ese código:
+  la ficha ya no pregunta a qué se refieren sus valores ni si coinciden, y se anota con un toque. La cantidad se calcula y se anota con lo corregido.
 - **La próxima vez** ya sale así, y sus kcal, también en las listas. «Volver a los valores de la Librería» lo deshace.
 - **Es de cada cuenta, hasta que se verifica.** La Librería no cambia: la app solo la puede leer. Se guarda en `S.foodLib.x`, por código, `{ v: { kcal: [2450, 2150] }, at }`: de cada
   valor, el de la Librería y el de su etiqueta, en las unidades de la API. Vale para ese código físico, como la confirmación de la unidad. A la vez se envía a revisar: cuando la
