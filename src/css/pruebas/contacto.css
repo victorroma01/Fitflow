@@ -303,12 +303,18 @@ html.glass .talk-pill {
 html.glass #sh.full:has(>.talk-bar)::after {
   content:none;
 }
-/* ── Administración → Mensajes ── */
+/* ── una conversación en una lista: Administración → Mensajes y, para el usuario, la página de antes de entrar ── */
 .talk-row {
-  display:block;
+  display:flex;
+  align-items:center;
+  gap:13px;
   width:100%;
   padding:13px 14px;
   text-align:left;
+}
+.talk-about {
+  flex:1;
+  min-width:0;
 }
 .talk-row .row+.row {
   margin-top:3px;
@@ -332,4 +338,70 @@ html.glass #sh.full:has(>.talk-bar)::after {
   color:var(--mu);
   font-size:14.5px;
   font-weight:400;
+}
+/* con quién se habla: el dibujo del logo, en un círculo de su mismo fondo */
+.chat-pic {
+  display:grid;
+  place-items:center;
+  flex:none;
+  width:46px;
+  height:46px;
+  border-radius:50%;
+  overflow:hidden;
+  background:#171b2c;
+}
+.chat-pic svg {
+  width:66%;
+}
+/* ── Perfil → Chat, sin ninguno todavía: en el centro de lo que queda libre, el botón para empezarlo ── */
+.chat-start {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  min-height:calc(100dvh - 210px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+  padding-bottom:40px;
+  text-align:center;
+}
+.chat-start .chat-pic {
+  width:88px;
+  height:88px;
+  margin-bottom:20px;
+}
+.chat-start>b {
+  max-width:300px;
+  font-size:21px;
+  line-height:1.25;
+  letter-spacing:-.01em;
+  text-wrap:balance;
+}
+.chat-start>p {
+  max-width:290px;
+  margin:8px 0 26px;
+  color:var(--mu);
+  font-size:15.5px;
+  text-wrap:balance;
+}
+.chat-go,html.glass .chat-go {
+  width:100%;
+  max-width:290px;
+  min-height:54px;
+  border:0;
+  border-radius:27px;
+  color:#0b0b0d;
+  background:#fff;
+  box-shadow:none;
+  font-size:17px;
+  font-weight:650;
+}
+.chat-retry,html.glass .chat-retry {
+  min-height:44px;
+  margin-top:8px;
+  padding:0 16px;
+  border:0;
+  color:var(--at);
+  background:none;
+  box-shadow:none;
+  font-size:15px;
+  font-weight:600;
 }

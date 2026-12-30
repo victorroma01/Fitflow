@@ -23,6 +23,8 @@ si justo eso se borra antes de la siguiente sincronización de ese móvil, vuelv
 dan esas condiciones (Run.leaving y Run.after_excused); en cualquier otro caso, que vuelva algo borrado es un fallo. Que falte
 algo (punto 1) no se perdona nunca.
 
+Vale para las dos versiones. En la de pruebas, que pide un correo para crear la cuenta, los móviles empiezan ya con la sesión abierta.
+
 Una semilla que falla se repite igual: `python3 tests/syncfuzz.py dist/stratafit.html 7 80 -v` enseña sus pasos (y `-vv`,
 además, lo que cada pestaña tiene en memoria, guardado y apuntado tras cada paso).
 
@@ -31,6 +33,7 @@ Uso: python3 tests/syncfuzz.py dist/stratafit.html [semillas: 1,2,5 o 1-8] [paso
 import os, re, sys, json, random
 from playwright.sync_api import sync_playwright
 from browser import launch, app_url, context_opts
+from contacto import CONSENT, Fake
 from fakefb import FakeFirebase
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -124,7 +127,9 @@ class Run:
     def __init__(self, b, path, seed):
         self.b, self.path, self.url, self.seed = b, path, app_url(path), seed
         self.rnd = random.Random(seed)
-        self.fb = FakeFirebase()
+        with open(path, encoding='utf-8') as f:
+            self.trial = 'name="ff-pruebas"' in f.read(4000)
+        self.fb = Fake() if self.trial else FakeFirebase()
         self.uid = None
         self.devs = []
         self.want = {}          # lo que tiene que pasar con cada dato: 'P' estar, 'A' no estar, 'U' cualquiera de las dos
@@ -595,13 +600,18 @@ class Run:
 
     def run(self, steps):
         A, B = self.device('A'), self.device('B')
+        if self.trial:
+            for d in (A, B):
+                d.ctx.add_init_script(session(self.fb, 'Ana_1'))
         pa = self.open(A)
-        signup(pa.pg)
+        if not self.trial:
+            signup(pa.pg)
         self.devs = [A]
         self.uid = self.fb.uid_of('Ana_1')
         self.sync(pa)
         pb = self.open(B)
-        login(pb.pg)
+        if not self.trial:
+            login(pb.pg)
         wait(pb.pg, "syncState().st=='ok'")
         devs = self.devs = [A, B]
         while len(self.trace) < steps:
@@ -667,6 +677,14 @@ class Run:
             print('  ok  %s: %d pasos; están los %d que tenían que estar y ninguno de los %d borrados (%d sin confirmar)' % (name, len(self.trace), counts['P'], counts['A'], counts['U']), flush=True)
         for d in devs:
             d.ctx.close()
+
+
+def session(fb, user):
+    """Un móvil con la sesión de esa cuenta ya abierta y sin nada más (la cuenta se crea la primera vez)."""
+    a = {'uid': fb.uid_of(user), 'u': user} if fb.users else fb.account(user)
+    it, rt = fb.tokens(a)
+    keep = {'ffacct': json.dumps({'uid': a['uid'], 'u': user, 'it': it, 'rt': rt, 'exp': 4102444800000, 'cs': CONSENT}), 'ffown': a['uid'], 'ff': json.dumps({'_parts': 1, 'tour': 1})}
+    return "if(!localStorage.getItem('ffacct'))for(const [k,v] of Object.entries(%s))localStorage.setItem(k,v)" % json.dumps(keep)
 
 
 def signup(pg, user='Ana_1', pw='contraseña-1'):

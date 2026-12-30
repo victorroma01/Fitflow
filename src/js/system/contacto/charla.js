@@ -25,8 +25,8 @@ import { atEnd, talkEnter, talkGrow, talkMove, talkStart, toEnd } from './sitio.
 const talkHooks = globalThis.ffPruebas || (globalThis.ffPruebas = {});
 /* cada cuánto se pregunta si hay algo nuevo, según lo que lleva sin pasar nada: [hasta, cada] (ms) */
 const CHECKS = [[6e4, 6e3], [3e5, 15e3], [Infinity, 45e3]];
-/* lo que tarda la página en entrar (core/pantallas). Lo que no corre prisa espera a que esté quieta */
-const SLIDE = 420;
+/** Lo que tarda la página en entrar (core/pantallas). Lo que no corre prisa espera a que esté quieta. */
+export const SLIDE = 420;
 /** La conversación abierta. @type {TalkState | null} */
 let talk = null;
 /** @type {any} */
@@ -338,15 +338,8 @@ A.talkDrop = async () => {
     saveOutbox([]);
   toast('Conversación borrada');
   known[t.uid] = null;
-  if (t != talk || !talkOpen())
-    return;
-  t.err = '';
-  if (t.who == 'a') {
+  if (t == talk && talkOpen())
     A[t.back]();
-    return;
-  }
-  talkSet(null);
-  talkPaint(1);
 };
 /* en un ordenador, Intro envía y Mayús + Intro cambia de línea; en un móvil, Intro cambia de línea. No basta con mirar el puntero: algún móvil dice que
    tiene uno fino sin tenerlo */

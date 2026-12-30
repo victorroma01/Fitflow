@@ -4,9 +4,9 @@
    mensajes de la administración a la derecha.
    La lista entera se pide al abrirla (son tantas lecturas como conversaciones); después, al volver a ella y mientras está a la vista, solo las que
    tienen algo sin leer, que son pocas.
-   Define: adminHooks, ALL_EVERY, WAITING_EVERY, box, boxTimer, painted, countLine, when, talkState, talkRow, talksPage, loadTalks, talksWatch  · acciones/registros: 2
+   Define: adminHooks, ALL_EVERY, WAITING_EVERY, box, boxTimer, painted, countLine, talkState, talkRow, talksPage, loadTalks, talksWatch  · acciones/registros: 2
 */
-import { $, dayKey, fmtDate, fmtDateShort } from '../../core/util.js';
+import { $ } from '../../core/util.js';
 import { logError } from '../../core/errors.js';
 import { html } from '../../core/html.js';
 import { say, tr } from '../../core/i18n.js';
@@ -15,7 +15,7 @@ import { R } from '../../core/render.js';
 import { fullPage, pgHead, sheet } from '../../core/ui.js';
 import { waitingView } from '../../account/admin.js';
 import { chatIcon, openTalk, talkNews } from './charla.js';
-import { asWritten, HOUR } from './filas.js';
+import { asWritten, talkCard } from './filas.js';
 import { allTalks, known, waitingTalks } from './mensajes.js';
 const adminHooks = globalThis.ffPruebas || (globalThis.ffPruebas = {});
 /* cada cuánto se piden, como mucho, la lista entera y las que tienen algo sin leer (ms) */
@@ -29,26 +29,12 @@ let boxTimer = 0;
 /* la lista como se pintó por última vez */
 let painted = '';
 const countLine = () => talkNews.admin ? say `${talkNews.admin} por leer` : tr('Ninguno por leer');
-/** Cuándo fue el último mensaje: la hora, si es de hoy, o el día. @param {number} at */
-const when = at => {
-  const k = dayKey(new Date(at));
-  return k == dayKey(new Date()) ? fmtDate(new Date(at), HOUR) : fmtDateShort(k);
-};
 /** Cómo está una conversación para la administración: [texto, clase de la etiqueta], o null si ya está contestada. @param {Talk} t */
 const talkState = t => t.p == 'a' ? ['Nuevo', 'wait'] : t.m.length && t.m[t.m.length - 1].w == 'u' ? ['Por contestar', 'seen'] : null;
 /** @param {string} uid */
 const talkRow = uid => {
   const t = /** @type {Talk} */ (known[uid]);
-  const last = t.m[t.m.length - 1];
-  const st = talkState(t);
-  return html`
-    <button class="card talk-row" data-a="talkShow" data-v="${uid}">
-      <span class="row"><b>${asWritten(t.u || '—')}</b><small>${t.at ? when(t.at) : ''}</small></span>
-      <span class="row">
-        <span class="talk-last">${last && last.w == 'a' ? 'Tú: ' : ''}${last ? asWritten(last.t) : ''}</span>
-        ${st ? html`<span class="status-pill ${st[1]}">${st[0]}</span>` : ''}
-      </span>
-    </button>`;
+  return talkCard({ act: 'talkShow', v: uid, who: 'a', name: asWritten(t.u || '—'), last: t.m[t.m.length - 1], pill: talkState(t) });
 };
 const talksPage = () => {
   const L = box.uids.filter(u => known[u]).sort((a, b) => known[b].at - known[a].at);

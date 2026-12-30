@@ -1,0 +1,321 @@
+{
+  "qué es": "Borrar los datos, sin que vuelvan: «Borrar todos los datos», retirar el consentimiento y «Eliminar cuenta» lo borran todo de la nube en una sola escritura, con la sincronización y la copia de seguridad paradas. Antes, si la app sincronizaba justo mientras borraba (la subida que espera hasta 30 s tras un cambio, al volver la red o al salir de la app), los registros volvían a subir; y otro dispositivo que sincronizara a la mitad de una retirada dejaba en la nube los datos de partida. Pasa también en la app publicada (30-12-2026).",
+  "parches": [
+    {
+      "archivo": "cloud/sync.js",
+      "para": "borrar (30-12): mientras se borra lo de la nube no se sincroniza (holdSync)",
+      "busca": [
+        "  if (!account || partsLost || staleNow() || !consentOk(account))",
+        "    return;"
+      ],
+      "pon": [
+        "  if (held || !account || partsLost || staleNow() || !consentOk(account))",
+        "    return;"
+      ]
+    },
+    {
+      "archivo": "cloud/sync.js",
+      "para": "borrar (30-12): sin el índice, el perfil se lee siempre después de verlo, aunque se acabara de leer en esta vuelta: entre lo uno y lo otro cabía la retirada del consentimiento",
+      "busca": [
+        "    const readAt = profileAt;",
+        "    await syncProfile();",
+        "    /* ¿se ha leído el perfil en esta vuelta? (leído hace poco y sin cambios en las preferencias, no se vuelve a leer) */",
+        "    let profileSeen = profileAt != readAt;"
+      ],
+      "pon": [
+        "    await syncProfile();",
+        "    let profileSeen = false;"
+      ]
+    },
+    {
+      "archivo": "cloud/sync.js",
+      "para": "borrar (30-12): lo mismo, también en un dispositivo que aún no tenía nada sincronizado",
+      "busca": [
+        "      /* el índice ya no está y este dispositivo tenía cosas sincronizadas: los datos de la cuenta se han borrado desde otro",
+        "         («Borrar todos los datos», retirar el consentimiento o eliminar la cuenta). Antes de bajar o subir nada se lee el",
+        "         perfil, si no se ha leído en esta vuelta: dice si la cuenta sigue y si sigue dando su consentimiento */",
+        "      if (!idx && !profileSeen && Object.keys(meta.base).some(k => k != 'profile')) {"
+      ],
+      "pon": [
+        "      /* no hay índice: la cuenta es nueva, o sus datos se han borrado desde otro dispositivo («Borrar todos los datos», retirar el consentimiento o",
+        "         eliminar la cuenta). Eso se hace en una sola escritura con el perfil (cloud/erase), así que leído ahora dice si la cuenta sigue y si sigue dando",
+        "         su consentimiento. Antes de saberlo no se baja ni se sube nada */",
+        "      if (!idx && !profileSeen) {"
+      ]
+    },
+    {
+      "archivo": "cloud/sync.js",
+      "para": "borrar (30-12): holdSync, en lugar de wipeCloudData: lo de la nube lo borra cloud/erase, todo a la vez. Lo sincronizado no se olvida: si la app se cierra a medias, al abrirla ve que ya no está en la nube y acaba de borrarlo aquí",
+      "busca": [
+        "/** Borra de la nube todos los datos de la cuenta (no la cuenta ni su perfil): «Borrar todos los datos» en Ajustes. */",
+        "export const wipeCloudData = async () => {",
+        "  const idx = await getDoc(indexPath());",
+        "  const ids = Object.keys(idx && idx.data.p && typeof idx.data.p == 'object' ? idx.data.p : {}).filter(id => KINDS[id.split(':')[0]] && id != 'avatar');",
+        "  const writes = ids.map(id => delWrite(docPath(id))).concat([delWrite(docPath('avatar')), delWrite(indexPath())]);",
+        "  for (let i = 0; i < writes.length; i += 400)",
+        "    await commitWrites(writes.slice(i, i + 400));",
+        "  meta = newMeta(0);",
+        "  storeMeta();",
+        "};"
+      ],
+      "pon": [
+        "/* 1 mientras se borra lo de la nube */",
+        "let held = 0;",
+        "/** Para la sincronización mientras se borra lo de la cuenta en la nube (cloud/erase): volvería a subir lo borrado. Espera a la que esté en marcha y no",
+        "    deja empezar otra. Devuelve cómo seguir, por si no se ha podido borrar; si se ha borrado, se sigue al abrirse la app de nuevo. */",
+        "export const holdSync = async () => {",
+        "  held = 1;",
+        "  await running;",
+        "  return () => {",
+        "    held = 0;",
+        "    syncSoon(800);",
+        "  };",
+        "};"
+      ]
+    },
+    {
+      "archivo": "cloud/backup.js",
+      "para": "borrar (30-12): holdBackup, en lugar de wipeCloudBackup: la copia la borra cloud/erase con lo demás",
+      "busca": [
+        "/** «Borrar todos los datos» (profile/home): también la copia de la nube. */",
+        "export const wipeCloudBackup = async () => {",
+        "  const m = await getDoc(backupPath('meta'));",
+        "  if (!m)",
+        "    return;",
+        "  const n = Math.min(MAX_CHUNKS, +m.data.n || MAX_CHUNKS);",
+        "  await commitWrites(Array.from({ length: n }, (_, i) => delWrite(backupPath('c' + i))).concat([delWrite(backupPath('meta'))]));",
+        "  delete S.cloudBackup;",
+        "};"
+      ],
+      "pon": [
+        "/** Lo mismo que holdSync (cloud/sync), con la copia de seguridad: espera a la que se esté guardando y no deja empezar otra. Devuelve cómo volver a",
+        "    permitirlas. */",
+        "export const holdBackup = async () => {",
+        "  while (cloudBusy)",
+        "    await new Promise(ok => setTimeout(ok, 100));",
+        "  cloudBusy = 1;",
+        "  return () => {",
+        "    cloudBusy = 0;",
+        "  };",
+        "};"
+      ]
+    },
+    {
+      "archivo": "cloud/firestore.js",
+      "para": "borrar (30-12): una lista de documentos se puede pedir con un solo campo (only): para borrarlos no hace falta bajarlos enteros",
+      "busca": "export const listDocs = async (path) => {",
+      "pon": "export const listDocs = async (path, only = '') => {"
+    },
+    {
+      "archivo": "cloud/firestore.js",
+      "para": "borrar (30-12): lo mismo, en la petición",
+      "busca": "'pageSize=300' + (tok ?",
+      "pon": "'pageSize=300' + (only ? '&mask.fieldPaths=' + only : '') + (tok ?"
+    },
+    {
+      "archivo": "cloud/erase.js",
+      "para": "borrar (30-12): lo que usa",
+      "busca": [
+        "import { stopSync, wipeCloudData } from './sync.js';",
+        "import { wipeCloudBackup } from './backup.js';"
+      ],
+      "pon": [
+        "import { holdSync } from './sync.js';",
+        "import { holdBackup } from './backup.js';"
+      ]
+    },
+    {
+      "archivo": "cloud/erase.js",
+      "para": "borrar (30-12): los registros se borran de la nube de una vez, con la sincronización y la copia paradas, y la retirada del consentimiento va en la misma escritura",
+      "busca": [
+        "export const wipeRecords = async () => {",
+        "  await wipeCloudData();",
+        "  await wipeCloudBackup();",
+        "  try {",
+        "    await commitWrites([setWrite(profilePath(), { sx: '', m: Date.now() }, { exists: true }, ['sx', 'm'])]);",
+        "  }",
+        "  catch (e) {",
+        "    /* una cuenta que aún no tiene perfil no tiene sexo que borrar */",
+        "    if (e.code != 'NOT_FOUND')",
+        "      throw e;",
+        "  }",
+        "};"
+      ],
+      "pon": [
+        "export const wipeRecords = async (cs) => {",
+        "  const resume = await holdCloud();",
+        "  try {",
+        "    const [paths, profile] = await Promise.all([dataPaths(account.uid), getDoc(profilePath())]);",
+        "    /* con la retirada del consentimiento (cs), si se borra por eso. Una cuenta que aún no tiene perfil no tiene sexo que quitar ni dónde anotarla */",
+        "    const left = { sx: '', m: Date.now(), ...cs ? { cs } : {} };",
+        "    await eraseDocs(paths, profile ? [setWrite(profilePath(), left, { exists: true }, Object.keys(left))] : []);",
+        "    return !!profile;",
+        "  }",
+        "  catch (e) {",
+        "    resume();",
+        "    throw e;",
+        "  }",
+        "};",
+        "/* Mientras se borra no se sube nada: ni una sincronización ni una copia de seguridad, que lo devolverían a la nube. Devuelve cómo seguir si no se ha podido",
+        "   borrar */",
+        "const holdCloud = async () => {",
+        "  const sync = await holdSync();",
+        "  const backup = await holdBackup();",
+        "  return () => {",
+        "    backup();",
+        "    sync();",
+        "  };",
+        "};",
+        "/* Borra los documentos `paths` y, a la vez, hace `last`. Todo en una escritura: los demás dispositivos ven lo de antes o que ya no hay nada, nunca algo a",
+        "   medias que pudieran completar con lo suyo. Si son tantos que no caben (décadas de uso), los que cuentan van en la última: el índice y `last` */",
+        "const eraseDocs = async (paths, last) => {",
+        "  const writes = paths.map(delWrite);",
+        "  while (writes.length > 400)",
+        "    await commitWrites(writes.splice(0, 400));",
+        "  if (writes.length || last.length)",
+        "    await commitWrites(writes.concat(last));",
+        "};"
+      ]
+    },
+    {
+      "archivo": "cloud/erase.js",
+      "para": "borrar (30-12): lo que tiene la cuenta, sin bajarlo y pedido todo a la vez; su índice, lo último",
+      "busca": [
+        "const DATA_COLLECTIONS = ['data', 'logs', 'hist', 'meals', 'private', 'backup'];",
+        "/** todo lo que la cuenta `uid` tiene en la nube, menos su perfil: sus documentos y sus avisos @param {string} uid */",
+        "const ownPaths = async (uid) => {",
+        "  const root = 'users/' + uid;",
+        "  const paths = [];",
+        "  for (const c of DATA_COLLECTIONS)",
+        "    for (const d of await listDocs(root + '/' + c))",
+        "      paths.push(root + '/' + c + '/' + d.id);",
+        "  for (const d of await queryDocs('reports', 'uid', uid))",
+        "    paths.push('reports/' + d.id);",
+        "  if (await getDoc('chats/' + uid))",
+        "    paths.push('chats/' + uid);",
+        "  return paths;",
+        "};"
+      ],
+      "pon": [
+        "const DATA_COLLECTIONS = ['logs', 'hist', 'meals', 'private', 'backup', 'data'];",
+        "/* sus registros: todos los documentos de ellas, estén o no en el índice, que es el último (data/index) */",
+        "const dataPaths = async (uid) => {",
+        "  const lists = await Promise.all(DATA_COLLECTIONS.map(async (c) => {",
+        "    const root = 'users/' + uid + '/' + c;",
+        "    return (await listDocs(root, 'm')).map(d => root + '/' + d.id);",
+        "  }));",
+        "  return lists.flat();",
+        "};",
+        "/** todo lo que la cuenta `uid` tiene en la nube, menos su perfil: sus avisos, su conversación del chat y sus registros @param {string} uid */",
+        "const ownPaths = async (uid) => {",
+        "  const [reports, chat, data] = await Promise.all([queryDocs('reports', 'uid', uid), getDoc('chats/' + uid), dataPaths(uid)]);",
+        "  return reports.map(d => 'reports/' + d.id).concat(chat ? 'chats/' + uid : [], data);",
+        "};"
+      ]
+    },
+    {
+      "archivo": "cloud/erase.js",
+      "para": "borrar (30-12): «Eliminar cuenta», lo mismo: todo de una vez, con el perfil, y sin que nada suba entretanto",
+      "busca": [
+        "  /* nada sube mientras se borra */",
+        "  stopSync();",
+        "  step('Borrando tus datos…');",
+        "  const root = 'users/' + a.uid;",
+        "  const paths = await ownPaths(a.uid);",
+        "  for (let i = 0; i < paths.length; i += 400)",
+        "    await commitWrites(paths.slice(i, i + 400).map(delWrite));",
+        "  await commitWrites([delWrite(root)]);"
+      ],
+      "pon": [
+        "  step('Borrando tus datos…');",
+        "  const root = 'users/' + a.uid;",
+        "  const resume = await holdCloud();",
+        "  try {",
+        "    await eraseDocs(await ownPaths(a.uid), [delWrite(root)]);",
+        "  }",
+        "  catch (e) {",
+        "    resume();",
+        "    throw e;",
+        "  }"
+      ]
+    },
+    {
+      "archivo": "account/privacy.js",
+      "para": "borrar (30-12): lo que usa",
+      "busca": [
+        "import { forgetSynced, freshDevice, stopSync, withRemoteState } from '../cloud/sync.js';",
+        "import { consentWithdrawn, syncConsent } from '../cloud/consent.js';"
+      ],
+      "pon": [
+        "import { forgetSynced, freshDevice, withRemoteState } from '../cloud/sync.js';",
+        "import { consentWithdrawn } from '../cloud/consent.js';"
+      ]
+    },
+    {
+      "archivo": "account/privacy.js",
+      "para": "borrar (30-12): al saber que el consentimiento se retiró en otro dispositivo, lo que este subiera a la vez que allí se borraba tampoco se queda en la nube",
+      "busca": [
+        "    logError('consentimiento retirado en otro dispositivo: borrar lo de este', e);",
+        "  }",
+        "  reloadApp();"
+      ],
+      "pon": [
+        "    logError('consentimiento retirado en otro dispositivo: borrar lo de este', e);",
+        "  }",
+        "  try {",
+        "    await wipeRecords(account.cs);",
+        "  }",
+        "  catch (e) {",
+        "    /* casi nunca queda nada (una copia de seguridad que se estuviera guardando): sin red, se deja */",
+        "  }",
+        "  reloadApp();"
+      ]
+    },
+    {
+      "archivo": "account/privacy.js",
+      "para": "borrar (30-12): retirar el consentimiento, con la retirada en la misma escritura que borra. Después, primero lo del móvil: si la app se cierra ahí, al abrirla se entera de la retirada como otro dispositivo cualquiera",
+      "busca": [
+        "A.consentWithdraw = async () => {",
+        "  const a = account;",
+        "  if (!a)",
+        "    return;",
+        "  toast('Borrando…');",
+        "  try {",
+        "    await wipeRecords();",
+        "  }",
+        "  catch (e) {",
+        "    toast(wipeFailText(e));",
+        "    return;",
+        "  }",
+        "  stopSync();",
+        "  acctSave({ ...account, cs: consentWithdrawn(account.cs), csu: 1 });",
+        "  /* la retirada, al perfil de la cuenta; si ahora no se puede, sube al volver a abrir la app (account/login) */",
+        "  try {",
+        "    await syncConsent('users/' + a.uid, null);",
+        "  }",
+        "  catch (e) {",
+        "    logError('retirar el consentimiento: anotarlo', e);",
+        "  }",
+        "  await wipeDevice();"
+      ],
+      "pon": [
+        "A.consentWithdraw = async () => {",
+        "  if (!account)",
+        "    return;",
+        "  toast('Borrando…');",
+        "  const cs = consentWithdrawn(account.cs);",
+        "  let noted;",
+        "  try {",
+        "    noted = await wipeRecords(cs);",
+        "  }",
+        "  catch (e) {",
+        "    toast(wipeFailText(e));",
+        "    return;",
+        "  }",
+        "  await wipeDevice();",
+        "  /* sin un perfil donde anotarla, sube cuando lo haya (account/login) */",
+        "  acctSave({ ...account, cs, csu: noted ? undefined : 1 });"
+      ]
+    }
+  ]
+}

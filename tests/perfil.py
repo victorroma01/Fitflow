@@ -8,7 +8,8 @@ Ajustes → Estilo (src/js/profile/tema). En el navegador, con datos sintéticos
 - Desde el 23-12-2026: Ajustes, solo con su icono (y su nombre para quien no lo ve), con un punto si hay una respuesta nueva;
   abajo del todo, Información (Privacidad y Aviso legal, que al cerrarse vuelven a Perfil), Contacto y Compartir App (desde el 25-12: tests/contacto.py
   y tests/compartir.py) y, al final, «Cerrar sesión», que pregunta antes. En Ajustes, Soporte, con «Fallos y sugerencias» (tests/avisos.py) y
-  «Diagnóstico», cuyas «←» vuelven a Ajustes, y ni Información ni «Cerrar sesión», tampoco en Cuenta.
+  «Diagnóstico», cuyas «←» vuelven a Ajustes, y ni Información ni «Cerrar sesión», tampoco en Cuenta. Desde el 30-12, Datos es lo último, con «Borrar todos los
+  datos» aparte, en un rojo vivo (lo que pide antes de borrar, en tests/borrado.py).
 - El Aviso legal (1.0.5) y la Política de privacidad (1.0.6) dicen que el contacto está en Perfil → Contacto (tests/contacto.py) y en Ajustes → Fallos y sugerencias, y su enlace
   abre el aviso de «Privacidad y datos».
 - La foto: sin ella, el consentimiento de siempre y el selector del móvil; con ella, se pregunta si cambiarla o quitarla.
@@ -288,10 +289,15 @@ def main(path, prod):
 
         print('Ajustes')
         secs = ev(SECTIONS)
-        check('sus apartados, con Soporte al final y sin Información', [x[0] for x in secs] == ['Cuenta', 'Apariencia', 'Entreno', 'Datos', 'App', 'Ajustes avanzados', 'Soporte'], str([x[0] for x in secs]))
+        check('sus apartados, sin Información y con Datos al final', [x[0] for x in secs] == ['Cuenta', 'Apariencia', 'Entreno', 'App', 'Ajustes avanzados', 'Soporte', 'Datos'], str([x[0] for x in secs]))
+        data = [r[0] for r in secs[-1][1]]
+        end = ev("""(b=>{const c=b.closest('.card'),up=c.previousElementSibling.getBoundingClientRect(),r=c.getBoundingClientRect(),L=[...document.querySelectorAll('#ajs .card')];
+          return {alone:c.querySelectorAll('.setting-row').length,last:L.indexOf(c)==L.length-1,gap:Math.round(r.top-up.bottom),red:[getComputedStyle(b.querySelector('.setting-label')).color,getComputedStyle(b.querySelector('.setting-icon')).color],
+            label:b.querySelector('.setting-label').textContent.trim()}})(document.querySelector('#ajs [data-a=resetAllAsk]'))""")
+        check('«Borrar todos los datos», lo último, aparte y en un rojo vivo', data == ['openBackup', 'openCsvExport'] and end == {'alone': 1, 'last': True, 'gap': 26, 'red': ['rgb(255, 59, 48)'] * 2, 'label': 'Borrar todos los datos'}, str([data, end]))
         check('Soporte: los fallos y sugerencias, y el diagnóstico, que sale de App. «Informar de un fallo» ya no está',
-              [r[:2] for r in secs[-1][1]] == [['openMyReports', 'Fallos y sugerencias'], ['openDiagnostics', 'Diagnóstico']]
-              and not {'openReport', 'openDiagnostics'} & {r[0] for x in secs[:-1] for r in x[1]}, str(secs))
+              [r[:2] for r in secs[-2][1]] == [['openMyReports', 'Fallos y sugerencias'], ['openDiagnostics', 'Diagnóstico']]
+              and not {'openReport', 'openDiagnostics'} & {r[0] for x in secs[:-2] + secs[-1:] for r in x[1]}, str(secs))
         check('y sin «Cerrar sesión»', not any(r[0] == 'signOut' for x in secs for r in x[1]) and not ev("!!document.querySelector('#ajs [data-a=signOut]')"), str(secs))
         for act, title in [('openMyReports', 'Fallos y sugerencias'), ('openDiagnostics', 'Diagnóstico')]:
             pg.click('#sh [data-a=%s]' % act)
@@ -344,7 +350,7 @@ def main(path, prod):
         row = next((r for r in rows if r[0] == 'openSettingsPage:tema'), ['', '', ''])
         check('Ajustes: «Style» y «Export data (CSV)»', row[1] == 'Style' and row[2] in ('Glass', 'Classic') and any(r[0] == 'openCsvExport' and 'CSV' in r[1] and 'Export' in r[1] for r in rows), str(rows))
         secs = ev(SECTIONS)
-        check('y Soporte', secs[-1][0] == 'Support' and [r[1] for r in secs[-1][1]] == ['Bugs and suggestions', 'Diagnostics'], str(secs[-1]))
+        check('y Soporte y Datos', secs[-2][0] == 'Support' and [r[1] for r in secs[-2][1]] == ['Bugs and suggestions', 'Diagnostics'] and secs[-1][0] == 'Data', str(secs[-2:]))
         texts = [ev(CONTACT + "('%s')" % v) for v in ('terms', 'privacy')]
         check('y los textos legales, el contacto en Settings', [x['v'] for x in texts] == ['December 25, 2026 · Version 1.0.5', 'December 25, 2026 · Version 1.0.6']
               and all(x['path'] == ['Settings → Bugs and suggestions'] and not x['old'] and x['kind'] == 'Privacy and data' for x in texts), str(texts))

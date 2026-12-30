@@ -1,7 +1,8 @@
 /* ═══ system/contacto/filas ═══
    Versión de pruebas: lo que se ve en una conversación del chat, fila a fila y en HTML: el saludo, los días, los mensajes y por dónde va el último. No
-   toca la pantalla: ./charla compara las filas con las que hay y pinta solo las que cambian.
-   Define: TALK_LAST, GROUP, HOUR, asIs, asWritten, dayName, waitIcon, LINK, bubbleText, bubble, statusLine, talkRows
+   toca la pantalla: ./charla compara las filas con las que hay y pinta solo las que cambian. También, la conversación en una lista (talkCard): la de la
+   administración (./administracion) y la página que ve el usuario antes de entrar (./entrada).
+   Define: TALK_LAST, GROUP, HOUR, asIs, asWritten, when, talkCard, dayName, waitIcon, LINK, bubbleText, bubble, statusLine, talkRows
 */
 import { dayKey, fmtDate, fmtDateShort, X } from '../../core/util.js';
 import { html, raw } from '../../core/html.js';
@@ -12,12 +13,31 @@ export const TALK_LAST = 40;
 /* dos mensajes seguidos de la misma parte van juntos si entre ellos pasa menos de esto */
 const GROUP = 3e5;
 /** Cómo se escribe la hora de un mensaje. */
-export const HOUR = { hour: '2-digit', minute: '2-digit' };
+const HOUR = { hour: '2-digit', minute: '2-digit' };
 /** Un texto que ya es HTML seguro, tal cual. Es de la clase de lo que devuelve html`…`, y por eso la plantilla no lo toca; `raw` lo traduciría si
     fuera, letra por letra, una frase del diccionario. @param {string} h @returns {string} */
 export const asIs = h => new /** @type {any} */ (raw('')).constructor(h);
 /** Lo que ha escrito una persona: escapado y sin traducir. @param {any} v @returns {string} */
 export const asWritten = v => asIs(X(v));
+/** Cuándo fue: la hora, si es de hoy, o el día. @param {number} at */
+const when = at => {
+  const k = dayKey(new Date(at));
+  return k == dayKey(new Date()) ? fmtDate(new Date(at), HOUR) : fmtDateShort(k);
+};
+/** Una conversación, en una lista: con quién es, lo último que se dijo, cuándo y cómo está. `act` y `v`: su acción y de qué cuenta es; `who`: quién la
+    mira ('u' o 'a'); `pill`: su etiqueta, [texto, clase]; `pic`: lo que lleva delante.
+    @param {{ act: string, v?: string, who: string, name: any, last?: TalkMessage | null, pill?: string[] | null, pic?: any }} o */
+export const talkCard = ({ act, v, who, name, last, pill, pic }) => html`
+  <button class="card talk-row" data-a="${act}"${v ? html` data-v="${v}"` : ''}>
+    ${pic || ''}
+    <span class="talk-about">
+      <span class="row"><b>${name}</b><small>${last ? when(last.at) : ''}</small></span>
+      <span class="row">
+        <span class="talk-last">${last && last.w == who ? 'Tú: ' : ''}${last ? asWritten(last.t) : ''}</span>
+        ${pill ? html`<span class="status-pill ${pill[1]}">${pill[0]}</span>` : ''}
+      </span>
+    </span>
+  </button>`;
 /** El día de unos mensajes: Hoy, Ayer o la fecha. @param {number} at */
 const dayName = at => {
   const k = dayKey(new Date(at));

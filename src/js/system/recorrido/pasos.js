@@ -70,8 +70,8 @@ export const RC_STEPS = [
   /* Ajustes */
   { ch: 5, tab: -1, page: 'settings', el: () => rcQ('#sh .setting-group'), t: 'Tu cuenta', p: 'Ajustes se abre con la rueda de arriba, en Perfil. Aquí están tu usuario, tu correo y tu contraseña, y la sincronización: tus datos se guardan en el móvil y en tu cuenta.' },
   { ch: 5, tab: -1, page: 'settings', el: () => rcCardWith('#sh [data-a=openSettingsPage][data-v=tema]', '.setting-group'), t: 'Estilo, color e idioma', p: 'Elige el estilo, Cristal o Clásico, tu color de acento y el idioma.' },
-  { ch: 5, tab: -1, page: 'settings', el: () => rcCardWith('#sh [data-a=openBackup]', '.setting-group'), t: 'Tus datos', p: 'Guarda una copia de seguridad cuando quieras, y recupérala si cambias de móvil. También puedes exportar tus datos en CSV.' },
   { ch: 5, tab: -1, page: 'settings', el: () => rcCardWith('#sh [data-a=openMyReports]', '.setting-group'), t: 'Soporte', p: '¿Algo falla o se te ocurre una mejora? Cuéntanoslo en «Fallos y sugerencias» y te contestamos ahí mismo.' },
+  { ch: 5, tab: -1, page: 'settings', el: () => rcCardWith('#sh [data-a=openBackup]', '.setting-group'), t: 'Tus datos', p: 'Guarda una copia de seguridad cuando quieras, y recupérala si cambias de móvil. También puedes exportar tus datos en CSV.' },
   { ch: 5, tab: -1, page: 'settings', el: () => rcQ('#sh [data-a=tourReplay]'), t: 'Vuelve a verlo', p: 'Este recorrido está aquí, en Ajustes, siempre que quieras verlo otra vez.' }
 ];
 /* las páginas que abre el recorrido, con las acciones de siempre */

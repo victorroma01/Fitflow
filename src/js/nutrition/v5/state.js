@@ -4,12 +4,13 @@
    cuenta: S.foodLib = { c: { <código físico>: { u, ok, rv, fp, at } } (la referencia y la comprobación de la etiqueta de cada
    código físico, el de la fila o el leído, con la huella de los datos que se confirmaron: catalog.confirmation), h: [{ c, n,
    u, g, at, v }] (los elegidos hace poco; v: 'g' si se eligió de una lista, 's' si se escaneó o escribió), p: [{ at, d, c, n,
-   f }] (lo copiado sin poder comprobarlo en la Librería, para comprobarlo después: reuse.js) }. Va con el resto de
+   f }] (lo copiado sin poder comprobarlo en la Librería, para comprobarlo después: reuse.js), x: { <código físico>: { v: { <valor>: [el
+   de la Librería, el de su etiqueta] }, at } } (los valores que ha corregido el usuario: fix.js, catalog.applyFix) }. Va con el resto de
    los datos privados de la cuenta (la parte core de S, en el móvil y en Firestore: users/{uid}/data/core, que solo lee y
    escribe su cuenta), nunca en Supabase. No guarda nada del catálogo ni de las búsquedas.
-   Define: st, ui, bodyScroll, isOpen, LAST_ADD_MS, lastAdd, noteAdd, mealCount, mealLabel, mealOptions, mealWithCount, dayMeal, defaultMeal, setMeal, libData, HISTORY_KEEP, CONFIRM_KEEP, confirmationOf, rememberPick, NUM_FORMATS, fmtNum, fmtVal, nutriScale, PATHS, ico
+   Define: st, ui, bodyScroll, isOpen, LAST_ADD_MS, lastAdd, noteAdd, mealCount, mealLabel, mealOptions, mealWithCount, dayMeal, defaultMeal, setMeal, libData, HISTORY_KEEP, CONFIRM_KEEP, confirmationOf, rememberPick, fixOf, rememberFix, kcalNow, NUM_FORMATS, fmtNum, fmtVal, nutriScale, PATHS, ico
 */
-import { S, addState, nutriDate, setAddState } from '../../core/state.js';
+import { S, addState, nutriDate, saveState, setAddState } from '../../core/state.js';
 import { LOCALE, dayKey } from '../../core/util.js';
 import { say, tr } from '../../core/i18n.js';
 import { mealName } from '../home.js';
@@ -123,6 +124,31 @@ export const rememberPick = (code, conf, pick) => {
   if (ks.length > CONFIRM_KEEP)
     ks.sort((a, b) => (+(d.c[a] && d.c[a].at) || 0) - (+(d.c[b] && d.c[b].at) || 0)).slice(0, ks.length - CONFIRM_KEEP).forEach(k => delete d.c[k]);
   d.h = [{ c: code, n: pick.n, u: pick.u, g: pick.g, at: conf.at, v: pick.v }].concat(d.h.filter(x => x && x.c != code)).slice(0, HISTORY_KEEP);
+};
+/** Los valores que ha corregido el usuario en ese código físico (catalog.applyFix), o null. @param {string} code */
+export const fixOf = code => {
+  const d = S.foodLib && S.foodLib.x;
+  const x = d && typeof d == 'object' && Object.prototype.hasOwnProperty.call(d, code) ? d[code] : null;
+  return x && x.v && typeof x.v == 'object' ? x.v : null;
+};
+/** Guarda lo que ha corregido en ese código (`fix`: catalog.fixFrom) o, con null, lo quita. Por encima del tope, fuera las más antiguas.
+    @param {string} code @param {Record<string, (number | null)[]> | null} fix */
+export const rememberFix = (code, fix) => {
+  const d = libData();
+  const x = d.x && typeof d.x == 'object' && !Array.isArray(d.x) ? d.x : {};
+  delete x[code];
+  if (fix)
+    x[code] = { v: fix, at: Date.now() };
+  const ks = Object.keys(x).sort((a, b) => (+(x[b] && x[b].at) || 0) - (+(x[a] && x[a].at) || 0));
+  ks.slice(CONFIRM_KEEP).forEach(k => delete x[k]);
+  d.x = x;
+  saveState('core');
+};
+/** Las kcal de una fila de una lista de la Librería, con las que haya corregido el usuario, si las de la Librería siguen siendo las de entonces.
+    @param {{ code: string, kcal: number | null }} row */
+export const kcalNow = row => {
+  const k = (fixOf(row.code) || {}).kcal;
+  return Array.isArray(k) && k[0] === (row.kcal == null ? null : Math.round(row.kcal * 10)) ? k[1] == null ? null : k[1] / 10 : row.kcal;
 };
 /* un formateador de números por cada tope de decimales, creado la primera vez que hace falta: toLocaleString crea uno en cada
    llamada, y una ficha o una lista piden decenas de números cada vez que se pintan */

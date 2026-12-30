@@ -196,6 +196,9 @@ lo vuelve a leer en cuanto echa en falta el índice de una cuenta que ya había 
 (`GONE`: «Cuenta eliminada», y «Cerrar sesión» borra lo que queda en ese dispositivo); con el consentimiento retirado
 (`CONSENT`), enseña la pantalla que lo pide. En ningún caso vuelve a subir lo suyo.
 
+**En la versión de pruebas** (30-12-2026), lo de la nube se borra en una sola escritura y con la sincronización parada: en la app publicada, si la app sincroniza justo mientras borra, lo
+borrado puede volver a subir. [Qué pasaba y cómo queda](../../pruebas/README.md#borrar-los-datos).
+
 Límite conocido: «Borrar todos los datos» no cierra las demás sesiones. Si otro dispositivo tiene cambios sin subir, los sube
 después, como cualquier cambio hecho sin conexión.
 

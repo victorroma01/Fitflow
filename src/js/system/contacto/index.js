@@ -1,12 +1,12 @@
 /* ═══ system/contacto ═══
    Versión de pruebas (pedido el 25-12-2026): «Contacto», en Perfil, entre Información y «Cerrar sesión», con dos formas de hablar con la
    administración de la app. Lo cuenta su README.md.
-   - Chat: una conversación dentro de la app (./charla; en la nube, ./mensajes). La administración contesta desde Perfil → Administración →
-     Mensajes (./administracion).
+   - Chat: una conversación dentro de la app (./charla; en la nube, ./mensajes), a la que se entra desde su página (./entrada). La administración
+     contesta desde Perfil → Administración → Mensajes (./administracion).
    - Correo electrónico: abre la app de correo del móvil con la dirección ya puesta; el botón de al lado la copia.
    Tras sincronizar se envía lo que quedó escrito sin conexión y, de vez en cuando, se mira si hay algo sin leer: se dice en un aviso breve, en
    Perfil y en el globo del icono (system/phone).
-   Define: contactHooks, MAIL, NEWS_EVERY, mailIcon, copyIcon, askedAt, noTalk, sendPending, myNews, checkNews, chatNote, mailRow  · acciones/registros: 2
+   Define: contactHooks, MAIL, NEWS_EVERY, mailIcon, copyIcon, askedAt, noTalk, sendPending, myNews, checkNews, chatNote, mailRow  · acciones/registros: 1
 */
 import { html, raw } from '../../core/html.js';
 import { say, tr } from '../../core/i18n.js';
@@ -19,9 +19,10 @@ import { afterSync } from '../../cloud/hooks.js';
 import { account, isAdmin } from '../../cloud/session.js';
 import { lineIcon, profileRow } from '../../profile/perfil/index.js';
 import { copyText } from '../files.js';
-import { chatIcon, openTalk, talkNews, talkOpen } from './charla.js';
+import { chatIcon, talkNews, talkOpen } from './charla.js';
 import { flushOutbox, known, outbox, peekTalk, readTalk, waitingTalks } from './mensajes.js';
 import './administracion.js';
+import './entrada.js';
 import '../../i18n/en-contacto.js';
 const contactHooks = globalThis.ffPruebas || (globalThis.ffPruebas = {});
 /** El correo de la app. */
@@ -115,10 +116,6 @@ contactHooks.badgeNote = () => html`
     Al salir de la app, el icono enseña cuántas cosas tienes pendientes: el pesaje de hoy, las respuestas nuevas a tus fallos y sugerencias y los mensajes del chat sin leer. En iPhone, la primera vez pide permiso de avisos.
   </small>`;
 /* — manejadores (registros A / C / U) — */
-A.openChat = () => {
-  if (account)
-    openTalk({ uid: account.uid, who: 'u', title: 'Chat', back: 'closeSheet' });
-};
 A.contactCopy = async () => {
   toast(await copyText(MAIL) ? 'Dirección copiada' : MAIL);
 };
