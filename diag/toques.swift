@@ -328,16 +328,16 @@ final class Toques: XCTestCase {
     at(a, row.frame.midX, row.frame.midY).tap()
     sleep(4); a.swipeUp(); sleep(3)
     let no = boton(a, "Rechazar")
-    say("r rechazar \(no.exists) \(f(no.frame))")
+    say("w rechazar \(no.exists) \(f(no.frame))")
     at(a, no.frame.midX, no.frame.midY).tap()
     _ = k.waitForExistence(timeout: 12); sleep(3)
     let send = boton(a, "Rechazar y avisar"), t = a.webViews.textViews.firstMatch
-    say("r teclado \(k.exists ? f(k.frame) : "no") texto \(t.exists ? f(t.frame) : "no") botón \(f(send.frame))"); shot("r1")
+    say("w teclado \(k.exists ? f(k.frame) : "no") texto \(t.exists ? f(t.frame) : "no") botón \(f(send.frame))"); shot("w1")
     if k.exists { a.typeText("No se lee la etiqueta"); sleep(4) }
-    say("r escrito «\(t.value as? String ?? "")» botón \(f(send.frame))"); shot("r2")
+    say("w escrito «\(t.value as? String ?? "")» botón \(f(send.frame))"); shot("w2")
     at(a, send.frame.midX, send.frame.midY).tap()
     sleep(5)
-    say("r de vuelta en la lista: \(boton(a, "Galletas").exists)"); shot("r3")
+    say("w de vuelta en la lista: \(boton(a, "Galletas").exists)"); shot("w3")
   }
   func test11Sal() { mal(8150, "salt:101", "i") }
   func test12Sat() { mal(8151, "sat:18", "j") }
