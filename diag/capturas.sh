@@ -24,11 +24,9 @@ prueba() { # nombre del vídeo, prueba
   grep -E "SFTOQUE|error:|Test Case.*(passed|failed)|Executed" /tmp/prueba_$1.log >> /tmp/medidas.txt || tail -60 /tmp/prueba_$1.log >> /tmp/medidas.txt
 }
 : > /tmp/medidas.txt
-prueba d test8Cardio
-prueba e test9Borrar
-prueba g test10Kcal
 prueba i test11Sal
 prueba j test12Sat
+prueba l test13Aviso
 rm -f /tmp/cap/*.mov
 python3 - >> /tmp/medidas.txt <<'PY'
 import re, urllib.parse

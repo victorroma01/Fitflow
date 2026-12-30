@@ -73,6 +73,10 @@ const mal = async () => {
     say('no vale', v, await state(), await near('#' + id), await near('#n5fixmsg'), await js("document.getElementById('n5fixmsg').innerText")); shot(n);
   }
 };
+const aviso = async () => {
+  await go(8144, 'aviso');
+  await tapOn('[data-a=cdSave]'); await wait(1300); shot('l1'); say('aviso', await state(), await near('#cddist'), await near('#tt .toast'), await js("(document.querySelector('#tt .toast')||{innerText:'ya no está'}).innerText"));
+};
 const chat = async () => {
   await go(8140, 'corto', 1000);
   say('CHAT', await now());
@@ -83,4 +87,4 @@ const chat = async () => {
   back(); await wait(2500); say('atrás: vuelve a la página del chat', await now(), await js("(document.getElementById('chat')||{innerText:''}).innerText")); shot('h4');
   back(); await wait(2500); say('atrás: vuelve a Perfil', await now()); shot('h5');
 };
-export default async () => { for (const f of [cardio, borrar, mal]) try { await f(); } catch (e) { say('fallo', f.name, e && e.stack); } };
+export default async () => { for (const f of [mal, aviso]) try { await f(); } catch (e) { say('fallo', f.name, e && e.stack); } };

@@ -267,8 +267,23 @@ final class Toques: XCTestCase {
     shot(n + "1")
     toca(a, save)
     sleep(3)
+    if !k.exists { say("\(n) otra vez"); toca(a, save); sleep(3) }
     say("\(n) teclado \(k.exists ? f(k.frame) : "no")")
     shot(n + "2")
+  }
+  /* Registrar cardio, con una distancia imposible: el aviso de arriba, con el teclado abierto */
+  func test13Aviso() {
+    let a = XCUIApplication()
+    a.launchArguments = ["http://127.0.0.1:8152/pruebas/index.html?e=aviso"]
+    a.launch()
+    sleep(14)
+    let save = a.webViews.buttons["Guardar"].firstMatch
+    say("l guardar \(save.waitForExistence(timeout: 40)) \(f(save.frame))")
+    sleep(3)
+    at(a, save.frame.midX, save.frame.midY).tap()
+    shot("l1")
+    sleep(1)
+    shot("l2")
   }
   func test10Kcal() { mal(8149, "kcal:950", "g") }
   func test11Sal() { mal(8150, "salt:101", "i") }
