@@ -28,9 +28,11 @@ Workout (el nivel, arriba; los programas, en ☰ → Programas).
 
 **Exportar datos (CSV)** pasa a Ajustes → Datos, junto a la copia de seguridad.
 
-### Qué cambia en Ajustes (23-12-2026)
+### Qué cambia en Ajustes (23-12-2026; Datos, el 30-12)
 
-- **Soporte**, el último apartado: **Fallos y sugerencias**, que estaba en Perfil, y **Diagnóstico**, que estaba en App. Sus páginas vuelven a
+- **Datos**, lo último, con la copia de seguridad y «Exportar datos (CSV)». **«Borrar todos los datos»** va aparte, al final del todo y en el mismo rojo vivo que
+  «Cerrar sesión». [Pide escribir una palabra](#borrar-todos-los-datos-con-una-palabra-30-12-2026) antes de borrar nada.
+- **Soporte**, encima: **Fallos y sugerencias**, que estaba en Perfil, y **Diagnóstico**, que estaba en App. Sus páginas vuelven a
   Ajustes con su «←», y una respuesta nueva se avisa en su fila.
 - **Información** y **Cerrar sesión** salen: están al final de Perfil. Tampoco está en Cuenta el botón «Cerrar sesión», que era otro
   camino a lo mismo.
@@ -41,6 +43,17 @@ Workout (el nivel, arriba; los programas, en ☰ → Programas).
 privacidad, el contacto está en «Ajustes → Fallos y sugerencias». Es lo único que cambia en ellos. Suben a las versiones 1.0.3 y 1.0.4,
 con fecha del 23-12-2026, y no hay que volver a aceptar nada: haber aceptado la 1.0.2 sigue valiendo (`cloud/consent`, `valid`). Siguen
 siendo borradores. (Al día siguiente cambiaron otra vez, por [el nombre de la app](../../system/nombre/README.md#los-textos-legales).)
+
+### Borrar todos los datos, con una palabra (30-12-2026)
+
+Lo pidió el propietario, para que nadie lo borre todo sin querer. La pregunta es la de siempre, con lo que se va a borrar, pero «Borrar todo» está apagado hasta que se
+escribe **BORRAR**, en mayúsculas (en inglés, **DELETE**), y después hay que tocarlo. En minúsculas no vale; el teclado del móvil ya sale en mayúsculas. La ventana va
+arriba, para que se vea entera con el teclado abierto.
+
+Es la misma pregunta en los tres sitios desde los que se borra: Ajustes, Privacidad y la pantalla que pide la aceptación. «Eliminar cuenta» sigue pidiendo la contraseña. «Retirar el
+consentimiento» no pide ninguna palabra a propósito: el RGPD (art. 7.3) dice que tiene que ser tan fácil como darlo.
+
+Lo que pasa después de confirmarlo, y por qué lo borrado ya no puede volver, en [Borrar los datos](../../../../pruebas/README.md#borrar-los-datos).
 
 ### Fallos y sugerencias, en una sola página (25-12-2026)
 
@@ -98,8 +111,9 @@ Los datos son los de siempre (`S.biometrics`, `S.measures`, `S.profile`) y se gu
 
 | Archivo | Qué |
 | --- | --- |
-| `index.js` | La pestaña (`profilePage`, en `globalThis.ffPruebas`), Soporte de Ajustes (`supportCard`), las frases con el sitio nuevo (`movedTexts`) y la foto (`A.profilePhoto`, `A.profilePhotoPick`). |
+| `index.js` | La pestaña (`profilePage`, en `globalThis.ffPruebas`), Soporte de Ajustes (`supportCard`), la fila de «Borrar todos los datos» (`eraseCard`), las frases con el sitio nuevo (`movedTexts`) y la foto (`A.profilePhoto`, `A.profilePhotoPick`). |
 | `avisos.js` | La página Fallos y sugerencias (`noticesPage`). Los campos, el envío y la lista son los de `system/report`, que la pinta con esto. |
+| `borrar.js` | La pregunta de «Borrar todos los datos», con la palabra que hay que escribir (`typedDialog`). |
 | `biometricos.js` | La página Datos biométricos (`A.openBody`), que se pone al día al cambiar un dato sin perder el foco ni el sitio. |
 | `medidas.js` | Medidas: la página de todas las partes (`measuresPage`), la de cada una (`A.msPart`) y el registro (`A.msNew`, `A.msEdit`). |
 | `src/img/cuerpo/` | El modelo, por sus tres lados (`frente`, `lado` y `espalda`, 91 KB los tres). Solo viaja en la versión de pruebas (`build.py`, `PRUEBAS_IMG`; en la app, `MEDIA.cuerpo`). |
@@ -109,8 +123,8 @@ Los datos son los de siempre (`S.biometrics`, `S.measures`, `S.profile`) y se gu
 
 Los parches (`pruebas/parches/11-perfil.json`; `node tools/parches.js` los lista):
 
-- `profile/home`: la pestaña, la de `profilePage` si la hay;
-- `profile/settings`: la fila «Exportar datos (CSV)», en Ajustes → Datos; y Soporte, en lugar de Información y «Cerrar sesión»;
+- `profile/home`: la pestaña, la de `profilePage` si la hay; y la pregunta de «Borrar todos los datos», la de `typedDialog`;
+- `profile/settings`: Soporte, en lugar de Información y «Cerrar sesión»; y Datos, al final, con «Exportar datos (CSV)» y, aparte, «Borrar todos los datos»;
 - `extras/csv`: la «←» de Exportar datos vuelve a Ajustes;
 - `extras/measures`: la página de Medidas, la de `measuresPage` si la hay;
 - `system/report`: una sola página, con los avisos enviados debajo de lo que se escribe; y, al ver una respuesta, el punto de Ajustes se quita

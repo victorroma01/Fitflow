@@ -6,13 +6,13 @@
      consultarla, la guardada de las últimas 24 h. Una ficha en hold no llega (el servidor no la manda): se dice que está bloqueada
      (sus datos tienen problemas o no es un alimento) y crearlo a mano no copia nada de ella.
    · Anotar (anexo 9A, §5): la primera vez, el usuario confirma que los valores de la ficha son los de su etiqueta y dice si son
-     por 100 g o por 100 ml (los indicios de la fuente solo se enseñan: no eligen nada); si no lo sabe o no coinciden, se le
-     ofrece crearlo a mano. Lo confirmado se recuerda para ese código físico y esos datos (catalog.confirmedFor); review y un
+     por 100 g o por 100 ml (los indicios de la fuente solo se enseñan: no eligen nada). Si algún valor no coincide, lo corrige ahí mismo
+     (./fix, desde el 30-12-2026); si no sabe la referencia, se le ofrece crearlo a mano. Lo confirmado se recuerda para ese código físico y esos datos (catalog.confirmedFor); review y un
      grupo con conflicto piden comprobarlo cada vez; hold no se anota nunca.
    · Antes de anotar, la ficha se pide otra vez por el mismo camino, salvo si la enseñada llegó del servidor hace menos de FRESH_OK
      (2 minutos, desde el 05-12-2026: abrirla y anotarla seguido ya no son dos consultas) y desde entonces no ha llegado una
      versión del catálogo más nueva (07-12-2026); si ha cambiado, se enseña la nueva y no se anota.
-   Define: FRESH_OK, detailCtl, detailAbort, applyConfirmation, openFood, openLibFood, nutrientRows, detailHead, valuesCard, basisCard, whyNotYet, addPart, detailBlock, qtyPreview, libraryDetail, paintNote, scanText, libScanFound  · acciones/registros: 7
+   Define: FRESH_OK, detailCtl, detailAbort, applyConfirmation, openFood, openLibFood, nutrientCell, nutrientTable, detailHead, valuesCard, basisCard, whyNotYet, addPart, detailBlock, qtyPreview, libraryDetail, paintNote, scanText, libScanFound  · acciones/registros: 7
 */
 import { LANG, dayKey } from '../../core/util.js';
 import { say, tr } from '../../core/i18n.js';
@@ -24,11 +24,12 @@ import { R } from '../../core/render.js';
 import { isOffline } from '../../core/platform.js';
 import { html } from '../../core/html.js';
 import { categoryName } from './categories.js';
-import { MINERALS, QTY_MAX, QTY_MIN, VITAMINS, checkNeeded, cleanCode, confirmation, confirmedFor, foodName, hintUnit, nutrients, perAmount, registerBlock, snapshot, upcA, validQty } from './catalog.js';
+import { LABEL_FIELDS, MINERALS, QTY_MAX, QTY_MIN, VITAMINS, applyFix, checkNeeded, cleanCode, confirmation, confirmedFor, foodName, hintUnit, nutrients, perAmount, registerBlock, snapshot, upcA, validQty } from './catalog.js';
 import { catalogVersion } from './cache.js';
 import { getFood, lookupFood } from './api.js';
+import { fixCard, foodNow } from './fix.js';
 import { attributionLine, errorBlock, errorText } from './messages.js';
-import { bodyScroll, confirmationOf, fmtNum, fmtVal, mealLabel, noteAdd, nutriScale, rememberPick, st, ui } from './state.js';
+import { bodyScroll, confirmationOf, fixOf, fmtNum, fmtVal, mealLabel, noteAdd, nutriScale, rememberPick, st, ui } from './state.js';
 /** Una ficha que llegó del servidor hace menos que esto (ms) vale para anotar sin volver a pedirla. */
 const FRESH_OK = 12e4;
 /* la ficha que se está pidiendo (una a la vez) */
@@ -63,7 +64,7 @@ export const openFood = async (code, from, via, alt = '', shown = '') => {
     st.scroll = bodyScroll();
   detailAbort();
   const ctl = detailCtl = new AbortController();
-  const it = st.item = { code, alt, shown: shown || code, from, via, state: 'loading', r: null, err: '', u: '', checked: false, qty: '100', unsure: false, known: '', reconfirm: false, note: '' };
+  const it = st.item = { code, alt, shown: shown || code, from, via, state: 'loading', r: null, err: '', u: '', checked: false, qty: '100', unsure: false, known: '', reconfirm: false, note: '', edit: null, was: null, typed: false };
   st.view = 'detail';
   ui.paint();
   try {
@@ -99,8 +100,23 @@ export const openFood = async (code, from, via, alt = '', shown = '') => {
 export const openLibFood = code => {
   openFood(code, 'off', 'scan');
 };
-/** Las filas de la tabla de nutrientes por 100 (de la referencia). @param {Record<string, any>} n */
-const nutrientRows = n => [['Energía', n.kcal, 'kcal', ''], ['Grasas', n.fat, 'g', ''], ['de las cuales saturadas', n.sat, 'g', 'n5-sub-row'], ['Hidratos de carbono', n.carbs, 'g', ''], ['de los cuales azúcares', n.sugar, 'g', 'n5-sub-row'], ['Fibra', n.fiber, 'g', ''], ['Proteínas', n.protein, 'g', ''], ['Sal', n.salt, 'g', '']];
+/** Un valor de la tabla: el que ha corregido el usuario, resaltado, con el de la Librería tachado delante. @param {string} now @param {string} [was] */
+const nutrientCell = (now, was) => was ? html`
+  <s><span class="visually-hidden">Antes:</span> ${was}</s> <b class="n5-fixed">${now}</b>` : now;
+/** La tabla de los valores por 100 (de la referencia). @param {any} it @param {any} f @param {Record<string, any>} n */
+const nutrientTable = (it, f, n) => {
+  const was = f.fixed.length ? nutrients(it.r.food) : n;
+  return html`
+    <table class="n5-table">
+      <tbody>
+        ${LABEL_FIELDS.map(([key, name, unit]) => html`
+          <tr class="${key == 'sat' || key == 'sugar' ? 'n5-sub-row' : ''}">
+            <th scope="row">${tr(name)}</th>
+            <td>${nutrientCell(fmtVal(n[key], unit), f.fixed.includes(key) ? fmtVal(was[key], unit) : '')}</td>
+          </tr>`)}
+      </tbody>
+    </table>`;
+};
 /** La cabecera de una ficha: nombre, marca, código (el leído y el de la ficha, si no son el mismo) y sus etiquetas: calidad,
     categoría, España y si lo que se ve es de antes. @param {any} r @param {any} f */
 const detailHead = (r, f) => html`
@@ -122,22 +138,23 @@ const detailHead = (r, f) => html`
     <p class="n5-msg n5-warn">
       Este producto comparte ficha con otros códigos que no coinciden del todo: compara los valores con tu envase.
     </p>` : ''}`;
-/** Sus valores por 100 (`u`: la referencia elegida, '' si aún no) y, plegadas, las vitaminas y los minerales que tiene.
-    @param {any} f @param {string} u */
-const valuesCard = (f, u) => {
+/** Sus valores por 100 (de la referencia elegida, si ya se sabe), con el botón para corregirlos, y, plegadas, las vitaminas y los minerales que tiene.
+    @param {any} it @param {any} f */
+const valuesCard = (it, f) => {
   const n = nutrients(f);
+  const u = it.u;
   const per = !u ? 'referencia pendiente de confirmar' : f.basis ? say `por 100 ${u}` : say `por 100 ${u}, según tu etiqueta`;
   /** las vitaminas y los minerales que tiene: [grupo ('vit' o 'min'), [campo, nombre, unidad]] @type {[string, string[]][]} */
   const micro = VITAMINS.map(v => /** @type {[string, string[]]} */ (['vit', v])).concat(MINERALS.map(v => /** @type {[string, string[]]} */ (['min', v]))).filter(([g, v]) => n[g][v[0]] != null);
   const unknown = VITAMINS.length + MINERALS.length - micro.length;
   return html`
-    <div class="n5-card">
-      <div class="n5-card-head"><b>Valores nutricionales</b><small>${per}</small></div>
-      <table class="n5-table">
-        <tbody>
-          ${nutrientRows(n).map(x => html`<tr class="${x[3]}"><th scope="row">${tr(x[0])}</th><td>${fmtVal(x[1], x[2])}</td></tr>`)}
-        </tbody>
-      </table>
+    <div class="n5-card" id="n5vals">
+      <div class="n5-card-head">
+        <span><b>Valores nutricionales</b><small>${per}</small></span>
+        <button class="n5-edit" data-a="n5Fix">Corregir</button>
+      </div>
+      ${nutrientTable(it, f, n)}
+      ${f.fixed.length ? html`<small class="n5-legend">Lo resaltado lo has corregido tú, solo en tu cuenta.</small>` : ''}
       ${micro.length ? html`
         <details class="n5-micro">
           <summary>${say `Vitaminas y minerales (${micro.length})`}</summary>
@@ -192,7 +209,7 @@ const addPart = (it, f) => {
         <input type="checkbox" id="n5chk" data-c="n5Check"${it.checked ? ' checked' : ''}>
         <span>He comprobado en la etiqueta que estos valores coinciden</span>
       </label>
-      <button class="n5-link" data-a="n5Manual">Los valores de mi etiqueta son distintos: crearlo a mano</button>` : ''}
+      <button class="n5-link" data-a="n5Fix">Algún valor de mi etiqueta es distinto: corregirlo</button>` : ''}
     <label class="n5-field" for="n5qty">${it.u == 'ml' ? 'Cantidad (ml)' : it.u == 'g' ? 'Cantidad (g)' : 'Cantidad'}</label>
     <input id="n5qty" type="text" inputmode="decimal" autocomplete="off" value="${it.qty}" data-u="n5Qty"${it.u ? '' : ' disabled'}>
     <div id="n5pv" class="n5-card n5-preview" aria-live="polite">${qtyPreview(it)}</div>
@@ -202,12 +219,14 @@ const addPart = (it, f) => {
     ${why ? html`<p class="n5-note" id="n5why">${why}</p>` : ''}`;
 };
 /** La ficha de un producto que se puede anotar: su cabecera, sus valores, la referencia si hay que confirmarla y lo de anotarla
-    (con «No lo sé», no), con el aviso de «Añadir» (it.note) si lo hay. @param {any} it */
+    (con «No lo sé», no), con el aviso de «Añadir» (it.note) si lo hay. Mientras se corrigen sus valores, solo eso. @param {any} it */
 const detailBlock = it => {
-  const f = it.r.food;
+  const f = foodNow(it);
+  if (it.edit)
+    return html`${detailHead(it.r, f)}${fixCard(it)}`;
   return html`
     ${detailHead(it.r, f)}
-    ${valuesCard(f, it.u)}
+    ${valuesCard(it, f)}
     ${f.basis == 0 ? basisCard(it, f) : ''}
     ${it.unsure ? '' : addPart(it, f)}
     ${it.note ? html`<p class="n5-msg n5-warn" id="n5note" role="alert">${it.note}</p>` : ''}
@@ -221,7 +240,7 @@ const qtyPreview = it => {
   const qty = validQty(it.qty);
   if (isNaN(qty))
     return html`<p class="n5-note">${say `Escribe una cantidad entre ${fmtNum(QTY_MIN)} y ${fmtNum(QTY_MAX, 0)}.`}</p>`;
-  const n = nutrients(it.r.food);
+  const n = nutrients(foodNow(it));
   const v = k => perAmount(n[k], qty);
   const missing = ['kcal', 'carbs', 'protein', 'fat'].filter(k => n[k] == null);
   return html`
@@ -324,7 +343,8 @@ A.n5Unit = (i, b) => {
   const v = b.dataset.v;
   it.unsure = v == '?';
   it.u = v == 'g' || v == 'ml' ? v : '';
-  it.checked = false;
+  /* si acaba de corregirlos, ya los ha comparado con su etiqueta */
+  it.checked = it.typed && !!it.u;
   it.note = '';
   ui.paint(true);
 };
@@ -382,7 +402,7 @@ A.n5Add = async () => {
       paintNote();
       return;
     }
-    const f = r.food;
+    const f = applyFix(r.food, fixOf(r.food.scanned));
     const now = Date.now();
     const item = snapshot(f, it.u, qty, LANG, now);
     const k = dayKey(nutriDate());

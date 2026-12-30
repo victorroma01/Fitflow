@@ -1,5 +1,5 @@
 {
-  "qué es": "Perfil, más simple e intuitivo: cada cosa con un toque y sin desplegables; Datos biométricos, en su página, con las medidas dentro; Información y «Cerrar sesión», al final de Perfil; y en Ajustes, «Exportar datos (CSV)» (Datos) y Soporte, con Fallos y sugerencias en una sola página. Los textos legales dicen también el sitio nuevo de Fallos y sugerencias.",
+  "qué es": "Perfil, más simple e intuitivo: cada cosa con un toque y sin desplegables; Datos biométricos, en su página, con las medidas dentro; Información y «Cerrar sesión», al final de Perfil; y en Ajustes, Soporte, con Fallos y sugerencias en una sola página, y Datos, lo último, con «Exportar datos (CSV)» y, aparte, «Borrar todos los datos», que pide escribir una palabra. Los textos legales dicen también el sitio nuevo de Fallos y sugerencias.",
   "código": "src/js/profile/perfil",
   "parches": [
     {
@@ -30,10 +30,16 @@
       ]
     },
     {
+      "archivo": "profile/home.js",
+      "para": "Perfil (30-12): «Borrar todos los datos» pide escribir BORRAR antes de confirmarlo (profile/perfil/borrar, typedDialog)",
+      "busca": "A.resetAllAsk = () => confirmDialog(",
+      "pon": "A.resetAllAsk = () => (ffP.typedDialog || confirmDialog)("
+    },
+    {
       "archivo": "profile/settings.js",
-      "para": "Perfil nuevo (22-12): en Ajustes → Datos, «Exportar datos (CSV)», que estaba en Perfil",
-      "busca": "settingsRow('bkp', 'Copia de seguridad', lastCopy, 'openBackup'), ",
-      "pon": "settingsRow('bkp', 'Copia de seguridad', lastCopy, 'openBackup'), ffP.profilePage ? settingsRow('dwn', 'Exportar datos (CSV)', '', 'openCsvExport') : '', "
+      "para": "Perfil: en Ajustes → Datos, «Exportar datos (CSV)», que estaba en Perfil (22-12), y sin «Borrar todos los datos», que va aparte (30-12: profile/perfil, eraseCard)",
+      "busca": "settingsRow('bkp', 'Copia de seguridad', lastCopy, 'openBackup'), settingsRow('del', 'Borrar todos los datos', '', 'resetAllAsk', { red: 1, act: 1 })];",
+      "pon": "settingsRow('bkp', 'Copia de seguridad', lastCopy, 'openBackup'), ffP.profilePage ? settingsRow('dwn', 'Exportar datos (CSV)', '', 'openCsvExport') : '', ffP.eraseCard ? '' : settingsRow('del', 'Borrar todos los datos', '', 'resetAllAsk', { red: 1, act: 1 })];"
     },
     {
       "archivo": "profile/settings.js",
@@ -43,9 +49,15 @@
     },
     {
       "archivo": "profile/settings.js",
-      "para": "Perfil (23-12): Soporte (profile/perfil, supportCard), en lugar de Información y «Cerrar sesión», que pasan al final de Perfil",
+      "para": "Perfil (30-12): Datos sale de entre Entreno y App: va al final",
+      "busca": "${settingsSection('Datos', dataRows())}${settingsSection('App', appRows())}",
+      "pon": "${ffP.eraseCard ? '' : settingsSection('Datos', dataRows())}${settingsSection('App', appRows())}"
+    },
+    {
+      "archivo": "profile/settings.js",
+      "para": "Perfil: Soporte (profile/perfil, supportCard), en lugar de Información y «Cerrar sesión», que pasan al final de Perfil (23-12); y Datos, lo último, con «Borrar todos los datos» aparte (30-12: eraseCard)",
       "busca": "${settingsSection('Información', infoRows())}<div class=\"card setting-group setting-signout\">${settingsRow('out', 'Cerrar sesión', '', 'signOut', { red: 1, act: 1 })}</div>",
-      "pon": "${ffP.supportCard ? ffP.supportCard() : html`${settingsSection('Información', infoRows())}<div class=\"card setting-group setting-signout\">${settingsRow('out', 'Cerrar sesión', '', 'signOut', { red: 1, act: 1 })}</div>`}"
+      "pon": "${ffP.supportCard ? ffP.supportCard() : html`${settingsSection('Información', infoRows())}<div class=\"card setting-group setting-signout\">${settingsRow('out', 'Cerrar sesión', '', 'signOut', { red: 1, act: 1 })}</div>`}${ffP.eraseCard ? html`${settingsSection('Datos', dataRows())}${ffP.eraseCard()}` : ''}"
     },
     {
       "archivo": "extras/csv.js",

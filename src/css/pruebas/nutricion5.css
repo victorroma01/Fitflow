@@ -671,6 +671,60 @@ body.n5-fab-on #app {
   font-weight:600;
   padding:6px 0;
 }
+/* corregir los valores: el botón de su tarjeta, los campos en lugar de las cifras y, después, lo corregido */
+.n5-card-head>span {
+  min-width:0;
+}
+.n5-card-head>span b,.n5-card-head>span small {
+  display:block;
+  text-align:left;
+}
+.n5-edit,html.glass .n5-edit {
+  flex:none;
+  align-self:center;
+  min-height:36px;
+  padding:0 14px;
+  border:0;
+  border-radius:18px;
+  color:var(--tx);
+  background:color-mix(in srgb,var(--tx) 12%,transparent);
+  box-shadow:none;
+  font-size:13px;
+  font-weight:600;
+}
+.n5-table s {
+  margin-right:3px;
+  color:var(--mu);
+}
+/* (al ir a ella, con un poco de aire por encima) */
+#n5fix,#n5vals {
+  scroll-margin-top:8px;
+}
+.n5-fixed {
+  color:var(--at);
+}
+.n5-fix .n5-table td {
+  padding:4px 0 4px 10px;
+}
+.n5-fix .n5-table td span {
+  display:inline-block;
+  width:30px;
+  color:var(--mu);
+  text-align:left;
+}
+.n5-sheet .n5-fix input:not([type=checkbox]) {
+  width:92px;
+  min-height:42px;
+  margin:0 6px 0 0;
+  padding:6px 12px;
+  border-radius:14px;
+  text-align:right;
+  font-size:16px;
+  font-variant-numeric:tabular-nums;
+}
+.n5-fix>button {
+  margin-top:10px;
+}
 .n5-legend {
   display:block;
   margin-top:8px;

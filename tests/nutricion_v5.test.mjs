@@ -150,6 +150,52 @@ test('lo anotado: los seis valores de siempre con null, la unidad, el código y 
   assert.equal(it.rv, K.DATA_REV);
   assert.equal(K.snapshot(f, 'g', 30, 'es', 1).u, undefined);
 });
+test('lo que corrige el usuario: solo esos valores, y mientras la Librería siga diciendo lo mismo', () => {
+  const f = got('08410090051363', { kcal_x10: 2450, fat_x100: 1700, carbs_x100: 0, fiber_x100: null, protein_x100: 2400, salt_x100: 100 }).food;
+  assert.deepEqual(K.applyFix(f, null), { ...f, fixed: [] });
+  // 215 kcal y no 245; 12,5 g de grasas y no 17; y la fibra, que la Librería no la tiene
+  const fix = K.fixFrom(f, f, { kcal: 215, fat: 12.5, fiber: 0.3, salt: 1 });
+  assert.deepEqual(fix, { kcal: [2450, 2150], fat: [1700, 1250], fiber: [null, 30] });
+  const now = K.applyFix(f, fix);
+  assert.deepEqual(now.fixed, ['kcal', 'fat', 'fiber']);
+  const n = K.nutrients(now);
+  assert.deepEqual([n.kcal, n.fat, n.fiber, n.carbs, n.protein, n.salt], [215, 12.5, 0.3, 0, 24, 1]);
+  assert.equal(now.fp, f.fp, 'la huella es la de la Librería: lo confirmado sigue valiendo');
+  // corregir otro más no pierde los de antes; volver a poner lo de la Librería deja de ser una corrección; vacío es «sin dato»
+  assert.deepEqual(K.fixFrom(f, now, { protein: 25 }), { ...fix, protein: [2400, 2500] });
+  assert.deepEqual(K.fixFrom(f, now, { kcal: 245 }), { fat: fix.fat, fiber: fix.fiber });
+  assert.deepEqual(K.fixFrom(f, f, { salt: null }), { salt: [100, null] });
+  assert.equal(K.nutrients(K.applyFix(f, { salt: [100, null] })).salt, null);
+  assert.equal(K.fixFrom(f, now, { kcal: 245, fat: 17, fiber: null }), null);
+  // la Librería cambia las kcal: mandan las suyas; las grasas corregidas siguen
+  const later = K.applyFix({ ...f, kcal_x10: 2200 }, fix);
+  assert.deepEqual([later.kcal_x10, later.fat_x100, later.fixed], [2200, 1250, ['fat', 'fiber']]);
+  // lo guardado, estropeado: como si no hubiera nada
+  assert.deepEqual(K.applyFix(f, { kcal: 'x', fat: [1], sat: null, sugar: [null, null] }).fixed, []);
+});
+test('lo corregido y lo anotado: lleva los valores del usuario y dice cuáles son suyos', () => {
+  const f = K.applyFix(got('08410090051363', { kcal_x10: 2450, sugar_x100: 100, carbs_x100: 200 }).food, { kcal: [2450, 2150], sugar: [100, 50] });
+  const it = K.snapshot(f, 'g', 50, 'es', 1);
+  assert.deepEqual([it.b[0], it.mi.sugar, it.fx], [215, 0.5, ['kcal', 'sugar']]);
+  assert.equal('fx' in K.snapshot(got('08410090051363', { kcal_x10: 2450 }).food, 'g', 50, 'es', 1), false);
+});
+test('lo que no cuadra en una etiqueta: se mira solo lo que se cambia', () => {
+  const v = { kcal: 245, fat: 17, sat: 2.5, carbs: 10, sugar: 4, fiber: null, protein: 24, salt: 1 };
+  const p = o => K.labelProblem({ ...v, ...o }, Object.keys(o));
+  assert.equal(p({}), null);
+  assert.equal(p({ kcal: 900, fat: 60 }), null);
+  assert.deepEqual(p({ kcal: 901 }), ['kcal', 'range']);
+  assert.deepEqual(p({ kcal: NaN }), ['kcal', 'range']);
+  assert.deepEqual(p({ salt: -1 }), ['salt', 'range']);
+  assert.deepEqual(p({ sat: 18 }), ['sat', 'part']);
+  assert.deepEqual(p({ fat: 2 }), ['fat', 'part']);
+  assert.deepEqual(p({ sugar: 11 }), ['sugar', 'part']);
+  assert.deepEqual(p({ protein: 80 }), ['protein', 'sum']);
+  assert.equal(p({ fat: null, sat: 3 }), null, 'sin el dato de las grasas no hay con qué comparar');
+  // un valor raro de la Librería no impide corregir otro que no tiene que ver
+  assert.equal(K.labelProblem({ ...v, sugar: 40, salt: 2 }, ['salt']), null);
+  assert.deepEqual(K.labelProblem({ ...v, sugar: 40, carbs: 30 }, ['carbs']), ['carbs', 'part']);
+});
 test('códigos: como texto, con sus ceros, de 8, 12, 13 o 14 cifras', () => {
   assert.equal(K.cleanCode('00000000050968'), '00000000050968');
   assert.equal(K.cleanCode(' 8410090051363 '), '8410090051363');

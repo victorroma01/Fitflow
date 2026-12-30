@@ -10,6 +10,7 @@ que se publica es el mismo, byte a byte. Lo nuevo pasa a ella solo con la autori
 - [Cómo está hecha](#cómo-está-hecha)
 - [Los parches](#los-parches)
 - [Añadir algo, probarlo y llevarlo a la app publicada](#añadir-algo-probarlo-y-llevarlo-a-la-app-publicada)
+- [Borrar los datos](#borrar-los-datos)
 - [Lo que se hace solo con estilos](#lo-que-se-hace-solo-con-estilos) y [el rendimiento](#el-rendimiento)
 - [Cómo quitarla](#cómo-quitarla)
 
@@ -20,7 +21,7 @@ cómo volver atrás y qué hay que hacer para llevarla a la app publicada.
 
 | Qué | Desde | Entrada | Código | Parches | Prueba |
 | --- | --- | --- | --- | --- | --- |
-| **Nutrición V5**: el botón +, «Añadir alimento» en cuatro pestañas y la Librería de alimentos de Supabase | 29-11-2026 | `nutricion.js` | [nutrition/v5](../src/js/nutrition/v5/README.md) | — | `nutricion_v5.py`, `v5_codigos.py`, `v5_fluidez.py`, `v5_plantilla.py` |
+| **Nutrición V5**: el botón +, «Añadir alimento» en cuatro pestañas y la Librería de alimentos de Supabase, en la que se puede corregir un valor que no es el de la etiqueta | 29-11-2026 (corregir, 30-12) | `nutricion.js` | [nutrition/v5](../src/js/nutrition/v5/README.md) | — | `nutricion_v5.py`, `v5_codigos.py`, `v5_fluidez.py`, `v5_plantilla.py`, `v5_corregir.py` |
 | **El diagnóstico de Supabase**, y la cinta «Versión de prueba» con su aviso de página nueva | 29-11-2026 | `supabase.js` | [system/supabase](../src/js/system/supabase/README.md) | — | `supabase_pruebas.py` |
 | **Dos cosas retiradas**: «+ Convertir en día de entreno» y el tipo de día de Nutrición | 09-12-2026 | — | [solo estilos](#lo-que-se-hace-solo-con-estilos) | — | `v5_fluidez.py` |
 | **Los programas fijos**: uno predefinido solo cambia un ejercicio por otro y el orden | 14-12-2026 | `programas.js` | [programs/fijos](../src/js/programs/fijos/README.md) | `01-fijos` | `programas_fijos.py` |
@@ -33,8 +34,9 @@ cómo volver atrás y qué hay que hacer para llevarla a la app publicada.
 | **Las tarjetas de Programas**, más grandes | 16-12-2026 | — | [solo estilos](#lo-que-se-hace-solo-con-estilos) | — | `ondulante.py` |
 | **Solo el tema oscuro** | 16-12-2026 | `tema.js` | [profile/tema](../src/js/profile/tema/README.md) | `09-tema` | `tema.py` |
 | **Abrir siempre en Workout** | 17-12-2026 | `inicio.js` | [profile/inicio](../src/js/profile/inicio/README.md) | `10-inicio` | `inicio.py` |
-| **Perfil, más simple**, con Información y «Cerrar sesión» al final, y Soporte en Ajustes, con **Fallos y sugerencias** en una sola página; **Datos biométricos**, en la suya; y **Medidas**, sobre el modelo del propietario | 22-12-2026 (los datos, 17-12; Soporte y Medidas, 23-12; una sola página de avisos, 25-12) | `perfil.js` | [profile/perfil](../src/js/profile/perfil/README.md) | `11-perfil` | `perfil.py`, `avisos.py`, `medidas.py` |
-| **Contacto**, en Perfil: un chat con la administración, que contesta desde Administración → Mensajes, y el correo de la app | 25-12-2026 | `contacto.js` | [system/contacto](../src/js/system/contacto/README.md) | `20-contacto` | `contacto.py` |
+| **Perfil, más simple**, con Información y «Cerrar sesión» al final; en Ajustes, Soporte, con **Fallos y sugerencias** en una sola página, y Datos, lo último, con **«Borrar todos los datos»** aparte y con una palabra que escribir; **Datos biométricos**, en la suya; y **Medidas**, sobre el modelo del propietario | 22-12-2026 (los datos, 17-12; Soporte y Medidas, 23-12; una sola página de avisos, 25-12; Datos al final, 30-12) | `perfil.js` | [profile/perfil](../src/js/profile/perfil/README.md) | `11-perfil` | `perfil.py`, `avisos.py`, `medidas.py`, `borrado.py` |
+| **Borrar los datos, sin que vuelvan**: lo que se borra de la cuenta no puede volver a subir por una sincronización a la vez | 30-12-2026 | — | [solo parches](#borrar-los-datos) | `22-borrado` | `borrado.py` |
+| **Contacto**, en Perfil: un chat con la administración, que contesta desde Administración → Mensajes, y el correo de la app. El chat tiene su página, con el que hay o el botón «Iniciar Chat» | 25-12-2026 (su página, 30-12) | `contacto.js` | [system/contacto](../src/js/system/contacto/README.md) | `20-contacto` | `contacto.py` |
 | **Compartir App**, en Perfil: el enlace de la app publicada y su código QR | 25-12-2026 | `compartir.js` | [system/compartir](../src/js/system/compartir/README.md) | — | `compartir.py`, `qr.test.mjs` |
 | **En Android, como en el iPhone**: «atrás» las veces que haga falta, la versión de pruebas instalable y las páginas sin esperas al desplazarlas | 25-12-2026 | `android.js` | [system/android](../src/js/system/android/README.md) | `21-android` | `android.py` |
 | **Los logros en el Dashboard**, con las medallas del propietario, y los exclusivos de los días señalados | 24-12-2026 | `logros.js` | [extras/logros](../src/js/extras/logros/README.md) | `19-logros` | `logros.py` |
@@ -119,6 +121,33 @@ la copia que compila, en el orden del número de su nombre (uno puede cambiar lo
 **Para llevarla a la app publicada**, con la autorización del propietario: lo que dice su README. En general, hacer en cada módulo lo que
 dicen sus parches, con `import` en lugar de `ffP`; importar su `index.js` en `src/js/main.js`; pasar sus estilos a `src/css`; borrar su
 entrada y su archivo de parches; y pasar su prueba a la parte de la app en `tests/run.sh`.
+
+## Borrar los datos
+
+Desde el 30-12-2026, solo con parches (`22-borrado.json`), sin módulo propio. Es un fallo de antes, que **está también en la app publicada**.
+
+**Qué pasaba.** «Borrar todos los datos», «Retirar el consentimiento» y «Eliminar cuenta» borran primero lo de la nube, en varias escrituras seguidas, y después lo del móvil. Mientras,
+la app seguía sincronizando:
+
+- si justo entonces le tocaba subir algo (hasta 30 segundos después de un cambio, al volver la red o al salir de la app), veía que en la nube no había nada y **volvía a subir todos los
+  registros**, con el consentimiento ya retirado;
+- si la app se cerraba entre lo uno y lo otro, al abrirla hacía lo mismo;
+- si en ese momento sincronizaba otro móvil de la cuenta, entre el borrado y la retirada, dejaba en la nube los datos de partida; y si estaba guardando la copia de seguridad semanal, la copia.
+
+Hacía falta que coincidiera en un segundo o dos. Salió porque una de las pruebas del emulador fallaba de vez en cuando.
+
+**Cómo queda:**
+
+- **Primero se para todo** (`holdCloud`): se espera a la sincronización y a la copia que estén en marcha, y no empieza otra hasta que la app se abre de nuevo. Si no se ha podido borrar, siguen.
+- **Se borra de una vez** (`eraseDocs`): todos los documentos, el índice y, en la misma escritura, lo que cambia en el perfil: el sexo y la retirada del consentimiento, o el perfil entero. Los demás
+  dispositivos ven lo de antes o que ya no hay nada, nunca algo a medias. Se listan los documentos que hay, sin bajarlos, en lugar de fiarse del índice.
+- **Lo sincronizado no se olvida** hasta borrar lo del móvil: si la app se cierra a medias, al abrirla ve que ya no está en la nube y acaba de borrarlo.
+- **Otro dispositivo** que no encuentra el índice lee el perfil después, siempre, antes de subir nada. Al saber de la retirada borra lo suyo y mira que no haya dejado nada en la nube.
+
+Sin conexión sigue sin borrarse nada, y se dice. `tests/borrado.py` hace coincidir cada cosa a propósito, y falla en la versión de antes; `tests/syncfuzz.py` se pasa también en esta versión.
+
+**Para llevarlo a la app publicada**, con autorización: hacer en `cloud/sync`, `cloud/backup`, `cloud/firestore`, `cloud/erase` y `account/privacy` lo que dicen los parches, poner al día sus cabeceras y
+«Borrar», en [backend.md](../docs/tecnica/backend.md#borrar), borrar `22-borrado.json`, pasar `tests/borrado.py` a la parte de la app (sin la palabra) y quitar de `tests/cloud.py` lo que deja quieto al otro móvil.
 
 ## Lo que se hace solo con estilos
 

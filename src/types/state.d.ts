@@ -215,8 +215,9 @@ interface State {
   water: Record<string, number>;
   barcodeCache?: Record<string, { n: string, b: number[], t: number, ns?: string }>;
   /** Nutrición V5 (solo la versión de pruebas): de cada código leído de la Librería, la referencia que confirmó el usuario
-      ('g' o 'ml'), si comprobó la etiqueta (1 o 0), la versión de los datos y cuándo; y los elegidos hace poco */
-  foodLib?: { c: Record<string, { u: string, ok: number, rv: string, fp?: string, at: number }>, h: { c: string, n: string, u: string, g: number, at: number, v?: string }[], p?: { at: number, d: string, c: string[], n?: Record<string, string>, f?: string[] }[] };
+      ('g' o 'ml'), si comprobó la etiqueta (1 o 0), la versión de los datos y cuándo; los elegidos hace poco; lo copiado sin comprobar; y los
+      valores que ha corregido ([el de la Librería, el de su etiqueta]) */
+  foodLib?: { c: Record<string, { u: string, ok: number, rv: string, fp?: string, at: number }>, h: { c: string, n: string, u: string, g: number, at: number, v?: string }[], p?: { at: number, d: string, c: string[], n?: Record<string, string>, f?: string[] }[], x?: Record<string, { v: Record<string, (number | null)[]>, at: number }> };
   /* ── apariencia y ajustes ── */
   theme: string;
   accent?: number;

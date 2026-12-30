@@ -21,7 +21,7 @@ Son seis apartados y treinta y tres pasos (`pasos.js`). Cada paso ilumina una pa
 | Nutrición (6) | El día y «Mi nutrición» · lo que se lleva del día · el botón + y sus cuatro pestañas (con la Librería) · las comidas · plantilla y agua · la semana de comidas |
 | Dashboard (6) | Los números · los logros, con los exclusivos · las rachas · el progreso y los récords · el calendario · el peso |
 | Perfil (6) | La foto y el nombre · Datos biométricos, con las medidas · el análisis mensual · la privacidad y el consentimiento de los datos de salud · Contacto, el chat y el correo, y Compartir App, el enlace y el código QR (los dos, desde el 25-12-2026) |
-| Ajustes (5) | La cuenta y la sincronización · estilo, color e idioma · la copia de seguridad y exportar los datos · Soporte, para contar un fallo o una mejora · volver a ver el recorrido |
+| Ajustes (5) | La cuenta y la sincronización · estilo, color e idioma · Soporte, para contar un fallo o una mejora · la copia de seguridad y exportar los datos · volver a ver el recorrido |
 
 Lo que no vale para una cuenta no sale: sin programa, ni la semana ni Overview, y el entreno del día explica cómo elegir uno;
 en un día de descanso, lo dice. Al final, «¡Listo!» y «Empezar a entrenar» (sin programa, «Seleccionar programa», que abre

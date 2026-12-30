@@ -64,6 +64,7 @@ versión (sus iconos, aparte, en `img/nutrition/`). La app publicada no lleva na
 | `sheet.js` | La hoja: cabecera, pestañas, Alimentos, Nuevo, la ficha de un alimento de la lista y cómo se pinta. |
 | `library.js` | La pestaña Librería: el buscador, las categorías (su lista por páginas) y los resultados. |
 | `detail.js` | La ficha de un producto (de una lista, de los recientes o del escáner), la comprobación de la etiqueta y anotarlo. |
+| `fix.js` | Corregir en la ficha los valores que no son los de la etiqueta. |
 | `recent.js` | «Elegidos hace poco»: los últimos productos anotados, puestos al día una vez por versión del catálogo. |
 | `messages.js` | Lo que se dice de la Librería: el texto de cada error, con «Reintentar» o «Volver a entrar», y la atribución. |
 | `api.js` | Lo que se le puede preguntar a la Librería: buscar, las páginas de una categoría, una ficha y uno o varios códigos. |
@@ -177,8 +178,8 @@ iguales.
     referencia en g; comprueba la etiqueta»), y solo si el grupo no tiene conflicto (`basis_group_flag` 0): con 0, 40, 50, 60
     o un conflicto, nada. Nunca eligen la unidad. En el escáner, el indicio es el del código leído, no el del canónico.
   - La primera vez que se anota un producto, el usuario marca que los valores de la ficha son los de su etiqueta y dice si
-    son por 100 g o por 100 ml. Si no lo sabe, o si no coinciden («Los valores de mi etiqueta son distintos»), no se calcula
-    ni se anota: se le ofrece crearlo a mano en «Nuevo».
+    son por 100 g o por 100 ml. Si no lo sabe, no se calcula ni se anota: se le ofrece crearlo a mano en «Nuevo». Si algún valor
+    no coincide, [lo corrige](#corregir-un-valor).
   - Su confirmación se recuerda para ese **código físico** (el de la fila o el leído; un alias no la hereda, ni al revés), esa
     versión de los datos y la **huella** de la ficha (`catalog.foodPrint`: estado, referencia, conflicto y todos sus valores).
     Si la ficha cambia, deja de valer y se pide revisarla. En `review` (y con un conflicto) la unidad se recuerda, pero la
@@ -189,8 +190,9 @@ iguales.
   `u` ('ml'), `src` ('off'), `c` y `sc` (los códigos), `q` (calidad), `ns`, `mi` (azúcares, saturadas, vitaminas y minerales),
   `rv` (versión de los datos), `fp` (la huella) y `at`. En la cuenta, `S.foodLib`, con el resto de sus datos privados (la
   parte core: en el móvil y en Firestore, `users/{uid}/data/core`, que solo su cuenta lee y escribe; las reglas no cambian),
-  nunca en Supabase: la confirmación de cada código (`u`, `ok`, `rv`, `fp`, `at`; hasta 300) y los elegidos hace poco (30,
-  con `v`: por dónde se abren otra vez). No va a los habituales: perderían la unidad y el «sin dato».
+  nunca en Supabase: la confirmación de cada código (`u`, `ok`, `rv`, `fp`, `at`; hasta 300), los elegidos hace poco (30,
+  con `v`: por dónde se abren otra vez) y los valores que ha corregido el usuario (`x`; hasta 300 códigos). Lo anotado con alguno
+  corregido lleva `fx`: cuáles. No va a los habituales: perderían la unidad y el «sin dato».
 - **Cuánto ocupa** (medido el 02-12-2026 con `catalog.snapshot` y `catalog.confirmation`):
   - Una confirmación, 86 caracteres con un código de 14 cifras: las 300, unos 26 KB; con los 30 elegidos hace poco, unos
     29 KB (47 KB si todos los códigos tuvieran 64 cifras). Van en la parte core, que la app no sube si pasa de 900.000
@@ -204,6 +206,27 @@ iguales.
 - **Entre dos móviles**: `S.foodLib` va entero en la parte core, que se une clave a clave y, si una clave cambió en los dos,
   se queda la más reciente (`cloud/merge`). Si se confirman productos distintos en dos móviles antes de que sincronicen, las
   confirmaciones de uno se pierden (se pide la unidad otra vez); lo anotado no, porque las comidas se unen por día.
+
+### Corregir un valor
+
+Desde el 30-12-2026. Hasta entonces, si se escaneaba un producto que estaba en la Librería pero algún valor no era el de su etiqueta, la app solo dejaba crear otro
+alimento, entero y a mano. El propietario pidió poder cambiar el valor que falla.
+
+- **Dónde**: en la ficha, con «Corregir», al lado de los valores, o con «Algún valor de mi etiqueta es distinto: corregirlo», debajo de la comprobación. Vale igual al
+  escanear, desde una lista y desde los elegidos hace poco.
+- **Cómo**: los ocho valores de una etiqueta se convierten en campos, con lo que ya hay. Se escribe solo en los que no coinciden; también se puede poner uno que faltaba o dejar
+  uno vacío («—», sin dato). Lo que no cuadra se dice y no se guarda: un número que no puede ser, más saturadas que grasas, más azúcares que hidratos o más de 100 g
+  en total. Solo se mira lo que tiene que ver con lo que se ha cambiado: un dato raro de la Librería no impide corregir otro.
+- **Después**: lo corregido sale resaltado, con el valor de la Librería tachado. La etiqueta queda comprobada, porque se acaba de mirar. La cantidad se calcula y se anota
+  con lo corregido.
+- **La próxima vez** ya sale así, y sus kcal, también en las listas. «Volver a los valores de la Librería» lo deshace.
+- **Es de cada cuenta.** La Librería no cambia, ni para él ni para los demás: la app solo la puede leer. Se guarda en `S.foodLib.x`, por código, `{ v: { kcal: [2450, 2150] }, at }`: de cada
+  valor, el de la Librería y el de su etiqueta, en las unidades de la API. Vale para ese código físico, como la confirmación de la unidad.
+- **Si la Librería cambia después** uno de esos valores, manda el suyo (`applyFix`): puede que lo hayan arreglado allí. La huella de la ficha también cambia, y la app pide
+  comprobarla otra vez. Los demás valores siguen corregidos.
+- **Crear a mano** sigue estando: si el código es de otro producto, si no se sabe la referencia, si no está o si está bloqueado (entonces no llega ningún valor que corregir).
+
+Las reglas, sin pantalla, están en `catalog.js` (`applyFix`, `fixFrom`, `labelProblem`; `tests/nutricion_v5.test.mjs`). Todo lo demás lo comprueba `tests/v5_corregir.py`.
 
 ### Que el proyecto no se pare
 

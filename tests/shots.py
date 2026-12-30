@@ -119,8 +119,10 @@ TEST_SCR={
  'recorrido_nuevo':"S.tab=0;R();A.tourReplay();A.rcStart&&A.rcStart()",
  'supabase':"S.tab=0;R();A.openSupabaseDiag()",
  'medalla':"A.openAchievements();A.openMedal(0,{dataset:{v:'nav26'}})",
- # el chat de Contacto, sin red: con un mensaje que espera
- 'contacto_chat':"S.tab=3;R();A.openChat();"+chat('Hola, ¿cómo cambio de programa sin perder lo que llevo?'),
+ 'borrar_datos':"S.tab=3;R();A.openSettings();A.resetAllAsk()",
+ # la página de antes de entrar en el chat de Contacto y, sin red, el chat con un mensaje que espera
+ 'contacto_entrada':"S.tab=3;R();A.openChat()",
+ 'contacto_chat':"S.tab=3;R();A.openChat();A.chatEnter();"+chat('Hola, ¿cómo cambio de programa sin perder lo que llevo?'),
  'contacto_mensajes':"S.tab=3;R();A.openTalks()",
 }
 def screens(path):

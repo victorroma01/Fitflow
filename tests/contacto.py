@@ -5,6 +5,8 @@ administración, y el Firebase de prueba de tests/fakefb.py, que aplica al chat 
   dejó sin enviar.
 - Perfil: Contacto va debajo de Información y, detrás de él, Compartir App (tests/compartir.py) y «Cerrar sesión». El correo es un enlace que abre la app de correo con la dirección y el asunto; el botón de
   al lado copia la dirección y, si el móvil no deja, la enseña.
+- «Chat» abre una página, no la conversación. Sin ninguna, el botón blanco «Iniciar Chat»; con una, su fila: lo último que se dijo, cuándo y si está sin leer
+  o sin enviar. Se pinta ya con lo que se sabe, se pone al día sola y, sin conexión, lo dice y deja escribir.
 - El chat, sin conversación: el saludo, sin botón de borrar y con «Enviar» apagado. Al escribir se enciende y el campo crece, hasta seis líneas. Al
   enviar, el mensaje sale a la derecha y llega a la nube con la forma que piden las reglas; el campo se vacía y sigue con el foco. Lo que se
   escribe sale tal cual: sus líneas, sin interpretar etiquetas y, en inglés, sin traducir aunque coincida con una frase de la app.
@@ -15,7 +17,7 @@ administración, y el Firebase de prueba de tests/fakefb.py, que aplica al chat 
 - Sin conexión: el mensaje espera, lo dice, sigue ahí al volver a abrir la app y se envía solo tras la siguiente sincronización. Si la respuesta se pierde
   por el camino, no llega dos veces. Con otra cuenta en el mismo móvil no se envía ni se queda guardado.
 - Si las dos partes escriben a la vez, quedan los dos mensajes. Con 200, al llegar otro se van los más antiguos.
-- Borrar la conversación la borra para las dos partes. «Eliminar cuenta» lo dice y también la borra.
+- Borrar la conversación la borra para las dos partes, y cada una vuelve a su página. «Eliminar cuenta» lo dice y también la borra.
 - Con el teclado abierto (una pantalla visible más corta, corrida o no), la página y la barra donde se escribe caben en lo que se ve, y al cerrarlo vuelven a
   su sitio. Tocar la conversación lo cierra. Aunque sea corta, se puede desplazar: el dedo no mueve la pantalla. En el iPhone sube y baja sin esperar a que avise.
 - Una conversación larga: se abre ya pintada, con los 40 últimos mensajes y los anteriores con un botón. Leyendo lo de antes, un mensaje nuevo no mueve la página: lo
@@ -62,6 +64,10 @@ TALK = """(()=>{const l=document.getElementById('talk');if(!l)return null;const 
     small:[...l.querySelectorAll('.talk-note,.talk-status')].map(e=>e.innerText.replace(/\\s+/g,' ').trim()),days:[...l.querySelectorAll('.talk-day')].map(e=>e.innerText),
     clocks:l.querySelectorAll('time svg').length,drop:!document.querySelector('.talk-drop').hidden,send:!document.querySelector('.talk-send').disabled,text:f.value,focus:document.activeElement==f,
     page:r(p),head:r(p.querySelector('.cr-top'))[0],bar:r(b),field:Math.round(f.offsetHeight),last:last?r(last):null,end:Math.round(p.scrollHeight-p.scrollTop-p.clientHeight),y:Math.round(p.scrollTop),wide:p.scrollWidth-p.clientWidth}})()"""
+# la página de antes de entrar: el botón para empezar uno, el chat que hay ([con quién, lo último, su etiqueta]), lo que dice y si se puede reintentar
+ENTRY = """(()=>{const e=document.getElementById('chat');if(!e)return null;const p=e.closest('.sheet'),t=s=>(x=>x?x.innerText.replace(/\\s+/g,' ').trim():'')(e.querySelector(s));
+  return {title:p.querySelector('h1').innerText,go:t('.chat-go'),row:e.querySelector('.talk-row')?[t('b'),t('.talk-last'),t('.status-pill')]:null,says:t('.chat-start>p')||t('.talk-note'),
+    retry:!!e.querySelector('.chat-retry'),wide:p.scrollWidth-p.clientWidth}})()"""
 # la fila del chat en Perfil: su línea y si va resaltada
 ROW = "(s=>s?[s.innerText,s.classList.contains('pf-news')]:null)(document.querySelector('[data-a=openChat] small'))"
 # una pantalla visible que se puede acortar y correr, como hace el teclado del móvil
@@ -185,7 +191,8 @@ class Phones:
         self.b, self.fb, self.path = browser, fb, path
 
     def phone(self, a, path=None, w=390, h=844, lang='es', extra='', store=None, wait_ms=500, **opts):
-        """Un móvil con la sesión de la cuenta `a` ya abierta, sin el recorrido de la primera vez. `store`: lo que ya tenía guardado."""
+        """Un móvil con la sesión de la cuenta `a` ya abierta, sin el recorrido de la primera vez. `store`: lo que ya tenía guardado. Si después se cierra la
+        sesión o se elimina la cuenta, no se vuelve a abrir."""
         path = path or self.path
         c = self.b.new_context(viewport={'width': w, 'height': h}, color_scheme='dark', locale='en-US' if lang == 'en' else 'es-ES', has_touch=True, **opts, **context_opts(path))
         it, rt = self.fb.tokens(a)
@@ -194,7 +201,7 @@ class Phones:
             s.update(em=a['email'], ev=1)
         keep = {'ffacct': json.dumps(s), 'ffown': a['uid'], 'ff': json.dumps({'_parts': 1, 'tour': 1}), 'fflang': lang}
         keep.update(store or {})
-        c.add_init_script('window.__sfNoSession=1;window.__sfNet=1;window.__i18nMiss=new Set();if(!localStorage.getItem("ffacct"))for(const [k,v] of Object.entries(%s))localStorage.setItem(k,v);' % json.dumps(keep) + BADGE + extra)
+        c.add_init_script('window.__sfNoSession=1;window.__sfNet=1;window.__i18nMiss=new Set();if(!localStorage.getItem("ffacct")&&!sessionStorage.__in)for(const [k,v] of Object.entries(%s))localStorage.setItem(k,v);sessionStorage.__in=1;' % json.dumps(keep) + BADGE + extra)
         c.add_init_script(INIT)
         self.fb.install(c)
         pg = c.new_page()
@@ -218,9 +225,17 @@ class Phones:
         pg.wait_for_timeout(200)
         self.shut(pg)
 
-    def chat(self, pg):
+    def entry(self, pg):
+        """Perfil → Contacto → Chat: la página de antes de entrar."""
         self.profile(pg)
         pg.evaluate("document.querySelector('[data-a=openChat]').click()")
+        wait(pg, "!!document.querySelector('#chat [data-a=chatEnter]')")
+        pg.wait_for_timeout(600)
+        return pg.evaluate(ENTRY)
+
+    def chat(self, pg):
+        self.entry(pg)
+        pg.click('#chat [data-a=chatEnter]')
         wait(pg, "!!document.getElementById('talk')")
         pg.wait_for_timeout(700)
         return pg.evaluate(TALK)
@@ -262,8 +277,12 @@ def core(k, mia, adm):
     fb = k.fb
     c1, p1 = k.phone(mia)
     c2, p2 = k.phone(adm)
+    e = k.entry(p1)
+    look = p1.evaluate("(s=>[s.backgroundColor,s.color])(getComputedStyle(document.querySelector('.chat-go')))")
+    check('sin ninguna conversación, «Chat» abre una página con el botón «Iniciar Chat», de fondo blanco', e['title'] == 'Chat' and e['go'] == 'Iniciar Chat' and e['row'] is None and not e['retry']
+          and look == ['rgb(255, 255, 255)', 'rgb(11, 11, 13)'] and fb.data('chats/' + mia['uid']) is None, [e, look])
     t = k.chat(p1)
-    check('sin conversación: el saludo, sin nada que borrar y con «Enviar» apagado', t and t['title'] == 'Chat' and t['hello'] and t['m'] == [] and not t['drop'] and not t['send']
+    check('al tocarlo: el saludo, sin nada que borrar y con «Enviar» apagado', t and t['title'] == 'Chat' and t['hello'] and t['m'] == [] and not t['drop'] and not t['send']
           and t['small'] == ['Solo lo leéis tú y la administración de la app. Nunca te pediremos la contraseña.'], t)
     one = 'Hola:\n¿puedo <b>cambiar</b> mi usuario?'
     p1.fill('#tkt', one)
@@ -307,16 +326,20 @@ def core(k, mia, adm):
     p1.wait_for_timeout(300)
     said = p1.inner_text('#dg')
     p1.click('#dg [data-v=talkDrop]')
-    ok = wait(p1, COUNT + '==0')
-    t = p1.evaluate(TALK)
-    check('el usuario la borra, para las dos partes, y vuelve al saludo', ok and 'Se borra para las dos partes' in said and fb.data('chats/' + mia['uid']) is None and t['hello'] and not t['drop'] and len(t['small']) == 1, [said, t])
+    ok = wait(p1, "!!document.querySelector('.chat-go')")
+    check('el usuario la borra, para las dos partes, y vuelve a la página de antes, con «Iniciar Chat»', ok and 'Se borra para las dos partes' in said and fb.data('chats/' + mia['uid']) is None, [said, p1.evaluate(ENTRY)])
     ok = wait(p2, shows('El usuario ha borrado la conversación'), 14000)
     k.send(p2, '¿Sigues ahí?')
     p2.wait_for_timeout(800)
     t = p2.evaluate(TALK)
     check('la administración lo ve y no la puede empezar ella: lo escrito vuelve al campo', ok and fb.data('chats/' + mia['uid']) is None and t['text'] == '¿Sigues ahí?' and t['m'] == [], t)
+    k.chat(p1)
     k.send(p1, 'Otra pregunta')
     wait(p1, shows('Enviado'))
+    p1.click('#sh [aria-label=Volver]')
+    wait(p1, "!!document.getElementById('chat')")
+    e = p1.evaluate(ENTRY)
+    check('con una ya empezada, la página tiene el chat para entrar, con lo último que se dijo, y no el botón', e['row'] == ['StrataFit', 'Tú: Otra pregunta', ''] and e['go'] == '', e)
     t = k.admin_chat(p2, '@mia_2')
     check('el usuario empieza otra', t['m'] == [[False, 'Otra pregunta']], t)
     p2.click('.talk-drop')
@@ -367,11 +390,63 @@ def profile_page(k, mia):
     c.close()
 
 
+def entrance(k, mia):
+    print('La página de antes de entrar')
+    fb = k.fb
+    now = int(time.time() * 1000)
+    path = 'chats/' + mia['uid']
+    c, pg = k.phone(mia, wait_ms=1800)
+    k.profile(pg)
+    n = fb.reads(path)
+    e = pg.evaluate("(document.querySelector('[data-a=openChat]').click(),%s)" % ENTRY)
+    pg.wait_for_timeout(700)
+    check('entra ya pintada, con lo que se sabía, y preguntar si ha cambiado algo es una lectura', e['go'] == 'Iniciar Chat' and fb.reads(path) == n + 1, [e, fb.reads(path) - n])
+    put_talk(fb, mia, [('u', 'Hola', now - 86400000 * 3), ('a', 'Hola,\n¿en qué te ayudo?', now - 86400000 * 2)], 'u')
+    pg.wait_for_timeout(11000)
+    quiet = fb.reads(path) == n + 1
+    e = k.entry(pg)
+    day = pg.evaluate("[document.querySelector('#chat small').textContent,String(new Date(%d).getDate())]" % (now - 86400000 * 2))
+    check('con el chat empezado en otro móvil: la fila, con lo último, su día y «Nuevo» si está sin leer; mientras no había ninguno, no se preguntaba', quiet and e['row'] == ['StrataFit', 'Hola, ¿en qué te ayudo?', 'Nuevo'] and e['go'] == '' and day[0].split(' ')[0] == day[1]
+          and talk(fb, mia['uid'])[1] == 'u', [quiet, e, day])
+    pg.click('#sh [aria-label=Volver]')
+    pg.wait_for_timeout(700)
+    row = pg.evaluate(ROW)
+    pg.evaluate("document.querySelector('[data-a=openChat]').click()")
+    pg.click('#chat [data-a=chatEnter]')
+    wait(pg, "!!document.getElementById('talk')")
+    pg.wait_for_timeout(900)
+    pg.click('#sh [aria-label=Volver]')
+    wait(pg, "!!document.getElementById('chat')")
+    e = pg.evaluate(ENTRY)
+    check('Perfil también lo dice; al entrar queda leído, y al volver la fila ya no avisa', row == ['Mensaje nuevo', True] and talk(fb, mia['uid'])[1] == '' and e['row'] == ['StrataFit', 'Hola, ¿en qué te ayudo?', ''], [row, e])
+    pg.focus('#chat .talk-row')
+    put_talk(fb, mia, [('u', 'Hola', now - 90000), ('a', 'Ya está', now)], 'u')
+    ok = wait(pg, "/Ya está/.test(document.getElementById('chat').innerText)", 12000)
+    check('con la página abierta, un mensaje nuevo sale solo, sin perder el foco', ok and pg.evaluate(ENTRY)['row'][2] == 'Nuevo' and pg.evaluate("document.activeElement.matches('#chat .talk-row')"), pg.evaluate(ENTRY))
+    c.close()
+    fb.docs.pop(path, None)
+    # al abrir la app sin conexión no se sabe si hay uno
+    c, pg = k.phone(mia)
+    fb.set_offline(c, True)
+    pg.reload()
+    wait(pg, 'window.__ffok')
+    e = k.entry(pg)
+    check('sin conexión y sin saber si hay uno, se dice y se puede escribir', e['go'] == 'Iniciar Chat' and e['retry'] and e['says'].startswith('Ahora no se puede ver si ya tienes un chat'), e)
+    put_talk(fb, mia, [('a', 'Hola', now)], '')
+    fb.set_offline(c, False)
+    pg.evaluate("window.dispatchEvent(new Event('online'))")
+    ok = wait(pg, "!!document.querySelector('#chat .talk-row')", 5000)
+    check('al volver la red, aparece', ok and pg.evaluate(ENTRY)['row'] == ['StrataFit', 'Hola', ''], pg.evaluate(ENTRY))
+    c.close()
+    fb.docs.pop(path, None)
+
+
 def notices(k, mia, adm):
     print('Con el chat cerrado')
     fb = k.fb
     now = int(time.time() * 1000)
     put_talk(fb, mia, [('u', 'Hola', now - 90000000), ('a', 'Hola, dime', now - 60000)], 'u')
+    was = fb.reads('chats/' + mia['uid'])
     c, pg = k.phone(mia, store={'ff': json.dumps({'_parts': 1, 'tour': 1, 'iconBadge': 1})}, wait_ms=1800)
     said = pg.evaluate(TOAST)
     k.profile(pg)
@@ -382,7 +457,7 @@ def notices(k, mia, adm):
     n = fb.reads('chats/' + mia['uid'])
     k.sync(pg)
     k.sync(pg)
-    check('no se mira en cada sincronización', fb.reads('chats/' + mia['uid']) == n == 1, [n, fb.reads('chats/' + mia['uid'])])
+    check('no se mira en cada sincronización', fb.reads('chats/' + mia['uid']) == n == was + 1, [was, n, fb.reads('chats/' + mia['uid'])])
     t = k.chat(pg)
     check('al abrirlo, con el día de cada mensaje, queda leído', t['days'] == [t['days'][0], 'Hoy'] and t['m'] == [[True, 'Hola'], [False, 'Hola, dime']] and talk(fb, mia['uid'])[1] == '', t)
     n = fb.reads('chats/' + mia['uid'])
@@ -443,8 +518,9 @@ def offline(k, mia, other):
     wait(pg, 'window.__ffok')
     k.profile(pg)
     row = pg.evaluate(ROW)
+    e = k.entry(pg)
     t = k.chat(pg)
-    check('al volver a abrir la app siguen ahí, y Perfil lo dice', row == ['Sin enviar: saldrá al volver la red', False] and t['m'] == [[True, 'Uno'], [True, 'Dos']] and fb.data('chats/' + mia['uid']) is None, [row, t])
+    check('al volver a abrir la app siguen ahí, y lo dicen Perfil y la página de antes de entrar', row == ['Sin enviar: saldrá al volver la red', False] and e['row'] == ['StrataFit', 'Tú: Dos', 'Sin enviar'] and t['m'] == [[True, 'Uno'], [True, 'Dos']] and fb.data('chats/' + mia['uid']) is None, [row, e, t])
     k.profile(pg)
     fb.set_offline(c, False)
     k.sync(pg)
@@ -487,9 +563,9 @@ def erase(k):
     pg.evaluate("localStorage.setItem('%s',JSON.stringify({uid:'%s',q:[{t:'Algo a medias',at:9}]}))" % (KEY, eva['uid']))
     with pg.expect_navigation(timeout=30000):
         pg.evaluate("document.querySelector('#dg [data-v=deleteAccountConfirmed]').click()")
-    wait(pg, "window.__ffok&&!!document.getElementById('lgw')")
+    out = wait(pg, "window.__ffok&&!!document.getElementById('lgw')")
     left = [x for x in fb.docs if eva['uid'] in x]
-    check('dice que también se borra el chat, y lo borra: ni en la nube ni en el móvil queda nada', 'También se borra tu conversación del chat de Contacto.' in said and left == [] and pg.evaluate("localStorage.getItem('%s')" % KEY) is None, [said[:300], left])
+    check('dice que también se borra el chat, y lo borra: ni en la nube ni en el móvil queda nada', out and 'También se borra tu conversación del chat de Contacto.' in said and left == [] and pg.evaluate("localStorage.getItem('%s')" % KEY) is None, [said[:300], left])
     c.close()
 
 
@@ -622,7 +698,7 @@ def long_talk(k, mia, adm):
     fb.set_offline(c, True)
     k.profile(pg)
     # la página, en el mismo momento de abrirla: sin esperar a la red ni a otro pintado
-    t = pg.evaluate("(document.querySelector('[data-a=openChat]').click(),%s)" % TALK)
+    t = pg.evaluate("(document.querySelector('[data-a=openChat]').click(),document.querySelector('[data-a=chatEnter]').click(),%s)" % TALK)
     check('se abre ya pintada y por el final, sin esperar a la red: la trajo la primera mirada', len(t['m']) == 40 and t['m'][-1][1].startswith('Está en https') and t['end'] <= 1 and t['small'] == [], [len(t['m']), t['m'][-1], t['end'], t['small']])
     fb.set_offline(c, False)
     pg.wait_for_timeout(600)
@@ -708,13 +784,14 @@ def english(k, mia, adm):
         k.profile(pg)
         cut = pg.evaluate("[...document.querySelectorAll('#app .contact-mail,#app [data-a=openChat]')].filter(e=>e.scrollWidth>e.clientWidth+1).length+(document.documentElement.scrollWidth>innerWidth?10:0)")
         mail = pg.evaluate("document.querySelector('.contact-mail small').innerText.replace(/\\s+/g,'')")
+        e = k.entry(pg)
         t = k.chat(pg)
         fb.set_offline(c, True)
         k.send(pg, 'Descanso')
         pg.wait_for_timeout(500)
         t2 = pg.evaluate(TALK)
         fb.set_offline(c, False)
-        check('en 320 px nada se sale: ni Contacto, ni una palabra larguísima, ni el aviso de sin conexión (%s)' % lang, cut == 0 and mail == MAIL and t['wide'] == 0 and t2['wide'] == 0, [cut, mail, t['wide'], t2['wide']])
+        check('en 320 px nada se sale: ni Contacto, ni una palabra larguísima, ni el aviso de sin conexión (%s)' % lang, cut == 0 and mail == MAIL and e['wide'] == 0 and t['wide'] == 0 and t2['wide'] == 0, [cut, mail, e, t['wide'], t2['wide']])
         if lang == 'en':
             miss = pg.evaluate('[...window.__i18nMiss]')
             check('los mensajes salen como se escribieron, también «Descanso», que es una frase de la app', t['m'][0] == [True, 'Descanso'] and t['who'] == ['You:', 'StrataFit:'], t)
@@ -722,6 +799,9 @@ def english(k, mia, adm):
                   and not [x for x in miss if re.search(r'mensaje|chat|correo|conversaci|contest|enviar', x, re.I)], [t2['small'], miss])
         c.close()
     c, pg = k.phone(adm, lang='en', w=320, h=568)
+    e = k.entry(pg)
+    miss = pg.evaluate('[...window.__i18nMiss]')
+    check('la página de antes de entrar, en inglés', e['go'] == 'Start Chat' and e['says'] == "Write to us and we'll reply here." and e['wide'] == 0 and not [x for x in miss if re.search(r'chat|habla|escr', x, re.I)], [e, miss])
     L = k.list(pg)
     check('la administración, en inglés', L == [['@mia_2', 'You: https://ejemplo.com/' + 'unapalabralarguisima' * 6, '']] and 'Messages' in pg.inner_text('#sh h1') and pg.evaluate("(p=>p.scrollWidth-p.clientWidth)(document.querySelector('#sh .sheet'))") == 0, L)
     c.close()
@@ -740,6 +820,7 @@ def main(path, prod):
             leo = fb.account('Bea_6')
             published(k, leo, adm, prod)
             profile_page(k, mia)
+            entrance(k, mia)
             notices(k, mia, adm)
             offline(k, mia, leo)
             erase(k)

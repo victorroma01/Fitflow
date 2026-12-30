@@ -8,7 +8,10 @@ correo, `stratafit.support@gmail.com`. La app publicada no cambia.
 
 ### El usuario: Perfil → Contacto
 
-- **Chat**. Una conversación, como en cualquier app de mensajes: los suyos a la derecha, en su color de acento, y los de StrataFit a la izquierda,
+- **Chat** abre su página, no la conversación (lo pidió el propietario el 30-12-2026, para dar una imagen más limpia). Con un chat ya empezado tiene su fila, para
+  entrar: lo último que se dijo, cuándo y «Nuevo», si está sin leer, o «Sin enviar». Sin ninguno, solo el logo, una línea y el botón blanco **«Iniciar Chat»**.
+  Desde la conversación, «←» vuelve ahí.
+- **La conversación**, como en cualquier app de mensajes: los mensajes del usuario a la derecha, en su color de acento, y los de StrataFit a la izquierda,
   con el día y la hora. Bajo el último suyo dice por dónde va: «Enviando…», «Enviado» o «Visto». La primera vez hay un saludo que explica para
   qué es, quién lo lee y que nunca se pide la contraseña.
   - Puede escribir cuantos mensajes quiera, de hasta 1000 letras.
@@ -17,7 +20,7 @@ correo, `stratafit.support@gmail.com`. La app publicada no cambia.
   - **Sin conexión**, el mensaje queda en la conversación con un reloj y se envía solo al volver la red, aunque se cierre la app.
   - Cuando le contestan, si tiene el chat abierto lo ve llegar en unos segundos. Si no, sale un aviso breve al abrir la app, la fila «Chat» dice
     «Mensaje nuevo» y cuenta en el globo del icono, si lo tiene activado.
-  - La papelera de arriba borra la conversación entera, para las dos partes, preguntando antes.
+  - La papelera de arriba borra la conversación entera, para las dos partes, preguntando antes, y vuelve a la página del chat, otra vez con «Iniciar Chat».
 - **Correo electrónico**. Abre la app de correo del móvil con la dirección y el asunto puestos. El botón de al lado copia la dirección, para quien
   no tiene el correo en el móvil.
 
@@ -60,14 +63,15 @@ respuesta se perdió se reconoce por su hora y su texto, y no se repite.
 
 **Lo que cuesta mirar si hay algo nuevo.** Cada pregunta es una lectura que no baja los mensajes (`peekTalk` pide solo `p`; si la versión no ha
 cambiado, no hay nada que leer). Con el chat abierto y a la vista se pregunta cada 6 segundos el primer minuto sin novedades, cada 15 hasta los
-cinco y cada 45 después; al cerrarlo se deja de preguntar. Con el chat cerrado, tras sincronizar y como mucho cada diez minutos; a quien no tiene
+cinco y cada 45 después; al cerrarlo se deja de preguntar. En la página de antes de entrar, una vez al abrirla y, si hay un chat, cada 10 segundos. Con el chat cerrado, tras sincronizar y como mucho cada diez minutos; a quien no tiene
 conversación, una vez por apertura, porque solo puede empezarla él.
 
 ## En el móvil
 
 - **Lo que falta por enviar**, en `localStorage`, clave `ffchat`: `{ uid, q: [{ t, at }] }`. Se quita al enviarse, al borrar la conversación, al borrar
   los datos o la cuenta y si entra otra cuenta.
-- **De la conversación no se guarda nada**: está en memoria mientras la app está abierta (`known`), igual que lo que se deja a medio escribir.
+- **De la conversación no se guarda nada**: está en memoria mientras la app está abierta (`known`), igual que lo que se deja a medio escribir. Por eso, si la app se
+  abre sin conexión, no sabe si ya hay un chat: la página lo dice, deja escribir igual y, al volver la red, lo enseña.
 
 La app publicada comparte el almacenamiento y no conoce esa clave: ni la envía ni la borra. La quita la versión de pruebas al volver a abrirse con otra
 cuenta o sin ninguna.
@@ -84,7 +88,7 @@ cuenta o sin ninguna.
 
 ## Fluido
 
-- **Se abre ya pintada**, en el último mensaje y sin «Cargando…». La primera mirada tras sincronizar, que hay que hacer igual, trae la conversación entera en
+- **La página del chat y la conversación se abren ya pintadas**, esta en el último mensaje y sin «Cargando…». La primera mirada tras sincronizar, que hay que hacer igual, trae la conversación entera en
   lugar de solo preguntar si hay algo nuevo: cuesta la misma lectura. Si aun así llega mientras la página entra, espera a que esté quieta.
 - **Solo se pinta lo que cambia.** `filas.js` da el HTML de cada fila, y `charla.js` cambia las que son distintas de las que hay, que casi siempre son las
   últimas. Lo demás no se toca: ni lo que se está escribiendo, ni lo que se ha seleccionado para copiar.
@@ -125,8 +129,9 @@ pruebas no tiene ninguno.
 | Archivo | Qué |
 | --- | --- |
 | `mensajes.js` | Los mensajes, en la nube y en el móvil. Sin pantalla. |
+| `entrada.js` | La página que se abre al tocar «Chat»: la fila del que hay o el botón para empezarlo. |
 | `charla.js` | La página de una conversación, la misma para las dos partes (`who`: quién la mira): abrirla, preguntar, enviar y pintar lo que cambia. |
-| `filas.js` | Lo que se ve en ella, fila a fila y en HTML: el saludo, los días, los mensajes y por dónde va el último. |
+| `filas.js` | Lo que se ve en ella, fila a fila y en HTML: el saludo, los días, los mensajes y por dónde va el último. También, la fila de una conversación en una lista (`talkCard`), la misma en `entrada.js` y en `administracion.js`. |
 | `sitio.js` | Dónde queda cada cosa y cómo se mueve hasta ahí, también con el teclado del móvil. |
 | `index.js` | Contacto en Perfil, el correo, lo que se hace tras sincronizar (enviar lo pendiente y mirar si hay algo nuevo) y los enganches. |
 | `administracion.js` | Administración → Mensajes: la entrada y la lista. |
