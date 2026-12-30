@@ -298,6 +298,17 @@ final class Toques: XCTestCase {
     say("lotes: fin \(fin.exists) tras \(t * 5) s"); shot("o2")
     sleep(16); shot("o3"); sleep(8); shot("o4")
   }
+  /* el remo alto en máquina: su fila y su ficha, con el vídeo (lo mide driver.js) */
+  func test17Remo() {
+    let a = XCUIApplication()
+    a.launchArguments = ["http://127.0.0.1:8152/pruebas/index.html?e=remo"]
+    a.launch()
+    let t = a.webViews.staticTexts["Remo alto en máquina"].firstMatch
+    say("remo: en la lista \(t.waitForExistence(timeout: 60))"); sleep(2); shot("r1")
+    sleep(6); shot("r9")
+    sleep(6); for i in 2..<8 { shot("r\(i)"); usleep(450000) }
+    sleep(16); shot("r8")
+  }
   /* Administración → Productos por revisar: la lista, un producto y unas kcal que no pueden ser */
   func test15Verificar() {
     let a = XCUIApplication()

@@ -86,6 +86,33 @@
         A.closeSheet(); await wait(900); log.push(['LOTES', 'de vuelta en el entreno', !!como(), 'vídeos', document.querySelectorAll('video').length, 'hoja', !!document.querySelector('#sh .sheet')]);
       }
     },
+    /* el remo alto en máquina: su fila en la Librería (Espalda) y, al tocarla, su ficha con el vídeo: tres vueltas, fotograma a fotograma */
+    remo: async () => {
+      const N = 'Remo alto en máquina', rows = () => [...document.querySelectorAll('[data-a=exerciseDetail]')];
+      A.openLibrary(); await wait(900); A.libraryGroup(0, { dataset: { v: 'Espalda' } }); await wait(1800);
+      const mine = rows().filter(e => e.querySelector('b').textContent.replace(/\u00a0/g, ' ') == N);
+      mine[0].scrollIntoView({ block: 'center' }); await wait(1500);
+      const im = mine[0].querySelector('img.anim-mini');
+      log.push(['REMO', 'filas de Espalda', rows().length, 'con su animación', rows().filter(e => e.querySelector('img.anim-mini')).length, 'se llama igual', mine.length, 'su miniatura', im && im.getAttribute('src').split('/').pop(), im && im.naturalWidth, 'dice', mine[0].innerText.split('\n').slice(0, 2).join(' · ')]);
+      window.__lotes = 'lista'; await wait(7000);
+      mine[0].click(); await wait(1500); const page = document.querySelector('#sh .sheet').innerText.split('\n').filter(Boolean).slice(0, 6).join(' | ');
+      window.__lotes = 'ficha'; await wait(3500);
+      const t0 = performance.now(); document.querySelector('#sh [data-a=exerciseHowTo]').click();
+      const vid = () => document.querySelector('.anim-stage.on video');
+      while (performance.now() - t0 < 9000) { const v = vid(); if (v && !v.paused && v.currentTime > 0) break; await wait(16); }
+      const v = vid(), st = document.querySelector('.anim-stage'); log.push(['REMO', 'su ficha', page, 'se mueve a los', Math.round(performance.now() - t0), v && [v.videoWidth, v.videoHeight, v.duration, v.loop, v.muted, v.controls], (st && st.dataset.anim || '').split('/').pop()]);
+      if (v) {
+        const c = document.createElement('canvas'); c.width = 192; c.height = 108; const x = c.getContext('2d', { willReadFrequently: true });
+        const px = e => { x.drawImage(e, 0, 0, 192, 108); return x.getImageData(0, 0, 192, 108).data; };
+        const A0 = px(document.querySelector('.anim-poster')), off = D => { let s = 0; for (let i = 0; i < D.length; i += 4) s += Math.abs(D[i] - A0[i]); return s / (D.length / 4); };
+        const L = [], t1 = performance.now(); let laps = 0, last = -1;
+        await new Promise(ok => { const f = (now, m) => { L.push([m.mediaTime, off(px(v)), performance.now()]); if (m.mediaTime < last - .5) laps++; last = m.mediaTime; if (laps < 3 && performance.now() - t1 < 14000) v.requestVideoFrameCallback(f); else ok(); }; v.requestVideoFrameCallback ? v.requestVideoFrameCallback(f) : ok(); });
+        const at = (a, b) => { const l = L.filter(z => z[0] >= a && z[0] < b).map(z => z[1]); return l.length ? [Math.min(...l).toFixed(2), Math.max(...l).toFixed(2), l.length] : 'nada'; };
+        let hole = 0; for (let i = 1; i < L.length; i++) hole = Math.max(hole, L[i][2] - L[i - 1][2]);
+        log.push(['REMO', 'vueltas', laps, 'fotogramas mirados', L.length, 'lo que se aparta de la portada: en la pausa del inicio', at(0, .98), 'en la del final', at(1.42, 2.38), 'justo antes de repetir', at(2.76, 2.9), 'el hueco mayor, ms', Math.round(hole)]);
+      }
+      window.__lotes = 'fin'; mira('remo');
+    },
     hoja: async () => { S.tab = 1; R(); await wait(600); sheet('<h2>Prueba</h2>' + '<p>Una ventana que sube desde abajo</p>'.repeat(6)); await wait(1200); mira('hoja'); }
   };
   const go = async () => {
