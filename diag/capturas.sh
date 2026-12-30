@@ -27,7 +27,6 @@ prueba() { # nombre del vídeo, prueba
 prueba w test16Rechazar
 prueba r test7Avisos
 prueba i test11Sal
-prueba c test8Cardio
 rm -f /tmp/cap/*.mov
 python3 - >> /tmp/medidas.txt <<'PY'
 import re, urllib.parse
