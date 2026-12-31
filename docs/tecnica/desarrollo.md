@@ -153,6 +153,9 @@ un ejercicio están en `src/js/data/aliases.js`.
   `mini/<id>.webp` (264 px) y las cifras del año (`cifras.webp`), con los identificadores del catálogo del propietario. `python3 tools/logros.py carpeta-de-las-láminas` las
   recorta de sus láminas de cuatro y les quita el fondo; el año de las exclusivas lo escribe la app. `build.py` las deja en `assets/badges/`, al lado de la página, y
   `tests/logros.py` comprueba que están las 39 y que llegan.
+- Avatar del chat de soporte (solo la versión de pruebas, desde el 31-12-2026: `src/js/system/contacto`): `src/assets/support-avatar.webp`, de 264 px (el triple de los 88
+  a los que más grande se ve). Sale de la imagen del propietario, un círculo de 1542 px con el fondo transparente: 12 px menos por cada lado, para que el borde lo ponga la app y no el de la
+  imagen, las esquinas del color de su fondo (#141928), y WebP con pérdida (calidad 95: 8 KB). `build.py` lo mete en el código (`MEDIA.support`).
 - Animaciones de los ejercicios (solo la versión de pruebas, desde el 16-12-2026: `src/js/extras/animaciones`): los vídeos MP4,
   las portadas y sus miniaturas, en `src/media/ejercicios/<sexo>/`. `python3 tools/animaciones.py entrega.zip` importa una
   entrega del propietario: comprueba cada vídeo (SHA-256, H.264, 960 × 540, 60 FPS, fotogramas y duración) y lo copia tal
