@@ -19,7 +19,7 @@ def listen(pg, name):
     pg.on('response', on)
     pg.on('requestfailed', lambda r: print('   xx', name, r.url[-60:], r.failure, flush=True))
 def state(pg):
-    return pg.evaluate("[!!document.querySelector('[data-a=openTalks]'),(e=>e?e.innerText.replace(/\\s+/g,' ').slice(0,160):'')(document.getElementById('sh')),errorLog().slice(-2).map(e=>e.w+': '+e.m)]")
+    return pg.evaluate("[!!document.querySelector('[data-a=openTalks]'),(e=>e?e.innerText.replace(/\\s+/g,' ').slice(0,200):'')(document.getElementById('dg')),document.getElementById('sh').className,(e=>e?e.innerText.replace(/\\s+/g,' ').slice(0,160):'')(document.getElementById('sh')),errorLog().slice(-2).map(e=>e.w+': '+e.m)]")
 fb = T.emulator()
 with sync_playwright() as p:
     b = T.launch(p); k = T.Phones(b, fb, path)
@@ -42,7 +42,7 @@ with sync_playwright() as p:
             print('   LISTA', str(e)[:80], state(pg), flush=True); raise
     T.Phones.list = lst
     k = T.Phones(b, fb, path)
-    for i in range(2):
+    for i in range(7):
         print('PRUEBA', i, flush=True)
         fb.clear(); mia, adm = fb.account('mia_2', email='mia@example.com'), fb.account('Jefa_1', role='admin')
         try:
