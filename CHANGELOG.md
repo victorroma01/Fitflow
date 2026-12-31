@@ -113,8 +113,9 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   - Y **el remo alto en máquina**, que llegó suelto y era el último de Espalda con figura 3D. Conserva su nombre, su grupo y su texto
     ([cómo](src/js/extras/animaciones/README.md#el-remo-alto-en-máquina-30-12-2026)). Ya tienen animación todos los ejercicios de Espalda, Pecho y Hombros: 199 en total.
 - Versión de pruebas (31-12-2026), a petición del propietario: el jalón con brazos rectos con cuerda se ve como **«Pull over con cuerda»** en toda la app («Rope pullover» en inglés) y se encuentra
-  también por el nombre de antes. Solo cambia cómo se ve: su historial, sus récords y los entrenos que lo llevan siguen siendo suyos
-  ([library/nombres](src/js/library/nombres/README.md#el-que-pidió-el-propietario); `tests/nombres.py`).
+  también por el nombre de antes. Los otros cuatro del mismo movimiento se leen también separado («Pull over en polea», «máquina», «mancuerna» y «con barra Z»), igual que su título, su máquina y
+  cómo se hace. Solo cambia cómo se ve: su historial, sus récords y los entrenos que los llevan siguen siendo suyos
+  ([library/nombres](src/js/library/nombres/README.md#los-pull-over); `tests/nombres.py`).
 - Versión de pruebas (30-12-2026), a petición del propietario: **los valores de los alimentos, revisados**. La ficha de un producto de la Librería avisa si sus kcal no son las que salen de sus
   grasas, hidratos y proteínas, y dice las que saldrían: casi siempre es que alguien copió mal la etiqueta (los kJ en lugar de las kcal, un cero de menos). Y si los valores ya llegan
   corregidos, dice desde cuándo y, si son los de una web, de cuál ([cómo](src/js/nutrition/v5/README.md#valores-corregidos); `tests/v5_corregir.py`). Un

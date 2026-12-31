@@ -2,9 +2,10 @@
 // los que se cuentan como en su animación (src/js/library/nombres, README.md), sin navegador.
 //   node --test tests/nombres.test.mjs
 // - Cada ejercicio vinculado a mano a una animación (src/media/ejercicios/animaciones.json) se enseña con el nombre de su
-//   lote, y uno, con el que pidió el propietario (31-12-2026); solo esos. Ninguno de esos nombres es el de siempre de otro
+//   lote, y los cinco «pull over», con el que pidió el propietario (31-12-2026); solo esos. Ninguno de esos nombres es el de siempre de otro
 //   ejercicio, salvo «Cruce de poleas» (el que se enseña del nuevo), que lleva un espacio duro y no se vuelve a cambiar.
-// - Se encuentran por él y por el de siempre; y los cinco «pull over», escritos junto o separado.
+// - Se encuentran por él y por el de siempre; y los cinco «pull over», escritos junto o separado. Donde no es un nombre (el título de la
+//   librería, la máquina y cómo se hace) también se lee separado.
 // - En inglés, el nombre de siempre de cada uno, con los parches de i18n/en-library, dice lo mismo que el de su lote.
 // - Los ejercicios nuevos están en la librería con sus datos y su figura: el cruce de poleas y, desde el 30-12-2026, los pájaros en
 //   polea cruzada y con banda, que vuelven con el nombre que se quitó por ser el mismo que otro (data/aliases, EX_RETIRED) y dejan de
@@ -26,24 +27,28 @@ const LIB = new Set(EXERCISES.map(e => e.n));
 const { EX_ALIASES, EX_RETIRED } = await import('../src/js/data/aliases.js');
 const PLAIN_ALIASES = { ...EX_ALIASES }; // los de la app publicada
 const { FIG_POSES } = await import('../src/js/data/figposes.js');
-const { LOT_NAMES, LOT_ALIASES, LOT_EXERCISES, LOT_HOWTO } = await import('../src/js/library/nombres/datos.js');
+const { LOT_NAMES, LOT_EXERCISES, LOT_HOWTO } = await import('../src/js/library/nombres/datos.js');
 await import('../src/js/library/nombres/index.js');
 const ffP = globalThis.ffPruebas;
 const D = JSON.parse(read('src/media/ejercicios/animaciones.json'));
 const NEW = LOT_EXERCISES[0];
 const REAR = LOT_EXERCISES.slice(1);
-/* los que no se enseñan con el nombre de su lote, sino con el que pidió el propietario */
-const ASKED = { 'Jalón con brazos rectos con cuerda': 'Pull over con cuerda' };
+/* los que no se enseñan con el nombre de su lote, sino con el que pidió el propietario: los cinco «pull over», separado */
+const ASKED = {
+  'Jalón con brazos rectos con cuerda': 'Pull over con cuerda', 'Pullover en polea': 'Pull over en polea', 'Pullover máquina': 'Pull over máquina',
+  'Pullover mancuerna': 'Pull over mancuerna', 'Pullover con barra Z': 'Pull over con barra Z'
+};
 /* lo que cuenta la versión de pruebas de los nuevos y de los de LOT_HOWTO: nombre → [consejo, cómo se hace] */
 const TEXTS = new Map([...LOT_EXERCISES.map(x => [x.n, x.es]), ...Object.entries(LOT_HOWTO)]);
 
-test('cada ejercicio vinculado a mano se enseña con el nombre de su lote, y uno, con el que pidió el propietario; solo esos', () => {
+test('cada ejercicio vinculado a mano se enseña con el nombre de su lote, y los cinco «pull over», con el que pidió el propietario; solo esos', () => {
   /* el remo alto en máquina (30-12-2026), no: el propietario pidió que conservara el suyo */
   const hand = D.m.filter(r => r.vinculo == 'confirmado por el propietario' && r.ejercicio != 'Remo alto en máquina');
   assert.equal(hand.length, 11);
   assert.deepEqual({ ...Object.fromEntries(hand.map(r => [r.ejercicio, r.nombre_entrega])), ...ASKED }, LOT_NAMES);
-  /* el que pidió conserva su ficha: su animación va por el nombre de siempre, que no cambia */
-  assert.deepEqual(D.m.filter(r => r.ejercicio in ASKED).map(r => [r.id, r.vinculo]), [['L13-03', 'nombre exacto']]);
+  /* los que pidió conservan su ficha: su animación va por el nombre de siempre, que no cambia */
+  assert.deepEqual(D.m.filter(r => r.ejercicio in ASKED).map(r => r.id + ' ' + r.ejercicio).sort(),
+    ['L09-08 Pullover mancuerna', 'L09-09 Pullover con barra Z', 'L13-01 Pullover en polea', 'L13-02 Pullover máquina', 'L13-03 Jalón con brazos rectos con cuerda']);
   assert.deepEqual(Object.keys(LOT_NAMES).filter(n => !LIB.has(n) && n != NEW.n), [], 'no son de la librería');
 });
 
@@ -66,14 +71,29 @@ test('se encuentran al buscarlos también por el nombre de su lote', () => {
     assert.ok((EX_ALIASES[n] || '').includes(s), n);
 });
 
-test('los cinco «pull over» se encuentran escritos junto o separado', () => {
-  const over = [...LIB].filter(n => /pull ?over/i.test(n) || n in ASKED);
-  assert.equal(over.length, 5);
-  assert.deepEqual(Object.keys(LOT_ALIASES).sort(), over.sort());
-  for (const n of over) {
+test('los cinco «pull over» se ven escritos separado, y se encuentran escritos junto o separado', () => {
+  assert.deepEqual([...LIB].filter(n => /pull ?over/i.test(n) || n in ASKED).sort(), Object.keys(ASKED).sort());
+  /* y como también se dicen */
+  const more = { 'Pullover en polea': 'en polea alta', 'Pullover máquina': 'en máquina', 'Pullover mancuerna': 'con mancuerna' };
+  for (const [n, s] of Object.entries(ASKED)) {
+    assert.equal(ffP.exShown(n), s);
     const t = (n + ' ' + EX_ALIASES[n]).toLowerCase();
-    assert.ok(t.includes('pull over') && t.includes('pullover'), n);
+    for (const w of [s.slice(10), more[n] || s.slice(10)])
+      for (const x of ['pull over ', 'pullover '])
+        assert.ok(t.includes(x + w.toLowerCase()), n + ': ' + x + w);
     assert.ok(EX_ALIASES[n].startsWith(PLAIN_ALIASES[n] || ''), n + ': pierde los que tenía');
+  }
+});
+
+test('y donde la app dice «pullover» sin ser el nombre de un ejercicio, también separado: su título en la librería, la máquina y cómo se hace', () => {
+  const P = parches.allPatches().filter(p => /pull ?over/i.test(p.busca) && !p.archivo.startsWith('i18n/'));
+  assert.deepEqual(P.map(p => p.archivo).sort(), ['data/equipment.js', 'data/exinfo.js', 'data/library.js']);
+  /* con los parches, y fuera de los nombres de siempre, que no cambian, no queda ninguno junto en lo que se lee en español */
+  const old = new RegExp(Object.keys(ASKED).join('|'), 'g');
+  for (const p of P) {
+    const src = read('src/js/' + p.archivo);
+    assert.equal(src.split(p.busca).length, 2, p.busca);
+    assert.deepEqual(src.replace(p.busca, p.pon).replace(old, '').match(/.{0,20}\bpullover\b(?!-machine).{0,20}/gi), null, p.archivo);
   }
 });
 
@@ -81,7 +101,7 @@ test('en inglés, el nombre de siempre de cada uno (con los parches de i18n/en-l
   const dict = src => Object.fromEntries([...src.matchAll(/^ {2}"((?:[^"\\]|\\.)*)": "((?:[^"\\]|\\.)*)",?$/gm)].map(m => [m[1], m[2]]));
   let lib = read('src/js/i18n/en-library.js');
   const P = parches.allPatches().filter(p => p.archivo == 'i18n/en-library.js');
-  assert.equal(P.length, 8); // cinco nombres de los lotes 01 a 10; el «Pull over con cuerda»; «Leaning lateral raises» y la máquina de elevaciones laterales
+  assert.equal(P.length, 10); // cinco nombres de los lotes 01 a 10; tres de los «pull over»; «Leaning lateral raises» y la máquina de elevaciones laterales
   for (const p of P) {
     assert.equal(lib.split(p.busca).length, 2, p.busca);
     lib = lib.replace(p.busca, p.pon);
@@ -97,6 +117,8 @@ test('en inglés, el nombre de siempre de cada uno (con los parches de i18n/en-l
   assert.equal(EN['Cruce de poleas'], 'High cable crossover');
   assert.equal(EN['Elevaciones laterales inclinado'], 'Leaning lateral raises');
   assert.equal(EN['Jalón con brazos rectos con cuerda'], 'Rope pullover');
+  assert.equal(EN['Pull over'], 'Pullover');
+  assert.equal(EN['Máquina de pull over'], 'Pullover machine');
   for (const x of LOT_EXERCISES)
     assert.ok(EN[x.n], 'sin inglés: ' + x.n);
   const names = [...LIB, ...LOT_EXERCISES.map(x => x.n)].map(n => EN[n] || n);
