@@ -133,6 +133,12 @@
     },
     {
       "archivo": "i18n/en-library.js",
+      "para": "el nombre que pidió el propietario (31-12): en inglés, «Pull over con cuerda»",
+      "busca": "  \"Jalón con brazos rectos con cuerda\": \"Rope straight-arm pulldown\",",
+      "pon": "  \"Jalón con brazos rectos con cuerda\": \"Rope pullover\","
+    },
+    {
+      "archivo": "i18n/en-library.js",
       "para": "lotes 11 a 20 (30-12): en inglés, «Elevaciones laterales inclinado», que en su animación es de pie y con el cuerpo inclinado, no en un banco inclinado",
       "busca": "  \"Elevaciones laterales inclinado\": \"Incline lateral raises\",",
       "pon": "  \"Elevaciones laterales inclinado\": \"Leaning lateral raises\","

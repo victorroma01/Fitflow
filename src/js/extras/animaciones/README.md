@@ -38,8 +38,8 @@ cruce de poleas nuevo, y los ejercicios vinculados a mano se ven con el nombre d
 
 Cada ficha se vincula con el ejercicio de la librería que se llama **exactamente igual**: en StrataFit, el nombre es lo que
 identifica un ejercicio en el plan, el historial, los récords, las rutinas y la nube. Por eso no ha cambiado el nombre de
-siempre de ninguno: los que se vincularon a mano en los lotes 01 a 10 se ven con el nombre de su lote, pero siguen llamándose como siempre
-([library/nombres](../../library/nombres/README.md)). Los ejercicios nuevos son tres, los que pidió el propietario: el cruce de poleas
+siempre de ninguno: los que se vincularon a mano en los lotes 01 a 10 se ven con el nombre de su lote, y el jalón con brazos rectos con cuerda (L13-03),
+como «Pull over con cuerda», pero siguen llamándose como siempre ([library/nombres](../../library/nombres/README.md)). Los ejercicios nuevos son tres, los que pidió el propietario: el cruce de poleas
 de L08-02 y los pájaros en polea cruzada (L18-01) y con banda (L18-06).
 
 ### Los lotes 01 a 10 (16-12-2026)

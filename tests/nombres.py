@@ -2,8 +2,9 @@
 los que se cuentan como en su animación (src/js/library/nombres, README.md; lo que cambia en core/i18n, core/html, i18n/en-library,
 workout/equipmap y data/equipment, en pruebas/parches/08-nombres.json), en el navegador.
 - La app publicada, igual: «Press banca» se llama así y no hay cruce de poleas nuevo.
-- En la librería, cada uno de los 11 se ve con el nombre de su lote, en su ficha (library/ficha) y en las listas, con su animación.
-- Se encuentran al buscarlos por el nombre del lote y también por el de siempre.
+- En la librería, cada uno de los 11 se ve con el nombre de su lote, en su ficha (library/ficha) y en las listas, con su animación. Y el
+  jalón con brazos rectos con cuerda, como «Pull over con cuerda», el que pidió el propietario el 31-12-2026.
+- Se encuentran al buscarlos por el nombre del lote y también por el de siempre; los «pull over», también escritos junto.
 - El cruce de poleas: el de siempre se ve como «Cruce de poleas alto», con la animación de L08-04 y lo que decía (poleas
   altas); el nuevo, como «Cruce de poleas», con la de L08-02, su consejo y cómo se hace; en la lista de Pecho, en su sitio.
 - El remo con mancuerna se cuenta de pie, como se ve en su animación (L02-04, corregida el 23-12-2026), en español y en
@@ -43,7 +44,7 @@ TOLD = {**{x['n']: x['es'] for x in NEW[1:]}, **{n: t for n, t in HOWTO.items() 
 EN = {'Flexiones con manos elevadas': 'Incline push-ups', 'Flexiones con pies elevados': 'Decline push-ups', 'Press banca': 'Barbell bench press',
       'Press inclinado barra': 'Incline barbell press', 'Press banca mancuernas': 'Dumbbell bench press', 'Press inclinado mancuernas': 'Incline dumbbell press',
       'Aperturas mancuernas': 'Dumbbell flyes', 'Remo mancuerna': 'Dumbbell row', 'Fondos': 'Forward-leaning parallel bar dips',
-      'Cruce de poleas': 'High cable crossover', 'Cruce de poleas medio': 'Cable crossover'}
+      'Cruce de poleas': 'High cable crossover', 'Cruce de poleas medio': 'Cable crossover', 'Jalón con brazos rectos con cuerda': 'Rope pullover'}
 passes, fails = [], []
 # el texto que se ve, con los espacios duros como espacios
 TEXT = "(e=>e?e.textContent.replace(/\\u00a0/g,' ').replace(/\\s+/g,' ').trim():null)(%s)"
@@ -99,6 +100,8 @@ def main(path, prod):
         check('«Press banca» se llama así, sin el nombre del lote, y no hay cruce de poleas nuevo',
               d['title'] == 'Press banca' and d['label'] == 'Cómo se hace: Press banca' and not ev("EXERCISES.some(e=>e.n=='Cruce de poleas medio')")
               and not ev("!!(globalThis.ffPruebas&&globalThis.ffPruebas.exShown)"), str(d))
+        d = detail(pg, 'Jalón con brazos rectos con cuerda')
+        check('y el jalón con brazos rectos con cuerda, también', d['title'] == 'Jalón con brazos rectos con cuerda', str(d))
         h0 = howto(pg, 'Remo mancuerna')
         check('el remo con mancuerna, con la rodilla en el banco, como su figura', 'Apoya una rodilla y la mano del mismo lado' in h0['text'] and not h0['anim'], str(h0))
         h0 = howto(pg, 'Pájaros con banda')
@@ -114,7 +117,7 @@ def main(path, prod):
             d = detail(pg, n)
             if not (d['title'] == s and moves(d, n) and 'Cómo se hace' in d['text']):
                 bad.append([n, d['title'], d['anim'][-40:], d['poster'][-40:], d['text'][:120]])
-        check('las 11 fichas: el nombre de su lote, su animación y cómo se hace', not bad, str(bad))
+        check('las 12 fichas: el nombre de su lote (y una, el que pidió el propietario), su animación y cómo se hace', len(LOT) == 12 and not bad, str(bad))
         ev("A.closeSheet()")
         found = {q: search(pg, q) for q in ('press banca con barra', 'press inclinado barra', 'flexiones inclinadas', 'cruce de poleas alto', 'fondos en paralelas inclinado')}
         check('se encuentran por el nombre del lote y por el de siempre, y se ven con el del lote',
@@ -122,6 +125,15 @@ def main(path, prod):
               and 'Press inclinado con barra' in found['press inclinado barra'] and 'Flexiones inclinadas' in found['flexiones inclinadas']
               and 'Cruce de poleas alto' in found['cruce de poleas alto'] and 'Cruce de poleas' not in found['cruce de poleas alto']
               and 'Fondos en paralelas inclinado adelante' in found['fondos en paralelas inclinado'], json.dumps(found, ensure_ascii=False))
+        found = {q: search(pg, q) for q in ('pull over', 'pullover', 'brazos rectos con cuerda')}
+        check('los cinco «pull over», escritos junto o separado; y el de la cuerda, también por el nombre de siempre',
+              sorted(found['pull over']) == sorted(found['pullover']) == sorted(['Pullover mancuerna', 'Pullover con barra Z', 'Pullover en polea', 'Pullover máquina', 'Pull over con cuerda'])
+              and found['brazos rectos con cuerda'] == ['Pull over con cuerda'], json.dumps(found, ensure_ascii=False))
+        ev("A.openLibrary();A.libraryGroup(0,{dataset:{v:'Espalda'}})")
+        pg.wait_for_timeout(500)
+        rows = ev("[...document.querySelectorAll('#sh b, #app b')].map(b=>b.textContent.replace(/\\u00a0/g,' ').trim())")
+        check('en la lista de Espalda, en su sitio y sin el nombre de siempre',
+              [r for r in rows if 'ull' in r and 'over' in r] == ['Pullover en polea', 'Pullover máquina', 'Pull over con cuerda'] and not any('brazos rectos' in r for r in rows), str(rows)[:600])
         ev("A.openLibrary();A.libraryGroup(0,{dataset:{v:'Pecho'}})")
         pg.wait_for_timeout(500)
         rows = ev("[...document.querySelectorAll('#sh b, #app b')].map(b=>b.textContent.replace(/\\u00a0/g,' ').trim())")
@@ -220,7 +232,7 @@ def main(path, prod):
         check('cada uno, con el nombre de su lote en inglés (Barbell bench press, High cable crossover, Cable crossover…)', not bad, str(bad))
         h2 = howto(pg, 'Cruce de poleas medio')
         # (los consejos y cómo se hace llegan ya en inglés, y también se apuntan: no cuentan)
-        miss = ev("[...(window.__i18nMiss||[])].filter(x=>/poleas|Press|Fondos|Flexiones|Aperturas|Remo/.test(x)&&!/ (the|your) /.test(x))")
+        miss = ev("[...(window.__i18nMiss||[])].filter(x=>/poleas|Press|Fondos|Flexiones|Aperturas|Remo|Pull over|Jalón/.test(x)&&!/ (the|your) /.test(x))")
         check('el nuevo, con cómo se hace en inglés, y sin frases sin traducir', 'With the pulleys at shoulder height' in h2['text'] and not miss and not errs2,
               str([h2['text'][:200], miss[:5], errs2[:3]]))
         h3 = howto(pg, 'Remo mancuerna')
