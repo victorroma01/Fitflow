@@ -120,6 +120,8 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   corregidos, dice desde cuándo y, si son los de una web, de cuál ([cómo](src/js/nutrition/v5/README.md#valores-corregidos); `tests/v5_corregir.py`). Un
   producto que llegaba con cero en todo sin poder serlo sale «Sin valores», con un botón para poner los de la etiqueta, o con los de referencia de ese alimento, y lo dice. Al corregir
   la sal, el sodio de los minerales se quedaba con el de antes: ya no.
+- El chat de soporte de la versión de pruebas (31-12-2026), a petición del propietario: es con «Soporte técnico», en lugar de «StrataFit», y lleva su avatar
+  (`src/assets/support-avatar.webp`; `src/js/system/contacto/entrada.js`; `tests/contacto.py`).
 - Librería de la versión de pruebas (31-12-2026), a petición del propietario: **solo comida, bebida y suplementos**. Se repasó entera: 680 fichas que no eran nada de eso (pienso, cuadernos,
   medicamentos, juguetes, detergentes, tabaco) se han borrado del servidor, y 400 dudosas o de prueba ya no se enseñan
   ([con qué criterio](src/js/nutrition/v5/README.md#solo-comida-bebida-y-suplementos)). La app no cambia.
