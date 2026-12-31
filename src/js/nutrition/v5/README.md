@@ -361,14 +361,14 @@ código y nada más) y las listas no lo traen.
 
 ### Solo comida, bebida y suplementos
 
-Desde el 31-12-2026, a petición del propietario: en la Librería no hay nada más. Open Food Facts la escribe la gente, y entre sus productos se cuelan pienso, medicamentos, tabaco, cuadernos,
-juguetes o detergentes, que alguien escaneó para probar o por broma. Se repasó entera y quedó así:
+Desde el 31-12-2026, a petición del propietario, en la Librería no debe haber nada más. Open Food Facts la escribe la gente, y entre sus productos se cuelan pienso, medicamentos, tabaco,
+cuadernos, juguetes o detergentes, que alguien escaneó para probar o por broma. Se repasó entera y quedó así:
 
 | Qué es | Qué se hace | Cuántas |
 |---|---|---|
-| Está claro que no es comida, bebida ni suplemento | Se borra del servidor, con una copia aparte | 550 |
-| El nombre no es de comida, pero los valores sí lo parecen, o no se sabe qué es | `hold` | 170 |
-| Una prueba de otra app («YUKA TEST»…) o una ficha sin un nombre que diga qué es | `hold` | 178 |
+| Está claro que no es comida, bebida ni suplemento | Se borra del servidor, con una copia aparte | 655 |
+| El nombre no es de comida, pero los valores sí lo parecen, o no se sabe qué es | `hold` | 253 |
+| Una prueba de otra app («YUKA TEST»…) o una ficha sin un nombre que diga qué es | `hold` | 206 |
 | Comida registrada con el código de barras de un libro | `hold`, desde el 05-12-2026 | 321 |
 
 - **Está claro** si el nombre, con su marca, es de algo que no se come y, además, lo confirma otra cosa: los valores no son los de una comida (todo a cero, todo igual, unas kcal que no salen de lo
@@ -378,7 +378,10 @@ juguetes o detergentes, que alguien escaneó para probar o por broma. Se repasó
   farmacia: son comida o suplementos.
 - **Lo borrado** no sale al buscar y, al escanearlo, la app dice que no está en la Librería. Lo que cada uno tuviera anotado no cambia.
 - **La búsqueda de respaldo**, en internet, no pasa por aquí: lo que la Librería no tiene se enseña como llega de Open Food Facts.
-- Si algún día se vuelve a importar el catálogo, hay que repetirlo.
+- **Cómo se busca**, porque habrá que repetirlo si algún día se vuelve a importar el catálogo, y siempre leyendo cada ficha antes de tocarla:
+  1. Los nombres con palabras de cosas que no se comen (unas mil, en los idiomas que más salen: jabón, *Zahnpasta*, *cahier*, *battery*).
+  2. Los demás productos de los fabricantes que no venden comida, por el principio de su código de barras.
+  3. Las fichas con todo a cero, con valores de relleno (1, 1, 1 y 1) o que no cuadran, si ninguna palabra de su nombre es de comida.
 
 ## Los códigos de fuera
 

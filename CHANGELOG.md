@@ -117,8 +117,8 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   corregidos, dice desde cuándo y, si son los de una web, de cuál ([cómo](src/js/nutrition/v5/README.md#valores-corregidos); `tests/v5_corregir.py`). Un
   producto que llegaba con cero en todo sin poder serlo sale «Sin valores», con un botón para poner los de la etiqueta, o con los de referencia de ese alimento, y lo dice. Al corregir
   la sal, el sodio de los minerales se quedaba con el de antes: ya no.
-- Librería de la versión de pruebas (31-12-2026), a petición del propietario: **solo comida, bebida y suplementos**. Se repasó entera: 550 fichas que no eran nada de eso (pienso, cuadernos,
-  medicamentos, juguetes, detergentes, tabaco) se han borrado del servidor, y 268 dudosas o de prueba ya no se enseñan
+- Librería de la versión de pruebas (31-12-2026), a petición del propietario: **solo comida, bebida y suplementos**. Se repasó entera: 655 fichas que no eran nada de eso (pienso, cuadernos,
+  medicamentos, juguetes, detergentes, tabaco) se han borrado del servidor, y 378 dudosas o de prueba ya no se enseñan
   ([con qué criterio](src/js/nutrition/v5/README.md#solo-comida-bebida-y-suplementos)). La app no cambia.
 - Versión de pruebas (30-12-2026): lo que se borraba de la cuenta podía volver a subir, si la app sincronizaba justo mientras lo borraba, también con el consentimiento ya retirado. Ahora se
   borra de una vez y con la sincronización parada ([qué pasaba](pruebas/README.md#borrar-los-datos); `pruebas/parches/22-borrado.json`; `tests/borrado.py`). Pasa también en la app publicada.
