@@ -413,7 +413,8 @@ En WebKit, casi todo es **pintar**, y se pintaba lo mismo dos y tres veces:
   Las páginas, las ventanas y las piezas del menú ☰ llevan ahora siempre uno que no las mueve. Al abrir Programas o «Añadir alimento», eso solo quita,
   de media, más de un tercio de lo que se perdía.
 - **El mapa muscular** de la ficha de un ejercicio son ochenta formas rellenas con degradados y tramas: entre 100 y 300 ms cada vez que se abría o se
-  volvía de ella. El cuerpo gris y la trama se dibujan una vez y se guardan como imagen ([extras/mapa](../../src/js/extras/mapa/README.md)).
+  volvía de ella. El cuerpo gris y la trama se dibujan una vez y se guardan como imagen ([extras/mapa](../../src/js/extras/mapa/README.md)). (Desde el
+  30-12-2026 la ficha lleva solo el mapa pequeño, sin trama: [library/ficha](../../src/js/library/ficha/README.md).)
 - **En «Añadir alimento»**, sesenta filas se animaban a la vez, cada una en su capa. Sube la ventana, de una pieza.
 - **La barra**, al crecer con `scale` al tocarla, se pintaba otra vez con cada toque. Creciendo hacia el que mira (`perspective` y `translateZ`), se amplía
   lo que ya está pintado: se ve igual y cambiar de pestaña pierde un tercio menos.

@@ -5,7 +5,7 @@
    - Sin ninguno, el botón blanco «Iniciar Chat».
    Cuál de las dos toca se sabe casi siempre de antes (./index lo mira tras sincronizar), y la página entra ya pintada; si no, se pregunta. A la vista
    y con un chat empezado, se mira cada poco si hay algo nuevo.
-   Define: ENTRY_EVERY, entryErr, entryDrawn, entryTimer, brandPic, startView, chatRow, entryView, entryPaint, entryLoad, entryWatch  · acciones/registros: 3
+   Define: ENTRY_EVERY, entryErr, entryDrawn, entryTimer, supportPic, startView, chatRow, entryView, entryPaint, entryLoad, entryWatch  · acciones/registros: 3
 */
 import { $ } from '../../core/util.js';
 import { logError } from '../../core/errors.js';
@@ -13,7 +13,7 @@ import { html } from '../../core/html.js';
 import { A } from '../../core/registry.js';
 import { R } from '../../core/render.js';
 import { fullPage, pgHead } from '../../core/ui.js';
-import { BRAND_LOGOS } from '../../data/photos.js';
+import { MEDIA } from '../../data/media.js';
 import { account } from '../../cloud/session.js';
 import { openTalk, SLIDE, talkNews } from './charla.js';
 import { talkCard } from './filas.js';
@@ -26,13 +26,12 @@ let entryErr = 0;
 let entryDrawn = '';
 /** @type {any} */
 let entryTimer = 0;
-/** El dibujo del logo, sin el nombre, en un círculo de su mismo fondo: con quién se habla. */
-const brandPic = () => html`
-  <span class="chat-pic"><svg viewBox="29 5 220 214"><image href="${BRAND_LOGOS.oscuro}" width="288" height="288"></image></svg></span>`;
+/** Con quién se habla: el avatar del soporte técnico, del propietario (31-12-2026). Es src/assets/support-avatar.webp, que build.py mete en el código. */
+const supportPic = () => html`<img class="chat-pic" src="${ /** @type {any} */(MEDIA).support}" alt="" width="46" height="46">`;
 /** Sin chat, el botón para empezarlo. También si no se ha podido saber: lo que se escriba sale al volver la red, y si había uno, se añade a él. */
 const startView = () => html`
   <div class="chat-start">
-    ${brandPic()}
+    ${supportPic()}
     <b>Habla con el equipo de soporte de StrataFit</b>
     <p>
       ${entryErr ? 'Ahora no se puede ver si ya tienes un chat. Puedes escribir igual: el mensaje saldrá al volver la red.' : 'Escríbenos y te contestamos aquí.'}
@@ -42,7 +41,7 @@ const startView = () => html`
   </div>`;
 /** La fila del chat: lo último, aunque aún no haya salido del móvil. @param {Talk | null | undefined} d @param {{ t: string, at: number }[]} wait */
 const chatRow = (d, wait) => talkCard({
-  act: 'chatEnter', name: 'StrataFit', who: 'u', pic: brandPic(),
+  act: 'chatEnter', name: 'Soporte técnico', who: 'u', pic: supportPic(),
   last: wait.length ? { w: 'u', ...wait[wait.length - 1] } : d && d.m[d.m.length - 1],
   pill: d && d.p == 'u' ? ['Nuevo', 'wait'] : wait.length ? ['Sin enviar', 'seen'] : null
 });

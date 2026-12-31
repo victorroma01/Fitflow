@@ -1,0 +1,42 @@
+/* ═══ css/pruebas/ficha ═══ Versión de pruebas: la ficha de un ejercicio, una sola (library/ficha): el vídeo, su nombre y sus etiquetas; los músculos, en
+   pequeño a la izquierda y con sus nombres al lado (.howto-head: css/96-exercise-figures); y debajo, los textos */
+/* en su página, un poco de aire entre el botón de volver y el vídeo */
+.cr-top+.figure-stage {
+  margin-top:8px;
+}
+.ficha-head {
+  display:flex;
+  align-items:flex-start;
+  gap:12px;
+  margin-top:14px;
+}
+.ficha-name {
+  margin:0 0 9px;
+  font-size:24px;
+  line-height:1.15;
+  letter-spacing:-.02em;
+}
+.ficha-head+.howto-head {
+  margin-top:14px;
+}
+.ficha-head+.howto-head .howto-muscles {
+  margin:0;
+  font-size:14px;
+  line-height:1.4;
+}
+.ficha-head+.howto-head .howto-muscles+.howto-muscles {
+  margin-top:6px;
+}
+.ficha-rest .howto-text {
+  margin:6px 0 0;
+  line-height:1.5;
+}
+.ficha-rest .section-label:first-child {
+  margin-top:20px;
+}
+/* con el móvil tumbado, el vídeo deja sitio para el nombre y los músculos */
+@media(max-height:500px) {
+  .sheet .figure-stage:has(+.ficha-head) {
+    max-height:56vh;
+  }
+}

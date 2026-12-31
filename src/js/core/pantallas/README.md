@@ -14,7 +14,7 @@ publicada no cambia: en ella, casi todo cambia de golpe.
 | Una página (Programas, Librería, Registros, Ajustes…) | Entraba, con cada tarjeta moviéndose por su cuenta; al cerrarla, desaparecía | Entra entera y, al cerrarla, se va por la derecha |
 | De una página a otra suya (Ajustes → Estilo, un programa, un grupo de la Librería) y de vuelta | De golpe | Entra por encima de la de antes y, al volver, se va y la descubre, en el mismo punto |
 | El botón fijo de una página («Cambiar plan de entrenamiento», «Crear workout»…) | Aparecía poco a poco, también cada vez que se tocaba algo de la página | Entra y se va con su página, y al tocar algo se queda quieto |
-| Una ventana de abajo («Cómo se hace», cambiar un ejercicio, apuntar una medida…) | Subía al abrirse y, al cerrarla, desaparecía | Baja al cerrarse. Si solo cambia lo de dentro, no vuelve a subir |
+| Una ventana de abajo (la ficha de un ejercicio, cambiarlo, apuntar una medida…) | Subía al abrirse y, al cerrarla, desaparecía | Baja al cerrarse. Si solo cambia lo de dentro, no vuelve a subir |
 | Empezar un entreno y salir de él | De golpe | La pantalla nueva sale de lo oscuro: un velo que se aclara (0,2 s) |
 | Elegir algo en el menú ☰ | El menú desaparecía, se veía la pestaña un instante y entraba la página | El menú se queda debajo hasta que la página llega; si no abre ninguna, se cierra como con su ✕ |
 | Contestar un aviso («¿Salir sin guardar?») | Desaparecía | Se apaga (0,16 s) mientras empieza lo que se ha elegido |

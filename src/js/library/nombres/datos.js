@@ -1,12 +1,15 @@
 /* ═══ library/nombres/datos ═══
-   Versión de pruebas (pedido el 16-12-2026 y el 30-12-2026): lo que la librería cuenta de otra forma por las animaciones de los
-   lotes: los nombres con los que se ven, los ejercicios que no tenía y los textos de los que se hacen de otra manera. Solo datos, sin
-   importar nada: los leen también tools/animaciones.py (los ejercicios que añade la versión de pruebas) y
+   Versión de pruebas (pedido el 16-12-2026, el 30-12-2026 y el 31-12-2026): lo que la librería cuenta de otra forma por las animaciones
+   de los lotes: los nombres con los que se ven, los ejercicios que no tenía y los textos de los que se hacen de otra manera. Solo datos,
+   sin importar nada: los leen también tools/animaciones.py (los ejercicios que añade la versión de pruebas) y
    tools/pruebas_figuras.js (los encuadres de la figura del ejercicio nuevo). Los usa library/nombres (README.md).
    - LOT_NAMES: los ejercicios que, en español, se enseñan con el nombre de su lote (el de su animación), y ese nombre. Su nombre
      de siempre no cambia: es lo que lo identifica en lo guardado (su historial, sus récords, las rutinas y los programas que
      lo llevan) y el que sigue enseñando la app publicada. En inglés, el suyo de i18n/en-library, cambiado con un parche donde
      el del lote dice más (pruebas/parches/08-nombres.json).
+     · El último no lleva el de su lote (L13-03 llegó con el de siempre), sino el que pidió el propietario el 31-12-2026.
+   - LOT_ALIASES: otros nombres con los que se encuentran al buscarlos, además de los de data/aliases. Con «Pull over con cuerda», el
+     mismo movimiento se lee escrito junto y separado, y los cinco salen de las dos formas.
    - LOT_EXERCISES: los ejercicios de los lotes que la librería no tenía. Como los de programs/ondulante/ejercicios: nombre,
      categoría, grupo y tipo (como en data/library), músculos principales y secundarios (los códigos de MUSCLES), material, su
      puesto en la lista (k: junto al que más se le parece), su figura (como en data/figposes), otros nombres con los que se
@@ -18,9 +21,9 @@
    - LOT_HOWTO: los ejercicios de siempre cuya animación enseña otra variante que la que cuenta la librería, con su consejo y
      cómo se hace tal como se ven. El remo con mancuerna (L02-04, corregida el 23-12-2026), con el texto de la entrega del
      propietario; los otros diez, de los lotes 12 a 20 (30-12-2026). La app publicada sigue contando (y enseñando) la suya.
-   Define: LOT_NAMES, LOT_EXERCISES, LOT_HOWTO
+   Define: LOT_NAMES, LOT_ALIASES, LOT_EXERCISES, LOT_HOWTO
 */
-/** nombre de siempre → el nombre de su lote, con el que se enseña en español */
+/** nombre de siempre → el nombre con el que se enseña en español: el de su lote o, el último, el que pidió el propietario */
 export const LOT_NAMES = {
   'Flexiones con manos elevadas': 'Flexiones inclinadas',
   'Flexiones con pies elevados': 'Flexiones declinadas',
@@ -32,7 +35,16 @@ export const LOT_NAMES = {
   'Remo mancuerna': 'Remo con mancuerna',
   'Fondos': 'Fondos en paralelas inclinado adelante',
   'Cruce de poleas': 'Cruce de poleas alto',
-  'Cruce de poleas medio': 'Cruce de poleas'
+  'Cruce de poleas medio': 'Cruce de poleas',
+  'Jalón con brazos rectos con cuerda': 'Pull over con cuerda'
+};
+/** nombre de siempre → otro nombre con el que también se encuentra al buscarlo */
+export const LOT_ALIASES = {
+  'Jalón con brazos rectos con cuerda': 'Pullover con cuerda',
+  'Pullover en polea': 'Pull over en polea',
+  'Pullover máquina': 'Pull over máquina',
+  'Pullover mancuerna': 'Pull over mancuerna',
+  'Pullover con barra Z': 'Pull over con barra Z'
 };
 export const LOT_EXERCISES = [
   {

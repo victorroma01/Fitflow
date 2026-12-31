@@ -70,7 +70,7 @@ const bubble = (t, x, end, sent) => {
   const own = x.w == t.who;
   return html`
     <div class="talk-msg${own ? ' own' : ''}${end ? ' end' : ''}">
-      <span class="visually-hidden">${own ? 'Tú:' : t.who == 'a' ? asWritten(t.title + ':') : 'StrataFit:'}</span>
+      <span class="visually-hidden">${own ? 'Tú:' : t.who == 'a' ? asWritten(t.title + ':') : 'Soporte técnico:'}</span>
       <span class="talk-text">${bubbleText(t, x)}</span>
       <time>${sent ? '' : waitIcon}${fmtDate(new Date(x.at), HOUR)}</time>
     </div>`;

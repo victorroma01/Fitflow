@@ -1,0 +1,8 @@
+/* ═══ css/pruebas/cuentas ═══ Versión de pruebas: cuántas cuentas hay, en Administración (src/js/account/cuentas) */
+/* las dos tarjetas de cantidades: dos o tres, repartidas por igual */
+.os-counts.two {
+  grid-template-columns:repeat(2,1fr);
+}
+.os-counts.three {
+  grid-template-columns:repeat(3,1fr);
+}

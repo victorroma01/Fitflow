@@ -19,24 +19,27 @@ import { isAdmin } from '../../cloud/session.js';
 import { dropProposal, queueProposal } from '../verificar/propuestas.js';
 import { codeKey, withVerified } from '../verificar/verificados.js';
 import { confirmation, foodName, nutrients } from './catalog.js';
-import { applyFix, fixFrom, LABEL_FIELDS, labelDoubts, packLabel } from './label.js';
+import { applyFix, fixFrom, LABEL_FIELDS, labelDoubts, noValues, packLabel } from './label.js';
 import { expectedText, labelFields, labelOk, startLabel, typedLabel } from './labelform.js';
 import { fixOf, fmtVal, rememberConf, rememberFix, reviewOf, st, ui } from './state.js';
 /** Una ficha, como la tiene el usuario: con lo verificado o, si no lo está, con lo que ha corregido él. @param {any} f */
 export const foodNow = f => withVerified(f) || applyFix(f, fixOf(f.scanned));
-/** La tarjeta de los valores, para cambiarlos o, en un producto verificado, para pedir que se revise. @param {any} f  foodNow */
-export const fixCard = f => html`
-  <div class="n5-card n5-fix" id="n5fix">
-    <b>${f.ver ? 'Pedir una revisión' : 'Corregir los valores'}</b>
-    <p class="n5-note">
-      ${f.ver ? 'Pon los valores de tu etiqueta. Los comprobaremos y, si han cambiado, los pondremos al día para todos.' : 'Cambia los que no coincidan con tu etiqueta. Te valen desde ahora y los revisamos: cuando estén verificados, saldrán así para todos.'}
-    </p>
-    ${labelFields('n5FixSave')}
-    <button class="primary w-full" data-a="n5FixSave">${f.ver ? 'Enviar' : 'Guardar'}</button>
-    <button class="w-full" data-a="n5FixCancel">Cancelar</button>
-    ${f.fixed.length ? html`<button class="n5-link" data-a="n5FixUndo">Volver a los valores de la Librería</button>` : ''}
-    <button class="n5-link" data-a="n5Manual">¿Es otro producto? Crearlo a mano</button>
-  </div>`;
+/** La tarjeta de los valores, para cambiarlos (o ponerlos, si no tiene ninguno) o, en un producto verificado, para pedir que se revise. @param {any} f  foodNow */
+export const fixCard = f => {
+  const none = noValues(nutrients(f));
+  return html`
+    <div class="n5-card n5-fix" id="n5fix">
+      <b>${f.ver ? 'Pedir una revisión' : none ? 'Poner los valores' : 'Corregir los valores'}</b>
+      <p class="n5-note">
+        ${f.ver ? 'Pon los valores de tu etiqueta. Los comprobaremos y, si han cambiado, los pondremos al día para todos.' : none ? 'Copia los de tu etiqueta. Te valen desde ahora y los revisamos: cuando estén verificados, saldrán así para todos.' : 'Cambia los que no coincidan con tu etiqueta. Te valen desde ahora y los revisamos: cuando estén verificados, saldrán así para todos.'}
+      </p>
+      ${labelFields('n5FixSave')}
+      <button class="primary w-full" data-a="n5FixSave">${f.ver ? 'Enviar' : 'Guardar'}</button>
+      <button class="w-full" data-a="n5FixCancel">Cancelar</button>
+      ${f.fixed.length ? html`<button class="n5-link" data-a="n5FixUndo">Volver a los valores de la Librería</button>` : ''}
+      <button class="n5-link" data-a="n5Manual">¿Es otro producto? Crearlo a mano</button>
+    </div>`;
+};
 /* como mucho `n` letras, sin partir un emoji por la mitad: la nube no admite medio */
 const cut = (/** @type {any} */ s, /** @type {number} */ n) => String(s || '').slice(0, n).replace(/[\ud800-\udbff]$/, '');
 const day = (/** @type {number} */ t) => new Date(t).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short', year: 'numeric' });
@@ -53,11 +56,12 @@ const reviewNote = (r, ver) => {
   const why = r.m ? ' «' + r.m + '»' : '';
   return (ver ? tr('Lo hemos revisado y sigue igual.') : tr('Lo hemos revisado y no lo hemos podido verificar: es solo para tu cuenta.')) + why;
 };
-/** Los valores que ya llegan corregidos de la Librería (README, «Valores corregidos»): desde cuándo y, si son los de una web, de cuál. Un 6 es una ficha
-    que se ha revisado y estaba bien: no hay nada que decir. @param {any} f */
+/** Los valores que ya llegan corregidos de la Librería (README, «Valores corregidos»): desde cuándo y, si son los de una web, de cuál. De una ficha que se ha
+    revisado y estaba bien (6) no hay nada que decir, y de una sin valores (8) o con los de referencia (9) ya lo dice su cabecera (detail.valuesNotice).
+    @param {any} f */
 const fixNote = f => {
   const at = Date.parse(f.fixAt + 'T12:00');
-  if (!f.fix || f.fix == 6 || !at)
+  if ([0, 6, 8, 9].includes(f.fix) || !at)
     return '';
   const site = /^https:\/\/(?:www\.)?([^/]+)\//.exec(f.fixSrc);
   return html`

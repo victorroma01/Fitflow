@@ -252,6 +252,18 @@ test('energyOdd: unas kcal que no salen de sus datos; no cuenta lo que tiene su 
   // pero si es una bebida con menos kcal de las que dan sus hidratos, no
   assert.equal(L.energyOdd(v(5, 0, 10, 0.5, { sugar: 10 }), 11), 42);
 });
+test('noValues: la Librería conoce el producto, pero no sus valores; con los de la etiqueta, ya los tiene', () => {
+  const none = { kcal_x10: null, protein_x100: null, carbs_x100: null, fat_x100: null, sat_x100: null, sugar_x100: null, fiber_x100: null, salt_x100: null };
+  const f = lookup({ ...none, fix: 8, fix_at: '2026-12-30' }).food;
+  assert.equal(L.noValues(K.nutrients(f)), true);
+  assert.equal(L.energyOdd(K.nutrients(f), 11), null);
+  const mine = L.applyFix(f, L.fixFrom(f, f, { kcal: 85, fat: 0, carbs: 2.6, protein: 0.1 }));
+  assert.equal(L.noValues(K.nutrients(mine)), false);
+  assert.deepEqual([mine.kcal_x10, mine.fat_x100, mine.carbs_x100, mine.protein_x100, mine.salt_x100, [...mine.fixed].sort()], [850, 0, 260, 10, null, ['carbs', 'fat', 'kcal', 'protein']]);
+  // un cero es un dato, y con uno que falte no basta
+  assert.equal(L.noValues({ kcal: 0, fat: 0, carbs: 0, protein: 0 }), false);
+  assert.equal(L.noValues({ kcal: null, fat: null, carbs: 2, protein: null }), false);
+});
 test('el sodio sale de la sal: si se corrige una, cambia el otro', () => {
   const f = lookup({ kcal_x10: 1120, salt_x100: 16, sodium_mg: 64 }).food;
   assert.equal(L.applyFix(f, { salt: [16, 160] }).sodium_mg, 640);

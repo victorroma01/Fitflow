@@ -240,22 +240,28 @@ Facts, y algunos llegan mal: los kJ en el sitio de las kcal, un cero de menos o 
 
 - **Avisa si no cuadran.** Las kcal de una etiqueta salen de lo demás: 9 por gramo de grasa, 4 de hidratos y de proteínas, y 2 de fibra. Si las de la ficha se apartan en más de 25 kcal y de
   un quinto, dice las que saldrían, pone la etiqueta «Revisar con la etiqueta» y manda comparar (`label.energyOdd`). No avisa de lo que tiene su explicación: el alcohol de una bebida, la
-  fibra que la ficha no dice y los edulcorantes, que van con los hidratos y dan menos. Tampoco si el usuario ya la ha corregido o si está [verificada](../verificar/README.md).
+  fibra que la ficha no dice y los edulcorantes, que van con los hidratos y dan menos. Tampoco si el usuario ya la ha corregido, si se ha revisado y estaba bien (`fix` 6) o si está
+  [verificada](../verificar/README.md).
 - **Dice cuáles ha corregido ya la Librería.** Una ficha corregida llega con tres campos más y los valores nuevos en su sitio: `fix` (por qué), `fix_at` (cuándo) y `fix_src` (la página de la que
   salen, si es de una web). Debajo de sus valores se lee «Valores de la web …, comprobados el …» o «Valores corregidos por StrataFit el …: en la Librería había un error»
-  (`fix.fixNote`). Sin esos campos, la ficha es la de siempre.
+  (`fix.fixNote`). Sin esos campos, la ficha es la de siempre. La tabla de abajo dice qué es cada `fix`.
 
 | `fix` | Por qué se sabe |
 |---|---|
 | 1 | Es el mismo producto de la tienda (los códigos de lo que se pesa llevan el peso o el precio: cada envase tiene el suyo), y sus otras fichas dicen lo mismo entre ellas |
-| 2 | Otra ficha, con la misma etiqueta en todo lo demás, lleva el valor que cuadra |
+| 2 | La misma etiqueta está en otra ficha, y allí cuadra: el mismo nombre, las mismas kcal (o sus kJ) y, de los demás valores, tres o más iguales o con la coma corrida. Se copia de ella |
 | 3 | Las kcal eran los kJ: divididas entre 4,184, son las que salen de sus datos |
-| 4 | Una coma corrida o un valor convertido dos veces, en un alimento que solo puede tener el otro |
-| 5 | Los valores de la web de la marca o de la tienda (`fix_src`) |
-| 6 | Se ha revisado y estaba bien (dulces sin azúcar, sobre todo): los valores no cambian y no se dice nada |
+| 4 | Un error al copiar la etiqueta, que los demás valores delatan: una coma corrida, una cifra de más, un valor convertido dos veces, dos filas cambiadas (las proteínas y la sal, sobre todo) o todo dividido entre la ración. También un valor que falta, o que no puede ser, y que sale de los demás: casi siempre las kcal, y a veces las proteínas. Y una sal imposible, más de cinco veces lo que suele llevar ese alimento, se queda sin dato |
+| 5 | Los valores de la web de la marca o de la tienda (`fix_src`). Las del 30-12-2026 son de Dia, Eroski, Carrefour y El Corte Inglés |
+| 6 | Se ha revisado y estaba bien (dulces sin azúcar, edulcorantes puros, vinagre): los valores no cambian, no se dice nada y no se avisa de sus kcal |
 | 7 | Los que publica otra web, como los comparadores de la OCU, si la tienda no da la tabla en texto (`fix_src`) |
+| 8 | Ponía cero en todo y no puede ser (un pan, un queso, un licor): esos ceros eran «sin dato». Llega sin ningún valor |
+| 9 | Lo mismo, en un alimento que la app ya tiene en su propia base (`data/foods`): la fruta, la verdura, los huevos, la carne y el pescado frescos, el arroz, la miel o el vino. Llega con los de esa base, que son los de referencia |
 
-- **Lo que no se puede demostrar, no se corrige**: se queda con su aviso, y el usuario lo cambia con su etiqueta delante ([arriba](#corregir-un-valor)).
+- **Si no hay ningún valor** (8), la ficha lo dice («Sin valores») y solo deja ponerlos: son los campos de [arriba](#corregir-un-valor), vacíos, y al guardarlos la ficha es como las demás
+  (`label.noValues`). Con los de referencia (9) se puede anotar, pero la ficha avisa de que no son los de su etiqueta (`detail.valuesNotice`).
+- **Lo que no se puede demostrar, no se corrige**: se queda con su aviso, y el usuario lo cambia con su etiqueta delante ([arriba](#corregir-un-valor)). Y si un valor se ha sacado de los demás y
+  queda alguna duda, la ficha llega corregida pero sigue pidiendo compararla con la etiqueta (`quality_status`: `review`).
 - **Manda, por este orden**: lo verificado por la administración, lo que ha corregido el usuario, lo corregido en la Librería y lo que venía de Open Food Facts. Lo que el usuario corrigió antes que
   la Librería sigue lo de [arriba](#corregir-un-valor): el valor que ella cambia es ya el suyo. Y si después llegan otros datos de ese producto, la corrección deja de aplicarse sola.
 - Los nombres, los códigos y las categorías no cambian. Lo ya anotado, tampoco. Si una ficha corregida se había confirmado antes, se pide comprobarla otra vez, porque su huella es otra.
@@ -311,9 +317,8 @@ debajo de «Agua»), añadir `dayTemplate` a la tabla de `core/schema` (con su m
 
 ## Lo bloqueado en la Librería
 
-Un producto en `hold` no se anota nunca desde la Librería: sus datos tienen problemas o no es un alimento (comida de
-mascotas, aceites esenciales, productos de limpieza o de cosmética, tabaco, medicamentos, papelería y libros: los confirmados
-uno a uno el 30-11 y el 02-12-2026). El servidor no manda su ficha (`get_food_v1` y `lookup_food_v1` contestan `hold` con el
+Un producto en `hold` no se anota nunca desde la Librería: sus datos tienen problemas o no está claro que sea un alimento
+([abajo](#solo-comida-bebida-y-suplementos)). El servidor no manda su ficha (`get_food_v1` y `lookup_food_v1` contestan `hold` con el
 código y nada más) y las listas no lo traen.
 
 - **La ficha**: «No se puede anotar desde la Librería», con el código y el motivo en general, y «Crear a mano en "Nuevo"»,
@@ -353,6 +358,33 @@ código y nada más) y las listas no lo traen.
   Facts, lo apuntado para comprobar después) se queda con su nombre sin lo que es claramente un dato de contacto o personal
   (`catalog.screenText`; sin un nombre que valga, «Alimento sin nombre»). Solo la copia y solo el nombre: el original, las
   cantidades y los valores no cambian.
+
+### Solo comida, bebida y suplementos
+
+Desde el 31-12-2026, a petición del propietario, en la Librería no debe haber nada más. Open Food Facts la escribe la gente, y entre sus productos se cuelan pienso, medicamentos, tabaco,
+cuadernos, juguetes o detergentes, que alguien escaneó para probar o por broma. Se repasó entera y quedó así:
+
+| Qué es | Qué se hace | Cuántas |
+|---|---|---|
+| Está claro que no es comida, bebida ni suplemento | Se borra del servidor | 680 |
+| El nombre no es de comida, pero los valores sí lo parecen, o no se sabe qué es | `hold` | 269 |
+| Una prueba de otra app («YUKA TEST»…) o una ficha sin un nombre que diga qué es | `hold` | 212 |
+| Comida registrada con el código de barras de un libro | `hold`, desde el 05-12-2026 | 321 |
+
+- **Está claro** si el nombre, con su marca, es de algo que no se come y, además, lo confirma otra cosa: los valores no son los de una comida (todo a cero, todo igual, unas kcal que no salen de lo
+  demás) o el código de barras es de quien no vende comida (una marca de juguetes, de papelería o de detergente, los medicamentos, el ISBN de un libro). La comida para animales lleva sus valores de
+  verdad: ahí basta con que el nombre o la marca lo digan. Siete que al principio solo se ocultaron (pañales, papel higiénico, film de cocina…) se borraron
+  después, por decisión del propietario (31-12-2026).
+- **Se quedan** los caramelos y los chocolates con nombre de otra cosa (Monopoly, Pokémon, lápices), y las vitaminas, la melatonina, la fibra o las sales de rehidratación aunque se vendan en la
+  farmacia: son comida o suplementos.
+- **Lo borrado** no sale al buscar y, al escanearlo, la app dice que no está en la Librería. Lo que cada uno tuviera anotado no cambia.
+- **La búsqueda de respaldo**, en internet, no pasa por aquí: lo que la Librería no tiene se enseña como llega de Open Food Facts. No se guarda una lista de lo borrado para taparlo ahí, por
+  decisión del propietario (31-12-2026).
+- **Cómo se busca**, porque habrá que repetirlo si algún día se vuelve a importar el catálogo. Siempre se lee cada ficha antes de tocarla, con sus tres nombres (`name`, `name_es` y `name_en`): unas
+  «Sacs congélation» llevaban en español «Champiñón entero al natural», y eran los champiñones.
+  1. Los nombres con palabras de cosas que no se comen (unas mil, en los idiomas que más salen: jabón, *Zahnpasta*, *cahier*, *battery*).
+  2. Los demás productos de los fabricantes que no venden comida, por el principio de su código de barras.
+  3. Las fichas con todo a cero, con valores de relleno (1, 1, 1 y 1) o que no cuadran, si ninguna palabra de su nombre es de comida.
 
 ## Los códigos de fuera
 

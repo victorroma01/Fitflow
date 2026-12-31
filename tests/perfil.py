@@ -10,7 +10,7 @@ Ajustes → Estilo (src/js/profile/tema). En el navegador, con datos sintéticos
   y tests/compartir.py) y, al final, «Cerrar sesión», que pregunta antes. En Ajustes, Soporte, con «Fallos y sugerencias» (tests/avisos.py) y
   «Diagnóstico», cuyas «←» vuelven a Ajustes, y ni Información ni «Cerrar sesión», tampoco en Cuenta. Desde el 30-12, Datos es lo último, con «Borrar todos los
   datos» aparte, en un rojo vivo (lo que pide antes de borrar, en tests/borrado.py).
-- El Aviso legal (1.0.5) y la Política de privacidad (1.0.7) dicen que el contacto está en Perfil → Contacto (tests/contacto.py) y en Ajustes → Fallos y sugerencias, y su enlace
+- El Aviso legal (1.0.5) y la Política de privacidad (1.0.8) dicen que el contacto está en Perfil → Contacto (tests/contacto.py) y en Ajustes → Fallos y sugerencias, y su enlace
   abre el aviso de «Privacidad y datos».
 - La foto: sin ella, el consentimiento de siempre y el selector del móvil; con ella, se pregunta si cambiarla o quitarla.
 - Datos biométricos: el gasto diario, con la barra en proporción; los datos, con su unidad; la actividad, en cinco barras, con lo que
@@ -157,7 +157,7 @@ def main(path, prod):
 
         texts = [ev(CONTACT + "('%s')" % v) for v in ('terms', 'privacy')]
         check('el Aviso legal y la Política de privacidad, al día: el contacto, en Ajustes → Fallos y sugerencias, y su enlace abre el aviso de privacidad',
-              [x['v'] for x in texts] == ['25 de diciembre de 2026 · Versión 1.0.5', '30 de diciembre de 2026 · Versión 1.0.7']
+              [x['v'] for x in texts] == ['25 de diciembre de 2026 · Versión 1.0.5', '31 de diciembre de 2026 · Versión 1.0.8']
               and all(x['path'] == ['Ajustes → Fallos y sugerencias'] and not x['old'] and x['kind'] == 'Privacidad y datos' for x in texts), str(texts))
         off = ev("""[...document.querySelectorAll('.report-kinds .chip')].map(c=>{const g=document.createRange();g.selectNodeContents(c);
           const t=g.getBoundingClientRect(),r=c.getBoundingClientRect();return Math.round((t.left-r.left)-(r.right-t.right))})""")
@@ -185,7 +185,7 @@ def main(path, prod):
         check('el admin: lo dice su ficha y tiene su fila', adm['role'] == 'Administrador' and adm['rows'][1][:2] == ['openAdmin', 'Administración'] and adm['folds'] == 0, str(adm))
         check('una respuesta nueva se avisa con un punto en Ajustes, y su nombre lo dice', adm['settings'] == ['Ajustes, 1 respuesta nueva', '', 44, 44, True], str(adm['settings']))
         help_ = dict(ev(SECTIONS)).get('Soporte') or []
-        check('y dentro, en Soporte, en su fila', [r[1] for r in help_] == ['Fallos y sugerencias1 respuesta nueva', 'Diagnóstico'], str(help_))
+        check('y dentro, en Soporte, en su fila', [r[1] for r in help_[:2]] == ['Fallos y sugerencias1 respuesta nueva', 'Diagnóstico'] and len(help_) == 3 and help_[2][1].startswith('Enviar los fallos de la app'), str(help_))
         pg.click('#sh [data-a=openMyReports]')
         wait(pg, "%s=='Fallos y sugerencias'" % TITLE)
         pg.wait_for_timeout(500)
@@ -295,8 +295,8 @@ def main(path, prod):
           return {alone:c.querySelectorAll('.setting-row').length,last:L.indexOf(c)==L.length-1,gap:Math.round(r.top-up.bottom),red:[getComputedStyle(b.querySelector('.setting-label')).color,getComputedStyle(b.querySelector('.setting-icon')).color],
             label:b.querySelector('.setting-label').textContent.trim()}})(document.querySelector('#ajs [data-a=resetAllAsk]'))""")
         check('«Borrar todos los datos», lo último, aparte y en un rojo vivo', data == ['openBackup', 'openCsvExport'] and end == {'alone': 1, 'last': True, 'gap': 26, 'red': ['rgb(255, 59, 48)'] * 2, 'label': 'Borrar todos los datos'}, str([data, end]))
-        check('Soporte: los fallos y sugerencias, y el diagnóstico, que sale de App. «Informar de un fallo» ya no está',
-              [r[:2] for r in secs[-2][1]] == [['openMyReports', 'Fallos y sugerencias'], ['openDiagnostics', 'Diagnóstico']]
+        check('Soporte: los fallos y sugerencias, el diagnóstico, que sale de App, y enviar los fallos. «Informar de un fallo» ya no está',
+              [r[:2] for r in secs[-2][1][:2]] == [['openMyReports', 'Fallos y sugerencias'], ['openDiagnostics', 'Diagnóstico']] and len(secs[-2][1]) == 3
               and not {'openReport', 'openDiagnostics'} & {r[0] for x in secs[:-2] + secs[-1:] for r in x[1]}, str(secs))
         check('y sin «Cerrar sesión»', not any(r[0] == 'signOut' for x in secs for r in x[1]) and not ev("!!document.querySelector('#ajs [data-a=signOut]')"), str(secs))
         for act, title in [('openMyReports', 'Fallos y sugerencias'), ('openDiagnostics', 'Diagnóstico')]:
@@ -350,9 +350,9 @@ def main(path, prod):
         row = next((r for r in rows if r[0] == 'openSettingsPage:tema'), ['', '', ''])
         check('Ajustes: «Style» y «Export data (CSV)»', row[1] == 'Style' and row[2] in ('Glass', 'Classic') and any(r[0] == 'openCsvExport' and 'CSV' in r[1] and 'Export' in r[1] for r in rows), str(rows))
         secs = ev(SECTIONS)
-        check('y Soporte y Datos', secs[-2][0] == 'Support' and [r[1] for r in secs[-2][1]] == ['Bugs and suggestions', 'Diagnostics'] and secs[-1][0] == 'Data', str(secs[-2:]))
+        check('y Soporte y Datos', secs[-2][0] == 'Support' and [r[1] for r in secs[-2][1][:2]] == ['Bugs and suggestions', 'Diagnostics'] and secs[-2][1][2][1].startswith('Send app errors') and secs[-1][0] == 'Data', str(secs[-2:]))
         texts = [ev(CONTACT + "('%s')" % v) for v in ('terms', 'privacy')]
-        check('y los textos legales, el contacto en Settings', [x['v'] for x in texts] == ['December 25, 2026 · Version 1.0.5', 'December 30, 2026 · Version 1.0.7']
+        check('y los textos legales, el contacto en Settings', [x['v'] for x in texts] == ['December 25, 2026 · Version 1.0.5', 'December 31, 2026 · Version 1.0.8']
               and all(x['path'] == ['Settings → Bugs and suggestions'] and not x['old'] and x['kind'] == 'Privacy and data' for x in texts), str(texts))
         ev("S.biometrics={};S.logs=[];S.measures=[];S.noProgram=1;S.tab=3;A.closeSheet();R()")
         pg.wait_for_timeout(400)

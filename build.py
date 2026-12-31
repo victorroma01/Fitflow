@@ -275,8 +275,9 @@ def media():
 def pruebas_media(m):
     """m (media()) con lo que solo lleva la versión de pruebas (PRUEBAS_IMG): los iconos de las categorías de la Librería de
     Nutrición V5 (src/img/nutrition/<id>.webp, en MEDIA.nutri) y el modelo de Medidas (src/img/cuerpo/<vista>.webp, en
-    MEDIA.cuerpo). La app publicada no los lleva."""
-    out = dict(m, files=list(m['files']))
+    MEDIA.cuerpo). Y el avatar del chat de soporte (MEDIA.support), que va dentro del código: pesa 8 KB y así se ve al
+    momento, también sin conexión. La app publicada no los lleva."""
+    out = dict(m, files=list(m['files']), support=data_url(os.path.join(SRC, 'assets', 'support-avatar.webp')))
     for key, name in PRUEBAS_IMG:
         folder = os.path.join(IMG, name)
         out[key] = {}
@@ -287,13 +288,16 @@ def pruebas_media(m):
     return out
 
 
+def data_url(p):
+    """La imagen `p`, como texto que va dentro del código."""
+    mime = 'image/jpeg' if p.endswith('.jpg') else 'image/svg+xml' if p.endswith('.svg') else 'image/webp'
+    with open(p, 'rb') as f:
+        return 'data:%s;base64,%s' % (mime, base64.b64encode(f.read()).decode('ascii'))
+
+
 def media_js(m, inline):
     def url(rel, p):
-        if not inline:
-            return rel
-        mime = 'image/jpeg' if p.endswith('.jpg') else 'image/svg+xml' if p.endswith('.svg') else 'image/webp'
-        with open(p, 'rb') as f:
-            return 'data:%s;base64,%s' % (mime, base64.b64encode(f.read()).decode('ascii'))
+        return data_url(p) if inline else rel
     src = dict(m['files'])
     obj = {
         'day': {k: url(rel, src[rel]) for k, rel in m['day'].items()},
@@ -309,6 +313,8 @@ def media_js(m, inline):
     for key, _ in PRUEBAS_IMG:
         if key in m:
             obj[key] = {k: url(rel, src[rel]) for k, rel in m[key].items()}
+    if 'support' in m:
+        obj['support'] = m['support']
     return 'export const MEDIA = ' + json.dumps(obj, ensure_ascii=False, separators=(',', ':')) + ';'
 
 

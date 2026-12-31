@@ -83,7 +83,7 @@ def main(path, prod):
         c, pg = k.phone(mia)
         ev = pg.evaluate
         rows = ev(SUPPORT)
-        check('en Ajustes → Soporte', rows == [['openMyReports', 'Fallos y sugerencias'], ['openDiagnostics', 'Diagnóstico']], rows)
+        check('en Ajustes → Soporte', rows[:2] == [['openMyReports', 'Fallos y sugerencias'], ['openDiagnostics', 'Diagnóstico']] and len(rows) == 3 and rows[2][1].startswith('Enviar los fallos de la app'), rows)
         check('y en ningún otro sitio de la app', 'Informar de un fallo' not in ev("document.getElementById('sh').innerText") and not ev("!!(A.openReport||A.reportNew)"), ev("document.getElementById('sh').innerText")[:300])
         ev("queueMicrotask(()=>{throw new Error('prueba: algo falla')})")
         pg.wait_for_timeout(200)
@@ -226,7 +226,7 @@ def main(path, prod):
         pg.wait_for_timeout(300)
         s = ev(PAGE)
         text = ev("document.getElementById('rpp').innerText")
-        check('todo traducido', [r[1] for r in rows] == ['Bugs and suggestions', 'Diagnostics'] and s['title'] == 'Bugs and suggestions' and s['on'] == 'Bug' and s['list'][1][1] == 'Answered'
+        check('todo traducido', [r[1] for r in rows[:2]] == ['Bugs and suggestions', 'Diagnostics'] and rows[2][1].startswith('Send app errors') and s['title'] == 'Bugs and suggestions' and s['on'] == 'Bug' and s['list'][1][1] == 'Answered'
               and all(x in text for x in ["We'll answer right here.", 'What would you like to tell us?', 'Your reports', 'Send']), [rows, s, text[:400]])
         miss = ev("[...(window.__i18nMiss||[])].filter(x=>/aviso|fall|suger|contar|contesta|Privacidad/i.test(x)&&!/Navegador:|gráfica|Arreglado/.test(x))")
         check('sin frases sin traducir', not miss, miss)

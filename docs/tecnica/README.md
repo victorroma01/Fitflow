@@ -149,7 +149,8 @@ el que usan la mayoría de las pruebas.
 │   ├── img/                day/ (portadas, order.txt; las de mujer, en mujer/), brand/ (el logo: fuentes y
 │   │                       lo que genera tools/marca.py), equipment/ (los iconos del material: tools/equipamiento.py) y
 │   │                       catalog/ (las tarjetas de los grupos de la librería: tools/catalogo.py)
-│   ├── assets/badges/      las medallas de los logros, en dos tamaños (solo en la versión de pruebas: tools/logros.py)
+│   ├── assets/             badges/ (las medallas de los logros, en dos tamaños: tools/logros.py) y support-avatar.webp (el avatar del chat de
+│   │                       soporte); solo en la versión de pruebas
 │   └── media/              ejercicios/ (las animaciones de los ejercicios, solo en la versión de pruebas: tools/animaciones.py)
 ├── pruebas/                la versión de pruebas (README): sus entradas, una por cosa, y sus parches en módulos de la app
 ├── static/                 sw.js (plantilla), manifiesto, iconos de la app y de los accesos directos (tools/marca.py)

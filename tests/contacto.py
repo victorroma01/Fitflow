@@ -6,7 +6,7 @@ administración, y el Firebase de prueba de tests/fakefb.py, que aplica al chat 
 - Perfil: Contacto va debajo de Información y, detrás de él, Compartir App (tests/compartir.py) y «Cerrar sesión». El correo es un enlace que abre la app de correo con la dirección y el asunto; el botón de
   al lado copia la dirección y, si el móvil no deja, la enseña.
 - «Chat» abre una página, no la conversación. Sin ninguna, el botón blanco «Iniciar Chat»; con una, su fila: lo último que se dijo, cuándo y si está sin leer
-  o sin enviar. Se pinta ya con lo que se sabe, se pone al día sola y, sin conexión, lo dice y deja escribir.
+  o sin enviar. Se pinta ya con lo que se sabe, se pone al día sola y, sin conexión, lo dice y deja escribir. En las dos, el avatar del soporte técnico, en un círculo.
 - El chat, sin conversación: el saludo, sin botón de borrar y con «Enviar» apagado. Al escribir se enciende y el campo crece, hasta seis líneas. Al
   enviar, el mensaje sale a la derecha y llega a la nube con la forma que piden las reglas; el campo se vacía y sigue con el foco. Lo que se
   escribe sale tal cual: sus líneas, sin interpretar etiquetas y, en inglés, sin traducir aunque coincida con una frase de la app.
@@ -22,7 +22,7 @@ administración, y el Firebase de prueba de tests/fakefb.py, que aplica al chat 
   su sitio. Tocar la conversación lo cierra. Aunque sea corta, se puede desplazar: el dedo no mueve la pantalla. En el iPhone sube y baja sin esperar a que avise.
 - Una conversación larga: se abre ya pintada, con los 40 últimos mensajes y los anteriores con un botón. Leyendo lo de antes, un mensaje nuevo no mueve la página: lo
   dice un aviso. Al enviar se ve moverse, salvo con las animaciones reducidas, y solo se pinta lo nuevo. Los enlaces de la administración se pueden tocar.
-- Los textos legales: el Aviso legal 1.0.5 y la Política de privacidad 1.0.7, en los dos idiomas, dicen el correo y qué se guarda del chat; quien
+- Los textos legales: el Aviso legal 1.0.5 y la Política de privacidad 1.0.8, en los dos idiomas, dicen el correo y qué se guarda del chat; quien
   aceptó las condiciones de antes no tiene que aceptarlas otra vez.
 - En inglés, todo traducido. En 320 px, nada se sale. Sin errores de página ni choques con la CSP.
 
@@ -68,6 +68,10 @@ TALK = """(()=>{const l=document.getElementById('talk');if(!l)return null;const 
 ENTRY = """(()=>{const e=document.getElementById('chat');if(!e)return null;const p=e.closest('.sheet'),t=s=>(x=>x?x.innerText.replace(/\\s+/g,' ').trim():'')(e.querySelector(s));
   return {title:p.querySelector('h1').innerText,go:t('.chat-go'),row:e.querySelector('.talk-row')?[t('b'),t('.talk-last'),t('.status-pill')]:null,says:t('.chat-start>p')||t('.talk-note'),
     retry:!!e.querySelector('.chat-retry'),wide:p.scrollWidth-p.clientWidth}})()"""
+# el avatar del soporte: si ha llegado, sus píxeles, su caja, el radio (la mitad de la caja: un círculo) y si lleva algo alrededor
+FACE = """(()=>{const e=document.querySelector('#chat .chat-pic');if(!e||e.tagName!='IMG')return null;const r=e.getBoundingClientRect(),c=getComputedStyle(e);
+  return [e.complete&&e.naturalWidth,e.naturalHeight,r.width,r.height,c.borderRadius,c.objectFit,c.borderStyle,c.backgroundColor,c.boxShadow]})()"""
+ROUND = ['50%', 'cover', 'none', 'rgba(0, 0, 0, 0)', 'none']
 # la fila del chat en Perfil: su línea y si va resaltada
 ROW = "(s=>s?[s.innerText,s.classList.contains('pf-news')]:null)(document.querySelector('[data-a=openChat] small'))"
 # una pantalla visible que se puede acortar y correr, como hace el teclado del móvil
@@ -281,6 +285,8 @@ def core(k, mia, adm):
     look = p1.evaluate("(s=>[s.backgroundColor,s.color])(getComputedStyle(document.querySelector('.chat-go')))")
     check('sin ninguna conversación, «Chat» abre una página con el botón «Iniciar Chat», de fondo blanco', e['title'] == 'Chat' and e['go'] == 'Iniciar Chat' and e['row'] is None and not e['retry']
           and look == ['rgb(255, 255, 255)', 'rgb(11, 11, 13)'] and fb.data('chats/' + mia['uid']) is None, [e, look])
+    face = p1.evaluate(FACE)
+    check('encima, el avatar del soporte técnico, en un círculo', face == [264, 264, 88, 88] + ROUND, face)
     t = k.chat(p1)
     check('al tocarlo: el saludo, sin nada que borrar y con «Enviar» apagado', t and t['title'] == 'Chat' and t['hello'] and t['m'] == [] and not t['drop'] and not t['send']
           and t['small'] == ['Solo lo leéis tú y la administración de la app. Nunca te pediremos la contraseña.'], t)
@@ -303,7 +309,7 @@ def core(k, mia, adm):
     wait(p2, shows('Enviado'))
     ok = wait(p1, COUNT + '==2', 12000)
     t = p1.evaluate(TALK)
-    check('lo que contesta le llega al usuario sin tocar nada, a la izquierda', ok and t['m'] == [[True, one], [False, 'Todavía no, pero lo apuntamos.']] and t['who'] == ['Tú:', 'StrataFit:'], t)
+    check('lo que contesta le llega al usuario sin tocar nada, a la izquierda', ok and t['m'] == [[True, one], [False, 'Todavía no, pero lo apuntamos.']] and t['who'] == ['Tú:', 'Soporte técnico:'], t)
     ok = wait(p2, shows('Visto'), 12000)
     check('y al leerlo, la administración ve «Visto»', ok and talk(fb, mia['uid'])[1] == '', p2.evaluate(TALK))
     p1.fill('#tkt', 'Vale, gracias')
@@ -339,7 +345,9 @@ def core(k, mia, adm):
     p1.click('#sh [aria-label=Volver]')
     wait(p1, "!!document.getElementById('chat')")
     e = p1.evaluate(ENTRY)
-    check('con una ya empezada, la página tiene el chat para entrar, con lo último que se dijo, y no el botón', e['row'] == ['StrataFit', 'Tú: Otra pregunta', ''] and e['go'] == '', e)
+    check('con una ya empezada, la página tiene el chat para entrar, con lo último que se dijo, y no el botón', e['row'] == ['Soporte técnico', 'Tú: Otra pregunta', ''] and e['go'] == '', e)
+    face = p1.evaluate(FACE)
+    check('y el mismo avatar, en un círculo de 46 px', face == [264, 264, 46, 46] + ROUND, face)
     t = k.admin_chat(p2, '@mia_2')
     check('el usuario empieza otra', t['m'] == [[False, 'Otra pregunta']], t)
     p2.click('.talk-drop')
@@ -406,7 +414,7 @@ def entrance(k, mia):
     quiet = fb.reads(path) == n + 1
     e = k.entry(pg)
     day = pg.evaluate("[document.querySelector('#chat small').textContent,String(new Date(%d).getDate())]" % (now - 86400000 * 2))
-    check('con el chat empezado en otro móvil: la fila, con lo último, su día y «Nuevo» si está sin leer; mientras no había ninguno, no se preguntaba', quiet and e['row'] == ['StrataFit', 'Hola, ¿en qué te ayudo?', 'Nuevo'] and e['go'] == '' and day[0].split(' ')[0] == day[1]
+    check('con el chat empezado en otro móvil: la fila, con lo último, su día y «Nuevo» si está sin leer; mientras no había ninguno, no se preguntaba', quiet and e['row'] == ['Soporte técnico', 'Hola, ¿en qué te ayudo?', 'Nuevo'] and e['go'] == '' and day[0].split(' ')[0] == day[1]
           and talk(fb, mia['uid'])[1] == 'u', [quiet, e, day])
     pg.click('#sh [aria-label=Volver]')
     pg.wait_for_timeout(700)
@@ -418,7 +426,7 @@ def entrance(k, mia):
     pg.click('#sh [aria-label=Volver]')
     wait(pg, "!!document.getElementById('chat')")
     e = pg.evaluate(ENTRY)
-    check('Perfil también lo dice; al entrar queda leído, y al volver la fila ya no avisa', row == ['Mensaje nuevo', True] and talk(fb, mia['uid'])[1] == '' and e['row'] == ['StrataFit', 'Hola, ¿en qué te ayudo?', ''], [row, e])
+    check('Perfil también lo dice; al entrar queda leído, y al volver la fila ya no avisa', row == ['Mensaje nuevo', True] and talk(fb, mia['uid'])[1] == '' and e['row'] == ['Soporte técnico', 'Hola, ¿en qué te ayudo?', ''], [row, e])
     pg.focus('#chat .talk-row')
     put_talk(fb, mia, [('u', 'Hola', now - 90000), ('a', 'Ya está', now)], 'u')
     ok = wait(pg, "/Ya está/.test(document.getElementById('chat').innerText)", 12000)
@@ -436,7 +444,7 @@ def entrance(k, mia):
     fb.set_offline(c, False)
     pg.evaluate("window.dispatchEvent(new Event('online'))")
     ok = wait(pg, "!!document.querySelector('#chat .talk-row')", 5000)
-    check('al volver la red, aparece', ok and pg.evaluate(ENTRY)['row'] == ['StrataFit', 'Hola', ''], pg.evaluate(ENTRY))
+    check('al volver la red, aparece', ok and pg.evaluate(ENTRY)['row'] == ['Soporte técnico', 'Hola', ''], pg.evaluate(ENTRY))
     c.close()
     fb.docs.pop(path, None)
 
@@ -520,7 +528,7 @@ def offline(k, mia, other):
     row = pg.evaluate(ROW)
     e = k.entry(pg)
     t = k.chat(pg)
-    check('al volver a abrir la app siguen ahí, y lo dicen Perfil y la página de antes de entrar', row == ['Sin enviar: saldrá al volver la red', False] and e['row'] == ['StrataFit', 'Tú: Dos', 'Sin enviar'] and t['m'] == [[True, 'Uno'], [True, 'Dos']] and fb.data('chats/' + mia['uid']) is None, [row, e, t])
+    check('al volver a abrir la app siguen ahí, y lo dicen Perfil y la página de antes de entrar', row == ['Sin enviar: saldrá al volver la red', False] and e['row'] == ['Soporte técnico', 'Tú: Dos', 'Sin enviar'] and t['m'] == [[True, 'Uno'], [True, 'Dos']] and fb.data('chats/' + mia['uid']) is None, [row, e, t])
     k.profile(pg)
     fb.set_offline(c, False)
     k.sync(pg)
@@ -758,10 +766,10 @@ def legal(k, mia):
     LEGAL = "(s=>s.innerText.replace(/\\s+/g,' '))(document.getElementById('sh'))"
     for lang, terms, privacy in (
             ('es', ['25 de diciembre de 2026 · Versión 1.0.5', 'Correo electrónico: ' + MAIL, 'por el chat, en Perfil → Contacto'],
-             ['30 de diciembre de 2026 · Versión 1.0.7', 'Contacto de privacidad: ' + MAIL, 'guardamos en la nube los mensajes de la conversación', 'lo que escribas en el chat de Contacto, para contestarte',
+             ['31 de diciembre de 2026 · Versión 1.0.8', 'Contacto de privacidad: ' + MAIL, 'guardamos en la nube los mensajes de la conversación', 'lo que escribas en el chat de Contacto, para contestarte',
               'buzón de contacto de StrataFit', 'como máximo los 200 últimos mensajes', 'avisos enviados y chat de Contacto)']),
             ('en', ['December 25, 2026 · Version 1.0.5', 'Email: ' + MAIL, 'through the chat, in Profile → Contact'],
-             ['December 30, 2026 · Version 1.0.7', 'Privacy contact: ' + MAIL, 'we keep the messages of the conversation in the cloud', 'what you write in the Contact chat, in order to reply to you',
+             ['December 31, 2026 · Version 1.0.8', 'Privacy contact: ' + MAIL, 'we keep the messages of the conversation in the cloud', 'what you write in the Contact chat, in order to reply to you',
               'StrataFit’s contact mailbox', 'At most the last 200 messages are kept', 'reports sent, and Contact chat)'])):
         c, pg = k.phone(mia, lang=lang)
         check('quien aceptó las condiciones de antes entra sin aceptarlas otra vez (%s)' % lang, pg.evaluate("!document.getElementById('lgw')"))
@@ -794,7 +802,8 @@ def english(k, mia, adm):
         check('en 320 px nada se sale: ni Contacto, ni una palabra larguísima, ni el aviso de sin conexión (%s)' % lang, cut == 0 and mail == MAIL and e['wide'] == 0 and t['wide'] == 0 and t2['wide'] == 0, [cut, mail, e, t['wide'], t2['wide']])
         if lang == 'en':
             miss = pg.evaluate('[...window.__i18nMiss]')
-            check('los mensajes salen como se escribieron, también «Descanso», que es una frase de la app', t['m'][0] == [True, 'Descanso'] and t['who'] == ['You:', 'StrataFit:'], t)
+            check('el chat es con «Technical support»', e['row'][0] == 'Technical support', e)
+            check('los mensajes salen como se escribieron, también «Descanso», que es una frase de la app', t['m'][0] == [True, 'Descanso'] and t['who'] == ['You:', 'Technical support:'], t)
             check('y lo demás, traducido', t2['small'] == ["Only you and the app's admin can read this. We'll never ask for your password.", "Offline: it will be sent when you're back online. Retry"]
                   and not [x for x in miss if re.search(r'mensaje|chat|correo|conversaci|contest|enviar', x, re.I)], [t2['small'], miss])
         c.close()

@@ -299,8 +299,10 @@ def main(path, prod):
         pg.wait_for_timeout(700)
         readable('una ventana', '#sh .sheet')
         nest = "((o,i)=>{const a=document.querySelector(o),b=[...document.querySelectorAll(i)].pop(),x=a.getBoundingClientRect(),y=b.getBoundingClientRect(),k=e=>Math.min(parseFloat(getComputedStyle(e).borderTopLeftRadius),e.getBoundingClientRect().height/2);return [k(a),k(b),Math.round(x.right-y.right),Math.round(x.bottom-y.bottom)]})"
+        ev("A.closeSheet();A.reloginShow()")
+        pg.wait_for_timeout(700)
         c = ev(nest + "('#sh .sheet','#sh .sheet>button')")
-        check('la esquina de su botón va con la de la ventana', abs(c[0] - c[1] - c[2]) <= 2, c)
+        check('la esquina de su botón de abajo («Entrar», si caduca la sesión) va con la de la ventana', abs(c[0] - c[1] - c[2]) <= 2, c)
         ev("A.closeSheet();confirmDialog('¿Cerrar sesión?','Tus datos quedan guardados en tu cuenta.','doNothing','Cerrar sesión')")
         pg.wait_for_timeout(700)
         readable('un aviso', '#dg [role=dialog]')

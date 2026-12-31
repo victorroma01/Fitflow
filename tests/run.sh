@@ -56,6 +56,7 @@ if [ "$parte" != pruebas ]; then
   run node --test --test-reporter=dot tests/fig3d.test.mjs
   run node --test --test-reporter=dot tests/cuentas.test.mjs
   run node --test --test-reporter=dot tests/limpieza.test.mjs
+  run node --test --test-reporter=dot tests/errores.test.mjs
   run node --test --test-reporter=dot tests/legal.test.mjs
   run node --test --test-reporter=dot tests/equipment.test.mjs
   run node --test --test-reporter=dot tests/catalog.test.mjs
@@ -131,6 +132,8 @@ if [ "$parte" != app ]; then
   run python3 tests/inicio.py dist/pruebas/index.html dist/stratafit.html
   run python3 tests/perfil.py dist/pruebas/index.html dist/stratafit.html
   run python3 tests/avisos.py dist/pruebas/index.html dist/stratafit.html
+  run python3 tests/errores.py dist/pruebas/index.html dist/stratafit.html
+  run python3 tests/cuentas_totales.py dist/pruebas/index.html dist/stratafit.html
   run python3 tests/contacto.py dist/pruebas/index.html dist/stratafit.html
   run python3 tests/borrado.py dist/pruebas/index.html dist/stratafit.html
   run python3 tests/syncfuzz.py dist/pruebas/index.html 1-6 80
@@ -143,6 +146,7 @@ if [ "$parte" != app ]; then
   run python3 tests/cristal.py dist/pruebas/index.html dist/stratafit.html
   run python3 tests/gota.py dist/pruebas/index.html
   run python3 tests/nombre.py dist/pruebas/index.html dist/stratafit.html
+  run python3 tests/ficha.py dist/pruebas/index.html dist/stratafit.html
   run python3 tests/mapa.py dist/pruebas/index.html dist/stratafit.html
   run python3 tests/carta.py dist/pruebas/index.html dist/stratafit.html
   run python3 tests/cardio.py dist/pruebas/index.html dist/stratafit.html

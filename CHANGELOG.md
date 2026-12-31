@@ -98,6 +98,9 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
     (`src/js/profile/perfil/borrar.js`; `tests/borrado.py`).
   - **Registrar cardio**, en su página y con un diseño nuevo: las actividades con su icono (y una más, Escaleras), el tiempo en horas, minutos y segundos, la distancia en
     metros en natación y remo, y las últimas sesiones, para apuntarlas otra vez con un toque (`src/js/workout/cardio`, `pruebas/parches/23-cardio.json`; `tests/cardio.py`).
+  - **La ficha de un ejercicio, una sola.** «Cómo se hace» y la ficha eran dos pantallas con el nombre, la imagen y los músculos repetidos. Ahora está todo en una: el vídeo, el nombre y sus
+    etiquetas, los músculos, cómo se hace, el consejo y tu mejor marca; y en la Librería, además, las variantes. Se abre al tocar la imagen de un ejercicio, también en Overview, donde no hacía
+    nada aunque el recorrido decía que sí. El mapa muscular grande ya no sale (`src/js/library/ficha`, `pruebas/parches/25-ficha.json`; `tests/ficha.py`).
   - **Todo eso, afinado para Android** y visto en un iPhone y en dos Android simulados. Al tocar un campo del cardio no sale el menú de copiar y pegar, y «Otro día» abre el
     calendario. Con el teclado abierto se ven enteras la ventana de borrar y lo que no cuadra al corregir un producto, y los avisos de arriba en toda la app
     (`src/js/system/android/campo.js` y `teclado.js`).
@@ -109,10 +112,26 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
     ([library/nombres](src/js/library/nombres/README.md); `tests/nombres.py`). Lo guardado de cada cuenta no cambia.
   - Y **el remo alto en máquina**, que llegó suelto y era el último de Espalda con figura 3D. Conserva su nombre, su grupo y su texto
     ([cómo](src/js/extras/animaciones/README.md#el-remo-alto-en-máquina-30-12-2026)). Ya tienen animación todos los ejercicios de Espalda, Pecho y Hombros: 199 en total.
+- Versión de pruebas (31-12-2026), a petición del propietario: el jalón con brazos rectos con cuerda se ve como **«Pull over con cuerda»** en toda la app («Rope pullover» en inglés) y se encuentra
+  también por el nombre de antes. Solo cambia cómo se ve: su historial, sus récords y los entrenos que lo llevan siguen siendo suyos
+  ([library/nombres](src/js/library/nombres/README.md#el-que-pidió-el-propietario); `tests/nombres.py`).
 - Versión de pruebas (30-12-2026), a petición del propietario: **los valores de los alimentos, revisados**. La ficha de un producto de la Librería avisa si sus kcal no son las que salen de sus
   grasas, hidratos y proteínas, y dice las que saldrían: casi siempre es que alguien copió mal la etiqueta (los kJ en lugar de las kcal, un cero de menos). Y si los valores ya llegan
-  corregidos, dice desde cuándo y, si son los de una web, de cuál ([cómo](src/js/nutrition/v5/README.md#valores-corregidos); `tests/v5_corregir.py`). Al corregir
+  corregidos, dice desde cuándo y, si son los de una web, de cuál ([cómo](src/js/nutrition/v5/README.md#valores-corregidos); `tests/v5_corregir.py`). Un
+  producto que llegaba con cero en todo sin poder serlo sale «Sin valores», con un botón para poner los de la etiqueta, o con los de referencia de ese alimento, y lo dice. Al corregir
   la sal, el sodio de los minerales se quedaba con el de antes: ya no.
+- El chat de soporte de la versión de pruebas (31-12-2026), a petición del propietario: es con «Soporte técnico», en lugar de «StrataFit», y lleva su avatar
+  (`src/assets/support-avatar.webp`; `src/js/system/contacto/entrada.js`; `tests/contacto.py`).
+- Versión de pruebas (31-12-2026), a petición del propietario: **los fallos de la app llegan solos**. La primera vez que algo falla, la app pregunta si puede avisar; si la persona dice que
+  sí, envía qué ha fallado, la versión y el tipo de móvil, sin nada que diga quién es, y se cambia en Ajustes → Soporte. Un flujo de GitHub los recoge cada mañana (`tools/admin/errores.mjs`) y
+  los lunes, si ha habido alguno, sale un correo con los de la semana. Una regla nueva en Firestore (`appErrors`) y cuatro frases en la Política de privacidad, 1.0.8, en borrador
+  ([cómo](src/js/system/errores/README.md); `tests/errores.py`, `tests/errores.test.mjs`, `tests/rules.test.mjs`).
+- Versión de pruebas (31-12-2026), a petición del propietario: **Administración ya no dice quién es quién**. En lugar de la lista de cuentas, con el sexo y el móvil de cada una, solo cuántas
+  hay, cuántos hombres y mujeres y cuántas usan iPhone o Android. Los números los da el servidor: al móvil del administrador no llega el perfil de nadie
+  ([cómo](src/js/account/cuentas/README.md); `tests/cuentas_totales.py`).
+- Librería de la versión de pruebas (31-12-2026), a petición del propietario: **solo comida, bebida y suplementos**. Se repasó entera: 680 fichas que no eran nada de eso (pienso, cuadernos,
+  medicamentos, juguetes, detergentes, tabaco) se han borrado del servidor, y 400 dudosas o de prueba ya no se enseñan
+  ([con qué criterio](src/js/nutrition/v5/README.md#solo-comida-bebida-y-suplementos)). La app no cambia.
 - Versión de pruebas (30-12-2026): lo que se borraba de la cuenta podía volver a subir, si la app sincronizaba justo mientras lo borraba, también con el consentimiento ya retirado. Ahora se
   borra de una vez y con la sincronización parada ([qué pasaba](pruebas/README.md#borrar-los-datos); `pruebas/parches/22-borrado.json`; `tests/borrado.py`). Pasa también en la app publicada.
   `tests/syncfuzz.py` se pasa ya en las dos versiones.

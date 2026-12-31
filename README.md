@@ -561,8 +561,9 @@ cuenta ([cómo](docs/tecnica/desarrollo.md#cambios-de-datos-de-una-versión-a-ot
 | **Supabase** | El catálogo de alimentos, solo de lectura. **Solo en la versión de pruebas.** | Free, 500 MB. | `nutrition/v5` |
 | **GitHub** | El código, las pruebas y la publicación. | Gratis, por ser público. | `.github/workflows` |
 
-Las claves no están en el repositorio. Hay dos secretos en GitHub: `FIREBASE_API_KEY` (la clave web, para compilar lo que se publica) y
-`FIREBASE_SERVICE_ACCOUNT` (la de administración, para los flujos que tocan las cuentas y las reglas).
+Las claves no están en el repositorio. Hay tres secretos en GitHub: `FIREBASE_API_KEY` (la clave web, para compilar lo que se publica),
+`FIREBASE_SERVICE_ACCOUNT` (la de administración, para los flujos que tocan las cuentas y las reglas) y `ERRORES_TOKEN` (para mandar los fallos de la
+app al repositorio privado donde se juntan: [cómo llegan](src/js/system/errores/README.md)).
 [Por qué y cómo se cambian](docs/tecnica/backend.md#la-clave-web-de-firebase).
 
 ---
@@ -753,6 +754,7 @@ Los flujos de `.github/workflows`:
 | **Asignar rol** (`admin-rol.yml`) | A mano | Hace administrador a una cuenta, o deja de hacerlo. |
 | **Limpieza de cuentas** (`admin-limpieza.yml`) | El día 3 de cada mes, y a mano | Elimina las cuentas con dos años sin uso. |
 | **Supabase activo** (`supabase-activo.yml`) | Cada día | Una llamada mínima para que el catálogo de alimentos no se pare. |
+| **Fallos de la app** (`errores.yml`) | Cada día, y a mano | Recoge los fallos que dejan los móviles de quien lo permite y los manda, sin decir de quién son, al repositorio privado del que sale el correo de los lunes. |
 
 Al detalle: [Publicar una versión](docs/tecnica/desarrollo.md#publicar-una-versión) y [cómo llega al
 móvil](docs/tecnica/desarrollo.md#cómo-llega-una-versión-al-móvil-service-worker).

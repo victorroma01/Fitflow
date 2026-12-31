@@ -9,9 +9,11 @@ correo, `stratafit.support@gmail.com`. La app publicada no cambia.
 ### El usuario: Perfil → Contacto
 
 - **Chat** abre su página, no la conversación (lo pidió el propietario el 30-12-2026, para dar una imagen más limpia). Con un chat ya empezado tiene su fila, para
-  entrar: lo último que se dijo, cuándo y «Nuevo», si está sin leer, o «Sin enviar». Sin ninguno, solo el logo, una línea y el botón blanco **«Iniciar Chat»**.
+  entrar: lo último que se dijo, cuándo y «Nuevo», si está sin leer, o «Sin enviar». Sin ninguno, solo el avatar, una línea y el botón blanco **«Iniciar Chat»**.
   Desde la conversación, «←» vuelve ahí.
-- **La conversación**, como en cualquier app de mensajes: los mensajes del usuario a la derecha, en su color de acento, y los de StrataFit a la izquierda,
+  - Se habla con **«Soporte técnico»**, y tiene su avatar (los dos, del propietario, el 31-12-2026; antes, «StrataFit» y el logo): `src/assets/support-avatar.webp`,
+    en un círculo. `build.py` lo mete en el código (`MEDIA.support`), así que no depende de dónde esté publicada la app y se ve al momento, también sin conexión.
+- **La conversación**, como en cualquier app de mensajes: los mensajes del usuario a la derecha, en su color de acento, y los del soporte a la izquierda,
   con el día y la hora. Bajo el último suyo dice por dónde va: «Enviando…», «Enviado» o «Visto». La primera vez hay un saludo que explica para
   qué es, quién lo lee y que nunca se pide la contraseña.
   - Puede escribir cuantos mensajes quiera, de hasta 1000 letras.
@@ -136,6 +138,7 @@ pruebas no tiene ninguno.
 | `index.js` | Contacto en Perfil, el correo, lo que se hace tras sincronizar (enviar lo pendiente y mirar si hay algo nuevo) y los enganches. |
 | `administracion.js` | Administración → Mensajes: la entrada y la lista. |
 | `src/css/pruebas/contacto.css` | Su aspecto. |
+| `src/assets/support-avatar.webp` | El avatar del soporte técnico, de 264 px. |
 | `src/js/i18n/en-contacto.js` | Su inglés. Los mensajes no se traducen nunca (`asWritten`, en `filas.js`), ni aunque sean, letra por letra, una frase de la app. |
 | `pruebas/contacto.js` | La entrada de la versión de pruebas. |
 
@@ -153,7 +156,7 @@ En Perfil no hace falta parche: `profile/perfil`, que también es de la versión
 Con permiso del propietario (25-12-2026), y en borrador, como los demás:
 
 - **Aviso legal 1.0.5**: el correo de la app y el chat, entre las formas de contacto (1 y 16).
-- **Política de privacidad 1.0.6** (hoy, la 1.0.7, con [las correcciones de productos](../../nutrition/verificar/README.md#los-textos-legales)): el correo, como contacto de privacidad (1 y 17); qué se guarda del chat y de los correos (2), para qué (3) y con qué base (4); quién lo
+- **Política de privacidad 1.0.6** (hoy, la 1.0.8, con [las correcciones de productos](../../nutrition/verificar/README.md#los-textos-legales) y [los fallos de la app](../errores/README.md)): el correo, como contacto de privacidad (1 y 17); qué se guarda del chat y de los correos (2), para qué (3) y con qué base (4); quién lo
   lee (6); que el buzón es de Gmail (12) y que esos correos pueden tratarse fuera del EEE (13); cuánto se conserva (15) y cuándo se borra (16).
 
 No hay que volver a aceptar nada: lo aceptado antes sigue valiendo (`cloud/consent`, `valid`).

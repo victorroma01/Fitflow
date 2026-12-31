@@ -339,19 +339,14 @@ html.glass #sh.full:has(>.talk-bar)::after {
   font-size:14.5px;
   font-weight:400;
 }
-/* con quién se habla: el dibujo del logo, en un círculo de su mismo fondo */
+/* con quién se habla: el avatar del soporte técnico, en un círculo */
 .chat-pic {
-  display:grid;
-  place-items:center;
+  display:block;
   flex:none;
   width:46px;
   height:46px;
   border-radius:50%;
-  overflow:hidden;
-  background:#171b2c;
-}
-.chat-pic svg {
-  width:66%;
+  object-fit:cover;
 }
 /* ── Perfil → Chat, sin ninguno todavía: en el centro de lo que queda libre, el botón para empezarlo ── */
 .chat-start {

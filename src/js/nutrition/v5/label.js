@@ -3,11 +3,13 @@
    (labelProblem) y cuáles hay que mirar dos veces (labelDoubts), la corrección de cada usuario (applyFix, fixFrom) y lo que ha verificado la
    administración (applyVerified: nutrition/verificar). Sin red, sin pantalla y sin estado: lo prueba tests/nutricion_v5.test.mjs.
    Los límites de labelProblem están también en firestore.rules (possibleLabel): si cambian aquí, cambian allí.
-   Define: LABEL_FIELDS, withSodium, applyFix, fixFrom, energyFrom, energyOdd, energyRange, labelProblem, BIG_CHANGE, labelDoubts, packLabel, packValues, unpackLabel, applyVerified
+   Define: LABEL_FIELDS, noValues, withSodium, applyFix, fixFrom, energyFrom, energyOdd, energyRange, labelProblem, BIG_CHANGE, labelDoubts, packLabel, packValues, unpackLabel, applyVerified
 */
 import { MACRO_FIELDS, apiNum } from './catalog.js';
 /** Los valores de una etiqueta, en su orden: [clave, nombre, unidad, lo más que puede ser por 100]. */
 export const LABEL_FIELDS = /** @type {[string, string, string, number][]} */ ([['kcal', 'Energía', 'kcal', 900], ['fat', 'Grasas', 'g', 100], ['sat', 'de las cuales saturadas', 'g', 100], ['carbs', 'Hidratos de carbono', 'g', 100], ['sugar', 'de los cuales azúcares', 'g', 100], ['fiber', 'Fibra', 'g', 100], ['protein', 'Proteínas', 'g', 100], ['salt', 'Sal', 'g', 100]]);
+/** ¿Una ficha sin ningún valor? La Librería conoce el producto, pero no lo que pone su etiqueta. @param {Record<string, any>} v */
+export const noValues = v => v.kcal == null && v.fat == null && v.carbs == null && v.protein == null;
 /** El sodio de los minerales sale de la sal (el 40 %): si `out` cambia la sal de `f`, también cambia, si lo había. @param {any} f @param {Record<string, any>} out */
 const withSodium = (f, out) => {
   if (f.sodium_mg != null && out.salt_x100 !== f.salt_x100)
