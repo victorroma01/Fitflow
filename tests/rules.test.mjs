@@ -4,6 +4,9 @@
 // emulador, que no pasa por las reglas (como la cuenta de servicio en GitHub Actions).
 import { before, test } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
+import { createServer } from 'node:http';
+import { promisify } from 'node:util';
 
 const P = 'demo-stratafit';
 const AUTH = 'http://127.0.0.1:9099';
@@ -94,6 +97,18 @@ test('perfil: lo leen su dueño y el admin (también la lista); nadie más', asy
   assert.ok(allowed(await get('users/' + ana.uid, adm.t)));
   assert.ok(allowed(await get('users', adm.t)), 'el admin lista las cuentas');
   assert.ok(denied(await get('users', ana.t)), 'un usuario no lista las cuentas');
+});
+
+test('cuántas cuentas hay, y cuántas con un sexo o un sistema (Administración, versión de pruebas): lo cuenta el admin y nadie más', async () => {
+  const count = async (token, field, value) => {
+    const where = field ? { where: { fieldFilter: { field: { fieldPath: field }, op: 'EQUAL', value: enc(value) } } } : {};
+    const r = await call(DOCS + ':runAggregationQuery', { method: 'POST', token, body: { structuredAggregationQuery: { aggregations: [{ alias: 'n', count: {} }], structuredQuery: { from: [{ collectionId: 'users' }], ...where } } } });
+    const x = Array.isArray(r.j) ? r.j.find(y => y.result || y.error) : r.j;
+    return x && x.result ? +x.result.aggregateFields.n.integerValue : 'no: ' + (x && x.error ? x.error.status : r.status);
+  };
+  assert.deepEqual([await count(adm.t), await count(adm.t, 'sx', 'F'), await count(adm.t, 'sx', 'M'), await count(adm.t, 'os', 'ios')], [2, 1, 0, 0]);
+  for (const [who, t] of [['un usuario', ana.t], ['una cuenta de correo', mia.t], ['nadie', undefined]])
+    assert.match(String(await count(t)), /^no: (PERMISSION_DENIED|403)/, who);
 });
 
 test('perfil: sexo y preferencias, sí; cambiar el usuario o ponerse «debe cambiar la contraseña», no', async () => {
@@ -588,6 +603,79 @@ test('«Eliminar cuenta»: también los productos que corrigió, y solo los suyo
   assert.ok(allowed(await del('foodReviews/' + bea.uid + '-4', bea.t)));
   assert.ok(allowed(await del('foodReviews/' + bea.uid + '-4', bea.t)), 'borrar uno que ya no está no falla');
   assert.ok(allowed(await del('foodReviews/' + ana.uid + '-9', adm.t)), 'y el admin, cualquiera');
+});
+
+// los fallos de la app que cada cuenta deja enviar (src/js/system/errores): uno al día, sin nada de la persona, y no los lee nadie desde la app
+const H = 36e5;
+const failing = (o = {}) => ({ v: '1.0.4.3', b: 'pruebas 0a1b2c3d4e', d: 'iPhone · iOS 18.6 · Safari 18', l: 'es', c: Date.now() - H, at: Date.now(),
+  e: JSON.stringify([{ w: 'guardar ff:logs', m: 'QuotaExceededError', s: 'x (index:1:2)', v: '1.0.4.3', n: 2, a: Date.now() - H, z: Date.now() - 1000 }]), ...o });
+
+test('fallos de la app: cada cuenta deja el suyo, con su forma y sin nada de más; ni ella ni el admin los leen', async () => {
+  const id = 'appErrors/' + ana.uid;
+  assert.ok(denied(await set(id, failing(), bea.t)), 'en nombre de otra');
+  assert.ok(denied(await set(id, failing())), 'sin sesión');
+  assert.ok(denied(await set('appErrors/' + ext.uid, failing(), ext.t)), 'una cuenta sin usuario');
+  for (const [what, o] of [['con el usuario', { u: 'Ana_1' }], ['sin la hora', { at: undefined }], ['con la hora de ayer', { at: Date.now() - 30 * H }], ['con la de mañana', { at: Date.now() + 30 * H }], ['sin permiso', { c: 0 }],
+    ['con un permiso posterior', { c: Date.now() + 5 * H }], ['en otro idioma', { l: 'fr' }], ['demasiado largo', { e: 'x'.repeat(8001) }], ['vacío', { e: '[]' }], ['con una lista de verdad', { e: ['x'] }], ['con otra versión', { v: '1.0.4.3 y más cosas' }]])
+    assert.ok(denied(await set(id, Object.fromEntries(Object.entries(failing(o)).filter(x => x[1] !== undefined)), ana.t)), what);
+  assert.ok(allowed(await set(id, failing(), ana.t)));
+  for (const [who, t] of [['su cuenta', ana.t], ['otra', bea.t], ['el admin', adm.t]]) {
+    assert.ok(denied(await get(id, t)), 'no lo lee ' + who);
+    assert.ok(denied(await get('appErrors', t)), 'ni los lista ' + who);
+  }
+});
+
+test('fallos de la app: como mucho, uno cada 20 horas; los borra su cuenta y nadie más', async () => {
+  const id = 'appErrors/' + ana.uid;
+  assert.ok(denied(await set(id, failing(), ana.t)), 'otro enseguida');
+  assert.ok(allowed(await ownerSet(id, failing({ at: Date.now() - 19 * H, c: 1 }))));
+  assert.ok(denied(await set(id, failing(), ana.t)), 'a las 19 horas');
+  assert.ok(allowed(await ownerSet(id, failing({ at: Date.now() - 21 * H, c: 1 }))));
+  assert.ok(allowed(await set(id, failing(), ana.t)), 'a las 21');
+  assert.ok(denied(await del(id, bea.t)), 'otra no lo borra');
+  assert.ok(denied(await del(id, adm.t)), 'el admin, tampoco');
+  assert.ok(allowed(await del(id, ana.t)));
+  assert.ok(allowed(await del(id, ana.t)), 'borrar uno que ya no está no falla');
+});
+
+test('los recoge el flujo de GitHub: junta los iguales sin decir de quién son, los manda y los borra; si GitHub no los acepta, se quedan', async () => {
+  const calls = [];
+  let status = 401;
+  const git = createServer((q, r) => {
+    let b = '';
+    q.on('data', x => b += x);
+    q.on('end', () => {
+      calls.push({ url: q.url, auth: q.headers.authorization, body: JSON.parse(b) });
+      r.writeHead(status).end();
+    });
+  });
+  await new Promise(r => git.listen(0, '127.0.0.1', r));
+  const collect = (token, mode = 'recoger') => promisify(execFile)('node', ['tools/admin/errores.mjs', mode], { env: { ...process.env, FIREBASE_AUTH_EMULATOR_HOST: '127.0.0.1:9099', FIRESTORE_EMULATOR_HOST: '127.0.0.1:8080',
+    ERRORES_API: 'http://127.0.0.1:' + git.address().port, ERRORES_TOKEN: token, GITHUB_STEP_SUMMARY: '' } }).then(x => ({ code: 0, out: x.stdout + x.stderr }), e => ({ code: e.code, out: e.stdout + e.stderr }));
+  const left = async () => ((await call(DOCS + '/appErrors', { token: 'owner' })).j.documents || []).length;
+  assert.ok(allowed(await set('appErrors/' + ana.uid, failing(), ana.t)));
+  assert.ok(allowed(await set('appErrors/' + bea.uid, failing({ d: 'Android 15 · Chrome 143', b: 'pruebas ffffffffff' }), bea.t)));
+  assert.ok(allowed(await ownerSet('appErrors/raro', { ...failing(), e: 'esto no es una lista' })));
+  let r = await collect('secreto-de-prueba');
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /401: el token ya no vale/);
+  assert.equal(await left(), 3, 'sin mandarlos no se borra nada');
+  status = 204;
+  r = await collect('secreto-de-prueba');
+  git.close();
+  assert.equal(r.code, 0, r.out);
+  assert.equal(await left(), 0);
+  assert.equal(calls.length, 2);
+  const { url, auth, body } = calls[1];
+  assert.equal(url, '/repos/victorroma01/stratafit-errores/dispatches');
+  assert.equal(auth, 'Bearer secreto-de-prueba');
+  assert.equal(body.event_type, 'errores');
+  assert.equal(body.client_payload.errores.length, 1);
+  const [x] = body.client_payload.errores;
+  assert.deepEqual([x.w, x.m, x.n, x.u, x.d, x.b], ['guardar ff:logs', 'QuotaExceededError', 4, 2, { 'iPhone · iOS 18.6 · Safari 18': 1, 'Android 15 · Chrome 143': 1 }, x.b]);
+  for (const who of [ana.uid, bea.uid, 'Ana_1', 'raro'])
+    assert.ok(!JSON.stringify(body).includes(who) && !r.out.includes(who), 'ni en lo que manda ni en el registro: ' + who);
+  assert.ok(!/secreto-de-prueba|QuotaExceeded|iPhone/.test(r.out), r.out);
 });
 
 test('el dominio anterior ya no vale: con él, nadie lleva el usuario de otra cuenta', async () => {

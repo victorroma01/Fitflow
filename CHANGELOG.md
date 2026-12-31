@@ -122,6 +122,13 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   la sal, el sodio de los minerales se quedaba con el de antes: ya no.
 - El chat de soporte de la versión de pruebas (31-12-2026), a petición del propietario: es con «Soporte técnico», en lugar de «StrataFit», y lleva su avatar
   (`src/assets/support-avatar.webp`; `src/js/system/contacto/entrada.js`; `tests/contacto.py`).
+- Versión de pruebas (31-12-2026), a petición del propietario: **los fallos de la app llegan solos**. La primera vez que algo falla, la app pregunta si puede avisar; si la persona dice que
+  sí, envía qué ha fallado, la versión y el tipo de móvil, sin nada que diga quién es, y se cambia en Ajustes → Soporte. Un flujo de GitHub los recoge cada mañana (`tools/admin/errores.mjs`) y
+  los lunes, si ha habido alguno, sale un correo con los de la semana. Una regla nueva en Firestore (`appErrors`) y cuatro frases en la Política de privacidad, 1.0.8, en borrador
+  ([cómo](src/js/system/errores/README.md); `tests/errores.py`, `tests/errores.test.mjs`, `tests/rules.test.mjs`).
+- Versión de pruebas (31-12-2026), a petición del propietario: **Administración ya no dice quién es quién**. En lugar de la lista de cuentas, con el sexo y el móvil de cada una, solo cuántas
+  hay, cuántos hombres y mujeres y cuántas usan iPhone o Android. Los números los da el servidor: al móvil del administrador no llega el perfil de nadie
+  ([cómo](src/js/account/cuentas/README.md); `tests/cuentas_totales.py`).
 - Librería de la versión de pruebas (31-12-2026), a petición del propietario: **solo comida, bebida y suplementos**. Se repasó entera: 680 fichas que no eran nada de eso (pienso, cuadernos,
   medicamentos, juguetes, detergentes, tabaco) se han borrado del servidor, y 400 dudosas o de prueba ya no se enseñan
   ([con qué criterio](src/js/nutrition/v5/README.md#solo-comida-bebida-y-suplementos)). La app no cambia.

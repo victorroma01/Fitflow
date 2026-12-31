@@ -15,6 +15,8 @@ Con el emulador, la contraseña temporal la crea el script de verdad (tools/admi
 OWN = ('data', 'logs', 'hist', 'meals', 'private', 'backup')
 # las colecciones de primer nivel que llevan de quién es cada documento en su campo uid (tools/admin/limpieza.mjs)
 SIGNED = ('reports', 'foodReviews')
+# y las que lo llevan en su id
+NAMED = ('users', 'chats', 'appErrors')
 import os, re, sys, json, time, base64, subprocess, urllib.request
 from playwright.sync_api import sync_playwright
 from browser import launch, app_url, context_opts, RECAPTCHA, recaptcha_route
@@ -116,9 +118,9 @@ class EmuFirebase:
         return [(d['name'].split('/documents/')[1], d.get('fields', {})) for d in docs]
 
     def tree(self, uid):
-        """Todo lo que la cuenta `uid` tiene en Firestore: su perfil, sus documentos, su chat, sus avisos y los productos que ha
-        corregido (rutas, ordenadas)."""
-        out = [p for p in ('users/' + uid, 'chats/' + uid) if self.data(p) is not None]
+        """Todo lo que la cuenta `uid` tiene en Firestore: su perfil, sus documentos, su chat, los fallos que ha dejado enviar, sus
+        avisos y los productos que ha corregido (rutas, ordenadas)."""
+        out = [p for p in (c + '/' + uid for c in NAMED) if self.data(p) is not None]
         for c in OWN:
             out += [p for p, _ in self._list('users/%s/%s' % (uid, c))]
         for c in SIGNED:
@@ -178,9 +180,9 @@ class FakeBackend(FakeFirebase):
         self.docs.pop(path, None)
 
     def tree(self, uid):
-        """Todo lo que la cuenta `uid` tiene en Firestore: su perfil, sus documentos, su chat, sus avisos y los productos que ha
-        corregido (rutas, ordenadas)."""
-        return sorted(k for k, d in self.docs.items() if k in ('users/' + uid, 'chats/' + uid) or k.startswith('users/%s/' % uid)
+        """Todo lo que la cuenta `uid` tiene en Firestore: su perfil, sus documentos, su chat, los fallos que ha dejado enviar, sus
+        avisos y los productos que ha corregido (rutas, ordenadas)."""
+        return sorted(k for k, d in self.docs.items() if k in [c + '/' + uid for c in NAMED] or k.startswith('users/%s/' % uid)
                       or k.split('/')[0] in SIGNED and d['fields'].get('uid', {}).get('stringValue') == uid)
 
     def has_account(self, user):
@@ -1266,9 +1268,9 @@ def main(path):
         left = p6.evaluate("Object.keys(localStorage).filter(k => /^ff(:|$|acct|sync|own|w|pre|bad)/.test(k))")
         check('y con «Cerrar sesión» se borra también lo que quedaba en él', left == [], str(left))
         if EMU:
-            # la limpieza periódica de verdad (tools/admin/limpieza.mjs). Restos: datos, un aviso, el chat y un producto corregido de una
-            # cuenta que ya no existe (como los que deja un móvil que sube algo justo después de eliminarse su cuenta) y una contraseña
-            # temporal caducada
+            # la limpieza periódica de verdad (tools/admin/limpieza.mjs). Restos: datos, un aviso, el chat, un producto corregido y un fallo de la
+            # app sin recoger de una cuenta que ya no existe (como los que deja un móvil que sube algo justo después de eliminarse su
+            # cuenta) y una contraseña temporal caducada
             fb.put('users/fantasma/data/core', {'j': {'stringValue': '{}'}, 'm': {'integerValue': '1'}, 'r': {'stringValue': 'r1'}, 'v': {'integerValue': '1'}, 'd': {'stringValue': 'movil'}})
             fb.put('reports/fantasma-1', {'uid': {'stringValue': 'fantasma'}, 'u': {'stringValue': 'Leo_9'}, 'k': {'stringValue': 'f'}, 't': {'stringValue': 'un aviso de prueba'}, 'st': {'stringValue': 'p'}})
             talk = {'u': {'stringValue': 'Leo_9'}, 'm': {'arrayValue': {'values': [{'mapValue': {'fields': {'w': {'stringValue': 'u'}, 't': {'stringValue': 'Hola'}, 'at': {'integerValue': '1'}}}}]}},
@@ -1277,20 +1279,22 @@ def main(path):
             fb.put('chats/sinnada', talk)  # (una de la que solo queda el chat)
             fb.put('foodReviews/fantasma-0', {'uid': {'stringValue': 'fantasma'}, 'st': {'stringValue': 'p'}})
             fb.put('foodReviews/soloeso-3', {'uid': {'stringValue': 'soloeso'}, 'st': {'stringValue': 'v'}})  # (y otra, un producto)
+            fb.put('appErrors/fantasma', {'e': {'stringValue': '[]'}})
+            fb.put('appErrors/unfallo', {'e': {'stringValue': '[]'}})  # (y otra, un fallo)
             fb.put('adminInbox/caducada', {'u': {'stringValue': 'Leo_9'}, 'p': {'stringValue': 'x'}, 't': {'integerValue': '1'}, 'exp': {'integerValue': '2'}})
             rest = fb.tree('fantasma')
             # (los dos perfiles sueltos de la prueba de Administración tampoco son de ninguna cuenta: son restos, como los que
             # deja una cuenta borrada desde la consola)
-            loose = ['users/uintruso', 'users/uviejo', 'chats/sinnada', 'foodReviews/soloeso-3']
+            loose = ['users/uintruso', 'users/uviejo', 'chats/sinnada', 'foodReviews/soloeso-3', 'appErrors/unfallo']
             code, out = fb.sweep('simulacro')
             check('la limpieza, en simulacro: cuenta lo que borraría sin borrarlo y sin nombrar a nadie',
-                  code == 0 and len(rest) == 4 and bool(re.search(r'Datos de cuentas que ya no existen \| 5\b', out)) and bool(re.search(r'Contraseñas temporales caducadas \| [1-9]', out))
+                  code == 0 and len(rest) == 5 and bool(re.search(r'Datos de cuentas que ya no existen \| 6\b', out)) and bool(re.search(r'Contraseñas temporales caducadas \| [1-9]', out))
                   and fb.tree('fantasma') == rest and all(fb.data(x) is not None for x in loose) and fb.data('adminInbox/caducada') is not None
                   and 'Leo_9' not in out and 'Ana_1' not in out and 'fantasma' not in out and 'uviejo' not in out and '@' not in out, out[-600:])
             code, out = fb.sweep('aplicar')
             check('al aplicarla: fuera los restos de las cuentas que ya no existen y la contraseña temporal caducada; las cuentas con actividad, intactas',
                   code == 0 and fb.tree('fantasma') == [] and all(fb.data(x) is None for x in loose) and fb.data('adminInbox/caducada') is None and fb.has_account('Ana_1') and fb.data('users/' + uid) is not None
-                  and bool(re.search(r'Cuentas eliminadas ahora \| 0', out)) and bool(re.search(r'Restos borrados ahora \| 5', out)), out[-600:])
+                  and bool(re.search(r'Cuentas eliminadas ahora \| 0', out)) and bool(re.search(r'Restos borrados ahora \| 6', out)), out[-600:])
             fb.put('chats/' + uid, talk)
             fb.put('foodReviews/%s-9' % uid, {'uid': {'stringValue': uid}, 'st': {'stringValue': 'n'}})
             admin_uid = fb.uid_of('VictorAdmin_')

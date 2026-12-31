@@ -25,6 +25,9 @@ rules_version = '2';
 //   que pone la etiqueta (foodReviews/{uid}-{0…9}: diez a la vez, como mucho), que solo leen ella y el admin; no se admiten valores que
 //   no puedan ser los de un alimento. Lo que vale para todos (foodVerified/index) lo lee cualquier cuenta y solo lo escribe el admin:
 //   un producto verificado ya no se puede corregir, solo pedir que se revise.
+// · Los fallos de la app (appErrors/{uid}, desde el 31-12-2026: src/js/system/errores): quien lo ha permitido deja, como mucho, un aviso cada
+//   20 horas, sin su usuario ni sus registros. No lo lee nadie desde la app, tampoco el admin: lo recoge cada mañana un flujo de GitHub
+//   (tools/admin/errores.mjs), que lo borra.
 // · «Eliminar cuenta» (cloud/erase): cada cuenta puede borrar su perfil, sus avisos y sus propuestas, además de sus datos; para dar
 //   con ellos puede listarlos, pero solo pidiendo los suyos (where uid == el suyo).
 // · La constancia de la aceptación de las condiciones y del consentimiento (cs, en el perfil: cloud/consent) la escribe su
@@ -288,6 +291,21 @@ service cloud.firestore {
           && request.resource.data.st in ['p', 'v', 'n'] && request.resource.data.rp is string && request.resource.data.rp.size() <= 300
           && request.resource.data.ra is int;
       allow delete: if ownSlot(id) || isAdmin();
+    }
+
+    // los fallos de la app de quien ha dejado enviarlos: la versión (v) y la compilación (b), el tipo de dispositivo (d), el idioma (l), cuándo dio su
+    // permiso (c), cuándo se envía (at) y los fallos, ya limpios (e). El id es el uid de la cuenta, y dentro no va nada que diga de quién es
+    function validErrors(d) {
+      return d.keys().hasOnly(['v', 'b', 'd', 'l', 'c', 'at', 'e']) && d.keys().hasAll(['v', 'b', 'd', 'l', 'c', 'at', 'e'])
+        && d.v is string && d.v.size() <= 12 && d.b is string && d.b.size() <= 24 && d.d is string && d.d.size() <= 80
+        && d.l in ['es', 'en'] && d.c is int && d.at is int && d.c > 0 && d.c <= d.at
+        && d.at > request.time.toMillis() - 86400000 && d.at < request.time.toMillis() + 86400000
+        && d.e is string && d.e.size() > 2 && d.e.size() <= 8000;
+    }
+    match /appErrors/{uid} {
+      allow create: if isOwner(uid) && validErrors(request.resource.data);
+      allow update: if isOwner(uid) && validErrors(request.resource.data) && request.resource.data.at >= resource.data.at + 72000000;
+      allow delete: if isOwner(uid);
     }
 
     // los productos verificados, para todos: en un solo documento, su línea por código (p) y cuándo cambió (m)

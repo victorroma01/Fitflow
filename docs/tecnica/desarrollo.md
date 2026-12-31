@@ -277,7 +277,8 @@ El diseño, los documentos y la sincronización están en [Servidor: Firebase](b
 entrar en la consola: los flujos de GitHub Actions *Restablecer contraseña*, *Asignar rol* y *Comprobar Firebase* se lanzan desde
 Actions (cuando están en `main`), y *Desplegar reglas* se lanza solo al publicar, antes de la app, cuando cambia `firestore.rules`
 (también se puede lanzar a mano). Todos usan el secreto
-`FIREBASE_SERVICE_ACCOUNT`; nunca guardes la clave en el repositorio.
+`FIREBASE_SERVICE_ACCOUNT`; nunca guardes la clave en el repositorio. *Fallos de la app*, que se lanza solo cada mañana, usa además
+`ERRORES_TOKEN`, un token de GitHub que solo vale para el repositorio privado `stratafit-errores` ([cómo llegan los fallos](../../src/js/system/errores/README.md)).
 
 **La clave web de Firebase** tampoco está en el repositorio: `build.py` la toma del secreto `FIREBASE_API_KEY` (en GitHub
 Actions) o, en un ordenador, de la variable de entorno del mismo nombre o del archivo `.firebase-api-key` de la raíz (una línea,

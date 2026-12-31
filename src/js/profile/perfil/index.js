@@ -153,6 +153,7 @@ profileHooks.supportCard = () => {
     <div class="card setting-group">
       ${profileRow(icon('bug', 20), 'Fallos y sugerencias', 'openMyReports', { note: newsLine(), news: true })}
       ${profileRow(icon('pulse', 20), 'Diagnóstico', 'openDiagnostics', { value: errors ? say `${errors}${errors == 1 ? ' error' : ' errores'}` : '' })}
+      ${profileHooks.failsRow ? profileHooks.failsRow() : ''}
     </div>`;
 };
 /** Ajustes, lo último, debajo de Datos: «Borrar todos los datos», aparte (profile/settings lo pide aquí). */

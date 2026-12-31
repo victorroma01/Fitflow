@@ -16,7 +16,7 @@ Y con el Firebase de prueba:
 - Dos usuarios con el mismo producto: la administración elige qué propuesta mira y resuelve las dos a la vez. Si alguien cambia la suya entretanto, el
   producto se verifica y la nueva queda por revisar.
 - «Borrar todo» y «Eliminar cuenta» también borran lo que se haya propuesto. La app publicada no lleva nada de esto.
-- La Política de privacidad 1.0.7 lo cuenta, en los dos idiomas. En inglés, todo traducido, y en 320 px nada se sale.
+- La Política de privacidad lo cuenta (desde la 1.0.7), en los dos idiomas. En inglés, todo traducido, y en 320 px nada se sale.
 
   python3 build.py && python3 build.py --pruebas && python3 tests/verificar.py [dist/pruebas/index.html] [dist/stratafit.html]
   python3 build.py --emulador --pruebas && SF_CLOUD=emulador python3 tests/verificar.py   (dentro de firebase emulators:exec)
@@ -446,9 +446,9 @@ def published(prod, path):
 
 def legal(k, mia):
     print('La Política de privacidad')
-    for lang, want in (('es', ['30 de diciembre de 2026 · Versión 1.0.7', 'Correcciones de productos. Si corriges los valores de un producto de la Librería, guardamos tu propuesta para revisarla: el producto, los valores de tu etiqueta, tu nombre de usuario y la fecha. '
+    for lang, want in (('es', ['31 de diciembre de 2026 · Versión 1.0.8', 'Correcciones de productos. Si corriges los valores de un producto de la Librería, guardamos tu propuesta para revisarla: el producto, los valores de tu etiqueta, tu nombre de usuario y la fecha. '
                                'La lee la administración; los demás usuarios solo ven los valores ya verificados, nunca quién los propuso. Se borra al eliminar tu cuenta.']),
-                       ('en', ['December 30, 2026 · Version 1.0.7', 'Product corrections. If you correct the values of a product in the Library, we keep your proposal so that we can review it: the product, the values on your label, your username, and the date. '
+                       ('en', ['December 31, 2026 · Version 1.0.8', 'Product corrections. If you correct the values of a product in the Library, we keep your proposal so that we can review it: the product, the values on your label, your username, and the date. '
                                'The administrator reads it; other users only see the verified values, never who proposed them. It is deleted when you delete your account.'])):
         c, pg = k.phone(mia, lang=lang)
         asked = pg.evaluate("!!document.getElementById('lgw')")
@@ -456,7 +456,7 @@ def legal(k, mia):
         wait(pg, "/202\\d/.test(document.getElementById('sh').innerText)")
         pg.wait_for_timeout(300)
         text = pg.evaluate("document.getElementById('sh').innerText.replace(/\\s+/g,' ')")
-        check('la 1.0.7 cuenta qué se guarda, quién lo lee y cuándo se borra, sin tener que aceptar nada otra vez (%s)' % lang, not asked and all(x in text for x in want), [asked, [x for x in want if x not in text]])
+        check('cuenta qué se guarda, quién lo lee y cuándo se borra, sin tener que aceptar nada otra vez (%s)' % lang, not asked and all(x in text for x in want), [asked, [x for x in want if x not in text]])
         c.close()
 
 
