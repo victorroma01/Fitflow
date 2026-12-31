@@ -145,11 +145,12 @@ const foodPrint = f => {
 /** La ficha, con los campos que se usan: status, code (el de la ficha), scanned (el código físico abierto: el de la fila o el
     leído), name, name_es, name_en, brand, es, basis, hint (el indicio de la referencia de ese código físico), flag, ns, cat (la
     categoría: solo la da get_food_v1), via ('get' o 'scan': por dónde se vuelve a pedir antes de anotarla), los valores por 100
-    (con su nombre de la API) y fp (foodPrint).
+    (con su nombre de la API), fp (foodPrint) y, si la propia Librería lleva esos valores corregidos, fix (por qué: README, «Valores corregidos»), fixAt
+    (cuándo, AAAA-MM-DD) y fixSrc (la página de la que salen, si es de una web).
     @param {any} f @param {string} status @param {string} scanned @param {any} hint @param {number} cat @param {string} via */
 const foodOf = (f, status, scanned, hint, cat, via) => {
   /** @type {Record<string, any>} */
-  const food = { status, code: f.code, scanned, name: apiText(f.name, 120), name_es: apiText(f.name_es, 120), name_en: apiText(f.name_en, 120), brand: apiText(f.brand, 60), es: f.in_spain === true, basis: [0, 1, 2].includes(f.basis) ? f.basis : 0, hint: apiInt(hint), flag: apiInt(f.basis_group_flag), ns: nutriLetter(f.nutriscore), cat, via };
+  const food = { status, code: f.code, scanned, name: apiText(f.name, 120), name_es: apiText(f.name_es, 120), name_en: apiText(f.name_en, 120), brand: apiText(f.brand, 60), es: f.in_spain === true, basis: [0, 1, 2].includes(f.basis) ? f.basis : 0, hint: apiInt(hint), flag: apiInt(f.basis_group_flag), ns: nutriLetter(f.nutriscore), cat, via, fix: apiInt(f.fix), fixAt: apiText(f.fix_at, 10), fixSrc: apiText(f.fix_src, 300) };
   for (const m of MACRO_FIELDS)
     food[m[1]] = apiNum(f[m[1]]);
   for (const v of MICROS)

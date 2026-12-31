@@ -7,7 +7,7 @@
    · Lo que no puede ser no se guarda (label.labelProblem). Lo que es raro (un cambio muy grande, unas kcal que no son las que salen) se pregunta antes.
    · Lo corregido se guarda en la cuenta por código, con lo que decía entonces la Librería (./state, fixOf). Si después la Librería cambia uno de esos
      valores, manda el suyo (label.applyFix), y la ficha pide que se revise. Lo ya anotado no cambia nunca.
-   Define: foodNow, fixCard, cut, day, reviewNote, valuesNote, paintValues, typedNow, doubtLines, saveFix, paintNow  · acciones/registros: 5
+   Define: foodNow, fixCard, cut, day, reviewNote, fixNote, valuesNote, paintValues, typedNow, doubtLines, saveFix, paintNow  · acciones/registros: 5
 */
 import { LOCALE } from '../../core/util.js';
 import { say, tr } from '../../core/i18n.js';
@@ -19,24 +19,27 @@ import { isAdmin } from '../../cloud/session.js';
 import { dropProposal, queueProposal } from '../verificar/propuestas.js';
 import { codeKey, withVerified } from '../verificar/verificados.js';
 import { confirmation, foodName, nutrients } from './catalog.js';
-import { applyFix, fixFrom, LABEL_FIELDS, labelDoubts, packLabel } from './label.js';
+import { applyFix, fixFrom, LABEL_FIELDS, labelDoubts, noValues, packLabel } from './label.js';
 import { expectedText, labelFields, labelOk, startLabel, typedLabel } from './labelform.js';
 import { fixOf, fmtVal, rememberConf, rememberFix, reviewOf, st, ui } from './state.js';
 /** Una ficha, como la tiene el usuario: con lo verificado o, si no lo está, con lo que ha corregido él. @param {any} f */
 export const foodNow = f => withVerified(f) || applyFix(f, fixOf(f.scanned));
-/** La tarjeta de los valores, para cambiarlos o, en un producto verificado, para pedir que se revise. @param {any} f  foodNow */
-export const fixCard = f => html`
-  <div class="n5-card n5-fix" id="n5fix">
-    <b>${f.ver ? 'Pedir una revisión' : 'Corregir los valores'}</b>
-    <p class="n5-note">
-      ${f.ver ? 'Pon los valores de tu etiqueta. Los comprobaremos y, si han cambiado, los pondremos al día para todos.' : 'Cambia los que no coincidan con tu etiqueta. Te valen desde ahora y los revisamos: cuando estén verificados, saldrán así para todos.'}
-    </p>
-    ${labelFields('n5FixSave')}
-    <button class="primary w-full" data-a="n5FixSave">${f.ver ? 'Enviar' : 'Guardar'}</button>
-    <button class="w-full" data-a="n5FixCancel">Cancelar</button>
-    ${f.fixed.length ? html`<button class="n5-link" data-a="n5FixUndo">Volver a los valores de la Librería</button>` : ''}
-    <button class="n5-link" data-a="n5Manual">¿Es otro producto? Crearlo a mano</button>
-  </div>`;
+/** La tarjeta de los valores, para cambiarlos (o ponerlos, si no tiene ninguno) o, en un producto verificado, para pedir que se revise. @param {any} f  foodNow */
+export const fixCard = f => {
+  const none = noValues(nutrients(f));
+  return html`
+    <div class="n5-card n5-fix" id="n5fix">
+      <b>${f.ver ? 'Pedir una revisión' : none ? 'Poner los valores' : 'Corregir los valores'}</b>
+      <p class="n5-note">
+        ${f.ver ? 'Pon los valores de tu etiqueta. Los comprobaremos y, si han cambiado, los pondremos al día para todos.' : none ? 'Copia los de tu etiqueta. Te valen desde ahora y los revisamos: cuando estén verificados, saldrán así para todos.' : 'Cambia los que no coincidan con tu etiqueta. Te valen desde ahora y los revisamos: cuando estén verificados, saldrán así para todos.'}
+      </p>
+      ${labelFields('n5FixSave')}
+      <button class="primary w-full" data-a="n5FixSave">${f.ver ? 'Enviar' : 'Guardar'}</button>
+      <button class="w-full" data-a="n5FixCancel">Cancelar</button>
+      ${f.fixed.length ? html`<button class="n5-link" data-a="n5FixUndo">Volver a los valores de la Librería</button>` : ''}
+      <button class="n5-link" data-a="n5Manual">¿Es otro producto? Crearlo a mano</button>
+    </div>`;
+};
 /* como mucho `n` letras, sin partir un emoji por la mitad: la nube no admite medio */
 const cut = (/** @type {any} */ s, /** @type {number} */ n) => String(s || '').slice(0, n).replace(/[\ud800-\udbff]$/, '');
 const day = (/** @type {number} */ t) => new Date(t).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short', year: 'numeric' });
@@ -53,12 +56,25 @@ const reviewNote = (r, ver) => {
   const why = r.m ? ' «' + r.m + '»' : '';
   return (ver ? tr('Lo hemos revisado y sigue igual.') : tr('Lo hemos revisado y no lo hemos podido verificar: es solo para tu cuenta.')) + why;
 };
-/** Lo que se dice debajo de los valores: si están verificados o si los ha corregido él, y en qué va su revisión. @param {any} f  foodNow */
+/** Los valores que ya llegan corregidos de la Librería (README, «Valores corregidos»): desde cuándo y, si son los de una web, de cuál. De una ficha que se ha
+    revisado y estaba bien (6) no hay nada que decir, y de una sin valores (8) o con los de referencia (9) ya lo dice su cabecera (detail.valuesNotice).
+    @param {any} f */
+const fixNote = f => {
+  const at = Date.parse(f.fixAt + 'T12:00');
+  if ([0, 6, 8, 9].includes(f.fix) || !at)
+    return '';
+  const site = /^https:\/\/(?:www\.)?([^/]+)\//.exec(f.fixSrc);
+  return html`
+    <small class="n5-legend">
+      ${site ? say `Valores de la web ${site[1]}, comprobados el ${day(at)}.` : say `Valores corregidos por StrataFit el ${day(at)}: en la Librería había un error.`}
+    </small>`;
+};
+/** Lo que se dice debajo de los valores: si están verificados o corregidos, por él o en la Librería, y en qué va su revisión. @param {any} f  foodNow */
 export const valuesNote = f => {
   const r = reviewOf(f.scanned);
   if (f.ver)
     return html`<small class="n5-legend">${say `Valores verificados por StrataFit el ${day(f.ver)}.`} ${reviewNote(r, true)}</small>`;
-  return f.fixed.length ? html`<small class="n5-legend">Lo resaltado lo has corregido tú. ${reviewNote(r, false)}</small>` : '';
+  return f.fixed.length ? html`<small class="n5-legend">Lo resaltado lo has corregido tú. ${reviewNote(r, false)}</small>` : fixNote(f);
 };
 /** Pinta la ficha y lleva a la tarjeta de los valores, o a la de cambiarlos: una sustituye a la otra y no miden lo mismo. */
 const paintValues = () => {

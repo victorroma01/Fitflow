@@ -230,8 +230,41 @@ alimento, entero y a mano. El propietario pidió poder cambiar el valor que fall
   comprobarla otra vez. Los demás valores siguen corregidos.
 - **Crear a mano** sigue estando: si el código es de otro producto, si no se sabe la referencia, si no está o si está bloqueado (entonces no llega ningún valor que corregir).
 
-Las reglas, sin pantalla, están en `label.js` (`applyFix`, `fixFrom`, `labelProblem`, `labelDoubts`; `tests/nutricion_v5.test.mjs`). Todo lo demás lo comprueban `tests/v5_corregir.py` y, con la nube y la administración,
+Las reglas, sin pantalla, están en `label.js` (`applyFix`, `fixFrom`, `labelProblem`, `labelDoubts`, `energyOdd`; `tests/nutricion_v5.test.mjs`). Todo lo demás lo comprueban `tests/v5_corregir.py` y, con la nube y la administración,
 `tests/verificar.py`.
+
+### Valores corregidos
+
+Desde el 30-12-2026, a petición del propietario: que los valores de cada producto sean los de su etiqueta. Los datos de la Librería los copia de los envases la gente que colabora en Open Food
+Facts, y algunos llegan mal: los kJ en el sitio de las kcal, un cero de menos o una coma corrida. La app hace dos cosas.
+
+- **Avisa si no cuadran.** Las kcal de una etiqueta salen de lo demás: 9 por gramo de grasa, 4 de hidratos y de proteínas, y 2 de fibra. Si las de la ficha se apartan en más de 25 kcal y de
+  un quinto, dice las que saldrían, pone la etiqueta «Revisar con la etiqueta» y manda comparar (`label.energyOdd`). No avisa de lo que tiene su explicación: el alcohol de una bebida, la
+  fibra que la ficha no dice y los edulcorantes, que van con los hidratos y dan menos. Tampoco si el usuario ya la ha corregido o si está [verificada](../verificar/README.md).
+- **Dice cuáles ha corregido ya la Librería.** Una ficha corregida llega con tres campos más y los valores nuevos en su sitio: `fix` (por qué), `fix_at` (cuándo) y `fix_src` (la página de la que
+  salen, si es de una web). Debajo de sus valores se lee «Valores de la web …, comprobados el …» o «Valores corregidos por StrataFit el …: en la Librería había un error»
+  (`fix.fixNote`). Sin esos campos, la ficha es la de siempre. La tabla de abajo dice qué es cada `fix`.
+
+| `fix` | Por qué se sabe |
+|---|---|
+| 1 | Es el mismo producto de la tienda (los códigos de lo que se pesa llevan el peso o el precio: cada envase tiene el suyo), y sus otras fichas dicen lo mismo entre ellas |
+| 2 | Otra ficha, con la misma etiqueta en todo lo demás, lleva el valor que cuadra |
+| 3 | Las kcal eran los kJ: divididas entre 4,184, son las que salen de sus datos |
+| 4 | Una coma corrida o un valor convertido dos veces, en un alimento que solo puede tener el otro |
+| 5 | Los valores de la web de la marca o de la tienda (`fix_src`) |
+| 6 | Se ha revisado y estaba bien (dulces sin azúcar, sobre todo): los valores no cambian y no se dice nada |
+| 7 | Los que publica otra web, como los comparadores de la OCU, si la tienda no da la tabla en texto (`fix_src`) |
+| 8 | Ponía cero en todo y no puede ser (un pan, un queso, un licor): esos ceros eran «sin dato». Llega sin ningún valor |
+| 9 | Lo mismo, en un alimento que la app ya tiene en su propia base (`data/foods`): la fruta, la verdura, los huevos, la carne y el pescado frescos, el arroz, la miel o el vino. Llega con los de esa base, que son los de referencia |
+
+- **Si no hay ningún valor** (8), la ficha lo dice («Sin valores») y solo deja ponerlos: son los campos de [arriba](#corregir-un-valor), vacíos, y al guardarlos la ficha es como las demás
+  (`label.noValues`). Con los de referencia (9) se puede anotar, pero la ficha avisa de que no son los de su etiqueta (`detail.valuesNotice`).
+- **Lo que no se puede demostrar, no se corrige**: se queda con su aviso, y el usuario lo cambia con su etiqueta delante ([arriba](#corregir-un-valor)).
+- **Manda, por este orden**: lo verificado por la administración, lo que ha corregido el usuario, lo corregido en la Librería y lo que venía de Open Food Facts. Lo que el usuario corrigió antes que
+  la Librería sigue lo de [arriba](#corregir-un-valor): el valor que ella cambia es ya el suyo. Y si después llegan otros datos de ese producto, la corrección deja de aplicarse sola.
+- Los nombres, los códigos y las categorías no cambian. Lo ya anotado, tampoco. Si una ficha corregida se había confirmado antes, se pide comprobarla otra vez, porque su huella es otra.
+
+Lo prueban `tests/nutricion_v5.test.mjs` y `tests/v5_corregir.py`.
 
 ### Que el proyecto no se pare
 

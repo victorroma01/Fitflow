@@ -110,6 +110,13 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   - **Dos ejercicios vuelven a la librería**, porque su vídeo enseña otro movimiento que el de los que se quedaron con su sitio: los pájaros en polea cruzada y los pájaros con banda.
   - **Diez se cuentan ahora como se ven** en su vídeo, en español y en inglés; por ejemplo, la sentadilla frontal, con los brazos cruzados. También el equipamiento de tres
     ([library/nombres](src/js/library/nombres/README.md); `tests/nombres.py`). Lo guardado de cada cuenta no cambia.
+  - Y **el remo alto en máquina**, que llegó suelto y era el último de Espalda con figura 3D. Conserva su nombre, su grupo y su texto
+    ([cómo](src/js/extras/animaciones/README.md#el-remo-alto-en-máquina-30-12-2026)). Ya tienen animación todos los ejercicios de Espalda, Pecho y Hombros: 199 en total.
+- Versión de pruebas (30-12-2026), a petición del propietario: **los valores de los alimentos, revisados**. La ficha de un producto de la Librería avisa si sus kcal no son las que salen de sus
+  grasas, hidratos y proteínas, y dice las que saldrían: casi siempre es que alguien copió mal la etiqueta (los kJ en lugar de las kcal, un cero de menos). Y si los valores ya llegan
+  corregidos, dice desde cuándo y, si son los de una web, de cuál ([cómo](src/js/nutrition/v5/README.md#valores-corregidos); `tests/v5_corregir.py`). Un
+  producto que llegaba con cero en todo sin poder serlo sale «Sin valores», con un botón para poner los de la etiqueta, o con los de referencia de ese alimento, y lo dice. Al corregir
+  la sal, el sodio de los minerales se quedaba con el de antes: ya no.
 - Versión de pruebas (30-12-2026): lo que se borraba de la cuenta podía volver a subir, si la app sincronizaba justo mientras lo borraba, también con el consentimiento ya retirado. Ahora se
   borra de una vez y con la sincronización parada ([qué pasaba](pruebas/README.md#borrar-los-datos); `pruebas/parches/22-borrado.json`; `tests/borrado.py`). Pasa también en la app publicada.
   `tests/syncfuzz.py` se pasa ya en las dos versiones.

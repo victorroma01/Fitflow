@@ -8,6 +8,9 @@ tests/verificar.py. Las reglas, sin pantalla, en tests/nutricion_v5.test.mjs.
   recibe nada: solo se le ha preguntado.
 - La próxima vez que se escanea, y también desde la búsqueda y tras volver a abrir la app, sale ya corregido. Las kcal de las listas, también.
 - Si la Librería cambia un valor corregido, manda el suyo y se pide revisar; los demás siguen corregidos. «Volver a los valores de la Librería» los quita.
+- Los valores que ya llegan corregidos de la Librería dicen desde cuándo y, si son los de una web, de cuál. Si las kcal no salen de los demás valores, la ficha lo dice
+  y manda comparar con la etiqueta, hasta que se corrige.
+- Si la Librería no tiene ningún valor, la ficha lo dice y solo deja ponerlos; con ellos, se anota como las demás. Si lleva los de referencia de ese alimento, también lo dice.
 - En inglés, todo traducido y con punto decimal. En 320 px, nada se sale.
 
   python3 build.py --pruebas && python3 tests/v5_corregir.py [dist/pruebas/index.html]
@@ -173,6 +176,73 @@ def main(path):
         ev(CLICK % '#n5vals [data-a=n5Fix]')
         ev(CLICK % '#n5fix [data-a=n5Manual]')
         check('si es otro producto, se puede crear a mano, como antes', ev("document.querySelector('[data-a=n5Tab][data-v=new]').getAttribute('aria-selected')") == 'true')
+        pg.context.close()
+
+        print('Los que ya llegan corregidos de la Librería')
+        lib = nv.Library()
+        for code, more in ((nv.TUNA, {'fix': 3, 'fix_at': '2026-12-30'}), (nv.MILK, {'fix': 5, 'fix_at': '2026-12-30', 'fix_src': 'https://supermercado.eroski.es/es/productdetail/1-x/'}), (nv.REVIEW, {'fix': 6, 'fix_at': '2026-12-30'})):
+            lib.foods[code]['food'].update(more)
+        pg = nv.page(b, path, lib, errs)
+        ev = pg.evaluate
+        note = "[...document.querySelectorAll('#n5vals .n5-legend')].map(x=>x.innerText.trim())"
+        said = []
+        for code in (nv.TUNA, nv.MILK, nv.REVIEW):
+            scan(pg, code.lstrip('0').zfill(13))
+            said.append([x for x in ev(note) if x.startswith('Valores ')])
+        check('dice desde cuándo y, si son de una web, de cuál; de los que estaban bien, nada', said == [['Valores corregidos por StrataFit el 30 dic 2026: en la Librería había un error.'], ['Valores de la web supermercado.eroski.es, comprobados el 30 dic 2026.'], []], said)
+        lib.foods[nv.TUNA] = nv.food(nv.TUNA, kcal_x10=10250)
+        warn = "[...document.querySelectorAll('.n5-warn')].map(x=>x.innerText.trim())"
+        pg.evaluate("(n=>{Date.now=()=>n()+36e5*25})(Date.now.bind(Date))")
+        scan(pg)
+        w = ev(warn)
+        check('si sus kcal no salen de sus datos, lo dice y manda comparar con la etiqueta', ev("document.querySelector('.n5-tag-warn').innerText.trim()") == 'Revisar con la etiqueta' and w == ['Con sus grasas, hidratos y proteínas saldrían unas 249 kcal, y pone 1025. Compara los valores con tu etiqueta y corrige el que falle.'], w)
+        fix(pg, kcal='245')
+        unit(pg)
+        save(pg)
+        ev(CLICK % '[data-v=n5FixSure]')  # es un cambio grande: lo pregunta antes
+        pg.wait_for_timeout(200)
+        check('y al corregirlo deja de decirlo', ev(warn) == [] and not ev("document.querySelector('.n5-tag-warn')"), ev(warn))
+        scan(pg, nv.MILK.lstrip('0').zfill(13))
+        fix(pg, kcal='47')
+        unit(pg)
+        save(pg)
+        check('lo que corrige el usuario va delante', [x for x in ev(note) if 'corregid' in x] == ['Lo resaltado lo has corregido tú. Se enviará a revisar al volver la conexión.'], ev(note))
+        pg.context.close()
+
+        print('Los que llegan sin valores, o con los de referencia')
+        lib = nv.Library()
+        none = dict.fromkeys(nv.MACROS)
+        lib.foods[nv.MILK] = nv.food(nv.MILK, status='review', name='Vino tinto crianza', brand='De prueba', nutriscore=None, **{**none, 'iron_mg': None, 'vitamin_d_mg': None, 'fix': 8, 'fix_at': '2026-12-30'})
+        lib.foods[nv.TUNA] = nv.food(nv.TUNA, status='review', name='Vino blanco', nutriscore=None, **{**none, 'kcal_x10': 820, 'fat_x100': 0, 'carbs_x100': 260, 'protein_x100': 10, 'salt_x100': 0, 'fix': 9, 'fix_at': '2026-12-30'})
+        pg = nv.page(b, path, lib, errs)
+        ev = pg.evaluate
+        tags = "[...document.querySelectorAll('#n5body .n5-tags .n5-tag')].map(x=>x.innerText.trim())"
+        scan(pg, nv.MILK.lstrip('0').zfill(13))
+        does = "[...document.querySelectorAll('#n5body [data-a]')].map(x=>x.innerText.trim())"
+        check('sin ningún valor, lo dice y lo único que deja hacer es ponerlos', ev(tags)[0] == 'Sin valores' and ev(warn) == ['La Librería no tiene los valores de este producto. Pon los de tu etiqueta: te valen desde ahora y los revisamos.']
+              and ev(does) == ['Poner los valores'] and not ev("document.querySelector('#n5vals,#n5add,#n5chk')"), [ev(tags), ev(warn), ev(does)])
+        ev(CLICK % '#n5body [data-a=n5Fix]')
+        f = ev(FORM)
+        head = ev("document.querySelector('#n5fix b').innerText")
+        for k, v in (('kcal', '85'), ('fat', '0'), ('carbs', '2,6'), ('protein', '0,1')):
+            pg.fill('#n5f-' + k, v)
+        unit(pg, 'ml')
+        save(pg)
+        ev(CLICK % '[data-v=n5FixSure]')  # las kcal del alcohol no salen de los demás valores: lo pregunta antes
+        pg.wait_for_timeout(200)
+        t = ev(TABLE)
+        check('los campos salen vacíos y, al guardarlos, la ficha es como las demás: con ellos, sin nada tachado, y se añade con un toque', set(f['v'].values()) == {''} and head == 'Poner los valores' and t.get('Energía') == '85 kcal' and t.get('Hidratos de carbono') == '2,6 g'
+              and t.get('Sal') == '—' and ev(warn) == ['Esta ficha tiene alguna alerta en sus datos: compara los valores con la etiqueta antes de anotarla.'] and not ev("document.getElementById('n5add').disabled")
+              and '85 kcal' in ev("document.getElementById('n5pv').innerText"), [f['v'], head, t, ev(warn)])
+        scan(pg)
+        check('con los de referencia de ese alimento, lo dice, y se puede anotar o corregir', ev(tags)[0] == 'Valores de referencia' and len(ev(warn)) == 1 and ev(warn)[0].startswith('La Librería no tenía los valores de este producto: son los de referencia')
+              and ev(TABLE).get('Energía') == '82 kcal' and ev(note) == ['«—» es sin dato (no es cero). Sin dato de 26 de las 28 vitaminas y minerales.'] and ev("!!document.getElementById('n5add')"), [ev(tags), ev(warn), ev(note)])
+        fix(pg, kcal='77')
+        unit(pg, 'ml')
+        save(pg)
+        ev(CLICK % '[data-v=n5FixSure]')
+        pg.wait_for_timeout(200)
+        check('y con los de su etiqueta, ya no', ev(tags)[0] != 'Valores de referencia' and not any('referencia de ese' in x for x in ev(warn)) and ev(TABLE).get('Energía') == 'Antes: 82 kcal 77 kcal', [ev(tags), ev(warn), ev(TABLE)])
         pg.context.close()
 
         print('Con el teclado de un móvil')
