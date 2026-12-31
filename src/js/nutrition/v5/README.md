@@ -317,9 +317,8 @@ debajo de «Agua»), añadir `dayTemplate` a la tabla de `core/schema` (con su m
 
 ## Lo bloqueado en la Librería
 
-Un producto en `hold` no se anota nunca desde la Librería: sus datos tienen problemas o no es un alimento (comida de
-mascotas, aceites esenciales, productos de limpieza o de cosmética, tabaco, medicamentos, papelería y libros: los confirmados
-uno a uno el 30-11 y el 02-12-2026). El servidor no manda su ficha (`get_food_v1` y `lookup_food_v1` contestan `hold` con el
+Un producto en `hold` no se anota nunca desde la Librería: sus datos tienen problemas o no está claro que sea un alimento
+([abajo](#solo-comida-bebida-y-suplementos)). El servidor no manda su ficha (`get_food_v1` y `lookup_food_v1` contestan `hold` con el
 código y nada más) y las listas no lo traen.
 
 - **La ficha**: «No se puede anotar desde la Librería», con el código y el motivo en general, y «Crear a mano en "Nuevo"»,
@@ -359,6 +358,30 @@ código y nada más) y las listas no lo traen.
   Facts, lo apuntado para comprobar después) se queda con su nombre sin lo que es claramente un dato de contacto o personal
   (`catalog.screenText`; sin un nombre que valga, «Alimento sin nombre»). Solo la copia y solo el nombre: el original, las
   cantidades y los valores no cambian.
+
+### Solo comida, bebida y suplementos
+
+Desde el 31-12-2026, a petición del propietario, en la Librería no debe haber nada más. Open Food Facts la escribe la gente, y entre sus productos se cuelan pienso, medicamentos, tabaco,
+cuadernos, juguetes o detergentes, que alguien escaneó para probar o por broma. Se repasó entera y quedó así:
+
+| Qué es | Qué se hace | Cuántas |
+|---|---|---|
+| Está claro que no es comida, bebida ni suplemento | Se borra del servidor, con una copia aparte | 655 |
+| El nombre no es de comida, pero los valores sí lo parecen, o no se sabe qué es | `hold` | 253 |
+| Una prueba de otra app («YUKA TEST»…) o una ficha sin un nombre que diga qué es | `hold` | 206 |
+| Comida registrada con el código de barras de un libro | `hold`, desde el 05-12-2026 | 321 |
+
+- **Está claro** si el nombre, con su marca, es de algo que no se come y, además, lo confirma otra cosa: los valores no son los de una comida (todo a cero, todo igual, unas kcal que no salen de lo
+  demás) o el código de barras es de quien no vende comida (una marca de juguetes, de papelería o de detergente, los medicamentos, el ISBN de un libro). La comida para animales lleva sus valores de
+  verdad: ahí basta con que el nombre o la marca lo digan.
+- **Se quedan** los caramelos y los chocolates con nombre de otra cosa (Monopoly, Pokémon, lápices), y las vitaminas, la melatonina, la fibra o las sales de rehidratación aunque se vendan en la
+  farmacia: son comida o suplementos.
+- **Lo borrado** no sale al buscar y, al escanearlo, la app dice que no está en la Librería. Lo que cada uno tuviera anotado no cambia.
+- **La búsqueda de respaldo**, en internet, no pasa por aquí: lo que la Librería no tiene se enseña como llega de Open Food Facts.
+- **Cómo se busca**, porque habrá que repetirlo si algún día se vuelve a importar el catálogo, y siempre leyendo cada ficha antes de tocarla:
+  1. Los nombres con palabras de cosas que no se comen (unas mil, en los idiomas que más salen: jabón, *Zahnpasta*, *cahier*, *battery*).
+  2. Los demás productos de los fabricantes que no venden comida, por el principio de su código de barras.
+  3. Las fichas con todo a cero, con valores de relleno (1, 1, 1 y 1) o que no cuadran, si ninguna palabra de su nombre es de comida.
 
 ## Los códigos de fuera
 
