@@ -202,6 +202,9 @@ def main(path):
         ev(CLICK % '[data-v=n5FixSure]')  # es un cambio grande: lo pregunta antes
         pg.wait_for_timeout(200)
         check('y al corregirlo deja de decirlo', ev(warn) == [] and not ev("document.querySelector('.n5-tag-warn')"), ev(warn))
+        lib.foods[nv.REVIEW] = nv.food(nv.REVIEW, name='Edulcorante de estevia', nutriscore=None, kcal_x10=0, fat_x100=0, carbs_x100=9650, protein_x100=0, salt_x100=0, fix=6, fix_at='2026-12-31')
+        scan(pg, nv.REVIEW.lstrip('0').zfill(13))
+        check('ni lo dice de una ficha que ya se ha revisado y estaba bien', ev("document.querySelector('.n5-tag').innerText.trim()") == 'Sin alertas detectadas' and ev(warn) == [], [ev("document.querySelector('.n5-tag').innerText.trim()"), ev(warn)])
         scan(pg, nv.MILK.lstrip('0').zfill(13))
         fix(pg, kcal='47')
         unit(pg)

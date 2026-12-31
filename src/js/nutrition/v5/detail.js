@@ -125,8 +125,8 @@ const nutrientTable = (it, f, n) => {
     </table>`;
 };
 /** Lo que hay que saber de los valores de una ficha antes de anotarla: [su etiqueta, lo que se dice debajo, si hay algo que decir]. Si no hay ninguno; si son los de
-    referencia de ese alimento (`fix` 9); si sus kcal no son las que salen de sus datos; o si la Librería tiene alguna alerta. En lo que ha corregido el usuario ya no
-    se miran, y en lo verificado no hay nada que decir. @param {any} f  foodNow @param {Record<string, any>} n  sus valores @returns {string[]} */
+    referencia de ese alimento (`fix` 9); si sus kcal no son las que salen de sus datos; o si la Librería tiene alguna alerta. En lo que ha corregido el usuario, y en
+    lo que se ha revisado y estaba bien (`fix` 6), ya no se miran; y en lo verificado no hay nada que decir. @param {any} f  foodNow @param {Record<string, any>} n  sus valores @returns {string[]} */
 const valuesNotice = (f, n) => {
   if (f.ver)
     return [tr('Verificado'), ''];
@@ -134,7 +134,7 @@ const valuesNotice = (f, n) => {
     return [tr('Sin valores'), tr('La Librería no tiene los valores de este producto. Pon los de tu etiqueta: te valen desde ahora y los revisamos.')];
   if (f.fix == 9 && !f.fixed.length)
     return [tr('Valores de referencia'), tr('La Librería no tenía los valores de este producto: son los de referencia de ese alimento. Si tu etiqueta los trae, corrígelos.')];
-  const odd = f.fixed.length ? null : energyOdd(n, f.cat);
+  const odd = f.fixed.length || f.fix == 6 ? null : energyOdd(n, f.cat);
   if (odd != null)
     return [tr('Revisar con la etiqueta'), say `Con sus grasas, hidratos y proteínas saldrían unas ${fmtNum(odd, 0)} kcal, y pone ${fmtNum(n.kcal, 0)}. Compara los valores con tu etiqueta y corrige el que falle.`];
   return f.status == 'review' ? [tr('Revisar con la etiqueta'), tr('Esta ficha tiene alguna alerta en sus datos: compara los valores con la etiqueta antes de anotarla.')] : [tr('Sin alertas detectadas'), ''];
