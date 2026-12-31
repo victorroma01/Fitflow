@@ -10,7 +10,7 @@ Las reglas de verdad (firestore.rules) se prueban aparte con el emulador (tests/
 esencial: cada cuenta lo suyo, con su usuario (con una @ delante si es de correo) y el tope de cada documento; el admin además los
 perfiles y adminInbox; y los avisos (reports): cada cuenta crea los suyos (id con su uid, y el usuario de su perfil), los lee, los
 busca (runQuery, solo pidiendo los suyos) y los borra; el admin los lista, los cambia y los borra; el chat de Contacto (chats): cada parte
-añade un mensaje suyo al final o marca lo que ha leído, y nada más; y los productos que corrigen los usuarios (foodReviews: cada cuenta, en sus diez
+añade un mensaje suyo al final o marca lo que ha leído, y nada más; los fallos de la app que cada cuenta deja enviar (appErrors: uno cada 20 horas, que nadie lee desde la app); y los productos que corrigen los usuarios (foodReviews: cada cuenta, en sus diez
 huecos, y el admin los resuelve) y los verificados (foodVerified/index: los leen todas y los escribe el admin). Una cuenta se puede eliminar a sí
 misma (accounts:delete), como en Firebase. `set_offline(contexto, True)` corta la red de un móvil (como sin cobertura).
 """
@@ -344,9 +344,20 @@ class FakeFirebase:
             return admin or parts[1] == who['user_id']
         if parts[0] == 'foodReviews' and len(parts) == 2:
             return admin or bool(re.match(re.escape(who['user_id']) + r'-[0-9]$', parts[1]))
+        if parts[0] == 'appErrors' and len(parts) == 2:
+            return write and parts[1] == who['user_id']     # ni el admin los lee
         if path == 'foodVerified/index':
             return not write or admin and not delete
         return False
+
+    def _valid_errors(self, path, w):
+        """Como validErrors: los fallos de la app, con su forma y como mucho cada 20 horas."""
+        f = {k: _dec(v) for k, v in w['update'].get('fields', {}).items()}
+        old = self.docs.get(path)
+        now = self.now_ms() if hasattr(self, 'now_ms') else int(time.time() * 1000)
+        return (set(f) == {'v', 'b', 'd', 'l', 'c', 'at', 'e'} and all(isinstance(f[k], str) for k in 'vbdle') and all(type(f[k]) is int for k in ('c', 'at')) and len(f['v']) <= 12
+                and len(f['b']) <= 24 and len(f['d']) <= 80 and f['l'] in ('es', 'en') and 0 < f['c'] <= f['at'] and abs(f['at'] - now) < 864e5 and 2 < len(f['e']) <= 8000
+                and (old is None or f['at'] >= _dec(old['fields']['at']) + 72e6))
 
     def _valid_food(self, who, path, w):
         """Como validProposal: una propuesta nueva, con su forma, con valores que puedan ser y de un producto sin verificar (o pidiendo que se revise);
@@ -424,7 +435,7 @@ class FakeFirebase:
                 p = (w.get('update') or {}).get('name', w.get('delete', ''))[len(DB) + 1:]
                 if not self._can(who, p, True, 'delete' in w):
                     raise _Fail(403, 'Missing or insufficient permissions.', 'PERMISSION_DENIED')
-                if 'update' in w and not (self._valid_chat(who, p, w) if p.startswith('chats/') else self._valid_food(who, p, w) if p.startswith('foodReviews/') else self._valid(who, p, w['update'].get('fields', {}))):
+                if 'update' in w and not (self._valid_chat(who, p, w) if p.startswith('chats/') else self._valid_food(who, p, w) if p.startswith('foodReviews/') else self._valid_errors(p, w) if p.startswith('appErrors/') else self._valid(who, p, w['update'].get('fields', {}))):
                     raise _Fail(403, 'Missing or insufficient permissions.', 'PERMISSION_DENIED')
                 pre = w.get('currentDocument')
                 if pre and 'exists' in pre and pre['exists'] != (p in self.docs):
@@ -455,6 +466,15 @@ class FakeFirebase:
                 raise _Fail(403, 'Missing or insufficient permissions.', 'PERMISSION_DENIED')
             found = [self._doc(k) for k in sorted(self.docs) if k.rsplit('/', 1)[0] == coll and _dec(self.docs[k]['fields'].get(field, {})) == value]
             return 200, ([{'document': d, 'readTime': self._stamp()} for d in found] or [{'readTime': self._stamp()}])
+        if rest == ':runAggregationQuery':
+            # contar los documentos de una colección, todos o los que tienen un campo a un valor: solo el admin (las cuentas)
+            q = b.get('structuredAggregationQuery', {}).get('structuredQuery', {})
+            coll = (q.get('from') or [{}])[0].get('collectionId')
+            f = (q.get('where') or {}).get('fieldFilter')
+            if who.get('role') != 'admin' or coll != 'users' or f and f.get('op') != 'EQUAL':
+                raise _Fail(403, 'Missing or insufficient permissions.', 'PERMISSION_DENIED')
+            n = sum(1 for k, d in self.docs.items() if k.rsplit('/', 1)[0] == coll and (not f or _dec(d['fields'].get(f['field']['fieldPath'], {})) == _dec(f['value'])))
+            return 200, [{'result': {'aggregateFields': {'n': {'integerValue': str(n)}}}, 'readTime': self._stamp()}]
         p = rest.lstrip('/')
         if req.method == 'GET' and p.count('/') % 2 == 0:     # colección
             if p in ('reports', 'chats', 'foodReviews') and who.get('role') != 'admin' or not self._can(who, p + '/x' if p != 'users' else 'users', False):

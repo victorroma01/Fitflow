@@ -56,6 +56,7 @@ if [ "$parte" != pruebas ]; then
   run node --test --test-reporter=dot tests/fig3d.test.mjs
   run node --test --test-reporter=dot tests/cuentas.test.mjs
   run node --test --test-reporter=dot tests/limpieza.test.mjs
+  run node --test --test-reporter=dot tests/errores.test.mjs
   run node --test --test-reporter=dot tests/legal.test.mjs
   run node --test --test-reporter=dot tests/equipment.test.mjs
   run node --test --test-reporter=dot tests/catalog.test.mjs
@@ -131,6 +132,8 @@ if [ "$parte" != app ]; then
   run python3 tests/inicio.py dist/pruebas/index.html dist/stratafit.html
   run python3 tests/perfil.py dist/pruebas/index.html dist/stratafit.html
   run python3 tests/avisos.py dist/pruebas/index.html dist/stratafit.html
+  run python3 tests/errores.py dist/pruebas/index.html dist/stratafit.html
+  run python3 tests/cuentas_totales.py dist/pruebas/index.html dist/stratafit.html
   run python3 tests/contacto.py dist/pruebas/index.html dist/stratafit.html
   run python3 tests/borrado.py dist/pruebas/index.html dist/stratafit.html
   run python3 tests/syncfuzz.py dist/pruebas/index.html 1-6 80

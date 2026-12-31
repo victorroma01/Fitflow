@@ -1,0 +1,51 @@
+{
+  "qué es": "Administración: cuántas cuentas hay, cuántos hombres y mujeres y cuántas usan iPhone o Android, sin decir quién es quién (pedido el 31-12-2026).",
+  "código": "src/js/account/cuentas",
+  "parches": [
+    {
+      "archivo": "cloud/firestore.js",
+      "para": "cuentas (31-12): cuántos documentos hay en una colección, o cuántos con un campo a un valor, sin bajarlos (los cuenta Firestore)",
+      "busca": "/** @param {string} path */\nexport const deleteDoc =",
+      "pon": [
+        "/** Cuántos documentos hay en la colección de primer nivel `coll` o, con `field`, cuántos lo tienen a `value`. Los cuenta Firestore: no llega ninguno.",
+        "    @param {string} coll",
+        "    @param {string} [field]",
+        "    @param {any} [value] */",
+        "export const countDocs = async (coll, field, value) => {",
+        "  const where = field ? { where: { fieldFilter: { field: { fieldPath: field }, op: 'EQUAL', value: encValue(value) } } } : {};",
+        "  const r = await fsCall(fsUrl(DB_PATH + ':runAggregationQuery'), { method: 'POST', body: { structuredAggregationQuery: { aggregations: [{ alias: 'n', count: {} }], structuredQuery: { from: [{ collectionId: coll }], ...where } } } });",
+        "  const x = (Array.isArray(r) ? r : [r]).find(y => y && (y.result || y.error));",
+        "  if (!x || x.error)",
+        "    throw netError(String(x ? x.error.status : 'QUERY'), x ? +x.error.code || 0 : 0);",
+        "  return +x.result.aggregateFields.n.integerValue;",
+        "};",
+        "/** @param {string} path */",
+        "export const deleteDoc ="
+      ]
+    },
+    {
+      "archivo": "account/admin.js",
+      "para": "cuentas (31-12): lo que usa",
+      "busca": "import { deleteDoc, listDocs } from '../cloud/firestore.js';",
+      "pon": "import { countDocs, deleteDoc, listDocs } from '../cloud/firestore.js';"
+    },
+    {
+      "archivo": "account/admin.js",
+      "para": "cuentas (31-12): solo cantidades: no se baja el perfil de nadie",
+      "busca": "listDocs('users')",
+      "pon": "ffP.countAccounts(countDocs)"
+    },
+    {
+      "archivo": "account/admin.js",
+      "para": "cuentas (31-12): ya no hay lista que ordenar",
+      "busca": "  const us = s.users.slice().sort((a, b) => String(a.data.u || '').localeCompare(String(b.data.u || ''), 'es'));\n  const rp = linkRow(",
+      "pon": "  const rp = linkRow("
+    },
+    {
+      "archivo": "account/admin.js",
+      "para": "cuentas (31-12): cuántas hay, cuántos hombres y mujeres y cuántas usan iPhone o Android, en lugar de la lista con el usuario, el sexo, el móvil y el alta de cada una",
+      "busca": "<div class=\"section-label\">Cuentas (${us.length})</div>${raw(osCounts(us))}<div class=\"card account-list\">${us.map(d => html`<div class=\"item cols-1fr-auto-auto-auto gap-10\"><b class=\"ow-anywhere\">${String(d.data.u || '—')}</b><small>${d.data.sx == 'M' ? 'Hombre' : d.data.sx == 'F' ? 'Mujer' : '—'}</small><small>${osName(d.data.os) || '—'}</small><small>${adminDate(d.data.ca)}</small></div>`)}</div>",
+      "pon": "${raw(ffP.accountTotals(s.users))}"
+    }
+  ]
+}

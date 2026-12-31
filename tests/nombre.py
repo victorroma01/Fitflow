@@ -4,7 +4,7 @@ legales, en pruebas/parches/17-nombre.json).
   del nombre nuevo en su código.
 - La versión de pruebas, con el nombre completo:
   · el título de la página, la pantalla de «no ha podido iniciarse» y el nombre con el que se instala;
-  · los tres textos legales (Aviso legal 1.0.5 y Política de privacidad 1.0.7, que desde el 25-12-2026 llevan también el chat de Contacto y, la política, desde el 30-12-2026, las correcciones de productos; y consentimiento 1.0.2, del 24-12-2026): en el título o en la
+  · los tres textos legales (Aviso legal 1.0.5 y Política de privacidad 1.0.8, que desde el 25-12-2026 llevan también el chat de Contacto y, la política, las correcciones de productos (30-12) y los errores de la app (31-12); y consentimiento 1.0.2, del 24-12-2026): en el título o en la
     primera frase, que dice que se abrevia «StrataFit», y donde identifican la app; en lo demás no cambia ni una palabra (se compara con lo
     que decían antes de los parches del nombre, en español y en inglés);
   · la bienvenida del recorrido, Privacidad, los avisos de la cuenta, y lo que se comparte: el PDF del análisis (su título), la imagen de un
@@ -133,7 +133,7 @@ def main(path, prod):
         check('debajo del icono, «StrataFit»', ev("(m => m && m.content)(document.querySelector('meta[name=apple-mobile-web-app-title]'))") == 'StrataFit')
 
         print('Los textos legales')
-        want = {'terms': ('Aviso legal y condiciones de uso', '1.0.5', 25), 'privacy': ('Política de privacidad de ' + NAME, '1.0.7', 30), 'consent': ('Consentimiento informado para el tratamiento de datos de salud', '1.0.2', 24)}
+        want = {'terms': ('Aviso legal y condiciones de uso', '1.0.5', 25), 'privacy': ('Política de privacidad de ' + NAME, '1.0.8', 31), 'consent': ('Consentimiento informado para el tratamiento de datos de salud', '1.0.2', 24)}
         now = {v: ev(LEGAL, v) for v in want}
         for v, (title, ver, day) in want.items():
             d = now[v]

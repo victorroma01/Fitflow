@@ -1,0 +1,98 @@
+{
+  "qué es": "Los fallos de la app, que llegan solos a quien la mantiene si la persona lo permite. Aquí, lo que cambia en otros módulos: lo que se borra con la cuenta y la Política de privacidad, en borrador. src/js/system/errores",
+  "código": "src/js/system/errores",
+  "parches": [
+    {
+      "archivo": "cloud/session.js",
+      "para": "fallos que llegan solos (31-12): lo que contestó (fffails) se borra con lo demás de la cuenta en este móvil",
+      "busca": "concat('ffchat')",
+      "pon": "concat('ffchat', 'fffails')"
+    },
+    {
+      "archivo": "cloud/erase.js",
+      "para": "fallos que llegan solos (31-12): «Borrar todos los datos» y «Eliminar cuenta» borran también el aviso que quede sin recoger (appErrors/{uid}). La app no lo puede leer: se borra sin mirar si lo hay",
+      "busca": "  const writes = paths.map(delWrite);",
+      "pon": "  const writes = paths.concat('appErrors/' + account.uid).map(delWrite);"
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "fallos que llegan solos (31-12): Privacidad 1.0.8, 2: qué se envía de un error, solo si se activa",
+      "busca": [
+        "nunca quién los propuso. Se borra al eliminar tu cuenta.",
+        "",
+        "**Información técnica.**"
+      ],
+      "pon": [
+        "nunca quién los propuso. Se borra al eliminar tu cuenta.",
+        "",
+        "**Errores de la aplicación.** Si lo activas, cuando algo falla la aplicación nos envía el error, la parte donde ha ocurrido, su versión y el tipo de dispositivo y de navegador. No incluye tu nombre de usuario ni tus registros. Puedes desactivarlo en Ajustes cuando quieras.",
+        "",
+        "**Información técnica.**"
+      ]
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "fallos que llegan solos (31-12): Privacidad 1.0.8, 4: la base, el consentimiento",
+      "busca": "información opcional como la fotografía de perfil.",
+      "pon": "información opcional como la fotografía de perfil y el envío de errores."
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "fallos que llegan solos (31-12): Privacidad 1.0.8, 14: solo si se activa",
+      "busca": "y solo tu cuenta puede leerla.",
+      "pon": "y solo tu cuenta puede leerla. Los errores de la aplicación solo se envían si lo has activado."
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "fallos que llegan solos (31-12): Privacidad 1.0.8, 15: cuánto se guardan",
+      "busca": "- **Contraseñas temporales:**",
+      "pon": [
+        "- **Errores de la aplicación:** 30 días.",
+        "- **Contraseñas temporales:**"
+      ]
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "fallos que llegan solos (31-12): en inglés, Privacidad 1.0.8, 2",
+      "busca": [
+        "It is deleted when you delete your account.",
+        "",
+        "**Technical information.**"
+      ],
+      "pon": [
+        "It is deleted when you delete your account.",
+        "",
+        "**App errors.** If you turn it on, when something fails the app sends us the error, the part where it happened, its version, and the type of device and browser. It does not include your username or your records. You can turn it off in Settings whenever you want.",
+        "",
+        "**Technical information.**"
+      ]
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "fallos que llegan solos (31-12): en inglés, Privacidad 1.0.8, 4",
+      "busca": "optional information such as the profile photo.",
+      "pon": "optional information such as the profile photo and sending errors."
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "fallos que llegan solos (31-12): en inglés, Privacidad 1.0.8, 14",
+      "busca": "and only your account can read it.",
+      "pon": "and only your account can read it. App errors are only sent if you have turned that on."
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "fallos que llegan solos (31-12): en inglés, Privacidad 1.0.8, 15",
+      "busca": "- **Temporary passwords:**",
+      "pon": [
+        "- **App errors:** 30 days.",
+        "- **Temporary passwords:**"
+      ]
+    },
+    {
+      "archivo": "cloud/consent.js",
+      "para": "fallos que llegan solos (31-12): la versión y la fecha de la Política de privacidad. Lo aceptado sigue valiendo: enviarlos se pregunta aparte",
+      "busca": "  privacy: { v: '1.0.7', date: '2026-12-30' },",
+      "pon": "  privacy: { v: '1.0.8', date: '2026-12-31' },"
+    }
+  ]
+}

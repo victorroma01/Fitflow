@@ -1,0 +1,55 @@
+# Los fallos de la app llegan solos a quien la mantiene (src/js/system/errores/README.md). Cada mañana recoge de Firestore lo que han dejado los móviles
+# de quien lo permite, junta los iguales sin decir de qué cuenta son, lo manda al repositorio privado stratafit-errores, que los lunes manda un correo con
+# los de la semana, si hay, y lo borra de Firestore.
+# A mano (Actions → Fallos de la app → Run workflow) se elige: «recoger», que hace lo mismo ahora, o «probar», que manda un fallo inventado para ver que
+# llega y no toca Firestore.
+# El registro es público: solo escribe recuentos. Usa la cuenta de servicio de Firebase (FIREBASE_SERVICE_ACCOUNT) y un token de GitHub que solo vale para
+# ese repositorio (ERRORES_TOKEN), que solo existen como secretos. Código: tools/admin/errores.mjs.
+# (GitHub desactiva las tareas programadas de un repositorio que lleva 60 días sin cambios, y avisa antes por correo.)
+name: Fallos de la app
+
+on:
+  schedule:
+    - cron: '41 4 * * *'
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: «recoger» manda los que haya; «probar» manda uno inventado
+        required: true
+        type: choice
+        default: recoger
+        options:
+          - recoger
+          - probar
+
+permissions:
+  contents: read
+
+concurrency:
+  group: admin-firebase
+  cancel-in-progress: false
+
+jobs:
+  errores:
+    name: ${{ inputs.modo || 'recoger' }}
+    # solo desde main: lo que se ejecuta es lo publicado
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          package-manager-cache: false
+          node-version: 22
+      - name: firebase-admin
+        run: npm ci --ignore-scripts --no-audit --no-fund --prefix tools/admin
+      # el modo llega por una variable de entorno, nunca pegado en el código del paso; la pasada programada no trae modo: recoge
+      - name: Fallos
+        env:
+          MODO: ${{ inputs.modo || 'recoger' }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          ERRORES_TOKEN: ${{ secrets.ERRORES_TOKEN }}
+        run: node tools/admin/errores.mjs "$MODO"

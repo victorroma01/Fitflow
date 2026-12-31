@@ -22,7 +22,7 @@ administración, y el Firebase de prueba de tests/fakefb.py, que aplica al chat 
   su sitio. Tocar la conversación lo cierra. Aunque sea corta, se puede desplazar: el dedo no mueve la pantalla. En el iPhone sube y baja sin esperar a que avise.
 - Una conversación larga: se abre ya pintada, con los 40 últimos mensajes y los anteriores con un botón. Leyendo lo de antes, un mensaje nuevo no mueve la página: lo
   dice un aviso. Al enviar se ve moverse, salvo con las animaciones reducidas, y solo se pinta lo nuevo. Los enlaces de la administración se pueden tocar.
-- Los textos legales: el Aviso legal 1.0.5 y la Política de privacidad 1.0.7, en los dos idiomas, dicen el correo y qué se guarda del chat; quien
+- Los textos legales: el Aviso legal 1.0.5 y la Política de privacidad 1.0.8, en los dos idiomas, dicen el correo y qué se guarda del chat; quien
   aceptó las condiciones de antes no tiene que aceptarlas otra vez.
 - En inglés, todo traducido. En 320 px, nada se sale. Sin errores de página ni choques con la CSP.
 
@@ -766,10 +766,10 @@ def legal(k, mia):
     LEGAL = "(s=>s.innerText.replace(/\\s+/g,' '))(document.getElementById('sh'))"
     for lang, terms, privacy in (
             ('es', ['25 de diciembre de 2026 · Versión 1.0.5', 'Correo electrónico: ' + MAIL, 'por el chat, en Perfil → Contacto'],
-             ['30 de diciembre de 2026 · Versión 1.0.7', 'Contacto de privacidad: ' + MAIL, 'guardamos en la nube los mensajes de la conversación', 'lo que escribas en el chat de Contacto, para contestarte',
+             ['31 de diciembre de 2026 · Versión 1.0.8', 'Contacto de privacidad: ' + MAIL, 'guardamos en la nube los mensajes de la conversación', 'lo que escribas en el chat de Contacto, para contestarte',
               'buzón de contacto de StrataFit', 'como máximo los 200 últimos mensajes', 'avisos enviados y chat de Contacto)']),
             ('en', ['December 25, 2026 · Version 1.0.5', 'Email: ' + MAIL, 'through the chat, in Profile → Contact'],
-             ['December 30, 2026 · Version 1.0.7', 'Privacy contact: ' + MAIL, 'we keep the messages of the conversation in the cloud', 'what you write in the Contact chat, in order to reply to you',
+             ['December 31, 2026 · Version 1.0.8', 'Privacy contact: ' + MAIL, 'we keep the messages of the conversation in the cloud', 'what you write in the Contact chat, in order to reply to you',
               'StrataFit’s contact mailbox', 'At most the last 200 messages are kept', 'reports sent, and Contact chat)'])):
         c, pg = k.phone(mia, lang=lang)
         check('quien aceptó las condiciones de antes entra sin aceptarlas otra vez (%s)' % lang, pg.evaluate("!document.getElementById('lgw')"))

@@ -25,6 +25,8 @@ gimnasio sin cobertura (*offline-first*).
 | Fallos y sugerencias | En Firestore (M5: `system/report`, `account/reports`): cada usuario crea los suyos y lee solo los suyos; el admin los lee todos y solo cambia el estado y la respuesta. Sin consultas ni índices: el usuario lee los suyos por id (los guarda en `S.rp`) y el admin lista la colección. |
 | Chat con la administración | Solo en la versión de pruebas, desde el 25-12-2026 ([su README](../../src/js/system/contacto/README.md)): una conversación por cuenta, en un solo documento, para que abrirla sea una lectura y cada mensaje una escritura. No hay avisos con la app cerrada (harían falta Cloud Functions, plan Blaze): se pregunta con el chat abierto y, de vez en cuando, tras sincronizar. |
 | Productos de la Librería que corrigen los usuarios | Solo en la versión de pruebas, desde el 30-12-2026 ([su README](../../src/js/nutrition/verificar/README.md)): lo que propone un usuario va en uno de sus diez huecos (`foodReviews`) y solo sale para los demás cuando lo verifica la administración. Todos los verificados van en un solo documento (`foodVerified/index`): tenerlos es una lectura cada seis horas. La Librería, en Supabase, no se toca. |
+| Fallos de la app, que llegan solos | Solo en la versión de pruebas, desde el 31-12-2026 ([su README](../../src/js/system/errores/README.md)): si la persona lo permite, su móvil deja los suyos en `appErrors`, sin nada que diga quién es, y un flujo de GitHub los recoge cada mañana, los manda a un repositorio privado y los borra. |
+| Administración sin nombres | Solo en la versión de pruebas, desde el 31-12-2026 ([su README](../../src/js/account/cuentas/README.md)): cuántas cuentas hay, cuántos hombres y mujeres y cuántas usan iPhone o Android, con consultas de recuento. Al móvil del admin no llega el perfil de nadie. |
 | Análisis mensual | Se calcula y se hace el PDF en el móvil (M5: `profile/analysis`, `system/pdf`), sin servidor ni bibliotecas. |
 | Datos de la serie de prueba (1.24 y anteriores) | No se migran: al entrar por primera vez se borran del móvil. |
 
@@ -74,6 +76,7 @@ en el campo `j` (Firestore no admite listas dentro de listas, y el historial las
 | `chats/{uid}` | El chat de Contacto (versión de pruebas): `u` usuario, `m` los mensajes (`w` quién, `u` el usuario o `a` la administración; `t` texto, de hasta 1000 letras; `at` cuándo), 200 como mucho, `at` cuándo fue el último y `p` quién tiene algo sin leer (`u`, `a` o vacío) | Su cuenta y el admin | Lo empieza su cuenta; después, cada parte añade un mensaje suyo al final o quita la marca de lo que tenía sin leer, y nada más; lo borran las dos |
 | `foodReviews/{uid}-{0…9}` | Lo que propone un usuario para un producto de la Librería (versión de pruebas; [campo a campo](../../src/js/nutrition/verificar/README.md#en-la-nube)): quién (`uid`, `u`), qué producto (`c`, `n`, `b`), lo que había y lo que pone su etiqueta (`l`, `p`, por 100 `g`), si es una corrección o una petición de revisión (`k`), cuándo (`at`) y en qué va (`st`, `rp`, `ra`) | Su cuenta y el admin | Su cuenta, en sus diez huecos, con valores que puedan ser los de un alimento; el admin cambia `st`, `rp` y `ra`; lo borran los dos |
 | `foodVerified/index` | Los productos verificados (versión de pruebas): `p`, una línea por código, y `m`, cuándo cambió | Todas las cuentas | El admin |
+| `appErrors/{uid}` | Los fallos de la app que esa cuenta deja enviar (versión de pruebas): `v` versión, `b` compilación, `d` tipo de dispositivo, `l` idioma, `c` cuándo dio su permiso, `at` cuándo se envía y `e` los fallos, en texto JSON y ya sin nada de la persona | Nadie desde la app; GitHub Actions, que lo borra al leerlo | Su cuenta, como mucho uno cada 20 horas; lo borra su cuenta |
 
 Fuera de Firebase, en el código de la app: el catálogo de ejercicios con sus tips y explicaciones (T-05) y la nota de cada versión,
 que sale del `CHANGELOG.md` (T-20). No se sincronizan el entreno en curso, el registro de errores ni las copias automáticas del
@@ -182,9 +185,9 @@ volvería a bajar):
 
 | Qué | Borra | Deja |
 | --- | --- | --- |
-| «Borrar todos los datos» (`wipeRecords` + `wipeDevice`) | Los documentos de `data`, `logs`, `hist`, `meals`, `private` y `backup`, el sexo del perfil y, en el dispositivo, los datos y las copias automáticas (`ffsnap`); en la versión de pruebas, también los productos que haya corregido (`foodReviews`) | La cuenta, las preferencias, lo aceptado, los avisos enviados y el chat de Contacto |
+| «Borrar todos los datos» (`wipeRecords` + `wipeDevice`) | Los documentos de `data`, `logs`, `hist`, `meals`, `private` y `backup`, el sexo del perfil y, en el dispositivo, los datos y las copias automáticas (`ffsnap`); en la versión de pruebas, también los productos que haya corregido (`foodReviews`) y los fallos sin recoger (`appErrors`) | La cuenta, las preferencias, lo aceptado, los avisos enviados y el chat de Contacto |
 | «Retirar el consentimiento» | Lo mismo, y anota la retirada | La cuenta, sin consentimiento: no guarda nada hasta que se vuelva a dar |
-| «Eliminar cuenta» (`eraseAccount`) | Todo: lo anterior, los avisos de la cuenta (`reports`, buscados por `uid`), el perfil y la cuenta de Authentication; en la versión de pruebas, también su chat (`chats/{uid}`) y los productos que haya corregido (`foodReviews`). La app publicada no los conoce: si se elimina desde ella, los borra la [limpieza](#limpieza-de-cuentas) | Nada |
+| «Eliminar cuenta» (`eraseAccount`) | Todo: lo anterior, los avisos de la cuenta (`reports`, buscados por `uid`), el perfil y la cuenta de Authentication; en la versión de pruebas, también su chat (`chats/{uid}`), los productos que haya corregido (`foodReviews`) y los fallos sin recoger (`appErrors/{uid}`). La app publicada no los conoce: si se elimina desde ella, los borra la [limpieza](#limpieza-de-cuentas) | Nada |
 
 `eraseAccount` pide la contraseña y entra otra vez con ella (Firebase solo deja borrar una cuenta con una sesión reciente),
 para la sincronización, borra los documentos en lotes de 400, deja el perfil para el final, comprueba que no queda nada y solo
@@ -209,7 +212,7 @@ después, como cualquier cambio hecho sin conexión.
 
 - **Reglas** (`firestore.rules`): cada cuenta lee y escribe solo lo suyo, con la forma y el tamaño que usa la app (sin campos de más,
   sin documentos con otros nombres, [un tope por documento](#el-tope-de-cada-cuenta)); el admin lee además
-  los perfiles, `adminInbox`, los fallos y sugerencias y el chat de Contacto, nunca los datos ni la copia de nadie; un aviso solo lo crea su dueño (id con
+  los perfiles, `adminInbox`, los fallos y sugerencias y el chat de Contacto, nunca los datos ni la copia de nadie; los fallos de la app que deja enviar una cuenta (`appErrors`) no los lee nadie desde la app; un aviso solo lo crea su dueño (id con
   su uid, su usuario, pendiente y sin respuesta) y el admin solo le cambia el estado y la respuesta; en el perfil, solo las
   preferencias que conoce la app (el color propio como `#rrggbb`, la pestaña al abrir de 0 a 3, el recorrido y las animaciones 0 o 1)
   y lo aceptado con su forma (`cs`: versión, momento y estado, sin campos de más); cada cuenta borra su perfil y busca y borra
@@ -341,7 +344,7 @@ en los dos el 28-11, hacia las 23:54. El paso 5 es opcional.
 Flujos de GitHub Actions que se lanzan a mano (Actions → el flujo → *Run workflow*) y usan la cuenta de servicio
 (`tools/admin`, con `firebase-admin`, fijado con sus huellas en `tools/admin/package-lock.json`). El usuario no sale en el registro,
 que es público: el script lo lee del archivo del evento ([GitHub Actions](desarrollo.md#github-actions)).
-Uno se lanza además solo, cada mes: la limpieza de cuentas. El último de la tabla no toca Firebase ni usa la cuenta de servicio.
+Dos se lanzan además solos: la limpieza de cuentas, cada mes, y los fallos de la app, cada día. El último de la tabla no toca Firebase ni usa la cuenta de servicio.
 
 | Flujo | Archivo | Qué hace |
 | --- | --- | --- |
@@ -350,6 +353,7 @@ Uno se lanza además solo, cada mes: la limpieza de cuentas. El último de la ta
 | Desplegar reglas | `firebase-reglas.yml` | Reglas de Firestore (`tools/admin/reglas.mjs`, con la API de reglas de Firebase; sin firebase-tools, que pide a la cuenta de servicio un permiso más). Al publicar, `pruebas.yml` lo llama tras las pruebas si cambian las reglas o el flujo, y la app no se publica hasta que termina bien (T-24). También a mano, desde `main`. |
 | Comprobar Firebase | `firebase-comprobar.yml` | Sin cambiar nada: el secreto, Authentication (cuántas cuentas hay, cuántas son de usuario y cuántas de correo personal, y el acceso con correo y contraseña), la base de datos y su ubicación, y las reglas. Resultado en el resumen del flujo. |
 | Limpieza de cuentas | `admin-limpieza.yml` | Cada mes, sola, y a mano (`simulacro`, que es lo que sale puesto, o `aplicar`): [Limpieza de cuentas](#limpieza-de-cuentas). Solo desde `main`. Solo escribe recuentos. |
+| Fallos de la app | `errores.yml` | Cada mañana, solo, y a mano (`recoger`, que es lo que sale puesto, o `probar`, que manda uno inventado): lee `appErrors`, junta los iguales sin decir de qué cuenta son, los manda al repositorio privado `stratafit-errores` y los borra ([cómo](../../src/js/system/errores/README.md#cómo-llega)). Usa también el secreto `ERRORES_TOKEN`. |
 | Supabase activo | `supabase-activo.yml` | Cada día, solo, y a mano: una llamada mínima a cada función de la Librería de alimentos, para que Supabase no ponga el proyecto en pausa ([cómo](../../src/js/nutrition/v5/README.md#que-el-proyecto-no-se-pare)). Sin secretos. |
 
 Los flujos manuales solo aparecen en Actions cuando están en `main`, y el que va con fecha solo se lanza desde ella.
@@ -359,12 +363,12 @@ Los flujos manuales solo aparecen en Actions cuando están en `main`, y el que v
 Desde la V1.0.4 (`tools/admin/limpieza.mjs`; la lógica, pura y con sus pruebas, en `tools/admin/inactivas.mjs` y
 `tests/limpieza.test.mjs`). El día 3 de cada mes, de madrugada, y a mano cuando se quiera. Hace tres cosas:
 
-1. **Cuentas sin uso.** Elimina (datos, avisos, chat, productos corregidos, perfil y cuenta de Authentication) las que llevan dos años sin actividad. La
+1. **Cuentas sin uso.** Elimina (datos, avisos, chat, productos corregidos, fallos sin recoger, perfil y cuenta de Authentication) las que llevan dos años sin actividad. La
    actividad es lo último de: la última vez que entró, la última vez que renovó la sesión (Authentication anota las dos) y la
    última escritura en su perfil o en su índice. Una app abierta de vez en cuando renueva la sesión, así que basta abrirla
    para que la cuenta siga.
 2. **Restos.** Documentos de un `uid` que ya no tiene cuenta de Authentication: lo que deja una eliminación cortada a medias o
-   una cuenta borrada desde la consola; y el chat y los productos corregidos de una eliminada desde la app publicada, que no los conoce.
+   una cuenta borrada desde la consola; y el chat, los productos corregidos y los fallos sin recoger de una eliminada desde la app publicada, que no los conoce.
 3. **Contraseñas temporales caducadas** de `adminInbox` que nadie marcó como entregadas.
 
 Frenos: nunca toca a un administrador ni una cuenta sin fechas; no borra nada si Authentication no devuelve ninguna cuenta (un
