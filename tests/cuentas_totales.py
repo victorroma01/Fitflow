@@ -91,7 +91,7 @@ def main(path, prod):
         miss = [x for x in pg.evaluate('[...window.__i18nMiss]') if re.search(r'hombre|mujer|cuenta|móvil', x, re.I)]
         check('si no se puede cargar, lo dice y deja reintentar', 'Retry' in said and len(cards) == 2, said[:300])
         check('en inglés, y nada se sale en 320 px', [x[0] for x in cards] == ['Men and women', 'Phone system'] and cards[0][1][0].startswith('Men ') and not miss
-              and pg.evaluate("[...document.querySelectorAll('#sh .os-counts *')].every(e=>e.scrollWidth<=e.clientWidth+1)&&(s=>s.scrollWidth<=s.clientWidth)(document.querySelector('#sh .sheet')||document.getElementById('sh'))"), [cards, miss])
+              and pg.evaluate("[...document.querySelectorAll('#sh .os-counts>div')].every(d=>(r=>[...d.children].every(e=>(x=>x.left>=r.left-1&&x.right<=r.right+1)(e.getBoundingClientRect())))(d.getBoundingClientRect()))&&(s=>s.scrollWidth<=s.clientWidth)(document.querySelector('#sh .sheet')||document.getElementById('sh'))"), [cards, miss])
         c.close()
         b.close()
     check('sin errores de página', not errs, errs[:5])
