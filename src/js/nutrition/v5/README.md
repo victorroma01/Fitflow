@@ -250,8 +250,8 @@ Facts, y algunos llegan mal: los kJ en el sitio de las kcal, un cero de menos o 
 | 1 | Es el mismo producto de la tienda (los códigos de lo que se pesa llevan el peso o el precio: cada envase tiene el suyo), y sus otras fichas dicen lo mismo entre ellas |
 | 2 | Otra ficha, con la misma etiqueta en todo lo demás, lleva el valor que cuadra |
 | 3 | Las kcal eran los kJ: divididas entre 4,184, son las que salen de sus datos |
-| 4 | Una coma corrida o un valor convertido dos veces, en un alimento que solo puede tener el otro |
-| 5 | Los valores de la web de la marca o de la tienda (`fix_src`) |
+| 4 | Un error al copiar la etiqueta, que los demás valores delatan: una coma corrida, una cifra de más, un valor convertido dos veces, dos filas cambiadas (las proteínas y la sal, sobre todo) o todo dividido entre la ración. También un valor que falta, o que no puede ser, y que sale de los demás: casi siempre las kcal, y a veces las proteínas. Y una sal imposible, más de cinco veces lo que suele llevar ese alimento, se queda sin dato |
+| 5 | Los valores de la web de la marca o de la tienda (`fix_src`). Las del 30-12-2026 son de Dia, Eroski, Carrefour y El Corte Inglés |
 | 6 | Se ha revisado y estaba bien (dulces sin azúcar, sobre todo): los valores no cambian y no se dice nada |
 | 7 | Los que publica otra web, como los comparadores de la OCU, si la tienda no da la tabla en texto (`fix_src`) |
 | 8 | Ponía cero en todo y no puede ser (un pan, un queso, un licor): esos ceros eran «sin dato». Llega sin ningún valor |
@@ -259,7 +259,8 @@ Facts, y algunos llegan mal: los kJ en el sitio de las kcal, un cero de menos o 
 
 - **Si no hay ningún valor** (8), la ficha lo dice («Sin valores») y solo deja ponerlos: son los campos de [arriba](#corregir-un-valor), vacíos, y al guardarlos la ficha es como las demás
   (`label.noValues`). Con los de referencia (9) se puede anotar, pero la ficha avisa de que no son los de su etiqueta (`detail.valuesNotice`).
-- **Lo que no se puede demostrar, no se corrige**: se queda con su aviso, y el usuario lo cambia con su etiqueta delante ([arriba](#corregir-un-valor)).
+- **Lo que no se puede demostrar, no se corrige**: se queda con su aviso, y el usuario lo cambia con su etiqueta delante ([arriba](#corregir-un-valor)). Y si un valor se ha sacado de los demás y
+  queda alguna duda, la ficha llega corregida pero sigue pidiendo compararla con la etiqueta (`quality_status`: `review`).
 - **Manda, por este orden**: lo verificado por la administración, lo que ha corregido el usuario, lo corregido en la Librería y lo que venía de Open Food Facts. Lo que el usuario corrigió antes que
   la Librería sigue lo de [arriba](#corregir-un-valor): el valor que ella cambia es ya el suyo. Y si después llegan otros datos de ese producto, la corrección deja de aplicarse sola.
 - Los nombres, los códigos y las categorías no cambian. Lo ya anotado, tampoco. Si una ficha corregida se había confirmado antes, se pide comprobarla otra vez, porque su huella es otra.
