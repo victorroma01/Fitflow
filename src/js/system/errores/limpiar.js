@@ -4,13 +4,17 @@
    - De lo que guarda core/errors (cuándo, dónde, qué, por dónde iba el código y en qué versión) queda lo que dice qué ha fallado. Se quitan
      las direcciones (solo queda el archivo), los correos, los identificadores largos, los números largos, lo entrecomillado que no
      sea un trozo de código y lo que la app sabe que es de la persona (su usuario, su nombre, los nombres que ha puesto a sus cosas).
-   - Lo que no es un fallo de la app no se envía: quedarse sin conexión, lo que hace una extensión del navegador o un aviso suyo sin más.
+   - Lo que no es un fallo de la app no se envía: quedarse sin conexión, lo que la app ya espera y explica (la sesión no vale, la conversación ya no
+     existe), lo que hace una extensión del navegador o un aviso suyo sin más.
    - Los fallos iguales van juntos, con cuántas veces ha pasado: iguales son los del mismo sitio y con el mismo mensaje (sin los números). GitHub hace lo
      mismo con los de todos los móviles (tools/admin/fallos.mjs).
-   Define: NOT_OURS, CODE_BIT, clip, escaped, fileOf, plainText, plainStack, isOurs, MAX_FAILS, MAX_CHARS, packErrors
+   Define: NOT_OURS, EXPECTED, CODE_BIT, clip, escaped, fileOf, plainText, plainStack, isOurs, MAX_FAILS, MAX_CHARS, packErrors
 */
 /* lo que no es un fallo de la app: la red, una extensión del navegador y dos avisos del navegador que no dicen nada */
 const NOT_OURS = /failed to fetch|load failed|networkerror|network request|network connection|internet connection|conexi[oó]n a internet|timed? ?out|aborterror|the operation was aborted|-extension:\/\/|^script error\.?$|resizeobserver loop/i;
+/* los códigos de la app (cloud/net, netError) de lo que ya espera y explica en la pantalla: sin conexión, la conversación o la cuenta ya no existe, la
+   sesión no vale y falta el consentimiento */
+const EXPECTED = /^(NETWORK|GONE|SESSION|NO_SESSION|CONSENT)\b/;
 /* un trozo de código, como lo escriben los navegadores en sus mensajes: n, S.profile.name, e.stopPropagation(), a[0] */
 const CODE_BIT = /^[A-Za-z_$][\w$.[\]()]{0,60}$/;
 const clip = (s, n) => s.length > n ? s.slice(0, n - 1) + '…' : s;
@@ -45,7 +49,7 @@ const plainText = (text, names) => {
     @param {string[]} [names] */
 const plainStack = (stack, names) => String(stack || '').split(' | ').map(x => x.trim()).filter(x => /:\d+/.test(x) && !/^[A-Za-z]*(Error|Exception)\b/.test(x)).map(x => plainText(x, names).replace(/^at /, '')).join(' < ');
 /** ¿Es un fallo de la app? @param {{ w: string, m: string, s: string }} e */
-const isOurs = e => !NOT_OURS.test(e.m) && !/-extension:\/\//i.test(e.s || '');
+const isOurs = e => !NOT_OURS.test(e.m) && !EXPECTED.test(e.m) && !/-extension:\/\//i.test(e.s || '');
 /** Como mucho, estos fallos distintos y estos caracteres en un envío (las reglas de Firestore admiten 8.000: appErrors). */
 const MAX_FAILS = 10;
 const MAX_CHARS = 7000;
