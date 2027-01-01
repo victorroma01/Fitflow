@@ -11,14 +11,13 @@ el código, y typescript, con el que tools/templates.js lee las plantillas html`
   python3 build.py --only single   → solo el archivo único
   python3 build.py --version       → escribe la versión (APPV) y termina
   python3 build.py --notes         → escribe la entrada de CHANGELOG.md de esa versión (notas de la publicación en GitHub)
-  python3 build.py --pruebas       → dist/pruebas/index.html: la versión de pruebas, el código en una sola página con lo que
-                                     cargan los módulos de pruebas/, sus estilos (src/css/pruebas) y los parches de
-                                     pruebas/parches/ en la copia que compila (pruebas_parches); sus fotos e iconos (también
-                                     los de src/img/nutrition), aparte, en dist/pruebas/img/, como en el paquete: la página pesa
-                                     la mitad y cada foto se descarga al verse. GitHub Pages la publica en /pruebas/ y la app
-                                     publicada no lleva nada de eso (pruebas/README.md). Con ella, dist/pruebas/version.json: su
-                                     huella (la de la página y sus fotos), que también lleva la página (<meta name="ff-pruebas">),
-                                     para avisar de que hay una nueva (system/supabase/version.js)
+  python3 build.py --pruebas       → dist/pruebas/: la versión de pruebas, en el formato del paquete (index.html + js/ + sw.js +
+                                     version.json + manifiesto + iconos + img/, assets/ y media/, las animaciones). Lleva la app,
+                                     lo que cargan los módulos de pruebas/, sus estilos (src/css/pruebas) y los parches de
+                                     pruebas/parches/ en la copia que compila (pruebas_parches). GitHub Pages la publica en
+                                     /pruebas/ y la app publicada no lleva nada de eso (pruebas/README.md). Su huella, la de la
+                                     página y todo lo que va con ella, está en la página (<meta name="ff-pruebas">), en sw.js y en
+                                     version.json, para saber si hay una más nueva (src/js/system/paquete/README.md)
   python3 build.py --emulador      → solo el archivo único, en dist/emu/, conectado al emulador de Firebase de este ordenador, para las
                                      pruebas de la nube; con --pruebas, la versión de pruebas, en dist/emu/pruebas/
 
@@ -52,6 +51,7 @@ Las dos variantes solo se diferencian en:
   · data/media: base64 en el archivo único, rutas img/… en el paquete;
   · la CSP (csp_meta): las dos admiten la huella de sus <script> en línea, y el paquete además sus archivos js/ ('self').
 El paquete lleva además version.json (versión publicada y sus novedades), que la app consulta para avisar de actualizaciones.
+La versión de pruebas se compila como el paquete, pero con FFDEP en 0: de saber si hay otra más nueva se encarga system/paquete.
 """
 import os, re, sys, json, base64, hashlib, shutil, subprocess, argparse
 

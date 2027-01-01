@@ -112,6 +112,7 @@ if [ "$parte" != app ]; then
   if [ "$parte" = pruebas ]; then run python3 build.py; fi
   run python3 build.py --pruebas
   run python3 tests/paquete.py dist/pruebas/index.html dist/app/index.html
+  run python3 tests/abrir.py --pruebas
   run python3 tests/layout.py dist/pruebas/index.html
   run python3 tests/a11y.py dist/pruebas/index.html
   if [ "${SF_BROWSER:-chromium}" = chromium ]; then run python3 tests/contrast.py dist/pruebas/index.html --only=oscuro; fi

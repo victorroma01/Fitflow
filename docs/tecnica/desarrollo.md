@@ -20,7 +20,7 @@ python -m playwright install chromium webkit
 | `python3 tools/abrir.py` | Abre la app en este ordenador (`http://localhost:8123`) con una cuenta de prueba y datos inventados, y la compila otra vez al recargar si algo ha cambiado. Con `--pruebas`, la versión de pruebas. No habla con Firebase ni con Supabase. |
 | `python3 build.py` | Compila `dist/app/` (lo que se publica) y `dist/stratafit.html` (archivo único). |
 | `python3 build.py --check` | Además pasa las reglas de `tools/check.js`. |
-| `python3 build.py --pruebas` | Solo la [versión de pruebas](../../pruebas/README.md), en `dist/pruebas/`. |
+| `python3 build.py --pruebas` | Solo la [versión de pruebas](../../pruebas/README.md), en `dist/pruebas/`, con el formato del paquete ([cómo](../../src/js/system/paquete/README.md)). |
 | `node tools/parches.js` | Qué módulos de la app publicada cambia la versión de pruebas, y con cuántos parches; con un módulo (`node tools/parches.js core/util`), cuáles son los suyos. |
 | `python3 build.py --emulador` | Solo el archivo único, en `dist/emu/`, conectado al emulador de Firebase de este ordenador (pruebas de la nube). Con `--pruebas`, la versión de pruebas, en `dist/emu/pruebas/`. |
 | `python3 build.py --appcheck` | Solo el archivo único, en `dist/appcheck/`, con App Check configurado con valores de prueba y la CSP que eso abre (lo usa `tests/cloud.py`). |

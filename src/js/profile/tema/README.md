@@ -30,21 +30,23 @@ en la nube. La versión de pruebas no lo usa ni lo cambia, y la app publicada lo
 
 | Archivo | Qué |
 | --- | --- |
-| `index.js` | `onlyDark` (la app, en oscuro), `appIcon` (el logo del icono según el tema del móvil, y el aviso si cambia) y `accentNote` (el aviso del color de acento), en `globalThis.ffPruebas`. Al cargar, pone la página en oscuro. |
+| `index.js` | `onlyDark` (la app, en oscuro) y `accentNote` (el aviso del color de acento), en `globalThis.ffPruebas`. Al cargar, pone la página en oscuro y el icono que toca (`homeIcon`), y lo cambia si el móvil cambia de tema. |
 | `src/js/i18n/en-tema.js` | El inglés del aviso del color de acento. |
 | `pruebas/tema.js` | La entrada de la versión de pruebas. |
 
-Los parches de `pruebas/parches/09-tema.json` (once):
+Los parches de `pruebas/parches/09-tema.json` (ocho):
 
 - `core/state` (dos): `applyTheme` pone siempre el oscuro con `onlyDark`, sin tocar `S.theme`. El inicio de sesión ya iba
   siempre en oscuro.
 - `profile/settings` (tres): trae `globalThis.ffPruebas`; la página, «Estilo», sin elegir el tema; y la fila, «Estilo», con
   «Cristal» o «Clásico».
 - `profile/appearance` (tres): el aviso del color de acento, de `accentNote`, y la página Estilo sin la etiqueta «Estilo».
-- `system/updates` (tres): en el archivo único, el icono de la app se hace al vuelo. Ahora, con el logo que
-  da `appIcon`, y se rehace si el móvil cambia de tema, sin dejar el de antes. Lo pide cuando ya se ha cargado todo, porque
-  `system/updates` puede cargarse antes que este módulo. (El manifiesto, que es lo que mira Android, ya lo lleva la página:
-  [system/android](../../system/android/README.md).)
+
+**El icono de la pantalla de inicio** es un archivo que nombra la página (`<link rel="apple-touch-icon">`): `icon-dark-192.png` con el móvil en
+oscuro e `icon-180.png` en claro. `homeIcon` solo cambia cuál de los dos. Hasta el 01-01-2027, con la página única, la app lo dibujaba al
+abrirse, y hacían falta tres parches en `system/updates`; ahora los dos van al lado de la página, como en la app publicada
+([system/paquete](../../system/paquete/README.md)). El manifiesto, que es lo que mira Android, ya lo lleva la página
+([system/android](../../system/android/README.md)).
 
 El CSS no cambia: con `data-theme="dark"` ya se ven los colores, el logo y el resto del tema oscuro.
 

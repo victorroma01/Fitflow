@@ -22,11 +22,12 @@
   cursor:pointer;
 }
 /* con el botón + de Nutrición V5 (src/js/nutrition/v5/fab.js) a la vista, la cinta sube por encima de él para no taparlo en
-   las pantallas estrechas, y no se ve mientras su menú está abierto */
+   las pantallas estrechas, y no se ve mientras su menú está abierto. Su menú va en #dg, que está antes en la página: se mira ahí y no con
+   body:has(), que obligaba a recorrer la página entera cada vez que se recalculaban los estilos de la cinta */
 body.n5-fab-on .pruebas-cinta {
   bottom:calc(max(8px,env(safe-area-inset-bottom,0px)) + 146px);
 }
-body:has(.n5-fab-menu) .pruebas-cinta {
+#dg:has(>.n5-fab-menu)~.pruebas-cinta {
   visibility:hidden;
 }
 /* si hay una versión nueva (system/paquete), al lado, «Versión nueva · recargar», que destaca */

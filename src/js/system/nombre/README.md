@@ -33,7 +33,7 @@ primeros subieron otra vez, a la 1.0.5 y la 1.0.6, por [Contacto](../contacto/RE
 | `index.js` | Deja en `globalThis.ffPruebas` el nombre (`appName`) y los textos de la app que lo llevan (`nameText`). |
 | `src/js/i18n/en-nombre.js` | Esos textos, en inglés. El nombre no se traduce. |
 | `pruebas/nombre.js` | La entrada de la versión de pruebas. |
-| `pruebas/parches/17-nombre.json` | Los cambios en los textos legales (`data/legal`, `i18n/en-legal`, `cloud/consent`) y en los nueve módulos que dicen el nombre. |
+| `pruebas/parches/17-nombre.json` | Los cambios en los textos legales (`data/legal`, `i18n/en-legal`, `cloud/consent`) y en los ocho módulos que dicen el nombre. |
 | `build.py` (`PRUEBAS_NAME`) | El título de la página y el aviso de que no ha podido arrancar. |
 
 El recorrido (`system/recorrido`) y las casillas (`account/privacidad`) son solo de la versión de pruebas y lo llevan en su propio texto.

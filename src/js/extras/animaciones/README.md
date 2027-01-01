@@ -312,13 +312,11 @@ Con autorización:
    `globalThis.ffPruebas`, y quitar sus parches.
 2. Que `build.py` copie `src/media/ejercicios` al paquete (`dist/app/media/`). No debe ir en la lista de precarga del service
    worker: se descarga al verse.
-3. Que el service worker no guarde los MP4 en su caché, porque ya van en `ffanim`. Las peticiones de vídeo con `Range` deben
-   ir a la red. Las portadas y las miniaturas llevan su huella en el nombre, así que nunca cambian. El service worker debería
-   darlas de su caché sin volver a preguntar a la red, y con un tope o sin guardarlas (basta la caché del navegador).
-   Hoy, en la versión de pruebas, el service worker de la app publicada (cuyo alcance la incluye) guarda en `ff-app-2`, sin
-   tope, cada vídeo que se descarga la primera vez y cada portada y miniatura que se ve. Además, vuelve a preguntar por ellas a
-   la red cada vez que se enseñan (una respuesta 304, pequeña). Con 198 vídeos son unos 45 MB como mucho; con el catálogo
-   entero serían unos 190 MB. No se ha cambiado aquí porque es parte de la app publicada.
+3. En el service worker (`static/sw.js`), lo que ya hace el de la versión de pruebas desde el 01-01-2027, con los parches de
+   [`28-paquete.json`](../../system/paquete/README.md#el-service-worker): los MP4, siempre de la red, porque ya van en `ffanim` y el móvil
+   los pide por trozos (`Range`); y las portadas y las miniaturas, que llevan su huella en el nombre y nunca cambian, de su caché y sin
+   volver a preguntar por ellas. Con los 198 vídeos de hoy son unos 45 MB como mucho que no se guardan dos veces; con el catálogo
+   entero serían unos 190.
 
 Para el catálogo entero (551 masculinas y 551 femeninas, unos 145 MB de vídeo), el índice puede ir aparte y descargarse al
 abrir la librería, en vez de dentro de la página.

@@ -53,16 +53,17 @@
       const tab = async () => { A.selectTab(0); await wait(500); }, ov = async () => { await tab(); A.openOverview(); await wait(900); };
       const nada = '{display:none!important}', sinVidrio = '{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}';
       const F = (css, pre, act = ficha) => [css, ov, pre, act, cierra], M = css => [css, tab, null, () => A.openMenu(), () => A.closeMenu()], O = (css, pre) => [css, tab, pre, () => A.openOverview(), () => A.overviewBack()];
+      const frio = async () => { await tab(); A.openLibrary(); await wait(700); $1('#sh [data-a=libraryGroup]').click(); await wait(700); cierra(); await wait(500); A.selectTab(2); await wait(500); A.selectTab(1); await wait(500); await tab(); };
+      const OF = (css, pre) => [css, frio, pre, () => A.openOverview(), () => A.overviewBack()], VO = (css, pre) => [css, ov, pre, () => A.overviewBack(), () => 0];
+      const siempre = '.menu-item{transform:translate(0,0)}', capa = '.menu-item{will-change:transform,opacity}', uno = '.menu-items{opacity:1!important}';
       const V = {
-        'F': F(''), 'F desde Workout': ['', tab, null, ficha, cierra], 'F sin vídeo': F('', () => { P.animStage = n => stage(n, true); }), 'F sin escena': F('#sh .anim-stage' + nada), 'F sin mapa': F('#sh .howto-maps' + nada),
-        'F vacía': F('#sh .sheet>*' + nada, () => { P.animStage = n => stage(n, true); }), 'F sin velo': F('#sh .backdrop{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}'),
-        'F sin subir': F('#sh .sheet,#sh .backdrop{animation:none!important}'), 'F Sentadilla': F('', null, () => ficha('Sentadilla')), 'F página': ['', tab, null, () => A.exerciseDetailByName(0, { dataset: { n: 'Press banca' } }), cierra],
-        'M': M(''), 'M sin vidrio': M('.menu-shade,.menu-blur' + sinVidrio), 'M sin vidrio en blur': M('.menu-blur' + sinVidrio), 'M sin vidrio en shade': M('.menu-shade' + sinVidrio), 'M sin máscara': M('.menu-shade,.menu-blur{-webkit-mask-image:none!important;mask-image:none!important}'),
-        'M sin entrada': M('.menu-panel,.menu-item{animation:none!important}'), 'M sin opciones': M('.menu-items' + nada), 'M vacío': M('.menu-panel>*' + nada),
-        'O': O(''), 'O sin foto': O('#app .card.hero{background-image:none!important}'), 'O sin miniaturas': O('#app .exercise-row img' + nada), 'O sin filas': O('#app .exercise-row' + nada), 'O sin paso': O('', () => { P.paintScreen = undefined; }),
-        'G': ['', async () => { await tab(); A.openLibrary(); await wait(900); }, null, () => $1('#sh [data-a=libraryGroup]').click(), cierra], 'G sin miniaturas': ['#sh .exercise-row img,#sh .thumb' + nada, async () => { await tab(); A.openLibrary(); await wait(900); }, null, () => $1('#sh [data-a=libraryGroup]').click(), cierra],
-        'E': ['', tab, null, () => A.startWorkout(), () => A.discardWorkout()], 'E sin miniaturas': ['#app .exercise-row img,#app .thumb' + nada, tab, null, () => A.startWorkout(), () => A.discardWorkout()],
-        'W': ['', async () => { A.selectTab(2); await wait(700); }, null, () => A.openWeight(), () => A.weightBack()]
+        'F': F(''), 'F sin vídeo': F('', () => { P.animStage = n => stage(n, true); }), 'F página': ['', tab, null, () => A.exerciseDetailByName(0, { dataset: { n: 'Press banca' } }), cierra],
+        'M': M(''), 'M sin opciones': M('.menu-items' + nada), 'M opciones sin entrada': M('.menu-item{animation:none!important}'), 'M opciones en su capa': M(capa), 'M opacidad 1': M(uno), 'M siempre transform': M(siempre), 'M capa y opacidad 1': M(capa + uno), 'M capa, 1 y transform': M(capa + uno + siempre),
+        'M sin sombra': M('.menu-item span,.menu-items .menu-title{text-shadow:none!important}'), 'M sin iconos': M('.menu-item svg,.menu-close svg' + nada), 'M sin sombra y en capa': M('.menu-item span,.menu-items .menu-title{text-shadow:none!important}' + capa + uno), 'M sin vidrio': M('.menu-shade,.menu-blur' + sinVidrio), 'M cristal fijo': M('.menu-shade,.menu-blur{animation:none!important}'),
+        'OF': OF(''), 'OF sin foto': OF('#app .card.hero{background-image:none!important}'), 'OF sin miniaturas': OF('#app .exercise-row img' + nada), 'OF sin paso': OF('', () => { P.paintScreen = undefined; }),
+        'VO': VO(''), 'VO sin foto': VO('#app .card{background-image:none!important}'), 'VO sin paso': VO('', () => { P.paintScreen = undefined; }), 'VO sin vidrio': VO('nav,nav *,nav::before,nav::after' + sinVidrio),
+        'E': ['', tab, null, () => A.startWorkout(), () => A.discardWorkout()], 'E sin campos': ['#app input' + nada, tab, null, () => A.startWorkout(), () => A.discardWorkout()], 'E sin paso': ['', tab, () => { P.paintScreen = undefined; }, () => A.startWorkout(), () => A.discardWorkout()], 'E vacío': ['#app .exercise' + nada, tab, null, () => A.startWorkout(), () => A.discardWorkout()],
+        'N': ['', tab, null, () => A.selectTab(1), () => 0], 'D': ['', tab, null, () => A.selectTab(2), () => 0]
       };
       A.openLibrary(); await wait(3500); cierra(); await wait(600);
       for (let k = 0; k < +(q.get('n') || 6); k++) {
