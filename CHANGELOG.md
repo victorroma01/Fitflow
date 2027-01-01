@@ -147,6 +147,8 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
     primera ficha ya está hecho también desde Overview y el entreno; y empezar un entreno pinta la pantalla una vez, y no dos.
   - `tests/perf_uso.py` mide en qué se va el tiempo al abrir y al usar una compilación. `tests/walk.py` vale ya para comparar dos versiones de pruebas. Y las pruebas con fechas escritas fijan el
     día de la página (`on_day`): con el año nuevo fallaban sin que nada hubiera cambiado.
+  - Una prueba que se queda colgada dice en qué línea estaba y se repite una vez ([por qué](docs/tecnica/pruebas.md#en-github)): el WebKit de Linux se para a veces con los vídeos
+    de los ejercicios, y una de ellas dejó sin acabar la publicación de ese día.
 
 ## [1.0.4.2] — 2026-11-28
 
