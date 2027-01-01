@@ -204,6 +204,9 @@ probar las reglas (`tests/rules.test.mjs`: qué puede leer y escribir cada cuent
 (`tests/cloud.py` sobre `dist/emu/stratafit.html`, con el script de verdad de la contraseña temporal), y el chat y los productos verificados de la versión de pruebas (`tests/contacto.py` y `tests/verificar.py` sobre `dist/emu/pruebas/index.html`). En las solicitudes de fusión, además, compara con la versión anterior (paseo aleatorio y capturas). La comparación es
 informativa salvo con la etiqueta **`refactor`**, que exige que no cambie nada.
 
+Al fusionarse en `main`, si Chrome, Safari y las reglas salen bien, se publican las dos versiones en GitHub Pages. Después, el mismo trabajo descarga de la web las dos
+páginas y mira que son las que se acaban de compilar, por su huella (desde el 01-01-2027). Si en tres minutos no lo son, falla y lo dice.
+
 Desde la V1.0.3, además: el trabajo de Chrome pasa `npm audit` a las dependencias de desarrollo (la app publicada no lleva ninguna
 librería de terceros); si encuentra una vulnerabilidad alta o crítica, deja un aviso en la ejecución, sin detenerla. Y el trabajo
 **Probar en Firefox** pasa la misma batería con el motor Gecko: es informativo (no detiene la publicación), porque la app se usa

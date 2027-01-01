@@ -149,6 +149,7 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
     día de la página (`on_day`): con el año nuevo fallaban sin que nada hubiera cambiado.
   - Una prueba que se queda colgada dice en qué línea estaba y se repite una vez ([por qué](docs/tecnica/pruebas.md#en-github)): el WebKit de Linux se para a veces con los vídeos
     de los ejercicios, y una de ellas dejó sin acabar la publicación de ese día.
+  - Al publicar, GitHub Actions descarga después las dos páginas de la web y comprueba que son las que se acaban de compilar.
 
 ## [1.0.4.2] — 2026-11-28
 

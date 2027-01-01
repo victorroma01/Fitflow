@@ -264,6 +264,8 @@ jobs:
     outputs:
       pages: ${{ steps.pages.outputs.modo }}
       reglas: ${{ steps.reglas.outputs.cambian }}
+      app: ${{ steps.sale.outputs.app }}
+      pruebas: ${{ steps.sale.outputs.pruebas }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
@@ -306,6 +308,12 @@ jobs:
           mkdir -p dist/app/pruebas
           cp -R dist/pruebas/. dist/app/pruebas/
           cd dist/app/pruebas && test -f index.html && test -f version.json && test -f sw.js && test -f manifest.webmanifest && test -d js && test -d img && test -d media/ejercicios/m
+      # la huella de las dos páginas, que nombran todo lo que cargan: después se mira que es lo que sirve la web (trabajo «Publicar en GitHub Pages»)
+      - name: Lo que se va a publicar
+        id: sale
+        run: |
+          echo "app=$(sha256sum < dist/app/index.html | cut -c1-64)" >> "$GITHUB_OUTPUT"
+          echo "pruebas=$(sha256sum < dist/app/pruebas/index.html | cut -c1-64)" >> "$GITHUB_OUTPUT"
       - name: Paquete para GitHub Pages
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
@@ -358,3 +366,22 @@ jobs:
     steps:
       - id: deploy
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      # lo que sirve la web es lo que se acaba de publicar, en las dos versiones. Con «?t=», para que no conteste una copia de antes
+      - name: Comprobar lo que sirve la web
+        env:
+          WEB: ${{ steps.deploy.outputs.page_url }}
+          APP: ${{ needs.version.outputs.app }}
+          PRUEBAS: ${{ needs.version.outputs.pruebas }}
+        run: |
+          huella() { curl -fsS --max-time 20 "$1?t=$GITHUB_RUN_ID-$SECONDS" | sha256sum | cut -c1-64; }
+          for vez in $(seq 1 18); do
+            app=$(huella "${WEB}index.html" || true)
+            pruebas=$(huella "${WEB}pruebas/index.html" || true)
+            if [ "$app" = "$APP" ] && [ "$pruebas" = "$PRUEBAS" ]; then
+              echo "::notice title=Publicado::La web ya sirve esta versión de la app y de la versión de pruebas"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error title=Publicación::Pasados tres minutos, la web no sirve lo que se ha publicado (la app: $app, y debía ser $APP; la de pruebas: $pruebas, y debía ser $PRUEBAS)"
+          exit 1
