@@ -22,7 +22,8 @@ La app lee de IndexedDB los entrenos, el historial y las comidas antes de pintar
 (core/persist, I-04). Por eso, en todas las pruebas, page.goto y page.reload esperan antes a que lo guardado quede escrito
 (savesDone) y, después, a que la app termine de arrancar (window.__ffready). En otras páginas no esperan nada.
 """
-import datetime, os, re, json, threading, functools, http.server
+import datetime, os, re, json, threading, functools, http.server, gc, signal, time, traceback
+from greenlet import greenlet
 from playwright.sync_api import Page, Browser
 
 ENGINE = os.environ.get('SF_BROWSER', 'chromium')
@@ -36,6 +37,22 @@ DAYS_SRC = "(function(){var N=%d*864e5,D=Date,p=function(v){return{value:v,writa
 DAYS_JS = DAYS_SRC % DAYS
 # la letra pedida, puesta con una hoja de estilo creada desde el código (la CSP de la app no deja añadir una etiqueta <style>)
 FONT_JS = "addEventListener('DOMContentLoaded',()=>{try{const s=new CSSStyleSheet();s.replaceSync(%s);document.adoptedStyleSheets=[...document.adoptedStyleSheets,s]}catch(e){}})" % json.dumps('*{font-family:"%s" !important}' % FONT)
+
+
+def _where(*_):
+    """Al pararla tests/run.sh por tardar demasiado (SIGTERM): en qué línea de la prueba estaba. Playwright deja la prueba en un hilo ligero (greenlet) mientras
+    espera al navegador, y una traza normal solo enseña el suyo. Después, un momento para que Playwright cierre el navegador."""
+    print('Parada a mitad, en:', flush=True)
+    here = os.path.dirname(os.path.abspath(__file__))
+    for g in [x for x in gc.get_objects() if isinstance(x, greenlet) and x.gr_frame]:
+        for f in traceback.extract_stack(g.gr_frame):
+            if os.path.dirname(os.path.abspath(f.filename)) == here:
+                print('  %s:%d, %s: %s' % (os.path.basename(f.filename), f.lineno, f.name, f.line), flush=True)
+    time.sleep(3)
+    os._exit(143)
+
+
+signal.signal(signal.SIGTERM, _where)
 
 
 def on_day(day):

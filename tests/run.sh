@@ -6,25 +6,37 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 fallos=0
-# Cada prueba tiene un tiempo máximo (SF_LIMIT, en segundos; la más larga, la del contraste, tarda unos 4 minutos en GitHub):
-# una que se quede colgada se para y falla con su nombre, en vez de agotar el tiempo de todo el trabajo sin decir cuál era.
-limite=${SF_LIMIT:-900}
+# Cada prueba tiene un tiempo máximo (SF_LIMIT, en segundos; la más larga, la del contraste, tarda unos 5 minutos en GitHub): una que se
+# quede colgada se para, dice dónde estaba (tests/browser.py) y se repite, una vez. Si acaba bien, queda como aviso y no como fallo: las
+# dos que se han colgado en GitHub eran el WebKit de Linux, con los vídeos de los ejercicios (docs/tecnica/pruebas.md). Una que falla no
+# se repite nunca.
+limite=${SF_LIMIT:-600}
+# lo que dice una prueba sale al momento: si hay que pararla, se ve hasta dónde llegó
+export PYTHONUNBUFFERED=1
 # Al final de cada prueba, lo que ha tardado (en segundos), para saber cuáles alargan la batería.
 inicio_bateria=$SECONDS
+# una anotación de GitHub (visible en la solicitud de fusión sin abrir el registro): el tipo, el título y el texto
+anota() {
+  [ -n "${GITHUB_ACTIONS:-}" ] || return 0
+  local texto=${3//'%'/'%25'}; texto=${texto//$'\r'/'%0D'}; texto=${texto//$'\n'/'%0A'}
+  echo "::$1 title=$2::$texto"
+}
 run() {
   echo; echo "── $*"
-  local desde=$SECONDS
-  local out; out=$(timeout -k 20 "$limite" "$@" 2>&1); local code=$?
-  if [ $code -eq 124 ] || [ $code -eq 137 ]; then out="$out"$'\n'"FALLA: no ha terminado en $limite s y se ha parado"; fi
+  local desde=$SECONDS out code vez
+  for vez in 1 2; do
+    out=$(timeout -k 20 "$limite" "$@" 2>&1); code=$?
+    if [ $code -ne 124 ] && [ $code -ne 137 ]; then break; fi
+    if [ $vez -eq 2 ]; then out="$out"$'\n'"FALLA: no ha terminado en $limite s, dos veces, y se ha parado"; break; fi
+    echo "$out"
+    echo "   se ha quedado colgada ($limite s): se repite"
+    anota warning "Colgada, se repite: $*" "$(echo "$out" | tail -25)"
+  done
   echo "$out"
   echo "   ($((SECONDS - desde)) s)"
   if [ $code -ne 0 ]; then
     fallos=$((fallos + 1))
-    if [ -n "${GITHUB_ACTIONS:-}" ]; then
-      local resumen; resumen=$( (echo "$out" | grep -E "FALLA|ERROR|Error|error|sin formatear|Traceback" | head -15; echo '…'; echo "$out" | tail -12) )
-      resumen=${resumen//'%'/'%25'}; resumen=${resumen//$'\n'/'%0A'}
-      echo "::error title=Falla: $*::$resumen"
-    fi
+    anota error "Falla: $*" "$( (echo "$out" | grep -E "FALLA|ERROR|Error|error|sin formatear|Traceback" | head -15; echo '…'; echo "$out" | tail -12) )"
   fi
 }
 parte=${SF_PARTE:-todo}
