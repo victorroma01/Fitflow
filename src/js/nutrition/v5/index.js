@@ -10,7 +10,6 @@
    Qué hace cada pieza, qué pide a Supabase y qué falta: src/js/nutrition/v5/README.md.
    Define: —
 */
-import '../../i18n/en-nutricion5.js';
 import { NUTRI_HOOKS } from '../home.js';
 import { afterTotalsV5, itemRowV5, mealButtonsV5 } from './rows.js';
 import './sheet.js';

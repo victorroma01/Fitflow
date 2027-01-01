@@ -21,7 +21,6 @@ import { checkAchievements } from '../../extras/achievements.js';
 import { cardioLogs, cardioPace } from '../../extras/cardio.js';
 import { enterAfterTap } from '../../system/android/campo.js';
 import { ACTIVITIES, activityIcon, activityOf } from './actividades.js';
-import '../../i18n/en-cardio.js';
 const cardioHooks = globalThis.ffPruebas || (globalThis.ffPruebas = {});
 /* cuántas de las últimas sesiones salen */
 const RECENT = 3;

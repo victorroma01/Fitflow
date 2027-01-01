@@ -23,9 +23,8 @@ import { commitWrites, delWrite, setWrite } from '../../cloud/firestore.js';
 import { afterSync } from '../../cloud/hooks.js';
 import { account } from '../../cloud/session.js';
 import { isStandalone } from '../files.js';
-import { PAGE_PRINT } from '../supabase/version.js';
+import { PAGE_PRINT } from '../paquete/version.js';
 import { packErrors } from './limpiar.js';
-import '../../i18n/en-errores.js';
 const failHooks = globalThis.ffPruebas || (globalThis.ffPruebas = {});
 /* lo que contestó y por dónde va: { u: su cuenta, ok: 1 si deja enviarlos, at: cuándo lo dijo, d: el último envío, z: el último fallo enviado } */
 const FAILS_KEY = 'fffails';

@@ -9,7 +9,6 @@
    Define: crHooks, crRoot, CR_EDGE, crSet, pageScrolled
 */
 import { html, raw } from '../../core/html.js';
-import '../../i18n/en-cristal.js';
 import './gota.js';
 const crHooks = globalThis.ffPruebas || (globalThis.ffPruebas = {});
 const crRoot = document.documentElement;

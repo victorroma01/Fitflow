@@ -199,12 +199,6 @@
       "para": "nombre nuevo (24-12): el título del PDF del análisis mensual",
       "busca": "say `StrataFit · ${title}`",
       "pon": "(ffP.appName ? ffP.appName + ' · ' + title : say `StrataFit · ${title}`)"
-    },
-    {
-      "archivo": "system/updates.js",
-      "para": "nombre nuevo (24-12): el nombre con el que se instala (debajo del icono sigue «StrataFit», que es lo que cabe)",
-      "busca": "name: 'StrataFit', short_name: 'StrataFit'",
-      "pon": "name: ffP.appName || 'StrataFit', short_name: 'StrataFit'"
     }
   ]
 }

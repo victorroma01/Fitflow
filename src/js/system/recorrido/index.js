@@ -28,7 +28,6 @@ import { welcomeShow } from '../welcome.js';
 import { PROGRAM_NAMES } from '../../data/library.js';
 import { programCoverStyle } from '../../workout/images.js';
 import { RC_CHAPTERS, RC_PAGES, RC_STEPS } from './pasos.js';
-import '../../i18n/en-recorrido.js';
 const rcHooks = globalThis.ffPruebas || (globalThis.ffPruebas = {});
 /** El recorrido abierto: i, el paso (-1, la bienvenida; steps.length, «¡Listo!»); steps, los que valen hoy; again, visto desde
     Ajustes; from, la pestaña de antes; page, la página que ha abierto; cur, dónde está el foco; go, el movimiento en curso (de

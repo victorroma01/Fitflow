@@ -13,7 +13,6 @@
 import { PROGRAM_NAMES, PROGRAM_NOTES, PROGRAMS } from '../../data/library.js';
 import { LEVEL_PROGRAM_NOTES, LEVEL_SWAPS } from '../../data/levels.js';
 import { PROGRAM_COVERS } from '../../data/photos.js';
-import '../../i18n/en-hibrido-ondulante.js';
 import './libreria.js';
 import './bloques.js';
 import './tarjeta.js';

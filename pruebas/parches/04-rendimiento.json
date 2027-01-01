@@ -41,6 +41,35 @@
       "para": "rendimiento (16-12): el formato de siempre de fmtDateShort, un solo objeto (SHORT_DATE) en vez de uno nuevo en cada fecha",
       "busca": "  return isNaN(t) ? String(d || '') : fmtDate(t, o || { day: 'numeric', month: 'short' });",
       "pon": "  return isNaN(t) ? String(d || '') : fmtDate(t, o || SHORT_DATE);"
+    },
+    {
+      "archivo": "workout/session.js",
+      "para": "empezar un entreno (01-01): se pintaba dos veces seguidas, con las series vacías y otra vez ya rellenas. Ahora, una, con las series ya puestas",
+      "busca": [
+        "    w.deload = 1;",
+        "  R();",
+        "  scrollTo(0, 0);"
+      ],
+      "pon": "    w.deload = 1;"
+    },
+    {
+      "archivo": "workout/session.js",
+      "para": "empezar un entreno (01-01): y arriba del todo, como siempre",
+      "busca": [
+        "      prefillSets(d.ex[i], a);",
+        "    }",
+        "  });",
+        "  R();",
+        "};"
+      ],
+      "pon": [
+        "      prefillSets(d.ex[i], a);",
+        "    }",
+        "  });",
+        "  R();",
+        "  scrollTo(0, 0);",
+        "};"
+      ]
     }
   ]
 }
