@@ -463,7 +463,8 @@ la versión nueva sin estos dos cambios.
 
 ### Lo que se probó y se dejó como estaba
 
-- **Quitar el desenfoque del menú ☰**: se abriría entre un 15 y un 35 % antes, pero se ve distinto, y el menú se queda como es.
+- **Quitar el desenfoque del menú ☰**: se abriría entre un 15 y un 35 % antes, pero se ve distinto, y el menú se queda como es. (Lo que más tardaba eran sus opciones:
+  [el 01-01-2027](#al-usarla) se arregló sin que se vea distinto.)
 - **No colocar lo que no se ve** (`content-visibility`) en la lista de alimentos y en las tarjetas de Programas: la primera iba peor; la segunda, igual.
 - **Quitar trabajo al cambiar de página** (lo que miden las filas, la capa de los botones, las clases de `<html>`, el paralaje de la de debajo): cada
   cosa por su lado, y juntas, cambian menos que la máquina de una vuelta a otra.
@@ -511,6 +512,7 @@ se iba el tiempo. Como en [la vez anterior](#la-versión-de-pruebas-al-máximo-e
 | Qué | Por qué | Qué se hizo |
 | --- | --- | --- |
 | Abrir la ficha de un ejercicio: 146 ms parada en el iPhone simulado y 766 en el Android | Su vídeo se preparaba a mitad de la entrada. Sin él, 41 y 422 | El vídeo espera a que la ficha haya llegado; mientras, su portada, que es su primer fotograma ([extras/animaciones](../../src/js/extras/animaciones/README.md#carga-caché-y-memoria)) |
+| Abrir el menú ☰: 568 ms parada en otro iPhone simulado, en un Mac más lento | Cada opción entra por su cuenta, y el iPhone la pintaba dos veces: en una capa suya y, al llegar, en la del menú. Sin ellas, 94 | Van en su capa desde que salen: 344. Se ve igual ([core/pantallas](../../src/js/core/pantallas/README.md#lo-que-el-iphone-pinta-de-más)) |
 | La primera ficha que se abría desde Overview o el entreno | Dibujaba su mapa muscular entero: las imágenes solo se preparaban al abrir la Librería | Se preparan también al abrir un Overview o un entreno ([extras/mapa](../../src/js/extras/mapa/README.md)) |
 | Empezar un entreno | La pantalla se pintaba dos veces: una sin los pesos de la última vez y otra con ellos | Se rellena antes y se pinta una ([pruebas](../../pruebas/README.md#el-rendimiento)) |
 | Cada vez que cambiaban los estilos de la página | La cinta «Versión de prueba» preguntaba por un menú en toda la página (`body:has(…)`): un tercio de lo que costaba mirar qué estilo toca a cada cosa | Pregunta solo donde puede estar |

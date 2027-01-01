@@ -87,6 +87,9 @@ el simulador del iPhone, parando el programa cada vez que pintaba algo grande y 
 - **Nada puede ir por debajo de todo** (`z-index:-1`). La pestaña que se ve debajo de Overview iba ahí, y entonces `<html>` y `<body>` necesitan una capa
   cada uno, tan altas como la página. Va en el 0, y Overview, en el 1.
 - **Cambiarle el estilo a `<html>` o a `<body>`** (`overflow`, el fondo) pinta la página entera.
+- **Lo que entra por su cuenta se pinta dos veces**: en una capa suya al empezar y, al llegar, en la de quien lo lleva. Pasaba con las opciones del menú ☰, que entran de
+  una en una: casi todo lo que tardaba en abrirse. Desde el 01-01-2027 cada una va en su capa desde que sale (`will-change`), y quien las lleva, con la opacidad entera:
+  con una milésima menos, había que juntarlas aparte en cada fotograma. Se ve igual, comparado imagen a imagen.
 - **Mover `#app` con `left`**, como hace la app publicada para que su botón siga fijo mientras se desliza con el dedo, obliga a colocarla y a pintarla en
   cada movimiento. Aquí va con `transform`, con el botón y su fundido dentro (`screenGrab`, `pinFixed`).
 
@@ -166,7 +169,7 @@ punto) y al acabar:
 - la lista de la Librería, muy abajo y con un alto aproximado que no acierta, no salta al abrir una ficha, al volver ni al irse;
 - mientras una página se mueve, ni desenfoque ni tarjetas animándose una a una; con Cristal, tapa la pestaña también al llegar; su botón
   fijo, con ella;
-- el menú ☰, quieto debajo de la página que abre o cerrándose como con su ✕, y un aviso contestado, que se apaga;
+- el menú ☰, quieto debajo de la página que abre o cerrándose como con su ✕, y sus opciones, cada una en su capa; y un aviso contestado, que se apaga;
 - toques seguidos, veinticuatro rondas al azar de seis, la mitad con las capas del iPhone: siempre acaba en la pantalla del último y sin restos;
 - en una pantalla de 1180 px, Overview, con el velo, y las páginas, con un fundido, sin moverse;
 - deslizar para volver, también si se empieza con la página a medio entrar; y Overview y Evolución del peso, que van con el dedo en su capa, con su botón y
