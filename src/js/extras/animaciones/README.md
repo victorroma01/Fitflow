@@ -246,6 +246,9 @@ Cinco parches (`pruebas/parches/06-animaciones.json`; [cómo funcionan](../../..
   llevan más tiempo sin verse se borran antes. Las miniaturas y las portadas las guarda el navegador, como las fotos. Son
   archivos de la librería, iguales para cualquiera: no se borran al cerrar la sesión. Sin IndexedDB, el vídeo se pide a su
   dirección.
+- **El vídeo espera a que la ficha haya entrado** (`arrived`, 01-01-2027). Prepararlo le cuesta al móvil un momento, y a mitad de la entrada la
+  frenaba: en el simulador del iPhone, al abrir una ficha la pantalla se quedaba parada 146 ms, y sin el vídeo, 41; en un Android simulado, 766
+  y 422. Mientras, se ve la portada, que es su primer fotograma. Empieza a medio segundo de tocar, y su primer segundo es esa misma postura.
 - **La memoria se libera.** Al cerrar la hoja o cambiar de ejercicio, el vídeo se para, se le quita la fuente y se borra, y
   su dirección `blob:` se suelta. Lo mismo si deja de verse más de 8 s. Nunca hay más de dos a la vez (hoy, uno). Con la app
   en segundo plano, se para.
@@ -255,7 +258,7 @@ Cinco parches (`pruebas/parches/06-animaciones.json`; [cómo funcionan](../../..
 
 ### Lo medido (16-12-2026)
 
-Medido en Chromium, sirviendo la página en local:
+Medido en Chromium, sirviendo la página en local. (Lo que tarda en estar listo. Desde el 01-01-2027 espera además a que la ficha entre.)
 
 | Qué | Sin limitar | CPU ×4 y 4G (150 ms) |
 | --- | --- | --- |
