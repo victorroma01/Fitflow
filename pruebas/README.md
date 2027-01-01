@@ -23,7 +23,8 @@ cómo volver atrás y qué hay que hacer para llevarla a la app publicada.
 | --- | --- | --- | --- | --- | --- |
 | **Nutrición V5**: el botón +, «Añadir alimento» en cuatro pestañas y la Librería de alimentos de Supabase, en la que se puede corregir un valor que no es el de la etiqueta | 29-11-2026 (corregir, 30-12) | `nutricion.js` | [nutrition/v5](../src/js/nutrition/v5/README.md) | — | `nutricion_v5.py`, `v5_codigos.py`, `v5_fluidez.py`, `v5_plantilla.py`, `v5_corregir.py` |
 | **Productos verificados**: los valores que corrige un usuario en un producto de la Librería los verifica la administración, en Administración → Productos por revisar; una vez verificados salen así para todos y ya no los cambia ningún usuario | 30-12-2026 | `verificar.js` | [nutrition/verificar](../src/js/nutrition/verificar/README.md) | `24-verificar` | `verificar.py`, `rules.test.mjs` |
-| **El diagnóstico de Supabase**, y la cinta «Versión de prueba» con su aviso de página nueva | 29-11-2026 | `supabase.js` | [system/supabase](../src/js/system/supabase/README.md) | — | `supabase_pruebas.py` |
+| **En el formato de la app publicada**: partida en archivos y con su service worker, que la abre al momento y sin conexión; y la cinta «Versión de prueba», que dice si hay una más nueva | 01-01-2027 (la cinta, 29-11-2026) | `paquete.js` | [system/paquete](../src/js/system/paquete/README.md) | `28-paquete` | `paquete.py` |
+| **El diagnóstico de Supabase**, al tocar la cinta | 29-11-2026 | — (lo abre `paquete.js`) | [system/supabase](../src/js/system/supabase/README.md) | — | `supabase_pruebas.py` |
 | **Dos cosas retiradas**: «+ Convertir en día de entreno» y el tipo de día de Nutrición | 09-12-2026 | — | [solo estilos](#lo-que-se-hace-solo-con-estilos) | — | `v5_fluidez.py` |
 | **Los programas fijos**: uno predefinido solo cambia un ejercicio por otro y el orden | 14-12-2026 | `programas.js` | [programs/fijos](../src/js/programs/fijos/README.md) | `01-fijos` | `programas_fijos.py` |
 | **El correo personal en las cuentas** y la página «Cuenta» | 14-12-2026 | `cuenta.js` | [account/correo](../src/js/account/correo/README.md) | `02-correo` | `cuenta_correo.py` |
@@ -69,7 +70,7 @@ flowchart LR
   MOD["src/js/área/cosa/<br/>el código nuevo"] --> ST
   CSS["src/css/pruebas/*.css<br/>sus estilos, los últimos"] --> ST
   PAR["pruebas/parches/*.json<br/>cambios en módulos de la app"] --> ST
-  ST --> OUT["dist/pruebas/<br/>index.html · img/ · media/ · version.json"]
+  ST --> OUT["dist/pruebas/<br/>index.html · js/ · sw.js · version.json<br/>img/ · assets/ · media/"]
 ```
 
 1. **Las entradas** (`pruebas/*.js`). Solo importan el `index.js` de cada cosa. Se cargan al final, justo antes del arranque
@@ -81,9 +82,13 @@ flowchart LR
 4. **Los parches**, para lo que no se puede cambiar desde fuera ([abajo](#los-parches)).
 
 Se publica en la misma web que la app. Por eso entra con la misma cuenta, y App Check y la restricción de la clave de Firebase
-(`https://victorroma01.github.io/*`) la dejan pasar igual. Es una sola página, sin service worker, con las fotos en `img/` y las
-animaciones en `media/`; su CSP admite además la dirección de Supabase, y no sale en los buscadores (`noindex`). `version.json` lleva su
-huella, para avisar de que hay una más nueva ([cómo](../src/js/system/supabase/README.md#la-versión-del-panel)).
+(`https://victorroma01.github.io/*`) la dejan pasar igual. Su CSP admite además la dirección de Supabase, y no sale en los buscadores
+(`noindex`).
+
+Desde el 01-01-2027 sale **en el mismo formato que la app publicada**: el código partido en archivos (`js/`), con lo poco usado aparte, y su
+propio service worker, que la abre al momento y también sin conexión. `version.json` lleva su huella: si la página que se abre no es la
+última, se cambia sola o, si ya se está usando, lo dice la cinta. Cómo funciona, y cómo se quitaría, en
+[system/paquete](../src/js/system/paquete/README.md).
 
 ## Los parches
 
@@ -112,12 +117,13 @@ la copia que compila, en el orden del número de su nombre (uno puede cambiar lo
 ## Añadir algo, probarlo y llevarlo a la app publicada
 
 1. Crea `src/js/<área>/<cosa>/index.js`, con su cabecera, y su `README.md` (qué se ve, cómo funciona, pruebas, cómo volver atrás y qué
-   hacer para llevarlo a la app publicada).
+   hacer para llevarlo a la app publicada). Lo que se use poco, en un archivo aparte que se cargue al usarlo
+   ([cómo](../src/js/system/paquete/README.md#lo-que-se-carga-al-usarlo)): así no lo lee el móvil cada vez que se abre la app.
 2. Crea su entrada, `pruebas/<cosa>.js`, con una sola línea de código: `import '../<área>/<cosa>/index.js';` (`build.py` la pone en
    `js/pruebas/`, y por eso la ruta empieza en `../`).
-3. Si hace falta: sus estilos en `src/css/pruebas/<cosa>.css`, sus frases en inglés en `src/js/i18n/en-<cosa>.js`
-   ([Idiomas](../docs/tecnica/idiomas.md#añadir-o-cambiar-una-frase)) y sus parches en `pruebas/parches/NN-<cosa>.json`, con el número
-   siguiente.
+3. Si hace falta: sus estilos en `src/css/pruebas/<cosa>.css`; sus frases en inglés en `src/js/i18n/en-<cosa>.js`, que se importa desde
+   `en-pruebas.js`, y no desde el módulo ([Idiomas](../docs/tecnica/idiomas.md#añadir-o-cambiar-una-frase)); y sus parches en
+   `pruebas/parches/NN-<cosa>.json`, con el número siguiente.
 4. Escribe `tests/<cosa>.py`: que funciona aquí y que la app publicada sigue igual. Apúntala en `tests/run.sh` y en
    [Pruebas](../docs/tecnica/pruebas.md), y la cosa, en la tabla de arriba y en el `CHANGELOG.md` («Sin publicar»).
 5. `npm run format`, `python3 build.py && python3 build.py --pruebas` y `bash tests/run.sh`. Al fusionarse en `main`, GitHub Actions
@@ -195,10 +201,13 @@ Desde el 16-12-2026, medido con `tests/perf.py` y, con la CPU cuatro veces más 
 
 ## Cómo quitarla
 
-1. Lo que haya pasado a la app publicada o ya no se quiera, cosa por cosa, como dice su README.
-2. Borrar esta carpeta, `src/css/pruebas/`, `tools/parches.js`, `tools/pruebas_figuras.js` y `tests/enganches.test.mjs`.
-3. En `build.py`, la opción `--pruebas`: su parte de la cabecera, `PRUEBAS_DIR`, `PRUEBAS_CONNECT`, `PRUEBAS_ID`, `PRUEBAS_NAME`, `PRUEBAS_CSS` y
-   `PRUEBAS_PARCHES`, `pruebas_tree`, `nutri_media`, `pruebas_parches`, el parámetro `pruebas` de `stage` y el bloque de `main`. El parámetro
-   `connect` de `csp_meta` y `page` puede quedarse.
-4. En `tests/run.sh`, las líneas de la versión de pruebas; en `.github/workflows/pruebas.yml`, el paso «Versión de pruebas»; y en
+1. Antes que nada, publicar en `/pruebas/sw.js` un service worker que se quite a sí mismo, y dejarlo un tiempo
+   ([el código](../src/js/system/paquete/README.md#si-algún-día-hay-que-quitarlo)). Sin eso, los móviles que ya la han abierto seguirían
+   viendo la copia guardada.
+2. Lo que haya pasado a la app publicada o ya no se quiera, cosa por cosa, como dice su README.
+3. Borrar esta carpeta, `src/css/pruebas/`, `tools/parches.js`, `tools/pruebas_figuras.js` y `tests/enganches.test.mjs`.
+4. En `build.py`, la opción `--pruebas`: su parte de la cabecera, lo que empieza por `PRUEBAS_`, `pruebas_tree`, `pruebas_media`,
+   `pruebas_parches`, `pruebas_install`, `pruebas_build`, `anim_media`, `badges_media`, el parámetro `pruebas` de `stage` y el bloque de
+   `main`. Los parámetros `connect`, `head` y `t` de `csp_meta`, `page`, `deploy_page` y `service_worker` pueden quedarse.
+5. En `tests/run.sh`, las líneas de la versión de pruebas; en `.github/workflows/pruebas.yml`, el paso «Versión de pruebas»; y en
    `docs/tecnica/pruebas.md`, sus filas. Con la siguiente publicación, `/pruebas/` deja de estar en la web.

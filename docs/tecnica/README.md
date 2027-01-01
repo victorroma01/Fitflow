@@ -60,7 +60,8 @@ flowchart LR
 ```
 
 El paquete `dist/app/` es lo que se publica. El archivo único `dist/stratafit.html` lleva todo dentro (código, estilos y fotos) y es
-el que usan la mayoría de las pruebas.
+el que usan la mayoría de las pruebas. La [versión de pruebas](../../pruebas/README.md), `dist/pruebas/`, sale en el mismo formato que
+el paquete y se publica a su lado, en `/pruebas/`, con su propio service worker.
 
 ## Principios del código
 

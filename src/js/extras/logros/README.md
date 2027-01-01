@@ -102,7 +102,8 @@ Al cambiar una imagen no hay que tocar nada más. Antes hubo unas dibujadas en S
 | `index.js` | La sección del Dashboard (`medalCard`), la página (`medalsPage`), la ventana (`A.openMedal`) y los enganches que llaman los parches. |
 | `exclusivos.js` | Los días señalados: cuándo cae cada uno, cuáles se han conseguido (`winSpecials`) y los próximos (`nextSpecials`). |
 | `medallas.js` | Qué imagen es la de cada logro, de qué metal es, y cómo se pone en la página (`medalArt`) o en la escena (`medalFace`, `medalCrest`), con el año de las exclusivas. |
-| `celebracion.js` | La celebración: cuáles se celebran (`celebrateToday`), la cola (`runParties`), la ventana y sus textos (`openParty`, `playParty`). |
+| `celebracion.js` | Cuáles se celebran (`celebrateToday`) y la cola (`runParties`). Va con la app; lo que pinta la celebración lo pide entonces (`openParty`). |
+| `fiesta.js` | La celebración: su ventana, sus textos y cuándo empieza cada cosa (`playParty`). Ella, `escena.js` y `confeti.js` se descargan la primera vez que hay algo que celebrar (28 KB, desde el 01-01-2027: [cómo](../../system/paquete/README.md#lo-que-se-carga-al-usarlo)). Si no llegan, la medalla avisa como las demás. |
 | `escena.js` | La medalla en tres dimensiones, su luz y las piezas, pintadas con la tarjeta gráfica en un lienzo (`stageParty`). |
 | `confeti.js` | Lo que salta en cada una (`PARTY`): las formas, los colores, de dónde sale cada pieza y a qué velocidad (`partyBits`). |
 | `src/assets/badges/` | Las 39 imágenes, en sus dos tamaños, y las cifras del año. `build.py` (`badges_media`) las deja en `assets/badges/`, al lado de la página. |

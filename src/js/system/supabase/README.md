@@ -5,7 +5,9 @@ propietario: comprueba que las cuentas de Firebase Authentication pueden usar la
 mide cuánto tarda. No sustituye al buscador de alimentos de la app y la app publicada no la lleva. Está solo en español.
 
 - **Dónde está:** en la cinta «Versión de prueba», abajo a la izquierda, sobre la barra de pestañas. Con la sesión iniciada es un
-  botón, que abre la página del diagnóstico (hasta el 24-12-2026 decía «Pruebas · Supabase»). Lleva también el aviso de que hay [una página más nueva](#la-versión-del-panel).
+  botón, que abre la página del diagnóstico (hasta el 24-12-2026 decía «Pruebas · Supabase»). La cinta es de
+  [system/paquete](../paquete/README.md), y desde el 01-01-2027 el código de todo esto (47 KB) se descarga al tocarla: casi nadie lo
+  abre, y el móvil lo leía cada vez que se abría la app.
 - **Quién puede abrirlo:** cualquier cuenta, para validar también una normal (hasta el 29-11-2026, solo la de admin). No da
   permisos de admin a nadie, no abre nada más de la app y no cambia los claims de ninguna cuenta.
 - **Qué hace:** [rondas](#las-rondas-la-api-v1) de siete llamadas a la API v1, [tandas](#las-tandas-la-api-v2) de la v2, y una
@@ -15,13 +17,12 @@ mide cuánto tarda. No sustituye al buscador de alimentos de la app y la app pub
 
 | Archivo | Qué |
 | --- | --- |
-| `index.js` | La página, el informe y sus botones. Es lo que importa `pruebas/supabase.js`. |
+| `index.js` | La página, el informe y sus botones. Lo pide la cinta (`system/paquete`, acción `openSupabaseDiag`). |
 | `comun.js` | Lo que comparten las demás: la dirección de Supabase, una llamada (`supaCall`), el token (`diagToken`), lo que hay en marcha (`diag`), las listas que se guardan en la pestaña (`tabList`) y los textos. |
 | `ronda.js` | Las rondas de la API v1: las siete pruebas, sus comprobaciones y sus tiempos. |
 | `tandas.js` | Las tandas de la API v2, el límite por minuto y las latencias. |
 | `carga.js` | La prueba de concurrencia: el plan de llamadas, la espera, los cortes de red y su resumen. |
-| `version.js` | La cinta y si la página es la última publicada. |
-| `src/css/pruebas/supabase.css` | Los estilos de la cinta y de la página. |
+| `src/css/pruebas/supabase.css` | Los estilos de la página. |
 | `tests/supabase_pruebas.py` | La prueba, con un Supabase de prueba. |
 
 Las tres clases de pruebas van de una en una: mientras hay algo en marcha (`diagBusy`), los demás botones no responden. Cada parte
@@ -144,25 +145,16 @@ cada minuto salen cuatro juntas.
 
 ## La versión del panel
 
-Desde el 04-12-2026. La app publicada tiene un service worker cuyo alcance, `/Fitflow/`, incluye `/pruebas/`: en un navegador
-donde se ha abierto la app, guarda también esta página y la enseña al momento mientras descarga la nueva, sin avisar (la
-nueva sale al recargar otra vez). Así, el 04-12-2026, Chrome hizo una prueba de concurrencia con el panel anterior. Sin
-service worker, el navegador también puede tenerla guardada: GitHub Pages le deja hacerlo 10 minutos.
+El 04-12-2026, Chrome hizo una prueba de concurrencia con una copia vieja de la página, que tenía guardada. Desde entonces el panel sabe
+si es el último: cada compilación lleva su **huella**, y la de la que está publicada, en `version.json`. Cómo se hace, y cómo se cambia
+la página por la nueva, es cosa de [system/paquete](../paquete/README.md#la-versión-nueva). Aquí:
 
-- `build.py --pruebas` pone en la página su **huella** (`<meta name="ff-pruebas">`: las 10 primeras cifras del SHA-256 de la
-  página y sus fotos, la misma si no cambia nada) y la escribe en `dist/pruebas/version.json`; la publicación lo copia a
-  `/pruebas/version.json`, al lado de la página.
-- El panel pide `version.json` sin caché (el service worker no lo toca: lo deja ir a la red) al abrir la página, al volver a
-  ella o abrir el panel (una vez por minuto como mucho, y no con una prueba en marcha) y al pulsar «Esperar y empezar».
-- Si la publicada no es esta, la cinta lleva al lado «Versión nueva · recargar»; arriba del panel sale un aviso con las dos
-  huellas y «Recargar»; y la prueba de concurrencia no empieza (si se sabe mientras espera su hora, no llega a empezar). Las
-  rondas y las tandas no se bloquean.
-- **«Recargar»**: con el service worker de la app, antes pide la página a la red con `?fresh=`, que él guarda en lugar de la
-  vieja (lo que hace «Actualizar» en la app); después recarga. Con una prueba en marcha, no recarga.
-- En el panel, «Versión del panel» da la huella y «la última», «hay una nueva» o «sin comprobar» (sin conexión con GitHub
-  Pages: ni aviso ni bloqueo). El informe lo dice en su segunda línea, y cada carga, con qué huella se hizo.
-- El service worker de la app publicada (`static/sw.js`) no cambia: es producción. Que deje de guardar `/pruebas/` se haría,
-  con autorización, en la próxima publicación de la app.
+- Se comprueba al abrir el panel (una vez por minuto como mucho) y al pulsar «Esperar y empezar». Con una prueba en marcha, no, y
+  tampoco se recarga (`pageHeld`).
+- Si la publicada es otra, arriba del panel sale un aviso con las dos huellas y «Recargar», y la prueba de concurrencia no empieza (si
+  se sabe mientras espera su hora, no llega a empezar). Las rondas y las tandas no se bloquean.
+- «Versión del panel» da la huella y «la última», «hay una nueva» o «sin comprobar» (sin conexión con GitHub Pages: ni aviso ni
+  bloqueo). El informe lo dice en su segunda línea, y cada carga, con qué huella se hizo.
 
 ## Cómo se pasa
 
@@ -216,7 +208,6 @@ que contestan como los de verdad, y también que la app publicada no lleva nada 
 
 ## Para quitarlo
 
-Cuando ya no haga falta: borrar esta carpeta, `pruebas/supabase.js`, `src/css/pruebas/supabase.css` y `tests/supabase_pruebas.py`, con
-su línea en `tests/run.sh`; en `tools/check.js`, los tres módulos de esta carpeta en la tabla de la frontera con el sistema; y en
-`tools/i18n.js`, `SPANISH_ONLY`. La cinta «Versión de prueba» va aquí: si la versión de pruebas sigue, `version.js` se queda (sin el
-botón del diagnóstico).
+Cuando ya no haga falta: borrar esta carpeta, `src/css/pruebas/supabase.css` y `tests/supabase_pruebas.py`, con su línea en `tests/run.sh`;
+en `system/paquete/index.js`, la acción `openSupabaseDiag`, y que la cinta deje de ser un botón; en `tools/check.js`, los módulos de esta
+carpeta en la tabla de la frontera con el sistema; y en `tools/i18n.js`, `SPANISH_ONLY`.

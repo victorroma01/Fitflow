@@ -150,13 +150,14 @@ def main(path, prod):
         check('sin errores de página ni choques con la CSP', not errs and not pg.evaluate("window.__csp || []"), str([errs[:3], pg.evaluate("window.__csp || []")]))
         pg.context.close()
 
-        print('Al abrir la Librería, ya se hacen')
-        pg, errs = open_page(path)
-        pg.evaluate("A.openLibrary()")
-        pg.wait_for_timeout(4000)
-        m = card(pg, 3)
-        check('la primera ficha ya las lleva', m and m['img'] == ['blob:'] * 2, str(m))
-        pg.context.close()
+        for where, act in (('la Librería', 'openLibrary'), ('el Overview de un día', 'openOverview'), ('un entreno', 'startWorkout')):
+            print('Al abrir %s, ya se hacen' % where)
+            pg, errs = open_page(path)
+            pg.evaluate("a => { A[a](); }", act)
+            pg.wait_for_timeout(4000)
+            m = card(pg, 3)
+            check('la primera ficha ya las lleva', m and m['img'] == ['blob:'] * 2, str(m))
+            pg.context.close()
 
         print('Si el navegador no puede')
         pg, errs = open_page(path, "window.__tries=0;(o=>HTMLCanvasElement.prototype.toBlob=function(){if(this.height!=578)return o.apply(this,arguments);window.__tries++;throw new Error('sin lienzo')})(HTMLCanvasElement.prototype.toBlob);")
