@@ -1,5 +1,5 @@
-# Temporal (rama diag-iphone, se borra al acabar): cuánto tarda cada cambio de pantalla de la versión de pruebas, antes y ahora, en los móviles simulados, con datos inventados.
-name: Medidas en los móviles simulados
+# Temporal (rama diag-iphone, se borra al acabar): por qué se cuelga a veces una prueba en WebKit de Linux
+name: Cuelgue de WebKit
 on:
   push:
     branches: [diag-iphone]
@@ -8,55 +8,15 @@ permissions:
 env:
   PREVIA: 29474ef056b751d216b2e7e617f44555663e2460
 jobs:
-  iphone:
-    name: iPhone (${{ matrix.os }})
+  linux:
+    name: WebKit (${{ matrix.version }}, ${{ matrix.vez }})
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-26, macos-15, macos-15-intel]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 75
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - name: Compilar
-        run: |
-          npm install --no-audit --no-fund
-          python3 build.py --pruebas | tail -1
-          git fetch -q --depth 1 origin $PREVIA && git worktree add -q --detach /tmp/previa FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/previa/node_modules
-          (cd /tmp/previa && python3 build.py --pruebas | tail -1)
-      - name: Simulador
-        run: |
-          python3 - <<'PY'
-          import json, subprocess
-          d = json.loads(subprocess.check_output(['xcrun', 'simctl', 'list', 'devices', 'available', '-j']))['devices']
-          rts = sorted((rt for rt, l in d.items() if 'iOS-' in rt and any('Pro' in x['name'] for x in l)), key=lambda r: [int(n) for n in r.split('iOS-')[1].split('-')])
-          print('versiones', [r.split('iOS-')[1] for r in rts])
-          rt = next((r for r in rts if r.endswith('iOS-26-2')), rts[-1])
-          x = sorted((x for x in d[rt] if x['name'].startswith('iPhone') and 'Pro' in x['name'] and 'Max' not in x['name']), key=lambda q: q['name'])[-1]
-          print('elegido', rt, x['name'], x['udid'])
-          open('/tmp/udid', 'w').write(x['udid'])
-          PY
-          U=$(cat /tmp/udid); xcrun simctl boot $U; xcrun simctl bootstatus $U -b | tail -1
-      - name: La app de una página
-        run: bash diag/app.sh
-      - name: Medir
-        run: bash diag/medir.sh
-      - name: Resultado
-        if: always()
-        run: |
-          cat /tmp/medidas.txt
-          cd /tmp/cap && for f in *.png; do sips -s format jpeg -s formatOptions 60 -Z 900 $f --out ${f%.png}.jpg > /dev/null; done
-          for f in *.jpg; do [ -f $f ] || continue; echo "CAPTURA $f"; base64 -i $f | fold -w 4000 | sed 's/^/B64 /'; done; echo "CAPTURA fin"
-  android:
-    name: Android (${{ matrix.vez }})
-    strategy:
-      fail-fast: false
-      matrix:
-        vez: [1, 2, 3, 4]
+        version: [ahora, antes]
+        vez: [1, 2, 3, 4, 5]
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v6
         with:
@@ -65,30 +25,30 @@ jobs:
         with:
           package-manager-cache: false
           node-version: 22
-      - name: Compilar
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/cache/restore@v5
+        with:
+          path: ~/paquetes
+          key: webkit-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tests/requirements.txt') }}-diag
+          restore-keys: webkit-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tests/requirements.txt') }}-
+      - name: Dependencias
+        timeout-minutes: 25
         run: |
           npm install --no-audit --no-fund
-          python3 build.py --pruebas | tail -1
-          git fetch -q --depth 1 origin $PREVIA && git worktree add -q --detach /tmp/previa FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/previa/node_modules
-          (cd /tmp/previa && python3 build.py --pruebas | tail -1)
-      - name: Virtualización
+          pip install -q -r tests/requirements.txt
+          mkdir -p ~/paquetes
+          echo "Dir::Cache::Archives \"$HOME/paquetes\"; APT::Keep-Downloaded-Packages \"true\";" | sudo tee /etc/apt/apt.conf.d/99-paquetes > /dev/null
+          python -m playwright install --with-deps webkit | tail -2
+          which gdb || sudo apt-get install -y -q gdb | tail -1
+      - name: Compilar
         run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-      - name: Android
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 36
-          target: google_apis
-          arch: x86_64
-          profile: pixel_7
-          ram-size: 4096M
-          disable-animations: false
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
-          script: bash diag/android.sh
-      - name: Resultado
-        if: always()
-        run: |
-          cat /tmp/medidas.txt || true
-          cd /tmp/cap && for f in *.png; do [ -s $f ] || continue; echo "CAPTURA $f"; base64 -w 4000 $f | sed 's/^/B64 /'; done; echo "CAPTURA fin"
+          if [ ${{ matrix.version }} = antes ]; then
+            git fetch -q --depth 1 origin $PREVIA && git worktree add -q --detach /tmp/v FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/v/node_modules
+          else ln -s "$PWD" /tmp/v; fi
+          cd /tmp/v && python3 build.py | tail -1 && python3 build.py --pruebas | tail -1
+      - name: Abrir y cerrar fichas
+        env:
+          SF_BROWSER: webkit
+        run: python3 diag/cuelgue.py /tmp/v 35 ${{ matrix.vez }}
