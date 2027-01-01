@@ -1,5 +1,5 @@
 # Temporal (rama diag-iphone, se borra al acabar): por qué se cuelga a veces una prueba en WebKit de Linux
-name: Cuelgue de WebKit, soltando después
+name: Cuelgue de WebKit, con lo que hace el vídeo
 on:
   push:
     branches: [diag-iphone]
@@ -14,7 +14,7 @@ jobs:
       fail-fast: false
       matrix:
         version: [ahora]
-        vez: [11, 12, 13, 14, 15, 16]
+        vez: [21, 22, 23, 24, 25, 26]
     runs-on: ubuntu-latest
     timeout-minutes: 55
     steps:
@@ -51,4 +51,5 @@ jobs:
       - name: Abrir y cerrar fichas
         env:
           SF_BROWSER: webkit
+          SUELTA: ${{ matrix.vez < 24 && '1' || '0' }}
         run: python3 diag/cuelgue.py /tmp/v 35 ${{ matrix.vez }}
