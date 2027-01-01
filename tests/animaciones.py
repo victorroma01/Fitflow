@@ -30,8 +30,11 @@ import sys
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import browser  # noqa: E402
 import nutricion_v5 as nv  # noqa: E402  la página con la cuenta de prueba
 from browser import ENGINE, launch  # noqa: E402
+
+browser.REAL_VIDEO = True  # en WebKit, las demás pruebas no cargan los vídeos; esta los mira
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = json.load(open(os.path.join(ROOT, 'src', 'media', 'ejercicios', 'animaciones.json'), encoding='utf-8'))

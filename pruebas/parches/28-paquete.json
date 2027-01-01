@@ -27,6 +27,12 @@
       ]
     },
     {
+      "archivo": "core/persist.js",
+      "para": "antes de recargar (01-01) se espera también a lo que acaba de pedir guardar la misma acción: saveState lo deja para cuando termine, y hasta entonces no estaba en la cola",
+      "busca": "export const savesDone = () => writing.then(() => undefined);",
+      "pon": "export const savesDone = () => Promise.resolve().then(() => writing).then(() => undefined);"
+    },
+    {
       "archivo": "core/lazy.js",
       "para": "el inglés de la versión de pruebas (01-01): lo que deja system/paquete (english)",
       "busca": "import { A } from './registry.js';",

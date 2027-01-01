@@ -67,7 +67,7 @@ addEventListener('load', async () => {
   if (localStorage.getItem('abrir-datos')) return;
   %s;
   %s;
-  await savesDone();
+  await flushState();
   localStorage.setItem('abrir-datos', '1');
   location.reload();
 });''' % (rd('seed.js').strip().rstrip(';'), rd('extra.js').strip().rstrip(';'))

@@ -22,7 +22,8 @@ La app lee de IndexedDB los entrenos, el historial y las comidas antes de pintar
 (core/persist, I-04). Por eso, en todas las pruebas, page.goto y page.reload esperan antes a que lo guardado quede escrito
 (savesDone) y, después, a que la app termine de arrancar (window.__ffready). En otras páginas no esperan nada.
 """
-import datetime, os, re, json, threading, functools, http.server
+import datetime, os, re, json, threading, functools, http.server, gc, signal, time, traceback
+from greenlet import greenlet
 from playwright.sync_api import Page, Browser
 
 ENGINE = os.environ.get('SF_BROWSER', 'chromium')
@@ -36,6 +37,22 @@ DAYS_SRC = "(function(){var N=%d*864e5,D=Date,p=function(v){return{value:v,writa
 DAYS_JS = DAYS_SRC % DAYS
 # la letra pedida, puesta con una hoja de estilo creada desde el código (la CSP de la app no deja añadir una etiqueta <style>)
 FONT_JS = "addEventListener('DOMContentLoaded',()=>{try{const s=new CSSStyleSheet();s.replaceSync(%s);document.adoptedStyleSheets=[...document.adoptedStyleSheets,s]}catch(e){}})" % json.dumps('*{font-family:"%s" !important}' % FONT)
+
+
+def _where(*_):
+    """Al pararla tests/run.sh por tardar demasiado (SIGTERM): en qué línea de la prueba estaba. Playwright deja la prueba en un hilo ligero (greenlet) mientras
+    espera al navegador, y una traza normal solo enseña el suyo. Después, un momento para que Playwright cierre el navegador."""
+    print('Parada a mitad, en:', flush=True)
+    here = os.path.dirname(os.path.abspath(__file__))
+    for g in [x for x in gc.get_objects() if isinstance(x, greenlet) and x.gr_frame]:
+        for f in traceback.extract_stack(g.gr_frame):
+            if os.path.dirname(os.path.abspath(f.filename)) == here:
+                print('  %s:%d, %s: %s' % (os.path.basename(f.filename), f.lineno, f.name, f.line), flush=True)
+    time.sleep(3)
+    os._exit(143)
+
+
+signal.signal(signal.SIGTERM, _where)
 
 
 def on_day(day):
@@ -131,6 +148,15 @@ GECKO_TEXT_JS = """(() => { const d = Object.getOwnPropertyDescriptor(HTMLElemen
     get() { void this.offsetHeight; const t = d.get.call(this); return t || this.id != 'sh' ? t : [...this.children].map(c => d.get.call(c)).filter(Boolean).join('\\n'); } }); })()"""
 
 
+# El WebKit de Linux, el de Playwright, se queda a veces parado para siempre al soltar un vídeo: el hilo de la página espera a uno de GStreamer, la biblioteca
+# con la que pone los vídeos en Linux, y ese, a la página (Safari usa la de Apple). Dos pruebas se colgaron así, de las que abren y cierran muchas fichas de
+# ejercicio seguidas (docs/tecnica/pruebas.md, «En GitHub»). Por eso, en WebKit, los vídeos no cargan: su <video> se crea y se quita igual, sin su archivo. Con el
+# de verdad va la prueba que los mira, tests/animaciones.py, que lo pide con REAL_VIDEO.
+REAL_VIDEO = False
+WEBKIT_VIDEO_JS = """(() => { const P = HTMLMediaElement.prototype, d = Object.getOwnPropertyDescriptor(P, 'src');
+  Object.defineProperty(P, 'src', { ...d, set(v) { if (!(this instanceof HTMLVideoElement)) d.set.call(this, v); } }); })()"""
+
+
 # reCAPTCHA Enterprise en las pruebas. Con App Check configurado (cloud/config), la app carga reCAPTCHA de Google antes de hablar
 # con Firebase, y en las pruebas no se sale a internet. Hay dos sustitutos:
 #  · RECAPTCHA_INIT, en todas las páginas: cuando la app va a añadir el <script> de reCAPTCHA, no se añade; se le da uno de
@@ -192,7 +218,7 @@ def no_library(context):
 
 def _with_setup(make):
     """browser.new_context que prepara cada página del contexto: con SF_DAYS, adelanta su reloj; con SF_FONT, pone esa letra; en Firefox, lee bien el texto de las
-    hojas; y reCAPTCHA, siempre de prueba. El idioma del navegador es el español salvo que la prueba pida otro (locale): la app
+    hojas; en WebKit, no carga los vídeos; y reCAPTCHA, siempre de prueba. El idioma del navegador es el español salvo que la prueba pida otro (locale): la app
     se pone en el idioma del móvil, y el de Playwright, si no se dice, es el inglés."""
     def run(self, *a, **k):
         k.setdefault('locale', LOCALE)
@@ -203,6 +229,8 @@ def _with_setup(make):
             c.add_init_script(FONT_JS)
         if ENGINE == 'firefox':
             c.add_init_script(GECKO_TEXT_JS)
+        if ENGINE == 'webkit' and not REAL_VIDEO:
+            c.add_init_script(WEBKIT_VIDEO_JS)
         c.add_init_script(RECAPTCHA_INIT)
         return c
     return run

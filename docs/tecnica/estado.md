@@ -95,7 +95,9 @@ guardaran, la segunda pisaría con lo suyo lo que guardó la primera. Por eso **
   Antes, recargar a los pocos segundos de guardar algo enseñaba a veces «La app está abierta en otra ventana» con una sola
   abierta: la mitad de las veces, en la prueba, si quedaba pendiente el repaso con un cambio del núcleo.
 - Cuando es la propia app la que se recarga (tras actualizar, entrar, cerrar sesión o restaurar: `reloadApp`), hace antes el
-  repaso pendiente y espera a que quede escrito.
+  repaso pendiente y espera a que quede escrito. Solo cuenta lo que ya se ha decidido guardar: una acción que guarda y recarga
+  seguido tiene que usar `flushState`, y no `saveState`, que lo deja para cuando la acción termine. En la versión de pruebas
+  valen los dos ([por qué](../../src/js/system/paquete/README.md#la-versión-nueva)).
 
 Con una sola apertura, que es lo normal, nada de esto se nota: la marca son dos escrituras de 25 caracteres por guardado.
 
