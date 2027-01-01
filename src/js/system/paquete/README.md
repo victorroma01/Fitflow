@@ -60,6 +60,10 @@ eso, al abrir, la app lo mira (`checkPageVersion`) y, si hay otra:
   un rato (se mira una vez por minuto como mucho) y si se abrió desde un acceso directo del icono (`?a=peso`), cuya pantalla ya se
   ha abierto y no volvería a salir.
 
+Antes de recargar se espera también a lo que acaba de pedir guardar la misma acción (`savesDone`, en `core/persist`, con un parche). `saveState` lo deja para cuando la acción
+termine, y hasta entonces `savesDone` no lo contaba: si la misma acción guardaba y recargaba, lo último podía no llegar a escribirse. Ninguna de la app lo hace, pero sí lo
+hacía `tools/abrir.py`, y una de cada diez veces abría sin sus datos de prueba (01-01-2027).
+
 El [diagnóstico de Supabase](../supabase/README.md) también mira la versión: con una página vieja lo avisa y no deja empezar la
 prueba de concurrencia. Se apunta con `onPageVersion`, y con `pageHeld` dice cuándo hay una prueba en marcha que no se puede cortar.
 

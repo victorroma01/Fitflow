@@ -145,6 +145,8 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
     conexión, y se pone al día sola ([cómo](src/js/system/paquete/README.md); `tests/paquete.py`). En español ya no se descarga el inglés.
   - **Más fluida**: la ficha de un ejercicio entra sin que la frene su vídeo, que espera a que haya llegado; el menú ☰ da un tirón la mitad de largo en el iPhone, y se ve igual; el mapa muscular de la
     primera ficha ya está hecho también desde Overview y el entreno; y empezar un entreno pinta la pantalla una vez, y no dos.
+  - Antes de recargar se espera también a lo que acaba de pedir guardar la misma acción ([core/persist](src/js/system/paquete/README.md#la-versión-nueva)). No pasaba en ninguna de la app, pero sí en
+    `tools/abrir.py`, que una de cada diez veces abría sin sus datos de prueba.
   - `tests/perf_uso.py` mide en qué se va el tiempo al abrir y al usar una compilación. `tests/walk.py` vale ya para comparar dos versiones de pruebas. Y las pruebas con fechas escritas fijan el
     día de la página (`on_day`): con el año nuevo fallaban sin que nada hubiera cambiado.
   - Una prueba que se queda colgada dice en qué línea estaba y se repite una vez ([por qué](docs/tecnica/pruebas.md#en-github)): el WebKit de Linux se para a veces con los vídeos

@@ -157,6 +157,10 @@ def main(path, app):
             ev("A.closeSheet()")
             ev("A.openWod()")
             check('y el temporizador WOD, al abrirlo', until(pg, "/Temporizador WOD/.test(document.querySelector('#sh').innerText)"))
+            ev("A.closeSheet()")
+            kept = ev("""(async()=>{S.logs.push({d:'2026-10-01',n:'Espalda',v:1000,s:4,m:20,q:7});S.defaultRest=111;saveState();await savesDone();
+              return JSON.parse(localStorage.getItem('ff')||'{}').rest})()""")
+            check('antes de recargar se espera también a lo que acaba de pedir guardar la misma acción', kept == 111, str(kept))
             check('sin errores ni bloqueos de la CSP', not errs and not ev("window.__csp||[]"), str(errs[:3]) + str(ev("window.__csp||[]")))
             c.close()
 
