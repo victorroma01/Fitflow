@@ -89,7 +89,8 @@ el simulador del iPhone, parando el programa cada vez que pintaba algo grande y 
 - **Cambiarle el estilo a `<html>` o a `<body>`** (`overflow`, el fondo) pinta la página entera.
 - **Lo que entra por su cuenta se pinta dos veces**: en una capa suya al empezar y, al llegar, en la de quien lo lleva. Pasaba con las opciones del menú ☰, que entran de
   una en una: casi todo lo que tardaba en abrirse. Desde el 01-01-2027 cada una va en su capa desde que sale (`will-change`), y quien las lleva, con la opacidad entera:
-  con una milésima menos, había que juntarlas aparte en cada fotograma. Se ve igual, comparado imagen a imagen.
+  con una milésima menos, había que juntarlas aparte en cada fotograma. Se ve igual, comparado imagen a imagen, y el tirón más largo al abrirlo es la mitad
+  ([los números](../../../../docs/tecnica/rendimiento.md#al-usarla)).
 - **Mover `#app` con `left`**, como hace la app publicada para que su botón siga fijo mientras se desliza con el dedo, obliga a colocarla y a pintarla en
   cada movimiento. Aquí va con `transform`, con el botón y su fundido dentro (`screenGrab`, `pinFixed`).
 

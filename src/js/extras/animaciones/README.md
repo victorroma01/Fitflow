@@ -248,7 +248,8 @@ Cinco parches (`pruebas/parches/06-animaciones.json`; [cómo funcionan](../../..
   dirección.
 - **El vídeo espera a que la ficha haya entrado** (`arrived`, 01-01-2027). Prepararlo le cuesta al móvil un momento, y a mitad de la entrada la
   frenaba: en el simulador del iPhone, al abrir una ficha la pantalla se quedaba parada 146 ms, y sin el vídeo, 41; en un Android simulado, 766
-  y 422. Mientras, se ve la portada, que es su primer fotograma. Empieza a medio segundo de tocar, y su primer segundo es esa misma postura.
+  y 422. Ahora el tirón más largo es la mitad ([los números](../../../../docs/tecnica/rendimiento.md#al-usarla)). Mientras, se ve la portada, que es
+  su primer fotograma. Empieza a medio segundo de tocar, y su primer segundo es esa misma postura.
 - **La memoria se libera.** Al cerrar la hoja o cambiar de ejercicio, el vídeo se para, se le quita la fuente y se borra, y
   su dirección `blob:` se suelta. Lo mismo si deja de verse más de 8 s. Nunca hay más de dos a la vez (hoy, uno). Con la app
   en segundo plano, se para.

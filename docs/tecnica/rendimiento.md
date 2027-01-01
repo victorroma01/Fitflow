@@ -501,21 +501,33 @@ Con la misma CPU, en qué se iba el tiempo, sin contar la red: leer la página (
 falta). Lo que se descarga al abrir pasa de 1.003 a 851 KB de código, sin comprimir, al dejar para cuando se usan el inglés (en español no se descarga), el diagnóstico de
 Supabase y la celebración de las medallas. Lo que queda es casi todo del navegador: calcular los estilos y colocar y pintar la primera pantalla.
 
-En el simulador del iPhone, en un Mac, con todo guardado y sin que la red cuente, abre igual que antes: 148 ms y 148 en uno, 120 y 119 en otro. Ahí la ganancia es no
-depender de la red; con un procesador rápido, leer la página entera se notaba poco.
+En los móviles simulados, con todo guardado y sin que la red cuente, depende de lo rápido que vaya el ordenador que los simula. En los lentos abre antes: de 1.416 a 1.190 ms
+en Android y de 320 a 277 en un iPhone. En los iPhone de los Mac rápidos, igual: 119 y 119 en uno, y entre 102 y 120 en el otro, antes y ahora. Con un procesador rápido,
+leer la página entera se notaba poco: ahí lo que se gana es no depender de la red.
 
 ### Al usarla
 
-Cada cosa se midió en el simulador del iPhone (WebKit, en los Mac de GitHub) y en un Android simulado, quitando piezas de una en una y por turnos, para saber en cuál
-se iba el tiempo. Como en [la vez anterior](#la-versión-de-pruebas-al-máximo-el-24-12-2026), lo que cuenta es el tiempo que la pantalla se queda parada.
+Para saber en qué se iba el tiempo, cada cosa se midió en iPhone simulados (WebKit, en tres Mac de GitHub) y en un Android simulado quitándole piezas de una en una, por
+turnos. Como en [la vez anterior](#la-versión-de-pruebas-al-máximo-el-24-12-2026), lo que se cuenta es el tiempo que la pantalla se queda parada.
 
 | Qué | Por qué | Qué se hizo |
 | --- | --- | --- |
-| Abrir la ficha de un ejercicio: 146 ms parada en el iPhone simulado y 766 en el Android | Su vídeo se preparaba a mitad de la entrada. Sin él, 41 y 422 | El vídeo espera a que la ficha haya llegado; mientras, su portada, que es su primer fotograma ([extras/animaciones](../../src/js/extras/animaciones/README.md#carga-caché-y-memoria)) |
-| Abrir el menú ☰: 568 ms parada en otro iPhone simulado, en un Mac más lento | Cada opción entra por su cuenta, y el iPhone la pintaba dos veces: en una capa suya y, al llegar, en la del menú. Sin ellas, 94 | Van en su capa desde que salen: 344. Se ve igual ([core/pantallas](../../src/js/core/pantallas/README.md#lo-que-el-iphone-pinta-de-más)) |
+| Abrir la ficha de un ejercicio | Su vídeo se preparaba a mitad de la entrada: con él, 146 ms parada en un iPhone y 766 en el Android; sin él, 41 y 422 | El vídeo espera a que la ficha haya llegado; mientras, su portada, que es su primer fotograma ([extras/animaciones](../../src/js/extras/animaciones/README.md#carga-caché-y-memoria)) |
+| Abrir el menú ☰ | Cada opción entra por su cuenta, y el iPhone la pintaba dos veces: en una capa suya y, al llegar, en la del menú. Con ellas, 278 ms parada en un iPhone y 568 en otro; sin ellas, 48 y 94 | Van en su capa desde que salen. Se ve igual ([core/pantallas](../../src/js/core/pantallas/README.md#lo-que-el-iphone-pinta-de-más)) |
 | La primera ficha que se abría desde Overview o el entreno | Dibujaba su mapa muscular entero: las imágenes solo se preparaban al abrir la Librería | Se preparan también al abrir un Overview o un entreno ([extras/mapa](../../src/js/extras/mapa/README.md)) |
 | Empezar un entreno | La pantalla se pintaba dos veces: una sin los pesos de la última vez y otra con ellos | Se rellena antes y se pinta una ([pruebas](../../pruebas/README.md#el-rendimiento)) |
 | Cada vez que cambiaban los estilos de la página | La cinta «Versión de prueba» preguntaba por un menú en toda la página (`body:has(…)`): un tercio de lo que costaba mirar qué estilo toca a cada cosa | Pregunta solo donde puede estar |
+
+Cómo queda, con el recorrido entero de 54 cambios de pantalla en los dos iPhone de Mac rápido, que son los que más se parecen a uno de verdad: **el tirón más largo** de esos
+dos cambios, la mitad. Lo demás queda como estaba: sumado todo, la pantalla se queda parada lo mismo que antes (2.070 y 2.052 ms en uno; 2.691 y 2.650 en el otro).
+
+| El fotograma más largo | Antes | Ahora |
+| --- | ---: | ---: |
+| Abrir una ficha desde Overview | 126 y 113 ms | 68 y 72 ms |
+| Abrir el menú ☰ | 190 y 273 ms | 97 y 129 ms |
+
+En el iPhone del Mac más lento, con un procesador de Intel, el menú no mejora: unas veces daba un tirón de 700 ms y otras casi ninguno, y ahora da siempre uno de 300. Y en
+Android no se nota ninguna de las dos cosas: aquel simulador pinta sin tarjeta gráfica, y va a tirones en todo.
 
 ### Lo que se miró y está bien
 

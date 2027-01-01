@@ -78,6 +78,9 @@ def fast_covers(pg, sex):
     """La portada de la propuesta de un entreno rápido con cada grupo y cada foto suya («Otra propuesta» pasa a la siguiente), y la
     que pintaría la app sin el módulo: [grupo, la de ahora, la de antes]."""
     out = []
+    # el entreno rápido se descarga al usarlo, y mientras llega, cada acción suya espera por su lado (en Safari, no en orden): se abre antes una vez
+    pg.evaluate("A.openFast()")
+    pg.wait_for_selector('#sh [data-a=fastGroup]', state='attached', timeout=20000)
     for g in FAST:
         pg.evaluate("""([sx, g]) => { sheet(); S.biometrics = S.biometrics || {}; S.biometrics.sex = sx;
           S.fastPrefs = { m: 35, g: [[g, 100]], l: 'gym', t: 'db' }; A.openFast(); A.fastShow(); }""", [sex, g])
@@ -85,11 +88,6 @@ def fast_covers(pg, sex):
         for _ in range(8):
             pg.wait_for_timeout(150)
             now = pg.evaluate(HERO)
-            for _ in range(50):  # (el entreno rápido se carga al usarlo: la primera vez puede tardar)
-                if now:
-                    break
-                pg.wait_for_timeout(100)
-                now = pg.evaluate(HERO)
             if not now or now['img'] in shown:
                 break
             shown.append(now['img'])
