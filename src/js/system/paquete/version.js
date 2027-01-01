@@ -48,7 +48,8 @@ export const checkPageVersion = async () => {
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), PUB_WAIT);
   try {
-    const r = await fetch('version.json', { cache: 'no-store', signal: ctl.signal });
+    /* (con una dirección distinta cada vez: GitHub Pages también la guarda 10 minutos) */
+    const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store', signal: ctl.signal });
     const j = r.ok ? await r.json() : null;
     if (j && typeof j.id == 'string' && /^[0-9a-f]{10}$/.test(j.id))
       pubPrint = j.id;
