@@ -1,22 +1,19 @@
-# Temporal (rama diag-iphone, se borra al acabar): por qué se cuelga a veces una prueba en WebKit de Linux
-name: Cuelgue de WebKit, con lo que hace el vídeo
+# Temporal (rama diag-iphone, se borra al acabar): por qué en Firefox se mueve a veces el campo después de entrar en él
+name: Campo en Firefox, esperando
 on:
   push:
     branches: [diag-iphone]
 permissions:
   contents: read
-env:
-  PREVIA: 29474ef056b751d216b2e7e617f44555663e2460
 jobs:
   linux:
-    name: WebKit (${{ matrix.version }}, ${{ matrix.vez }})
+    name: Firefox (${{ matrix.vez }})
     strategy:
       fail-fast: false
       matrix:
-        version: [ahora]
-        vez: [21, 22, 23, 24, 25, 26]
+        vez: [1, 2, 3, 4]
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
         with:
@@ -28,28 +25,14 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - uses: actions/cache/restore@v5
-        with:
-          path: ~/paquetes
-          key: webkit-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tests/requirements.txt') }}-diag
-          restore-keys: webkit-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tests/requirements.txt') }}-
       - name: Dependencias
-        timeout-minutes: 25
         run: |
           npm install --no-audit --no-fund
           pip install -q -r tests/requirements.txt
-          mkdir -p ~/paquetes
-          echo "Dir::Cache::Archives \"$HOME/paquetes\"; APT::Keep-Downloaded-Packages \"true\";" | sudo tee /etc/apt/apt.conf.d/99-paquetes > /dev/null
-          python -m playwright install --with-deps webkit | tail -2
-          which gdb || sudo apt-get install -y -q gdb | tail -1
+          python -m playwright install --with-deps firefox | tail -2
       - name: Compilar
-        run: |
-          if [ ${{ matrix.version }} = antes ]; then
-            git fetch -q --depth 1 origin $PREVIA && git worktree add -q --detach /tmp/v FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/v/node_modules
-          else ln -s "$PWD" /tmp/v; fi
-          cd /tmp/v && python3 build.py | tail -1 && python3 build.py --pruebas | tail -1
-      - name: Abrir y cerrar fichas
+        run: python3 build.py --pruebas | tail -1
+      - name: Mirar
         env:
-          SF_BROWSER: webkit
-          SUELTA: ${{ matrix.vez < 24 && '1' || '0' }}
-        run: python3 diag/cuelgue.py /tmp/v 35 ${{ matrix.vez }}
+          SF_BROWSER: firefox
+        run: python3 diag/campo.py "$PWD" 60

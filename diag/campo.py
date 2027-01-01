@@ -17,33 +17,25 @@ LOG = """()=>{const sc=[];for(let e=document.getElementById('n5f-sat');e;e=e.par
   visualViewport.addEventListener('resize',()=>window.__put&&window.__put('vv resize'))}
  const b=document.querySelector('[data-a=n5FixSave]');put('empieza');b.scrollIntoView({block:'end'});put('abajo');b.focus();put('foco en Guardar');b.click();put('clic');
  return new Promise(done=>{let n=0;const f=()=>{put('fotograma '+(++n));n<8?requestAnimationFrame(f):setTimeout(()=>{put('200 ms');done([window.__log,window.__in,y('sat')])},120)};requestAnimationFrame(f)})}"""
+TWO = "new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))"
 with sync_playwright() as p:
-    b = launch(p); errs = []
-    for name, css in (('tal cual', ''), ('sin anclaje', '*{overflow-anchor:none!important}'), ('tal cual, otra vez', '')):
+    b = launch(p); errs = []; bad = {0: 0, 1: 0}
+    for i in range(2 * N):
         pg = nv.page(b, os.path.join(ROOT, 'dist', 'pruebas', 'index.html'), nv.Library(), errs, width=360)
         pg.set_viewport_size({'width': 360, 'height': 656})
-        if css:
-            pg.evaluate("c=>{const s=new CSSStyleSheet();s.replaceSync(c);document.adoptedStyleSheets=[...document.adoptedStyleSheets,s]}", css)
         vc.scan(pg)
-        bad = 0; good = None; shown = 0
-        for i in range(N):
-            for k, v in (('kcal', '950'), ('sat', '18')):
-                pg.evaluate("document.getElementById('n5fix')||document.querySelector('#n5vals [data-a=n5Fix]').click()")
-                vc.unit(pg)
-                was = pg.evaluate(vc.FORM)['v'][k]
-                pg.fill('#n5f-' + k, v)
-                log, at, end = pg.evaluate(LOG)
-                if k == 'sat':
-                    if abs(at - end) > 2:
-                        bad += 1
-                        if shown < 2:
-                            shown += 1
-                            print('--- mal', name, i, at, end); [print('   ', x) for x in log]
-                    elif good is None:
-                        good = log
-                pg.fill('#n5f-' + k, was)
-        print('=====', name, ':', bad, 'mal de', N, flush=True)
-        if good:
-            print('--- bien'); [print('   ', x) for x in good]
+        for k, v in (('kcal', '950'), ('sat', '18')):
+            pg.evaluate("document.getElementById('n5fix')||document.querySelector('#n5vals [data-a=n5Fix]').click()")
+            vc.unit(pg)
+            was = pg.evaluate(vc.FORM)['v'][k]
+            pg.fill('#n5f-' + k, v)
+            if i % 2:
+                pg.evaluate(TWO)
+            log, at, end = pg.evaluate(LOG)
+            if abs(at - end) > 2:
+                bad[i % 2] += 1
+                print('mal', 'con espera' if i % 2 else 'sin espera', i, k, at, end, flush=True)
+            pg.fill('#n5f-' + k, was)
         pg.context.close()
+    print('===== sin espera:', bad[0], 'de', N, '· con dos fotogramas de espera:', bad[1], 'de', N, flush=True)
     b.close()
