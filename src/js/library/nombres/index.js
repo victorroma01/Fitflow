@@ -1,6 +1,6 @@
 /* ═══ library/nombres ═══
    Versión de pruebas (pedido el 16-12-2026, con las animaciones de los lotes 01 a 10, y el 30-12-2026, con las de los lotes 11
-   a 20): los ejercicios de la librería con el nombre de su lote (y uno, desde el 31-12-2026, con el que pidió el propietario), los que
+   a 20): los ejercicios de la librería con el nombre de su lote (y cinco, desde el 31-12-2026, con el que pidió el propietario), los que
    la librería no tenía y los que se cuentan como se ven (library/nombres/datos: LOT_NAMES, LOT_EXERCISES y LOT_HOWTO). Lo cuenta su
    README.md.
    - En español, la app enseña cada ejercicio de LOT_NAMES con el nombre de su lote allí donde enseña su nombre. Lo que lo pinta

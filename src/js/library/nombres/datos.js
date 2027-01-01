@@ -7,9 +7,10 @@
      de siempre no cambia: es lo que lo identifica en lo guardado (su historial, sus récords, las rutinas y los programas que
      lo llevan) y el que sigue enseñando la app publicada. En inglés, el suyo de i18n/en-library, cambiado con un parche donde
      el del lote dice más (pruebas/parches/08-nombres.json).
-     · El último no lleva el de su lote (L13-03 llegó con el de siempre), sino el que pidió el propietario el 31-12-2026.
-   - LOT_ALIASES: otros nombres con los que se encuentran al buscarlos, además de los de data/aliases. Con «Pull over con cuerda», el
-     mismo movimiento se lee escrito junto y separado, y los cinco salen de las dos formas.
+     · Los cinco últimos no llevan el de su lote, sino el que pidió el propietario el 31-12-2026: «pull over», separado, y el jalón con
+       brazos rectos con cuerda, como uno más de ellos.
+   - LOT_ALIASES: otros nombres con los que se encuentran al buscarlos, además de los de data/aliases: los cinco «pull over» salen
+     escritos junto o separado, y también como más se dicen («pull over con mancuerna»).
    - LOT_EXERCISES: los ejercicios de los lotes que la librería no tenía. Como los de programs/ondulante/ejercicios: nombre,
      categoría, grupo y tipo (como en data/library), músculos principales y secundarios (los códigos de MUSCLES), material, su
      puesto en la lista (k: junto al que más se le parece), su figura (como en data/figposes), otros nombres con los que se
@@ -23,7 +24,7 @@
      propietario; los otros diez, de los lotes 12 a 20 (30-12-2026). La app publicada sigue contando (y enseñando) la suya.
    Define: LOT_NAMES, LOT_ALIASES, LOT_EXERCISES, LOT_HOWTO
 */
-/** nombre de siempre → el nombre con el que se enseña en español: el de su lote o, el último, el que pidió el propietario */
+/** nombre de siempre → el nombre con el que se enseña en español: el de su lote o, los cinco últimos, el que pidió el propietario */
 export const LOT_NAMES = {
   'Flexiones con manos elevadas': 'Flexiones inclinadas',
   'Flexiones con pies elevados': 'Flexiones declinadas',
@@ -36,15 +37,18 @@ export const LOT_NAMES = {
   'Fondos': 'Fondos en paralelas inclinado adelante',
   'Cruce de poleas': 'Cruce de poleas alto',
   'Cruce de poleas medio': 'Cruce de poleas',
-  'Jalón con brazos rectos con cuerda': 'Pull over con cuerda'
-};
-/** nombre de siempre → otro nombre con el que también se encuentra al buscarlo */
-export const LOT_ALIASES = {
-  'Jalón con brazos rectos con cuerda': 'Pullover con cuerda',
+  'Jalón con brazos rectos con cuerda': 'Pull over con cuerda',
   'Pullover en polea': 'Pull over en polea',
   'Pullover máquina': 'Pull over máquina',
   'Pullover mancuerna': 'Pull over mancuerna',
   'Pullover con barra Z': 'Pull over con barra Z'
+};
+/** nombre de siempre → otro nombre con el que también se encuentra al buscarlo */
+export const LOT_ALIASES = {
+  'Jalón con brazos rectos con cuerda': 'Pullover con cuerda',
+  'Pullover en polea': 'Pull over en polea alta',
+  'Pullover máquina': 'Pull over en máquina Pullover en máquina',
+  'Pullover mancuerna': 'Pull over con mancuerna'
 };
 export const LOT_EXERCISES = [
   {

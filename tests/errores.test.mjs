@@ -52,10 +52,15 @@ test('por dónde iba el código: la función, el archivo, la línea y la columna
   assert.equal(cleanStack(''), '');
 });
 
-test('no son fallos de la app: quedarse sin conexión, una extensión del navegador o un aviso suyo sin más', () => {
+test('no son fallos de la app: quedarse sin conexión, lo que la app ya espera y explica, una extensión del navegador o un aviso suyo sin más', () => {
   for (const m of ['TypeError: Failed to fetch', 'TypeError: Load failed', 'NetworkError when attempting to fetch resource.', 'The Internet connection appears to be offline.', 'AbortError: The operation was aborted.', 'Script error.',
-    'ResizeObserver loop completed with undelivered notifications.', 'The request timed out.'])
+    'ResizeObserver loop completed with undelivered notifications.', 'The request timed out.',
+    /* los códigos de la app (cloud/net, netError): sin conexión, la conversación o la cuenta ya no existe, la sesión no vale, falta el consentimiento */
+    'NETWORK: sin conexión', 'NETWORK: sin respuesta a tiempo', 'GONE', 'SESSION', 'NO_SESSION', 'CONSENT'])
     assert.equal(sentOf({ w: 'global', m, s: '' }), undefined, m);
+  /* los demás códigos, y un texto que empiece igual, sí */
+  for (const m of ['PERMISSION_DENIED', 'NOT_ERASED', 'BAD_RESPONSE: respuesta que no es JSON', 'APP_CHECK', 'Session storage is full', 'gone wrong'])
+    assert.ok(sentOf({ w: 'global', m, s: '' }), m);
   assert.equal(sentOf({ w: 'global', m: 'x is not a function', s: 'at a (chrome-extension://abc/x.js:1:2)' }), undefined);
   assert.ok(sentOf({ w: 'guardar', m: 'QuotaExceededError', s: '' }));
 });

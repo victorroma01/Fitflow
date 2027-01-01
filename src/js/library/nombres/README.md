@@ -14,7 +14,8 @@ Y con las de los lotes 11 a 20, el 30-12-2026:
 - que los pájaros en polea cruzada (L18-01) y los pájaros con banda (L18-06) fueran ejercicios de la librería;
 - y que los diez que en su animación se hacen de otra forma se contaran como se ven.
 
-Y el 31-12-2026, que el jalón con brazos rectos con cuerda se llamara [«Pull over con cuerda»](#el-que-pidió-el-propietario).
+Y el 31-12-2026, que el jalón con brazos rectos con cuerda se llamara «Pull over con cuerda» y que los otros cuatro del mismo movimiento se escribieran igual,
+[separado](#los-pull-over).
 
 La app publicada no cambia.
 
@@ -34,6 +35,10 @@ La app publicada no cambia.
 | L08-04 | Cruce de poleas | Cruce de poleas alto | High cable crossover |
 | L09-01 | Fondos | Fondos en paralelas inclinado adelante | Forward-leaning parallel bar dips |
 | L13-03 | Jalón con brazos rectos con cuerda | Pull over con cuerda | Rope pullover |
+| L13-01 | Pullover en polea | Pull over en polea | Cable pullover |
+| L13-02 | Pullover máquina | Pull over máquina | Machine pullover |
+| L09-08 | Pullover mancuerna | Pull over mancuerna | Dumbbell pullover |
+| L09-09 | Pullover con barra Z | Pull over con barra Z | EZ-bar pullover |
 
 - **En toda la app** se ven con ese nombre: en la librería, el buscador, el día, el entreno, la ficha, los
   programas, el historial y lo demás. También en lo que se exporta a CSV, que lleva los nombres como se ven (en inglés,
@@ -75,13 +80,16 @@ La app publicada no cambia.
   remo posterior con mancuernas (L18-03), que es de pie, sin banco; y la máquina de elevaciones laterales (L16-06), en la que se está
   sentado, ya no dice que es «de pie».
 
-### El que pidió el propietario
+### Los «pull over»
 
-El último de la tabla no lleva el nombre de su lote, que llegó con el de siempre, sino el que pidió el propietario el 31-12-2026: **«Pull over con cuerda»**, escrito así, separado. En inglés,
-«Rope pullover» (antes, «Rope straight-arm pulldown»). Su animación, su consejo, cómo se hace, sus músculos y su sitio en la lista son los mismos.
+Los cinco últimos de la tabla no llevan el nombre de su lote, sino el que pidió el propietario el 31-12-2026: **«pull over», separado**. El jalón con brazos rectos con cuerda es uno más de
+ellos, «Pull over con cuerda»; en inglés, «Rope pullover» (antes, «Rope straight-arm pulldown»). Los otros cuatro solo cambian en español: en inglés se escribe junto. Su animación, su
+consejo, cómo se hace, sus músculos y su sitio en la lista son los mismos.
 
-Los otros cuatro del mismo movimiento se escriben junto («Pullover en polea», «Pullover máquina», «Pullover mancuerna» y «Pullover con barra Z») y no cambian. Para que al buscarlos salgan los
-cinco, se escriba como se escriba, cada uno lleva entre sus otros nombres el suyo de la otra forma (`LOT_ALIASES`).
+También se lee separado donde no es el nombre de un ejercicio: el título de los dos de Pecho en la librería, «Máquina de pull over» en el equipamiento del día y cómo se hace el de máquina
+(tres parches: `data/library`, `data/equipment` y `data/exinfo`).
+
+Al buscarlos salen los cinco, se escriba junto o separado, y también como más se dicen («pull over con mancuerna», «pullover en máquina»): `LOT_ALIASES`.
 
 ## Por qué no cambia el nombre de siempre
 
@@ -107,18 +115,19 @@ app publicada, que comparte la cuenta, no lo reconocería. Por eso solo cambia *
 
 **Cómo se ve.** Es lo mismo que en inglés traduce los nombres de los ejercicios ([core/i18n](../../core/i18n.js)): lo que se
 pinta donde se lee texto pasa por `tr`. En español, `tr` no hacía nada; con los parches, pregunta a `exShown` cómo se ve. Así
-cambia el nombre de los doce allí donde se enseña y nada más:
+cambia el nombre de los dieciséis allí donde se enseña y nada más:
 
 - `core/i18n` (cuatro parches): `tr` en español pregunta a `exShown`; `say` en español pasa sus valores por `tr`; y
   `shownHoles` dice, una vez por plantilla, qué valores van donde se lee texto.
 - `core/html` (tres parches): en español, esos valores de una plantilla pasan por `tr`, como en inglés; también los de
   `raw()`. Lo que va en un `value`, un `data-…` o una clase no cambia: ahí van las claves con las que trabaja la app.
-- `i18n/en-library` (ocho parches): en inglés, el nombre de siempre de seis de ellos dice lo mismo que el que se ve
-  («Bench press» → «Barbell bench press», «Rope straight-arm pulldown» → «Rope pullover»…); los otros seis ya lo decían. Los otros dos
-  parches, de los lotes 11 a 20: «Leaning lateral raises» y la máquina de elevaciones laterales.
+- `i18n/en-library` (diez parches): en inglés, el nombre de siempre de seis de ellos dice lo mismo que el que se ve
+  («Bench press» → «Barbell bench press», «Rope straight-arm pulldown» → «Rope pullover»…); los otros diez ya lo decían. Los otros cuatro
+  parches: «Leaning lateral raises» y la máquina de elevaciones laterales, de los lotes 11 a 20, y el título y la máquina de los «pull over».
 - `library/howto` (uno): el consejo y cómo se hace de los nuevos y de los de `LOT_HOWTO` (`lotExInfo`), detrás de los del Híbrido
   ondulante y en lugar de los de la librería.
-- `workout/equipmap` (dos) y `data/equipment` (uno): el equipamiento de los tres de arriba.
+- `workout/equipmap` (dos) y `data/equipment` (dos): el equipamiento de los tres de arriba y el nombre de la máquina de pull over.
+- `data/library` y `data/exinfo` (uno cada uno): el título de los «pull over» de Pecho y cómo se hace el de máquina.
 
 **Un nombre que es de dos.** «Cruce de poleas» es el nombre de siempre del de las poleas altas y el que se ve del nuevo. Para que
 el del nuevo no se convierta en «Cruce de poleas alto» si algo lo vuelve a pasar por `tr`, lleva un espacio duro antes de
@@ -139,10 +148,10 @@ herramienta mira también los ejercicios de `LOT_EXERCISES`.
 ## Pruebas
 
 - `tests/nombres.test.mjs`, sin navegador:
-  - los once vinculados a mano de los lotes 01 a 10 se ven con el nombre de su lote, y el jalón con brazos rectos con cuerda, con el que pidió el propietario; solo esos (el remo
+  - los once vinculados a mano de los lotes 01 a 10 se ven con el nombre de su lote, y los cinco «pull over», con el que pidió el propietario; solo esos (el remo
     alto en máquina, que llegó suelto el 30-12-2026, conserva el suyo, como también pidió);
   - ninguno de esos nombres es el de siempre de otro, salvo «Cruce de poleas», con su espacio duro;
-  - se encuentran por ese nombre, y los cinco «pull over», escritos junto o separado;
+  - se encuentran por ese nombre, y los cinco «pull over», escritos junto o separado; donde no es un nombre, también se lee separado;
   - en inglés, el de siempre dice lo mismo que el de su lote;
   - los nuevos, con sus datos, su sitio en la lista y su figura; los que vuelven, con los del que ocupó su sitio, que deja de llevar su
     nombre entre los suyos;
@@ -152,7 +161,7 @@ herramienta mira también los ejercicios de `LOT_EXERCISES`.
   - la app publicada no lleva nada.
 - `tests/nombres.py`, en el navegador:
   - la app publicada, igual;
-  - las 12 fichas con ese nombre, su animación y cómo se hace;
+  - las 16 fichas con ese nombre, su animación y cómo se hace;
   - el buscador, por el nombre que se ve y por el de siempre;
   - la lista de Espalda, con «Pull over con cuerda» en el sitio del jalón con brazos rectos con cuerda;
   - la lista de Pecho, con los cruces en su sitio;
@@ -185,6 +194,6 @@ Con autorización:
    encuadres con `tools/figboxes.js`); los pájaros que vuelven salen además de `data/aliases` (`EX_RETIRED` y `EX_ALIASES`). Los textos de
    `LOT_HOWTO`, a su línea de `data/exinfo` y de `i18n/en-exinfo`, y los parches del equipamiento, a su sitio.
 2. Los nombres: decidir entre seguir con «cómo se ve» (llevar `exShown` y los parches de `core/i18n` y `core/html` a su sitio)
-   o cambiar el nombre de siempre de los doce. Esto último exige pasar lo guardado de cada cuenta al nombre nuevo (historial,
+   o cambiar el nombre de siempre de los dieciséis. Esto último exige pasar lo guardado de cada cuenta al nombre nuevo (historial,
    récords, rutinas y planes, en el móvil y en la nube), como se hizo con los retirados (`data/aliases`, `EX_RETIRED`).
-3. En inglés, los ocho de `i18n/en-library`.
+3. En inglés, los diez de `i18n/en-library`, y los de `data/library`, `data/equipment` y `data/exinfo`.

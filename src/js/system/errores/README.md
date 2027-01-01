@@ -15,8 +15,8 @@ De cada fallo: en qué parte de la app, el mensaje del navegador, por dónde iba
 26 · instalada»), el idioma y cuándo dio su permiso.
 
 **Nada de la persona.** `limpiar.js` quita de los mensajes las direcciones, los correos, los identificadores y números largos, lo que vaya entre comillas (puede ser algo que haya escrito) y lo que la app sabe que
-es suyo: su usuario, su cuenta, su nombre y los nombres de sus rutinas, programas, ejercicios, platos y alimentos. Lo que no es un fallo de la app no se envía: quedarse sin conexión o lo que hace una extensión del
-navegador.
+es suyo: su usuario, su cuenta, su nombre y los nombres de sus rutinas, programas, ejercicios, platos y alimentos. Lo que no es un fallo de la app no se envía, ni da pie a la pregunta: quedarse sin conexión,
+lo que la app ya espera y explica (la sesión ya no vale, el usuario ha borrado la conversación) o lo que hace una extensión del navegador.
 
 ## Cómo llega
 

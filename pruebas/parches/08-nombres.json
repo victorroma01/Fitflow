@@ -172,6 +172,39 @@
       "para": "lotes 11 a 20 (30-12): en inglés, la máquina de elevaciones laterales, sin decir que es de pie",
       "busca": "  \"Máquina elevación lateral de pie\": \"Standing lateral raise machine\",",
       "pon": "  \"Máquina elevación lateral\": \"Lateral raise machine\","
+    },
+    {
+      "archivo": "data/library.js",
+      "para": "«pull over», separado, como pidió el propietario (31-12): el título de los dos de Pecho en la librería",
+      "busca": "Pecho|Pullover|pe,da|",
+      "pon": "Pecho|Pull over|pe,da|"
+    },
+    {
+      "archivo": "i18n/en-library.js",
+      "para": "«pull over», separado (31-12): su título, en inglés",
+      "busca": "  \"Pullover mancuerna\": \"Dumbbell pullover\",",
+      "pon": [
+        "  \"Pull over\": \"Pullover\",",
+        "  \"Pullover mancuerna\": \"Dumbbell pullover\","
+      ]
+    },
+    {
+      "archivo": "data/equipment.js",
+      "para": "«pull over», separado (31-12): su máquina, en el equipamiento del día",
+      "busca": "['Máquina de pullover', 'machine']",
+      "pon": "['Máquina de pull over', 'machine']"
+    },
+    {
+      "archivo": "i18n/en-library.js",
+      "para": "«pull over», separado (31-12): su máquina, en inglés",
+      "busca": "  \"Máquina de pullover\": \"Pullover machine\",",
+      "pon": "  \"Máquina de pull over\": \"Pullover machine\","
+    },
+    {
+      "archivo": "data/exinfo.js",
+      "para": "«pull over», separado (31-12): cómo se hace el de máquina",
+      "busca": "Siéntate en la máquina de pullover con la espalda",
+      "pon": "Siéntate en la máquina de pull over con la espalda"
     }
   ]
 }

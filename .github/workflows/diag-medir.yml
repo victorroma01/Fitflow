@@ -1,0 +1,47 @@
+# Temporal (rama diag-iphone, se borra al acabar): cuánto tarda cada cambio de pantalla de la versión de pruebas, antes y ahora, en los móviles simulados, con datos inventados.
+name: Medidas en los móviles simulados
+on:
+  push:
+    branches: [diag-iphone]
+permissions:
+  contents: read
+env:
+  PREVIA: 29474ef056b751d216b2e7e617f44555663e2460
+jobs:
+  iphone:
+    name: iPhone
+    runs-on: macos-26
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Compilar
+        run: |
+          npm install --no-audit --no-fund
+          python3 build.py --pruebas | tail -1
+          git fetch -q --depth 1 origin $PREVIA && git worktree add -q --detach /tmp/previa FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/previa/node_modules
+          (cd /tmp/previa && python3 build.py --pruebas | tail -1)
+      - name: Simulador
+        run: |
+          python3 - <<'PY'
+          import json, subprocess
+          d = json.loads(subprocess.check_output(['xcrun', 'simctl', 'list', 'devices', 'available', '-j']))['devices']
+          rts = sorted((rt for rt, l in d.items() if 'iOS-' in rt and any('Pro' in x['name'] for x in l)), key=lambda r: [int(n) for n in r.split('iOS-')[1].split('-')])
+          print('versiones', [r.split('iOS-')[1] for r in rts])
+          rt = next((r for r in rts if r.endswith('iOS-26-2')), rts[-1])
+          x = sorted((x for x in d[rt] if x['name'].startswith('iPhone') and 'Pro' in x['name'] and 'Max' not in x['name']), key=lambda q: q['name'])[-1]
+          print('elegido', rt, x['name'], x['udid'])
+          open('/tmp/udid', 'w').write(x['udid'])
+          PY
+          U=$(cat /tmp/udid); xcrun simctl boot $U; xcrun simctl bootstatus $U -b | tail -1
+      - name: La app de una página
+        run: bash diag/app.sh
+      - name: Medir
+        run: bash diag/medir.sh
+      - name: Resultado
+        if: always()
+        run: |
+          cat /tmp/medidas.txt
+          cd /tmp/cap && for f in *.png; do sips -s format jpeg -s formatOptions 60 -Z 900 $f --out ${f%.png}.jpg > /dev/null; done
+          for f in *.jpg; do [ -f $f ] || continue; echo "CAPTURA $f"; base64 -i $f | fold -w 4000 | sed 's/^/B64 /'; done; echo "CAPTURA fin"

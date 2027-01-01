@@ -2,8 +2,8 @@
 los que se cuentan como en su animación (src/js/library/nombres, README.md; lo que cambia en core/i18n, core/html, i18n/en-library,
 workout/equipmap y data/equipment, en pruebas/parches/08-nombres.json), en el navegador.
 - La app publicada, igual: «Press banca» se llama así y no hay cruce de poleas nuevo.
-- En la librería, cada uno de los 11 se ve con el nombre de su lote, en su ficha (library/ficha) y en las listas, con su animación. Y el
-  jalón con brazos rectos con cuerda, como «Pull over con cuerda», el que pidió el propietario el 31-12-2026.
+- En la librería, cada uno de los 11 se ve con el nombre de su lote, en su ficha (library/ficha) y en las listas, con su animación. Y los
+  cinco «pull over», escritos así, separado, como pidió el propietario el 31-12-2026: también su título en la lista de Pecho, su máquina y cómo se hace.
 - Se encuentran al buscarlos por el nombre del lote y también por el de siempre; los «pull over», también escritos junto.
 - El cruce de poleas: el de siempre se ve como «Cruce de poleas alto», con la animación de L08-04 y lo que decía (poleas
   altas); el nuevo, como «Cruce de poleas», con la de L08-02, su consejo y cómo se hace; en la lista de Pecho, en su sitio.
@@ -44,7 +44,10 @@ TOLD = {**{x['n']: x['es'] for x in NEW[1:]}, **{n: t for n, t in HOWTO.items() 
 EN = {'Flexiones con manos elevadas': 'Incline push-ups', 'Flexiones con pies elevados': 'Decline push-ups', 'Press banca': 'Barbell bench press',
       'Press inclinado barra': 'Incline barbell press', 'Press banca mancuernas': 'Dumbbell bench press', 'Press inclinado mancuernas': 'Incline dumbbell press',
       'Aperturas mancuernas': 'Dumbbell flyes', 'Remo mancuerna': 'Dumbbell row', 'Fondos': 'Forward-leaning parallel bar dips',
-      'Cruce de poleas': 'High cable crossover', 'Cruce de poleas medio': 'Cable crossover', 'Jalón con brazos rectos con cuerda': 'Rope pullover'}
+      'Cruce de poleas': 'High cable crossover', 'Cruce de poleas medio': 'Cable crossover', 'Jalón con brazos rectos con cuerda': 'Rope pullover',
+      'Pullover en polea': 'Cable pullover', 'Pullover máquina': 'Machine pullover', 'Pullover mancuerna': 'Dumbbell pullover', 'Pullover con barra Z': 'EZ-bar pullover'}
+# los cinco del mismo movimiento, como se ven
+OVER = ['Pull over con barra Z', 'Pull over con cuerda', 'Pull over en polea', 'Pull over mancuerna', 'Pull over máquina']
 passes, fails = [], []
 # el texto que se ve, con los espacios duros como espacios
 TEXT = "(e=>e?e.textContent.replace(/\\u00a0/g,' ').replace(/\\s+/g,' ').trim():null)(%s)"
@@ -117,7 +120,7 @@ def main(path, prod):
             d = detail(pg, n)
             if not (d['title'] == s and moves(d, n) and 'Cómo se hace' in d['text']):
                 bad.append([n, d['title'], d['anim'][-40:], d['poster'][-40:], d['text'][:120]])
-        check('las 12 fichas: el nombre de su lote (y una, el que pidió el propietario), su animación y cómo se hace', len(LOT) == 12 and not bad, str(bad))
+        check('las 16 fichas: el nombre de su lote (y cinco, el que pidió el propietario), su animación y cómo se hace', len(LOT) == 16 and not bad, str(bad))
         ev("A.closeSheet()")
         found = {q: search(pg, q) for q in ('press banca con barra', 'press inclinado barra', 'flexiones inclinadas', 'cruce de poleas alto', 'fondos en paralelas inclinado')}
         check('se encuentran por el nombre del lote y por el de siempre, y se ven con el del lote',
@@ -125,21 +128,32 @@ def main(path, prod):
               and 'Press inclinado con barra' in found['press inclinado barra'] and 'Flexiones inclinadas' in found['flexiones inclinadas']
               and 'Cruce de poleas alto' in found['cruce de poleas alto'] and 'Cruce de poleas' not in found['cruce de poleas alto']
               and 'Fondos en paralelas inclinado adelante' in found['fondos en paralelas inclinado'], json.dumps(found, ensure_ascii=False))
-        found = {q: search(pg, q) for q in ('pull over', 'pullover', 'brazos rectos con cuerda')}
+        found = {q: search(pg, q) for q in ('pull over', 'pullover', 'brazos rectos con cuerda', 'pull over con mancuerna', 'pullover con mancuerna', 'pull over en máquina')}
         check('los cinco «pull over», escritos junto o separado; y el de la cuerda, también por el nombre de siempre',
-              sorted(found['pull over']) == sorted(found['pullover']) == sorted(['Pullover mancuerna', 'Pullover con barra Z', 'Pullover en polea', 'Pullover máquina', 'Pull over con cuerda'])
-              and found['brazos rectos con cuerda'] == ['Pull over con cuerda'], json.dumps(found, ensure_ascii=False))
+              sorted(found['pull over']) == sorted(found['pullover']) == OVER and found['brazos rectos con cuerda'] == ['Pull over con cuerda']
+              and found['pull over con mancuerna'] == found['pullover con mancuerna'] == ['Pull over mancuerna'] and found['pull over en máquina'] == ['Pull over máquina'],
+              json.dumps(found, ensure_ascii=False))
         ev("A.openLibrary();A.libraryGroup(0,{dataset:{v:'Espalda'}})")
         pg.wait_for_timeout(500)
         rows = ev("[...document.querySelectorAll('#sh b, #app b')].map(b=>b.textContent.replace(/\\u00a0/g,' ').trim())")
         check('en la lista de Espalda, en su sitio y sin el nombre de siempre',
-              [r for r in rows if 'ull' in r and 'over' in r] == ['Pullover en polea', 'Pullover máquina', 'Pull over con cuerda'] and not any('brazos rectos' in r for r in rows), str(rows)[:600])
+              [r for r in rows if 'ull' in r and 'over' in r] == ['Pull over en polea', 'Pull over máquina', 'Pull over con cuerda'] and not any('brazos rectos' in r for r in rows), str(rows)[:600])
         ev("A.openLibrary();A.libraryGroup(0,{dataset:{v:'Pecho'}})")
         pg.wait_for_timeout(500)
         rows = ev("[...document.querySelectorAll('#sh b, #app b')].map(b=>b.textContent.replace(/\\u00a0/g,' ').trim())")
         cross = [r for r in rows if r.startswith('Cruce de poleas') or r == 'Aperturas en polea']
         check('en la lista de Pecho, los cruces en su sitio: aperturas en polea, el nuevo, el alto y el bajo',
               cross[:4] == ['Aperturas en polea', 'Cruce de poleas', 'Cruce de poleas alto', 'Cruce de poleas bajo'], str(cross))
+        titles = ev("[...document.querySelectorAll('#sh .section-label')].map(e=>e.textContent.trim())")
+        seen = ev("document.querySelector('#sh').textContent")
+        h = howto(pg, 'Pullover máquina')
+        ev("A.closeSheet();S.plan[0]={n:'Prueba',ex:[{n:'Pullover máquina',s:3}]};S.selectedDay=0;saveState();R();A.openOverview()")
+        pg.wait_for_timeout(350)
+        gear = ev("document.querySelector('#app .equip-open').getAttribute('aria-label')")
+        ev("A.overviewBack()")
+        check('«pull over», separado también donde no es un nombre: el título de los dos de Pecho, la máquina y cómo se hace',
+              'Pull over' in titles and 'ullover' not in seen and 'Siéntate en la máquina de pull over' in h['text'] and 'ullover' not in h['text']
+              and gear == 'Equipamiento (1): Máquina de pull over', json.dumps([titles, h['text'][:200], gear], ensure_ascii=False))
 
         print('El cruce de poleas')
         h1 = howto(pg, 'Cruce de poleas')
