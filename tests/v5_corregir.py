@@ -264,6 +264,8 @@ def main(path):
             unit(pg)
             was = pg.evaluate(FORM)['v'][k]
             pg.fill('#n5f-' + k, v)
+            # (Firefox deja para el fotograma siguiente llevar a la vista lo que fill acaba de escribir: si se guarda antes, lo mueve después; una de cada ocho baterías)
+            pg.evaluate("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
             pg.evaluate("(b=>{b.scrollIntoView({block:'end'});b.focus();b.click()})(document.querySelector('[data-a=n5FixSave]'))")
             pg.wait_for_timeout(200)
             f, m, see, last = pg.evaluate(where, k)

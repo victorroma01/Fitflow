@@ -199,7 +199,7 @@ fusión lo lleva puesto.
 
 GitHub Actions pasa `tests/run.sh` en Chrome y en Safari en cada cambio de `main`, de las ramas de desarrollo (`desarrollo-*`) y de cada solicitud de
 fusión. Desde el 22-12-2026, en cada navegador van a la vez las dos partes de la batería (`SF_PARTE`), cada una en su máquina: con una
-sola, Safari ya tardaba más de 40 minutos, cerca del límite de 45. Además, el trabajo **Reglas y nube** arranca el emulador de Firebase (Authentication y Firestore, con `firestore.rules`) para
+sola, Safari ya tardaba más de 40 minutos, cerca del límite de entonces, 45 (desde el 01-01-2027 es de una hora). Además, el trabajo **Reglas y nube** arranca el emulador de Firebase (Authentication y Firestore, con `firestore.rules`) para
 probar las reglas (`tests/rules.test.mjs`: qué puede leer y escribir cada cuenta y el admin, también la copia de seguridad, los fallos y sugerencias y los fallos de la app, con el flujo de verdad que los recoge y un GitHub de mentira; lo aceptado en el perfil, con su forma; que cada cuenta lista y borra sus documentos, sus avisos y su perfil, y nadie los de otra; [el tope de cada documento](backend.md#el-tope-de-cada-cuenta) y una copia de trescientos documentos subida de una vez; que nadie lleva el usuario de otro, ni con el dominio anterior ni con un correo que solo se parezca al técnico; y las cuentas de correo personal: con su usuario como nombre, que va con una @ en su perfil y en sus avisos, una sin él y una de antes que pasa a su correo, también la del admin) y la app entera contra él
 (`tests/cloud.py` sobre `dist/emu/stratafit.html`, con el script de verdad de la contraseña temporal), y el chat y los productos verificados de la versión de pruebas (`tests/contacto.py` y `tests/verificar.py` sobre `dist/emu/pruebas/index.html`). En las solicitudes de fusión, además, compara con la versión anterior (paseo aleatorio y capturas). La comparación es
 informativa salvo con la etiqueta **`refactor`**, que exige que no cambie nada.
@@ -227,6 +227,18 @@ WebKit y vigile la consola tiene que descartar ese aviso mientras captura, y tam
 `window.__csp`: lo hace `capture`, en `tests/browser.py`. Las demás solo capturan si se les pide una carpeta de capturas.
 Y esas capturas no sacan ni lo que se desenfoca (`backdrop-filter`) ni lo que pinta la tarjeta gráfica (WebGL): la gota de la barra se
 lee de su propio lienzo, justo después de pintarla (`look` en `tests/gota.py`).
+
+Y otra del WebKit de Linux, el que usa Playwright: **al soltar un vídeo, a veces se queda parado para siempre**. Así se colgaron `tests/animaciones.py` (el
+22-12-2026) y `tests/nombres.py` (el 01-01-2027, que dejó sin acabar la publicación). No es la app, ni pasa en un iPhone. El 01-01-2027 se repitió a propósito,
+abriendo y cerrando fichas de ejercicio sin parar, y se miró en qué estaba cada hilo las quince veces que se colgó: siempre, el de la página quitando un vídeo
+dentro de GStreamer, la biblioteca con la que ese WebKit los pone en Linux, y uno de GStreamer esperando a la página. Cada uno tenía lo que le faltaba al otro.
+Safari usa la biblioteca de Apple. Por eso:
+
+- **En WebKit, los vídeos no cargan** (`WEBKIT_VIDEO_JS`, en `tests/browser.py`): su `<video>` se crea y se quita igual, sin su archivo. El de verdad lo mira
+  `tests/animaciones.py`, que lo pide con `REAL_VIDEO`.
+- **Una prueba que no acaba en diez minutos** (`SF_LIMIT`) se para, dice en qué línea estaba (`_where`, en `tests/browser.py`) y se repite una vez. Si entonces
+  acaba bien, la batería sigue y queda un aviso en la ejecución («Colgada, se repite: …»); si se cuelga otra vez, falla. Una prueba que falla no se repite nunca. Si
+  ese aviso sale en Chrome, o en una prueba que no sea `tests/animaciones.py`, no es esto: hay que mirar la línea que dice.
 
 Otras dos, que salieron al pasar la V1.0.4 por Safari:
 

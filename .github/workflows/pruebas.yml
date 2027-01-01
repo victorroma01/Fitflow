@@ -24,12 +24,12 @@ permissions:
   contents: read
 
 jobs:
-  # la batería entera pasa de 30 minutos en Chrome y, según la máquina que toque, de 40 en Safari (WebKit): va en dos partes a la
-  # vez, de unos 20. Con 45 de límite queda margen, y una prueba colgada se para antes (tests/run.sh)
+  # la batería entera pasa de una hora en Safari (WebKit) y se queda cerca en Chrome: va en dos partes a la vez, de 25 a 40 minutos. Con una hora de
+  # límite cabe también una prueba colgada, que se para a los diez minutos y se repite (tests/run.sh): con 45, una dejó sin acabar el trabajo
   pruebas:
     name: Compilar y probar (Chrome, ${{ matrix.parte }})
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     # las dos partes de la batería (tests/run.sh, SF_PARTE), a la vez y cada una en su máquina: la app publicada y la versión de
     # pruebas. Si falla una, la otra acaba igual
     strategy:
@@ -78,7 +78,7 @@ jobs:
   safari:
     name: Probar en Safari (WebKit, ${{ matrix.parte }})
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -141,7 +141,7 @@ jobs:
   firefox:
     name: Probar en Firefox (informativo, ${{ matrix.parte }})
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     continue-on-error: true
     strategy:
       fail-fast: false
