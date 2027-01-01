@@ -6,7 +6,7 @@
    color se siguen dibujando encima. Se ve igual. Mientras no está, o si no se puede, el dibujo de siempre.
    Solo el pequeño: el grande, con su trama, era el de la ficha de antes, y desde el 30-12-2026 ya no sale en ningún sitio (library/ficha).
    Lo llaman los parches (pruebas/parches/18-mapa.json) de extras/anatomy (bodyImage).
-   Define: mpHooks, MP_W, MP_H, MP_SCALE, MP_REST, MP_NEXT, rest, bodies, bodyDrawing, asked, prepareBodies, mapAfter
+   Define: mpHooks, MP_W, MP_H, MP_SCALE, MP_REST, MP_NEXT, rest, bodies, bodyDrawing, asked, prepareBodies
 */
 import { logError } from '../../core/errors.js';
 import { html } from '../../core/html.js';
@@ -64,13 +64,11 @@ mpHooks.bodyImage = (v, scale) => {
   return bodies[v] && scale <= MP_SCALE + .01 ? html`
     <image href="${bodies[v].src}" width="${MP_W}" height="${MP_H}" preserveAspectRatio="none"/>` : '';
 };
-/** Amplía la acción `name`: lo de siempre y, después, `f`. @param {string} name @param {() => void} f */
-const mapAfter = (name, f) => {
+/* al abrir lo que lleva a las fichas (la Librería y, desde el 01-01-2027, Overview y el entreno): así la primera ya las encuentra hechas */
+for (const name of ['openLibrary', 'openOverview', 'startWorkout']) {
   const o = A[name];
   A[name] = (/** @type {any[]} */ ...a) => {
     o(...a);
-    f();
+    prepareBodies();
   };
-};
-/* al abrir la Librería, que es de donde se va a las fichas: así la primera ya las encuentra hechas */
-mapAfter('openLibrary', prepareBodies);
+}

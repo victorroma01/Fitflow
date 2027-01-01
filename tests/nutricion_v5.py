@@ -29,7 +29,7 @@ y la renovación del token de Firebase también de prueba.
 import os, re, sys, json, time, base64, urllib.parse
 from urllib.parse import parse_qs
 from playwright.sync_api import sync_playwright
-from browser import launch, app_url, context_opts
+from browser import launch, app_url, context_opts, on_day
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -308,14 +308,16 @@ def opened(pg, ms=6000):
     return until(pg, "(e=>!!e&&!!e.innerText.trim()&&!/Abriendo la ficha|Opening the record/.test(e.innerText))(document.getElementById('n5body'))", ms)
 
 
-def page(b, path, lib, errs, width=390, lang='es', theme='', touch=False, party=False):
-    # touch: con pantalla táctil (los eventos touch*, como en el móvil; tests/arrastrar.py); party: con la celebración de las exclusivas (tests/logros.py)
+def page(b, path, lib, errs, width=390, lang='es', theme='', touch=False, party=False, day=''):
+    # day: como si hoy fuera ese día (browser.on_day); touch: con pantalla táctil (los eventos touch*, como en el móvil; tests/arrastrar.py); party: con la celebración de las exclusivas (tests/logros.py)
     c = b.new_context(viewport={'width': width, 'height': 844}, locale='en-US' if lang == 'en' else 'es-ES', has_touch=touch, **context_opts(path))
     tok = token('n5')
     sess = {'uid': UID, 'u': 'Prueba', 'it': tok, 'rt': 'rt-n5', 'exp': 4102444800000, 'cs': {'t': {'v': '1.0.2', 'at': 1}, 'h': {'v': '1.0.1', 'at': 1, 'st': 1}}}
     c.add_init_script("try{if(!sessionStorage.getItem('t-seeded')){sessionStorage.setItem('t-seeded','1');localStorage.setItem('ffacct',%s);localStorage.setItem('ffown',%s);%s}}catch(e){}"
                       % (json.dumps(json.dumps(sess)), json.dumps(UID), "localStorage.setItem('fflang','en');" if lang == 'en' else ''))
     c.add_init_script('window.__sfNet=1;window.__i18nMiss=new Set();window.__party=%d' % party)
+    if day:
+        c.add_init_script(on_day(day))
     c.add_init_script(rd('init.js'))
     c.route(SUPA + '/**', lib)
     c.route(re.compile(r'^https://[^/]*googleapis\.com/'), lambda r: r.abort())
@@ -380,8 +382,11 @@ def main(path, prod):
         check('el fondo: negro, más oscuro abajo y cada vez más claro hasta arriba del todo',
               shade.startswith('linear-gradient(to top') and len(alphas) >= 3 and alphas[0] >= .8 and alphas[-1] <= .3
               and all(x > y for x, y in zip(alphas, alphas[1:])), shade)
+        ribbon = "getComputedStyle(document.querySelector('.pruebas-cinta')).visibility"
+        seen = [ev(ribbon)]
         ev("document.querySelector('#dg .n5-fab-x').click()")
         pg.wait_for_timeout(500)
+        check('con el menú abierto no se ve la cinta «Versión de prueba», que quedaría encima; al cerrarlo, vuelve', seen + [ev(ribbon)] == ['hidden', 'visible'], str(seen))
         check('la X lo cierra (con su animación) y el foco vuelve al +', not ev("!!document.querySelector('#dg').firstChild") and ev("document.activeElement.id") == 'n5fab'
               and ev("document.getElementById('n5fab').getAttribute('aria-expanded')") == 'false')
         # fotograma a fotograma (requestAnimationFrame): dónde está cada acción respecto al centro del +, su opacidad y la de su nombre

@@ -330,6 +330,8 @@ def main(path, prod):
         ev("A.openMenu()")
         pg.wait_for_timeout(700)
         x0 = ev("Math.round(document.querySelector('#mn .menu-items').getBoundingClientRect().left)")
+        own = ev("""[...document.querySelectorAll('#mn .menu-item')].map(e=>getComputedStyle(e)).map(s=>s.transform!='none'&&/transform/.test(s.willChange))""")
+        check('sus opciones, cada una en su capa, y quien las lleva con la opacidad entera: el iPhone las pinta una vez', len(own) >= 5 and all(own) and ev("getComputedStyle(document.querySelector('#mn .menu-items')).opacity") == '1', str(own))
         n, m, e, clean = go(pg, "document.querySelector('#mn [data-v=openPrograms]').click()")
         check('al abrir una página desde el menú, se queda quieto debajo hasta que ella llega', n['open'] == 0 and m['menu'] and not m['menu']['out'] and m['menu']['x'] == x0 and m['menu']['op'] > .99 and m['menu']['z'] == '8'
               and 0 < m['page']['x'] < 390 and e['page']['x'] == 0 and clean, str([x0, n['open'], m['menu'], m['page'], clean]))

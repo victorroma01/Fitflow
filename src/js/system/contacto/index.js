@@ -23,7 +23,6 @@ import { chatIcon, talkNews, talkOpen } from './charla.js';
 import { flushOutbox, known, outbox, peekTalk, readTalk, waitingTalks } from './mensajes.js';
 import './administracion.js';
 import './entrada.js';
-import '../../i18n/en-contacto.js';
 const contactHooks = globalThis.ffPruebas || (globalThis.ffPruebas = {});
 /** El correo de la app. */
 const MAIL = 'stratafit.support@gmail.com';

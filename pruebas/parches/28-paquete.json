@@ -1,0 +1,129 @@
+{
+  "qué es": "La versión de pruebas, en el formato de la app publicada (01-01-2027): partida en archivos que se cargan al usarlos y con su propio service worker, que es el de static/sw.js con estos cambios (src/js/system/paquete)",
+  "código": "src/js/system/paquete",
+  "parches": [
+    {
+      "archivo": "system/updates.js",
+      "para": "como el paquete (01-01): los iconos, el manifiesto y las etiquetas de app instalable van fijos en la página (build.py, PRUEBAS_HEAD), sin hacerlos al vuelo en cada apertura",
+      "busca": "    if (!FFDEP) { /* archivo único: metas, icono y manifiesto se crean al vuelo (el paquete instalable los lleva fijos en el HTML) */",
+      "pon": "    if (false) { /* (la versión de pruebas también los lleva fijos en el HTML) */"
+    },
+    {
+      "archivo": "system/updates.js",
+      "para": "como el paquete (01-01): el service worker se registra con la página ya cargada, para no quitarle red ni tiempo a la apertura",
+      "busca": "      navigator.serviceWorker.register('sw.js').then(() => {",
+      "pon": "      new Promise(r => window.addEventListener('load', () => setTimeout(r, 1000))).then(() => navigator.serviceWorker.register('sw.js')).then(() => {"
+    },
+    {
+      "archivo": "system/updates.js",
+      "para": "como el paquete (01-01): la página no se vuelve a descargar entera al quedar listo el service worker, que ya la guarda él",
+      "busca": [
+        "        if (!FFDEP)",
+        "          navigator.serviceWorker.ready.then(() => {"
+      ],
+      "pon": [
+        "        if (false)",
+        "          navigator.serviceWorker.ready.then(() => {"
+      ]
+    },
+    {
+      "archivo": "core/lazy.js",
+      "para": "el inglés de la versión de pruebas (01-01): lo que deja system/paquete (english)",
+      "busca": "import { A } from './registry.js';",
+      "pon": [
+        "import { A } from './registry.js';",
+        "const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});"
+      ]
+    },
+    {
+      "archivo": "core/lazy.js",
+      "para": "el inglés de la versión de pruebas (01-01), con el de la app y antes del primer pintado; en español no se descarga",
+      "busca": "  lazyLoad('en-programs', () => import('../i18n/en-programs.js')),",
+      "pon": [
+        "  lazyLoad('en-programs', () => import('../i18n/en-programs.js')),",
+        "  ffP.english && ffP.english(),"
+      ]
+    },
+    {
+      "archivo": "system/diagnostics.js",
+      "para": "el informe de Diagnóstico (01-01): lo que deja system/paquete (pageKind)",
+      "busca": "import { html } from '../core/html.js';",
+      "pon": [
+        "import { html } from '../core/html.js';",
+        "const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});"
+      ]
+    },
+    {
+      "archivo": "system/diagnostics.js",
+      "para": "el informe de Diagnóstico (01-01) dice que es la versión de pruebas y cuál, no «archivo único» (system/paquete: pageKind)",
+      "busca": "(FFDEP ? ' · app instalable' : ' · archivo único')",
+      "pon": "' · ' + (ffP.pageKind || 'archivo único')"
+    },
+    {
+      "archivo": "sw.js",
+      "para": "su propia caché, aparte de la de la app publicada, y la huella de esta versión (V, que pone build.py)",
+      "busca": "const C='ff-app-2',PRE=[",
+      "pon": "const C='ff-pruebas-1',V='@@ID@@',PRE=["
+    },
+    {
+      "archivo": "sw.js",
+      "para": "al instalarse no vuelve a descargar el código que ya tiene: su nombre cambia con su contenido. Y el que falta vale de la caché del navegador, que lo acaba de descargar al abrir la página",
+      "busca": [
+        "    try{const r=await fetch(new Request(u,{cache:'reload'}));if(r.ok&&!r.redirected){await c.put(abs(u),r);return}}catch(_){}",
+        ""
+      ],
+      "pon": [
+        "    const js=/^js\\//.test(u);",
+        "    if(js&&await c.match(abs(u),{ignoreVary:true}))return;",
+        "    for(const cache of js?['default','reload']:['reload'])try{const r=await fetch(new Request(u,{cache}));if(r.ok&&!r.redirected){await c.put(abs(u),r);return}}catch(_){}",
+        ""
+      ]
+    },
+    {
+      "archivo": "sw.js",
+      "para": "lo mismo al guardar el código de una página nueva",
+      "busca": "    if(!r){r=await fetch(u,{cache:'no-cache',credentials:'same-origin'});if(!r.ok||r.redirected)throw new Error(u);await c.put(u,r.clone())}",
+      "pon": "    if(!r){r=await fetch(u,{credentials:'same-origin'});if(!r.ok)r=await fetch(u,{cache:'reload',credentials:'same-origin'});if(!r.ok||r.redirected)throw new Error(u);await c.put(u,r.clone())}"
+    },
+    {
+      "archivo": "sw.js",
+      "para": "solo borra sus propias cachés (las de la app publicada están en la misma web y no se tocan) y quita de la de la app publicada lo que guardó de /pruebas/ cuando la atendía ella: páginas viejas, fotos y vídeos que ya nadie usa",
+      "busca": [
+        "    for(const k of await caches.keys())if(k!==C)await caches.delete(k);",
+        ""
+      ],
+      "pon": [
+        "    for(const k of await caches.keys())if(k!==C&&k.startsWith('ff-pruebas-'))await caches.delete(k);",
+        "    if(await caches.has('ff-app-2')){const a=await caches.open('ff-app-2');for(const q of await a.keys())if(q.url.startsWith(self.registration.scope))await a.delete(q,{ignoreVary:true})}",
+        ""
+      ]
+    },
+    {
+      "archivo": "sw.js",
+      "para": "los vídeos de las animaciones, siempre de la red: el móvil los pide por trozos y ocupan 40 MB",
+      "busca": "  if(/\\/version\\.json$/.test(u.pathname))return;",
+      "pon": "  if(/\\/version\\.json$|\\.mp4$/.test(u.pathname))return;"
+    },
+    {
+      "archivo": "sw.js",
+      "para": "las portadas y las miniaturas de las animaciones, como el código: su nombre cambia con su contenido, así que lo guardado nunca está viejo",
+      "busca": "  if(/\\/js\\/[^/]+\\.js$/.test(u.pathname)){",
+      "pon": "  if(/\\/js\\/[^/]+\\.js$|\\/media\\/.+\\.[0-9a-f]{8}\\.webp$/.test(u.pathname)){"
+    },
+    {
+      "archivo": "sw.js",
+      "para": "cada foto se vuelve a pedir una sola vez por versión publicada, no cada vez que se ve: se guarda con la huella de la versión en la que se comprobó",
+      "busca": "    const old=hit?hit.clone():null;",
+      "pon": [
+        "    if(hit&&!isDoc(u)&&hit.headers.get('x-ff')===V)return{hit,net:null};",
+        "    const old=hit?hit.clone():null;"
+      ]
+    },
+    {
+      "archivo": "sw.js",
+      "para": "cada foto, guardada con esa huella",
+      "busca": "      if(!isDoc(u)){await c.put(key,n.clone());return n}",
+      "pon": "      if(!isDoc(u)){const h=new Headers(n.headers);h.set('x-ff',V);h.delete('content-encoding');h.delete('content-length');await c.put(key,new Response(await n.clone().blob(),{headers:h}));return n}"
+    }
+  ]
+}

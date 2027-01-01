@@ -93,8 +93,10 @@ Los parches (`pruebas/parches/21-android.json`):
 
 - `core/back`: no pone ninguna entrada (`HISTORY_GUARD`); qué cierra «atrás» lo sigue diciendo él (`backTarget`). Y encuentra el «←» también en inglés;
 - `core/ui`: lo mismo con el «←», para conservar la página de la que se viene;
-- `core/swipe`: lo que baja una ventana con el dedo solo escucha mientras hay una;
-- `system/updates`: no inventa un manifiesto, porque la página ya lleva el suyo.
+- `core/swipe`: lo que baja una ventana con el dedo solo escucha mientras hay una.
+
+Hubo otro, en `system/updates`, para que la app no inventara un manifiesto: desde el 01-01-2027 la página lleva el suyo, como la publicada
+([system/paquete](../paquete/README.md)).
 
 ## Pruebas
 

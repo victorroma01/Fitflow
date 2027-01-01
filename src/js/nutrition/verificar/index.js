@@ -13,7 +13,6 @@ import { isOpen, ui } from '../v5/state.js';
 import { checkProposals, flushProposals } from './propuestas.js';
 import { refreshVerified } from './verificados.js';
 import './administracion.js';
-import '../../i18n/en-verificar.js';
 const foodNews = globalThis.ffPruebas || (globalThis.ffPruebas = {});
 /* cada cuánto mira la administración, como mucho, cuántos esperan */
 const COUNT_EVERY = 6e5;

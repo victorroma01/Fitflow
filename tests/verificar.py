@@ -35,7 +35,7 @@ import contacto as ct  # noqa: E402  los móviles, el Firebase de prueba y el em
 import nutricion_v5 as nv  # noqa: E402  la Librería de prueba
 import v5_corregir as vc  # noqa: E402  escanear, escribir en el formulario y guardarlo
 from borrado import APP, delete_ready, go  # noqa: E402  borrar desde la app
-from browser import launch  # noqa: E402
+from browser import app_code, launch  # noqa: E402
 from contacto import wait  # noqa: E402
 from fakefb import PROJECT  # noqa: E402
 
@@ -440,7 +440,7 @@ def erase(k):
 
 def published(prod, path):
     print('La app publicada')
-    app, test = (open(x, encoding='utf-8').read() for x in (prod, path))
+    app, test = (app_code(x) for x in (prod, path))
     check('no lleva nada de esto', 'foodReviews' not in app and 'foodVerified' not in app and 'Correcciones de productos' not in app and 'foodReviews' in test)
 
 

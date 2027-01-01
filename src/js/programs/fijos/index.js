@@ -21,7 +21,6 @@ import { confirmDialog } from '../../core/ui.js';
 import { R } from '../../core/render.js';
 import { html } from '../../core/html.js';
 import { fixedPlan, menuItems, weekSlot } from './orden.js';
-import '../../i18n/en-programas-fijos.js';
 const LOCKED = 'En los programas predefinidos solo se cambian unos ejercicios por otros, su orden y el de los días de esta semana';
 const lockedToast = () => {
   toast(LOCKED);

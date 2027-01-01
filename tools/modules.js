@@ -18,11 +18,14 @@ const lazyTree = () => {
   return [...seen];
 };
 /* los que solo lleva la versión de pruebas: los que importan los módulos de pruebas/ (build.py los pone en js/pruebas/, así que
-   '../nutrition/v5/index.js' es src/js/nutrition/v5/index.js) y lo que importan ellos, si main.js no lo importa (como en
-   build.py: pruebas_tree): pruebas/README.md */
+   '../nutrition/v5/index.js' es src/js/nutrition/v5/index.js) y lo que importan ellos, también al usarlo (import('…')), si main.js
+   no lo importa (como en build.py: pruebas_tree): pruebas/README.md */
 const pruebasTree = () => {
   const dir = path.join(ROOT, 'pruebas'), main = new Set(modules()), seen = new Set(), todo = [];
-  const imports = f => [...fs.readFileSync(f, 'utf8').matchAll(/^import (?:[^;]*? from )?'([^']+)';/gm)].map(x => x[1]);
+  const imports = f => {
+    const t = fs.readFileSync(f, 'utf8');
+    return [...t.matchAll(/^import (?:[^;]*? from )?'([^']+)';/gm), ...t.matchAll(/import\('([^']+)'\)/g)].map(x => x[1]);
+  };
   for (const f of fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.endsWith('.js')).sort() : [])
     for (const s of imports(path.join(dir, f))) todo.push(path.posix.normalize(path.posix.join('pruebas', s)));
   for (let k = 0; k < todo.length; k++) {

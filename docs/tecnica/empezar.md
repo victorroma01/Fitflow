@@ -163,7 +163,8 @@ para probar.
 
 Lo nuevo no toca la app publicada hasta que el propietario lo aprueba. Mientras tanto va en su propia carpeta y solo lo lleva la versión de
 pruebas, que es la app de siempre más unos módulos, unos estilos y unos **parches** (cambios pequeños en módulos de la app, que solo se
-aplican al compilarla). Qué lleva hoy, cómo funciona y cómo se añade algo está en [pruebas/README.md](../../pruebas/README.md).
+aplican al compilarla). Qué lleva hoy, cómo funciona y cómo se añade algo está en [pruebas/README.md](../../pruebas/README.md). Se abre, se
+guarda en el móvil y se pone al día como la publicada, con su propio service worker ([system/paquete](../../src/js/system/paquete/README.md)).
 
 La comprobación que lo sostiene: tras un cambio en la versión de pruebas, `dist/stratafit.html` y `dist/app/` tienen que salir **iguales,
 byte a byte**, que antes.

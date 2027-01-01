@@ -19,13 +19,13 @@ def _rd(n):
     return chr(10).join(l for l in t.split(chr(10)) if not l.startswith('//'))
 SEED=_rd('seed.js');EXTRA=_rd('extra.js');INIT=_rd('init.js')
 SKIP={'resetAllAsk','resetAllConfirmed','resumeDiscard','backupDownload','csvDownload','summaryShare','openScanner','scannerLookupTyped','scannerClose','searchFoodOnline','backupCopyText','shareCopyCode','shareDownload','importCode','openImport','openMealScanner','searchListOnline','reportSend','signOut','signOutConfirmed','loginSubmit','loginCreatePassword','reloginShow','reloginSubmit','accountChangePassword','accountSyncNow','photoConsentOk','adminCopyPassword','adminDelete','openSupabaseDiag'}  # borrar todo, descargas, cámara, red, recargas, enlaces fuera, cuenta; el diagnóstico de la versión de pruebas, que dice la huella de cada compilación
-CAND="""()=>{const out=[];const vis=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!='hidden'&&!e.disabled};
+CAND="""()=>{const out=[];const vis=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!='hidden'&&!e.disabled&&!e.closest('.pt-stage,.pt-dialog')};
  document.querySelectorAll('[data-a],[data-c],[data-u]').forEach(e=>{if(!vis(e))return;
   const a=e.getAttribute('data-a'),c=e.getAttribute('data-c'),u=e.getAttribute('data-u');
   out.push([a?'a':(c?'c':'u'),a||c||u,e.tagName,(e.getAttribute('type')||''),(e.dataset.i||''),(e.dataset.j||''),(e.dataset.v||''),(e.dataset.n||'').slice(0,20)])});
  return out}"""
 CLICK="""([k,key,idx,val,txt])=>{const sel=k=='a'?'[data-a]':(k=='c'?'[data-c]':'[data-u]');const attr=k=='a'?'data-a':(k=='c'?'data-c':'data-u');
- const vis=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!='hidden'&&!e.disabled};
+ const vis=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!='hidden'&&!e.disabled&&!e.closest('.pt-stage,.pt-dialog')};
  const els=[...document.querySelectorAll(sel)].filter(e=>e.getAttribute(attr)==key&&vis(e));const e=els[idx];if(!e)return 'noel';
  if(k=='a'){e.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));return 'ok'}
  if(e.type=='checkbox'){e.checked=!e.checked;e.dispatchEvent(new Event('change',{bubbles:true}));return 'ok'}
@@ -46,16 +46,25 @@ SIG="""async (ren)=>{const b=document.body.cloneNode(true);b.querySelectorAll('s
     - los degradados de las figuras van en la página desde que llega el motor (un svg de 0 × 0 al principio): fuera, con los de
       los músculos (extras/anatomy), que no cambian
     - el vídeo de un ejercicio (versión de pruebas, extras/animaciones): cuál es (data-anim), y no si ya ha llegado (la etiqueta,
-      con su dirección blob:) ni si ya se mueve (la clase «on») */
+      con su dirección blob:, y data-on) ni si ya se mueve (la clase «on»); y de una miniatura de las animaciones, cuál es, y no si ya
+      estaba cargada (loading y decoding)
+    - el cuerpo de un mapa muscular (versión de pruebas, extras/mapa), dibujado o como imagen, según si ya está hecha: se ve igual
+    - lo que se está yendo (versión de pruebas, core/pantallas: .pt-stage y .pt-dialog), que depende de en qué fotograma se mire
+    Y dos cosas que no cambian nada: el orden de los atributos y los huecos entre las piezas de la página */
  b.querySelectorAll('svg[data-f3]').forEach(x=>{x.innerHTML='';x.removeAttribute('data-on');x.removeAttribute('viewBox');x.classList.remove('on');if(!x.classList.length)x.removeAttribute('class')});
  b.querySelectorAll('[data-f3s]').forEach(x=>{x.innerHTML='';x.removeAttribute('data-on')});
  b.querySelectorAll('svg[data-pic],img[src^="blob:"]').forEach(x=>{const t=document.createElement('i');t.setAttribute('data-thumb',x.getAttribute('width')||'');x.replaceWith(t)});
- b.querySelectorAll('[data-anim]').forEach(x=>{x.querySelectorAll('video').forEach(v=>v.remove());x.classList.remove('on')});
+ b.querySelectorAll('[data-anim]').forEach(x=>{x.querySelectorAll('video').forEach(v=>v.remove());x.classList.remove('on');x.removeAttribute('data-on');x.removeAttribute('data-watch')});
+ b.querySelectorAll('.anim-mini').forEach(x=>{x.removeAttribute('loading');x.removeAttribute('decoding')});
+ b.querySelectorAll('svg>image[href^="blob:"],svg>use[href="#sF"],svg>use[href="#sB"],.pt-stage>*,.pt-dialog').forEach(x=>x.remove());
+ b.querySelectorAll('.pt-stage').forEach(x=>x.removeAttribute('style'));
+ [...b.childNodes].forEach(n=>{if(n.nodeType==3&&!n.data.trim())n.remove()});
  b.querySelectorAll(':scope>svg[width="0"][height="0"]').forEach(x=>x.remove());
  if(ren){for(const [at,r] of [['data-a','A'],['data-enter','A'],['data-c','C'],['data-u','U']])b.querySelectorAll('['+at+']').forEach(e=>{const v=e.getAttribute(at);if(ren[r][v])e.setAttribute(at,ren[r][v])});
   b.querySelectorAll('[data-a=dialogAnswer][data-v],[data-a=menuItem][data-v]').forEach(e=>{const v=e.getAttribute('data-v');if(ren.A[v])e.setAttribute('data-v',ren.A[v])});
   /* las clases CSS renombradas (registro K): cada nombre por el nuevo, sin tocar los espacios */
   b.querySelectorAll('[class]').forEach(e=>{const v=e.getAttribute('class'),t=v.split(/\\s+/);e.setAttribute('class',v.replace(/\\S+/g,c=>{const k=t.map(o=>c+'@'+o).find(x=>ren.K[x]);return k?ren.K[k]:ren.K[c]||c}))})}
+ b.querySelectorAll('*').forEach(e=>{const at=[...e.attributes].sort((x,y)=>x.name<y.name?-1:1);at.forEach(x=>e.removeAttributeNode(x));at.forEach(x=>e.setAttributeNode(x))});
  /* lo que mide el tiempo de verdad (Diagnóstico e informe de un fallo: «Tiempo de pintado») cambia en cada ejecución; y lo que
     ocupa cada dato y el espacio usado, según dónde se guarde (localStorage o IndexedDB: core/persist, I-04) */
  const h=b.innerHTML.replace(/Tiempo de pintado: [^\\n<]*/g,'Tiempo de pintado: …').replace(/(Almacenamiento|Espacio usado): [^\\n<]*\\n?/g,'');let ls='';try{const g=k=>localStorage.getItem(k);

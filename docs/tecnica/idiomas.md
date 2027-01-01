@@ -40,6 +40,10 @@ español. Son cinco módulos de `src/js/i18n` que se apuntan solos con `addEngli
 Aparte va `en-exinfo`, el catálogo de consejos y ejecución en inglés (529 ejercicios), que se carga en lugar de `data/exinfo` la
 primera vez que se abre una ficha.
 
+La [versión de pruebas](../../pruebas/README.md) lleva además el de cada una de sus cosas (`en-cardio`, `en-contacto`…). Los junta
+`en-pruebas`, que se descarga a la vez que los de arriba y, como ellos, solo con la app en inglés (desde el 01-01-2027; antes iban con el
+código, y el móvil los leía también en español).
+
 La traducción se hace en la plantilla, `core/html`:
 
 - **Una plantilla ``html`…` ``**: cada trozo de texto entre dos etiquetas y cada atributo que se lee (`aria-label`, `placeholder`,
@@ -82,6 +86,9 @@ la app. Ni el nombre del archivo de la copia de seguridad, que es siempre el mis
    clave). Esas dos se apuntan en `tools/i18n-skip.json` para no volver a preguntar.
 4. `node tools/i18n.js --apply archivo módulo` las pone en `en-módulo.js` (`ui`, `library`, `foods`, `programs`).
 5. `node tools/i18n.js --prune` quita las que el código ya no busca.
+
+Las frases de una cosa de la versión de pruebas van a mano en su `en-<cosa>.js`. Si es nuevo, se importa desde `en-pruebas.js`, y no desde
+su módulo: si no, iría con el arranque. `tests/paquete.py` comprueba que en español no se descarga ninguno.
 
 Lo que la herramienta no ve en el código va a mano en `en-more.js`: una frase con un número («# series»), una palabra suelta en
 minúsculas que se junta con otra («pendiente») y las que llevan contexto («objetivo:Volumen»). Las encuentra `tests/english.py`,

@@ -5,7 +5,6 @@
    en pruebas/parches/02-correo.json, que llama a lo que este módulo deja en globalThis.ffPruebas: la app publicada no cambia.
    Define: mailHooks
 */
-import '../../i18n/en-cuenta-correo.js';
 import { authHint, forgotNote, loginFields, loginProblem, reloginHook, reloginMore, signInHook, signUpMore, signUpHook } from './acceso.js';
 import { noteProfile, profileName, reportName } from './auth.js';
 import { accountPageV2, emailNoticeCheck } from './cuenta.js';

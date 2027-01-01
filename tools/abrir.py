@@ -52,7 +52,8 @@ def account_js():
     """La sesión de prueba, antes de que cargue la app; y, la primera vez, los datos inventados."""
     rd = lambda n: '\n'.join(l for l in open(os.path.join(ROOT, 'tests', n), encoding='utf-8').read().split('\n') if not l.startswith('//'))
     return rd('init.js') + '''
-// ni service worker (aquí no hay sw.js) ni reCAPTCHA, que solo funciona en la dirección de la app
+// ni service worker (al recargar tiene que salir lo que se acaba de compilar, y no lo guardado) ni reCAPTCHA, que solo funciona en la
+// dirección de la app
 delete Navigator.prototype.serviceWorker;
 const add = Node.prototype.appendChild;
 Node.prototype.appendChild = function (n) {

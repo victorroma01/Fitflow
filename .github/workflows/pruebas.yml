@@ -295,8 +295,8 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           python3 build.py --only app
-      # la versión de pruebas (pruebas/README.md: temporal), en /pruebas/ de la misma web: la app publicada no la lleva. Con su
-      # version.json (su huella), para que el panel avise si la página que se ve es una copia vieja, y sus fotos (img/)
+      # la versión de pruebas (pruebas/README.md: temporal), en /pruebas/ de la misma web: la app publicada no la lleva. Va igual que ella,
+      # con su propio service worker, y su version.json lleva su huella, para saber si la que guarda el móvil es la última
       - name: Versión de pruebas
         env:
           FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
@@ -305,7 +305,7 @@ jobs:
           python3 build.py --pruebas
           mkdir -p dist/app/pruebas
           cp -R dist/pruebas/. dist/app/pruebas/
-          test -f dist/app/pruebas/index.html && test -f dist/app/pruebas/version.json && test -d dist/app/pruebas/img && test -d dist/app/pruebas/media/ejercicios/m
+          cd dist/app/pruebas && test -f index.html && test -f version.json && test -f sw.js && test -f manifest.webmanifest && test -d js && test -d img && test -d media/ejercicios/m
       - name: Paquete para GitHub Pages
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:

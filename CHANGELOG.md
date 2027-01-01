@@ -139,6 +139,14 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
 - `tests/arreglos.py` lo comprueba todo en las dos versiones, tocando los botones donde se ven. `tests/layout.py` mira también en la app publicada el
   móvil tumbado, las etiquetas partidas y lo que se toca (que se llegue y que nada lo tape), y ocho pantallas más, las que salen tocando algo dentro
   de otra (`INNER_SCR`, en `tests/shots.py`).
+- Versión de pruebas (01-01-2027), a petición del propietario: **revisión general y más rendimiento, en el iPhone y en Android**, sin quitar ninguna función
+  ([los números](docs/tecnica/rendimiento.md#la-versión-de-pruebas-partida-en-archivos-el-01-01-2027)).
+  - **En el formato de la app publicada**: el código partido en archivos, con lo poco usado aparte, y su propio service worker. Se descarga la mitad, se abre de lo guardado, también sin
+    conexión, y se pone al día sola ([cómo](src/js/system/paquete/README.md); `tests/paquete.py`). En español ya no se descarga el inglés.
+  - **Más fluida**: la ficha de un ejercicio entra sin que la frene su vídeo, que espera a que haya llegado; el menú ☰ da un tirón la mitad de largo en el iPhone, y se ve igual; el mapa muscular de la
+    primera ficha ya está hecho también desde Overview y el entreno; y empezar un entreno pinta la pantalla una vez, y no dos.
+  - `tests/perf_uso.py` mide en qué se va el tiempo al abrir y al usar una compilación. `tests/walk.py` vale ya para comparar dos versiones de pruebas. Y las pruebas con fechas escritas fijan el
+    día de la página (`on_day`): con el año nuevo fallaban sin que nada hubiera cambiado.
 
 ## [1.0.4.2] — 2026-11-28
 

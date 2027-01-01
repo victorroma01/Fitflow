@@ -15,7 +15,6 @@ import { BRAND_LOGOS } from '../../data/photos.js';
 import { lineIcon, profileRow } from '../../profile/perfil/index.js';
 import { copyText } from '../files.js';
 import { APP_URL, QR_ROWS } from './qr.js';
-import '../../i18n/en-compartir.js';
 const shareHooks = globalThis.ffPruebas || (globalThis.ffPruebas = {});
 const qrIcon = lineIcon(['M5 4h3.5a1 1 0 0 1 1 1v3.5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z', 'M15.5 4H19a1 1 0 0 1 1 1v3.5a1 1 0 0 1-1 1h-3.5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z', 'M5 14.5h3.5a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-3.5a1 1 0 0 1 1-1z', 'M14.5 14.5h2.2v2.2M20 14.5v2.2M14.5 20v-.6M20 20h-2.6v-1']);
 /** Perfil → Compartir App (profile/perfil lo pide aquí). */

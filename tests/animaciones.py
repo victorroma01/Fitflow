@@ -7,7 +7,7 @@ README.md; lo que cambia en extras/pictures, en pruebas/parches/06-animaciones.j
 - Cada uno de los 199 ejercicios con animación, la suya, y ninguno más: la de su ficha en el JSON. También con su nombre de antes, si
   era el mismo que otro («Prensa 45°», la de la prensa); los pájaros con banda, que vuelven a la librería, la suya y no la del
   pull-apart.
-- La ficha de un ejercicio con animación: su vídeo en 16:9 sobre negro, sin sonido, en bucle, sin controles y en su
+- La ficha de un ejercicio con animación: la portada mientras entra y, al llegar, su vídeo en 16:9 sobre negro, sin sonido, en bucle, sin controles y en su
   sitio, que se mueve; con la duración, el tamaño (960 × 540) y la velocidad de la entrega (2,8 s; las flexiones arqueras,
   5,6; con palmada, 2,85; las dominadas excéntricas, 5; el peso muerto con pausa y las elevaciones frontales alternas, 4,2). L10-02 usa
   el vídeo de L09-10. Una de las 9 que vinculó a mano el propietario (L01-04, press banca), la suya. El remo alto en máquina, el
@@ -139,6 +139,15 @@ def main(path, prod):
         r = BY['Flexiones']
         check('su sitio: 16:9, negro, con la portada y el vídeo de su ficha', v and abs(v['ratio'] - 16 / 9) < 0.02 and v['bg'] in ('rgb(0, 0, 0)', 'rgba(0, 0, 0, 1)')
               and v['anim'].endswith(r['mp4']) and v['poster'].endswith(r['portada']) and v['label'] == 'El movimiento, del inicio al final', str(v))
+        # el vídeo se crea cuando la ventana ya ha entrado: a mitad de la entrada, la frenaba (reproductor.js, arrived)
+        ev("A.closeSheet()")
+        pg.wait_for_timeout(700)
+        seen = ev("""n => new Promise(done => { const out = []; A.exerciseHowTo(0, { dataset: { n } });
+          const look = () => { const p = document.querySelector('#sh .sheet'); const st = document.querySelector('#sh .anim-stage'); const video = !!document.querySelector('#sh video');
+            out.push([p.getAnimations().some(a => a.playState == 'running'), video, !!st.querySelector('.anim-poster')]); video || out.length > 300 ? done(out) : requestAnimationFrame(look); };
+          requestAnimationFrame(look); })""", 'Flexiones')
+        check('mientras la ventana entra, la portada; el vídeo, cuando ha llegado', any(m for m, _, _ in seen) and seen[-1][1] and not any(m and x for m, x, _ in seen) and all(x for _, _, x in seen), str([len(seen), seen[:2], seen[-2:]]))
+        pg.wait_for_timeout(500)
         if h264:
             t1 = ev("document.querySelector('#sh video').currentTime")
             pg.wait_for_timeout(600)

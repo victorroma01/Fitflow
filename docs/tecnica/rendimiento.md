@@ -3,7 +3,7 @@
 Cómo se mide el rendimiento de StrataFit y lo medido en la V1.0.2 (T-26, dentro de I-17), frente a la V1.0.1, y en las
 siguientes, cada una frente a la anterior (la última, la V1.0.4.2, y la revisión técnica del 29-11-2026, publicada sin cambiar
 de versión); y la versión de pruebas, antes y después de su revisión del 16-12-2026, de optimizar la fluidez entre pantallas y
-la del recorrido, el 22-12-2026, de rehacer el estilo Cristal, el 23-12-2026, y de optimizarla al máximo, el 24-12-2026.
+la del recorrido, el 22-12-2026, de rehacer el estilo Cristal, el 23-12-2026, de optimizarla al máximo, el 24-12-2026, y de partirla en archivos, el 01-01-2027.
 
 ## Cómo se mide
 
@@ -16,6 +16,10 @@ la del recorrido, el 22-12-2026, de rehacer el estilo Cristal, el 23-12-2026, y 
 - **Ver qué hay que subir**: lo que calcula la sincronización antes de hablar con Firebase (las huellas de cada elemento).
 - **Pintar cada pestaña**: lo que tarda `R()` en volver a pintar la pestaña (con `core/morph`, cambiando solo lo distinto).
 - **Abrir Registros** (desde la V1.0.3): la página más larga de la app, con una fila por entreno (700).
+
+`python3 tests/perf_uso.py A.html B.html` (01-01-2027) dice **en qué se va el tiempo**: al abrirla, con 4G y sin contar la red; en 26 acciones seguidas, cuánto es del
+código y cuánto del navegador (calcular estilos, colocar, pintar) y la tarea más larga; y si hace algo sin tocarla. Para la versión de pruebas hay otras dos, del paso entre
+pantallas (`tests/perf_pantallas.py`) y del estilo Cristal (`tests/perf_cristal.py`).
 
 No es una prueba que pase o falle: los números dependen del ordenador, así que solo valen para comparar dos compilaciones medidas
 seguidas en el mismo. Por eso las mide por turnos (A, B, A, B…) y da la mediana de las vueltas (`PERF_ROUNDS`, 3 si no se dice).
@@ -459,18 +463,82 @@ la versión nueva sin estos dos cambios.
 
 ### Lo que se probó y se dejó como estaba
 
-- **Quitar el desenfoque del menú ☰**: se abriría entre un 15 y un 35 % antes, pero se ve distinto, y el menú se queda como es.
+- **Quitar el desenfoque del menú ☰**: se abriría entre un 15 y un 35 % antes, pero se ve distinto, y el menú se queda como es. (Lo que más tardaba eran sus opciones:
+  [el 01-01-2027](#al-usarla) se arregló sin que se vea distinto.)
 - **No colocar lo que no se ve** (`content-visibility`) en la lista de alimentos y en las tarjetas de Programas: la primera iba peor; la segunda, igual.
 - **Quitar trabajo al cambiar de página** (lo que miden las filas, la capa de los botones, las clases de `<html>`, el paralaje de la de debajo): cada
   cosa por su lado, y juntas, cambian menos que la máquina de una vuelta a otra.
 - **La sombra del borde de Overview**, en una tira de degradado en lugar de `box-shadow`; **recortar la pestaña de debajo**, y **pasar de golpe a la
   página nueva, sin deslizarla**: alternadas en la misma página, tardan lo mismo. La animación no cuesta nada; lo que cuesta es pintar.
 - **Overview sin su copia de la barra de abajo**: abriría unos 30 ms antes, pero la barra desaparecería de golpe.
-- **Partir el código en archivos**, como en la app publicada, que arranca antes porque el navegador guarda el código ya leído. En la versión de pruebas,
-  no: su dirección está dentro de la que atiende el service worker de la publicada, que buscaría esos archivos en otra carpeta y serviría copias
-  viejas. Cuando lo nuevo pase a la app publicada, lo tendrá.
+- **Partir el código en archivos**, como en la app publicada. Ese día no, porque la dirección de la versión de pruebas está dentro de la que atiende el service worker de la
+  publicada, que buscaría esos archivos en otra carpeta y serviría copias viejas. [Se hizo el 01-01-2027](#la-versión-de-pruebas-partida-en-archivos-el-01-01-2027), con un
+  service worker propio.
 
 Al arrancar no hay nada nuestro que sobre: se va en leer el código y en pintar la primera pantalla.
+
+## La versión de pruebas, partida en archivos, el 01-01-2027
+
+El propietario pidió revisar el código entero y optimizar la app todo lo posible, en el iPhone y en Android, sin quitar ninguna función. Antes es la versión de
+pruebas del día anterior.
+
+### Abrirla
+
+Era una sola página de 2,3 MB, que el móvil leía entera cada vez. Ahora va en el formato de la app publicada, partida en archivos y con su service worker
+([system/paquete](../../src/js/system/paquete/README.md)). Hasta que se ve la app, con la CPU 4 veces más lenta, como un móvil modesto, y 1,3 MB de datos
+guardados; la mediana de siete veces, por turnos (`tests/perf_uso.py --solo=abrir`):
+
+| Qué | Antes | Ahora | La app publicada |
+| --- | ---: | ---: | ---: |
+| La primera vez, con 4G (9 Mbps y 85 ms) | 1.134 ms | 784 ms | 609 ms |
+| Lo que se descarga para abrirla | 784 KB | 388 KB | 245 KB |
+| Las siguientes, con 4G | 594 ms | 361 ms | 290 ms |
+| Sin conexión | no abre | 361 ms | 290 ms |
+
+Antes, la página se pedía a la red en cada apertura, para saber si había cambiado. Ahora sale de lo guardado, y eso se mira por detrás.
+
+Con la misma CPU, en qué se iba el tiempo, sin contar la red: leer la página (177 ms, y ahora 55) y preparar su código (39 ms, y ahora 43, pero de la parte que hace
+falta). Lo que se descarga al abrir pasa de 1.003 a 851 KB de código, sin comprimir, al dejar para cuando se usan el inglés (en español no se descarga), el diagnóstico de
+Supabase y la celebración de las medallas. Lo que queda es casi todo del navegador: calcular los estilos y colocar y pintar la primera pantalla.
+
+En los móviles simulados, con todo guardado y sin que la red cuente, depende de lo rápido que vaya el ordenador que los simula. En los lentos abre antes: de 1.416 a 1.190 ms
+en Android y de 320 a 277 en un iPhone. En los iPhone de los Mac rápidos, igual: 119 y 119 en uno, y entre 102 y 120 en el otro, antes y ahora. Con un procesador rápido,
+leer la página entera se notaba poco: ahí lo que se gana es no depender de la red.
+
+### Al usarla
+
+Para saber en qué se iba el tiempo, cada cosa se midió en iPhone simulados (WebKit, en tres Mac de GitHub) y en un Android simulado quitándole piezas de una en una, por
+turnos. Como en [la vez anterior](#la-versión-de-pruebas-al-máximo-el-24-12-2026), lo que se cuenta es el tiempo que la pantalla se queda parada.
+
+| Qué | Por qué | Qué se hizo |
+| --- | --- | --- |
+| Abrir la ficha de un ejercicio | Su vídeo se preparaba a mitad de la entrada: con él, 146 ms parada en un iPhone y 766 en el Android; sin él, 41 y 422 | El vídeo espera a que la ficha haya llegado; mientras, su portada, que es su primer fotograma ([extras/animaciones](../../src/js/extras/animaciones/README.md#carga-caché-y-memoria)) |
+| Abrir el menú ☰ | Cada opción entra por su cuenta, y el iPhone la pintaba dos veces: en una capa suya y, al llegar, en la del menú. Con ellas, 278 ms parada en un iPhone y 568 en otro; sin ellas, 48 y 94 | Van en su capa desde que salen. Se ve igual ([core/pantallas](../../src/js/core/pantallas/README.md#lo-que-el-iphone-pinta-de-más)) |
+| La primera ficha que se abría desde Overview o el entreno | Dibujaba su mapa muscular entero: las imágenes solo se preparaban al abrir la Librería | Se preparan también al abrir un Overview o un entreno ([extras/mapa](../../src/js/extras/mapa/README.md)) |
+| Empezar un entreno | La pantalla se pintaba dos veces: una sin los pesos de la última vez y otra con ellos | Se rellena antes y se pinta una ([pruebas](../../pruebas/README.md#el-rendimiento)) |
+| Cada vez que cambiaban los estilos de la página | La cinta «Versión de prueba» preguntaba por un menú en toda la página (`body:has(…)`): un tercio de lo que costaba mirar qué estilo toca a cada cosa | Pregunta solo donde puede estar |
+
+Cómo queda, con el recorrido entero de 54 cambios de pantalla en los dos iPhone de Mac rápido, que son los que más se parecen a uno de verdad: **el tirón más largo** de esos
+dos cambios, la mitad. Lo demás queda como estaba: sumado todo, la pantalla se queda parada lo mismo que antes (2.070 y 2.052 ms en uno; 2.691 y 2.650 en el otro).
+
+| El fotograma más largo | Antes | Ahora |
+| --- | ---: | ---: |
+| Abrir una ficha desde Overview | 126 y 113 ms | 68 y 72 ms |
+| Abrir el menú ☰ | 190 y 273 ms | 97 y 129 ms |
+
+En el iPhone del Mac más lento, con un procesador de Intel, el menú no mejora: unas veces daba un tirón de 700 ms y otras casi ninguno, y ahora da siempre uno de 300. Y en
+Android no se nota ninguna de las dos cosas: aquel simulador pinta sin tarjeta gráfica, y va a tirones en todo.
+
+### Lo que se miró y está bien
+
+- **El trabajo de cada pantalla.** En 26 acciones seguidas (las pestañas, Overview, una ficha, un entreno, la Librería, Registros, Ajustes…), con la CPU 4 veces más lenta, el
+  código de la versión de pruebas trabaja 216 ms, y el de la publicada, 549; calcular los estilos, colocar y pintar, 984 y 1.576. La tarea más larga, que es lo que la app
+  tardaría en contestar a otro toque, es la de empezar un entreno, 54 ms; las demás, 41 como mucho.
+- **Sin tocarla, no hace nada**: en trece pantallas, ni un pintado en cuatro segundos, salvo el vídeo de una ficha y el reloj de un entreno.
+- **La memoria** no crece al usarla (`tests/memoria.py`), y las búsquedas de la Librería en Supabase tardan 128 ms de media en el servidor (744 la que más).
+- **Lo que espera** (a la red, a lo guardado o a un reloj) no toca después una pantalla que ya no está: se buscó en todos los módulos.
+- **Hace lo mismo que antes**: ocho paseos al azar de 110 pasos, la misma secuencia en las dos versiones, dejan la misma página y los mismos datos en cada paso. Y otros 28, con
+  toques de verdad (en español y en inglés, como iPhone y como Android, con una cuenta normal y con la de administración), unos 4.300 pasos, sin un error.
 
 ## Qué se hizo
 

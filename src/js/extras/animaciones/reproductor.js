@@ -1,20 +1,22 @@
 /* ═══ extras/animaciones/reproductor ═══
    Solo en la versión de pruebas (README.md). El vídeo de «Cómo se hace» (index.js, animStage): su sitio llega a la hoja con la
-   portada encima y el vídeo se crea cuando ese sitio se ve. Se suelta (se para, se le quita la fuente, que libera su
-   memoria, y se borra) al cerrar la hoja o cambiar de ejercicio, y si deja de verse más de HIDDEN_RELEASE ms. Así nunca hay
-   más de MAX_PLAYERS vídeos a la vez, y ninguno fuera de la pantalla.
+   portada encima y el vídeo se crea cuando ese sitio se ve y su página ya ha acabado de entrar (arrived). Se suelta (se para, se le
+   quita la fuente, que libera su memoria, y se borra) al cerrar la hoja o cambiar de ejercicio, y si deja de verse más de
+   HIDDEN_RELEASE ms. Así nunca hay más de MAX_PLAYERS vídeos a la vez, y ninguno fuera de la pantalla.
    - Sin sonido, en bucle, sin controles y en su sitio (playsinline: en el iPhone, sin pantalla completa); a su velocidad y con
      su duración, tal cual llegan (tools/animaciones.py los comprueba y no los toca). Aparece sobre la portada al moverse.
    - Si el navegador no deja que empiece solo (el iPhone en modo de bajo consumo), se queda la portada; al tocarla, empieza.
    - Con la app en segundo plano, se para; al volver, sigue.
    - Si no carga (sin conexión y sin guardar), se queda la portada.
-   Define: HIDDEN_RELEASE, MAX_PLAYERS, players, watchers, resume, release, createPlayer, onSeen, watch, scan, animHost
+   Define: HIDDEN_RELEASE, MAX_PLAYERS, ARRIVE_MAX, players, watchers, resume, release, arrived, createPlayer, onSeen, watch, scan, animHost
 */
 import { videoSource } from './videos.js';
 /* lo que se espera con el vídeo parado y sin verse antes de soltarlo (ms) */
 const HIDDEN_RELEASE = 8000;
 /* vídeos a la vez como mucho */
 const MAX_PLAYERS = 2;
+/* lo que se espera como mucho a que una página acabe de entrar (ms) */
+const ARRIVE_MAX = 800;
 /** @typedef {{ v: HTMLVideoElement | null, url: string, blob: boolean, gone: boolean, seen: boolean, timer: number,
     io: IntersectionObserver | null }} Player */
 /** @type {Map<HTMLElement, Player>} el reproductor de cada sitio que tiene uno */
@@ -52,6 +54,13 @@ const release = st => {
     for (const w of watchers.values())
       w.unobserve(st);
 };
+/** Cuando ya ha entrado la página o la ventana de `st` (si no se mueve, en el acto). Preparar un vídeo le cuesta al móvil un momento, y a mitad de la
+    entrada la frenaba. Mientras, se ve la portada, que es su primer fotograma. @param {HTMLElement} st */
+const arrived = st => {
+  const page = st.closest('.sheet');
+  const moves = page && page.getAnimations ? page.getAnimations().map(a => a.finished.catch(() => null)) : [];
+  return moves.length ? Promise.race([Promise.all(moves), new Promise(done => setTimeout(done, ARRIVE_MAX))]) : null;
+};
 /** Crea el vídeo del sitio `st` (si ya hay MAX_PLAYERS, antes suelta los que no se ven y, si hace falta, el más antiguo).
     @param {HTMLElement} st */
 const createPlayer = st => {
@@ -67,7 +76,7 @@ const createPlayer = st => {
   players.set(st, p);
   /* lo que cambia dentro (el vídeo que se pone y se quita) no es de las figuras: extras/pictures no lo mira */
   st.dataset.on = '1';
-  videoSource(st.dataset.anim).then(({ url, blob }) => {
+  Promise.all([videoSource(st.dataset.anim), arrived(st)]).then(([{ url, blob }]) => {
     if (p.gone || !st.isConnected) {
       if (blob)
         URL.revokeObjectURL(url);

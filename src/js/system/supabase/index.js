@@ -1,15 +1,15 @@
 /* ═══ system/supabase/index ═══
-   Diagnóstico de la integración entre Firebase Authentication y Supabase, la biblioteca de alimentos (solo en la versión de pruebas:
-   lo importa pruebas/supabase.js; la app publicada no lo lleva). No sustituye al buscador de alimentos de la app. Lo abre la cinta
-   (version.js) con cualquier cuenta desde el 29-11-2026 (antes, solo la de admin), para validar también una normal: no da a nadie
-   permisos de admin ni nada más de la app, y no cambia los claims de nadie. Aquí, la página, el informe y sus botones; las
+   Diagnóstico de la integración entre Firebase Authentication y Supabase, la biblioteca de alimentos (solo en la versión de pruebas;
+   la app publicada no lo lleva). No sustituye al buscador de alimentos de la app. Lo abre la cinta «Versión de prueba»
+   (system/paquete), que lo descarga entonces, con cualquier cuenta desde el 29-11-2026 (antes, solo la de admin), para validar también
+   una normal: no da a nadie permisos de admin ni nada más de la app, y no cambia los claims de nadie. Aquí, la página, el informe y sus botones; las
    pruebas, en ronda.js (la API v1), tandas.js (la v2) y carga.js (varias cuentas a la vez).
    El token sale de cloud/auth (idToken: el getIdToken() de la app, que lo renueva si le quedan menos de 5 minutos) y solo va en la
    cabecera Authorization: no se enseña, no se guarda y no se escribe en ningún registro. Los resultados se guardan en la pestaña
    (comun.js, tabList), sin nada de la cuenta salvo si es la de admin y las horas de su sesión y de su token.
    Solo en español: es una herramienta para el propietario (tools/i18n.js no pide su inglés). Qué hace cada prueba, cómo se pasa y
    cómo quitarlo: README.md.
-   Define: diagReport, diagReportView, diagView  · acciones/registros: 4
+   Define: pageVersionText, pageVersionView, diagReport, diagReportView, diagView  · acciones/registros: 4
 */
 import { signedIn } from '../../cloud/session.js';
 import { html, raw } from '../../core/html.js';
@@ -18,11 +18,22 @@ import { toast } from '../../core/toast.js';
 import { confirmDialog, fullPage, pgHead, sheet } from '../../core/ui.js';
 import { APPV } from '../../core/util.js';
 import { copyText } from '../files.js';
+import { checkPageIfDue, newPrint, onPageVersion, PAGE_PRINT, pageHeld, pageKnown, pageStale } from '../paquete/version.js';
 import { loadReport, loads, loadView } from './carga.js';
 import { browserText, diag, diagBusy, diagSleep, SUPA_API, SUPA_ISSUER } from './comun.js';
 import { medianText, ROUND_TESTS, roundChecks, roundPassed, roundResText, roundResultsView, rounds, roundTestName, roundTestView, roundText, roundTimes, tokenView, WARM_ROUNDS } from './ronda.js';
 import { tandaReport, tandas, tandaView } from './tandas.js';
-import { checkPageIfDue, pageVersionText, pageVersionView } from './version.js';
+/** La versión del panel, en una línea (la página y el informe). */
+const pageVersionText = () => !PAGE_PRINT ? 'sin huella' : PAGE_PRINT + (pageStale() ? ' · hay una nueva, la ' + newPrint() : pageKnown() ? ' · la última' : ' · sin comprobar');
+/** El aviso de arriba del panel, si esta página es una copia vieja. */
+const pageVersionView = () => pageStale() ? html`
+  <div class="card supa-box supa-nueva" id="supa-nueva">
+    <b>Hay una versión nueva de esta página</b>
+    <small>
+      Esta es la ${PAGE_PRINT}, y la publicada, la ${newPrint()}. Recarga antes de hacer pruebas: con esta, saldrían con el panel anterior.
+    </small>
+    <button class="primary w-full" data-a="pageReload"${raw(diagBusy() ? ' disabled' : '')}>Recargar</button>
+  </div>` : '';
 /** El informe, en texto: sin tokens, contraseñas ni datos personales (de cada cuenta, solo si es la de admin o una normal). */
 const diagReport = () => {
   const out = ['StrataFit · diagnóstico de Firebase Authentication con Supabase (versión de pruebas)', 'Informe del ' + new Date().toLocaleString('es-ES') + ' · app ' + APPV + ' · panel ' + pageVersionText() + ' · ' + browserText(), 'Supabase geczdfrycywzziphetfk, esquema ' + SUPA_API.schema + ' · Firebase ' + SUPA_ISSUER, 'Sin tokens, contraseñas ni datos personales: de cada cuenta, solo si es la de admin o una normal.', '', 'Comprobaciones'];
@@ -87,6 +98,12 @@ diag.repaint = () => {
   if (s && s.className == 'full' && s.querySelector('#supa'))
     sheet(diagView());
 };
+/* si se publica otra versión, el panel lo dice; y con una prueba en marcha, ni se mira ni se recarga (system/paquete) */
+onPageVersion(() => {
+  if (!diagBusy())
+    diag.repaint();
+});
+pageHeld(diagBusy);
 /* — manejadores (registros A / C / U) — */
 A.openSupabaseDiag = () => {
   if (!signedIn()) {

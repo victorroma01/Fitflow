@@ -118,7 +118,7 @@ def main(path, prod):
         how = {}
         for n in NEW:
             ev("A.exerciseHowTo(0,{dataset:{n:%s}})" % json.dumps(n))
-            pg.wait_for_function("!!document.querySelector('#sh .howto-text')", timeout=8000)
+            pg.wait_for_selector('#sh .howto-text', state='attached', timeout=8000)
             pg.wait_for_timeout(600)
             how[n] = [ev(SHEET), ev("!!document.querySelector('#sh svg[data-f3]')")]
             ev("A.closeSheet()")

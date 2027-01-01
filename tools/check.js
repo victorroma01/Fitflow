@@ -416,13 +416,14 @@ for (const m of mods) {
 const BORDER = {
   localStorage: ['core/store.js', 'core/persist.js', 'core/util.js'],
   // (los de system/supabase son del diagnóstico de la versión de pruebas, que no va en la app: ni en la web ni en una nativa)
-  sessionStorage: ['core/persist.js', 'system/supabase/comun.js'],
+  // (y el de system/paquete, de cómo se pone al día esa versión)
+  sessionStorage: ['core/persist.js', 'system/supabase/comun.js', 'system/paquete/index.js'],
   indexedDB: ['core/idb.js'],
   'navigator.storage': ['system/space.js'],
   // (el de system/compartir es el del enlace de la app, en la versión de pruebas, mientras no pase a system/files)
   'navigator.share': ['system/files.js', 'system/compartir/index.js'], 'navigator.canShare': ['system/files.js'], 'navigator.clipboard': ['system/files.js'],
   'navigator.standalone': ['system/files.js'], 'descarga (a.download)': ['system/files.js'],
-  'navigator.serviceWorker': ['system/updates.js', 'system/supabase/version.js'],
+  'navigator.serviceWorker': ['system/updates.js', 'system/paquete/version.js'],
   Notification: ['system/phone.js'], 'navigator.setAppBadge': ['system/phone.js'], 'navigator.clearAppBadge': ['system/phone.js'],
   'navigator.wakeLock': ['workout/wake.js', 'system/supabase/carga.js'],
   'navigator.vibrate': ['profile/feedback.js'], AudioContext: ['profile/feedback.js'], webkitAudioContext: ['profile/feedback.js'],

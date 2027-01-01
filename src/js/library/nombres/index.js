@@ -24,7 +24,6 @@ import { EXERCISES } from '../../data/library.js';
 import { EX_ALIASES, EX_RETIRED } from '../../data/aliases.js';
 import { FIG_POSES } from '../../data/figposes.js';
 import { tr } from '../../core/i18n.js';
-import '../../i18n/en-nombres.js';
 import { LOT_ALIASES, LOT_EXERCISES, LOT_HOWTO, LOT_NAMES } from './datos.js';
 const namesHooks = globalThis.ffPruebas || (globalThis.ffPruebas = {});
 LOT_EXERCISES.forEach(x => {

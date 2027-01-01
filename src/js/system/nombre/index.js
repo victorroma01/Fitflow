@@ -6,7 +6,6 @@
    Los textos legales, enteros, en los parches (pruebas/parches/17-nombre.json); los demás, aquí: los parches los piden con nameText.
    Define: nameHooks, APP_NAME, NAME_TEXTS
 */
-import '../../i18n/en-nombre.js';
 const nameHooks = globalThis.ffPruebas || (globalThis.ffPruebas = {});
 const APP_NAME = 'STRATAFIT Training & Nutrition';
 /** Los textos con el nombre, por la clave con que los pide cada parche.

@@ -25,8 +25,9 @@ lo guarda como imagen (PNG, en la memoria, mientras la app esté abierta). Un ma
 color, dibujados como siempre. Los degradados redondos, como los del cuerpo, eran la mitad de lo que tardaba en dibujarse una página
 ([lo medido](#lo-medido)).
 
-- **Cuándo se hacen**: al abrir la Librería, que es de donde se va a las fichas, o con el primer mapa que salga en otro sitio. Una vez por sesión y sin prisa:
-  la primera a los 0,9 s, cuando ya no se mueve nada, y la otra, 0,4 s después.
+- **Cuándo se hacen**: al abrir la Librería, el Overview de un día o un entreno, que es de donde se va a las fichas (los dos últimos, desde el 01-01-2027: antes, la
+  primera ficha que se abría desde ellos se dibujaba entera). Una vez por sesión y sin prisa: la primera a los 0,9 s, cuando ya no se mueve nada, y la otra, 0,4 s
+  después.
 - **Mientras no están**, el dibujo de siempre. Si el navegador no puede hacerlas, también, y no se insiste (queda en el diagnóstico).
 - **Un mapa más ampliado** que ellas se sigue dibujando: como imagen quedaría borroso.
 - **Lo que ocupan**: dos imágenes, 1,3 MB de memoria en total con una pantalla de tres píxeles por punto. Con las del mapa grande, el cuerpo y su trama de rayas, eran seis y 6,5 MB.

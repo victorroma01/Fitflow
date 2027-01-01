@@ -35,7 +35,7 @@ const importedUrl = load => {
 /** Carga el módulo diferido `key` con `load` (un import()). El navegador recuerda el fallo de un import() y no vuelve a pedir
     ese archivo mientras la página siga abierta, así que «inténtalo de nuevo» no serviría: si la vez anterior falló la
     descarga, se pide con otra dirección (el mismo archivo, con ?r=…). */
-const lazyLoad = (key, load) => {
+export const lazyLoad = (key, load) => {
   if (loadedModules.has(key))
     return Promise.resolve(loadedModules.get(key));
   const again = failedUrls.get(key);
@@ -50,7 +50,7 @@ const lazyLoad = (key, load) => {
   });
 };
 /** Registra en A las acciones `names` del módulo `key`, que carga `load()` la primera vez que se usa una de ellas. */
-const lazyAction = (key, load, names) => names.forEach(n => {
+export const lazyAction = (key, load, names) => names.forEach(n => {
   const stub = (...args) => {
     /* si tarda (la primera vez, con poca cobertura), se dice que está cargando: si no, el botón parece no hacer nada */
     const slow = setTimeout(() => toast('Cargando…'), SLOW_LOAD);

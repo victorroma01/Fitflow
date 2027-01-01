@@ -5,7 +5,6 @@
    Define: countHooks, tally
 */
 import { html } from '../../core/html.js';
-import '../../i18n/en-cuentas.js';
 const countHooks = globalThis.ffPruebas || (globalThis.ffPruebas = {});
 /** Cuántas cuentas hay de cada. `count(colección, campo, valor)`: cuántos documentos (la pasa account/admin). */
 countHooks.countAccounts = async (count) => {

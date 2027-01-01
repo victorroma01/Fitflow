@@ -11,14 +11,13 @@ el código, y typescript, con el que tools/templates.js lee las plantillas html`
   python3 build.py --only single   → solo el archivo único
   python3 build.py --version       → escribe la versión (APPV) y termina
   python3 build.py --notes         → escribe la entrada de CHANGELOG.md de esa versión (notas de la publicación en GitHub)
-  python3 build.py --pruebas       → dist/pruebas/index.html: la versión de pruebas, el código en una sola página con lo que
-                                     cargan los módulos de pruebas/, sus estilos (src/css/pruebas) y los parches de
-                                     pruebas/parches/ en la copia que compila (pruebas_parches); sus fotos e iconos (también
-                                     los de src/img/nutrition), aparte, en dist/pruebas/img/, como en el paquete: la página pesa
-                                     la mitad y cada foto se descarga al verse. GitHub Pages la publica en /pruebas/ y la app
-                                     publicada no lleva nada de eso (pruebas/README.md). Con ella, dist/pruebas/version.json: su
-                                     huella (la de la página y sus fotos), que también lleva la página (<meta name="ff-pruebas">),
-                                     para avisar de que hay una nueva (system/supabase/version.js)
+  python3 build.py --pruebas       → dist/pruebas/: la versión de pruebas, en el formato del paquete (index.html + js/ + sw.js +
+                                     version.json + manifiesto + iconos + img/, assets/ y media/, las animaciones). Lleva la app,
+                                     lo que cargan los módulos de pruebas/, sus estilos (src/css/pruebas) y los parches de
+                                     pruebas/parches/ en la copia que compila (pruebas_parches). GitHub Pages la publica en
+                                     /pruebas/ y la app publicada no lleva nada de eso (pruebas/README.md). Su huella, la de la
+                                     página y todo lo que va con ella, está en la página (<meta name="ff-pruebas">), en sw.js y en
+                                     version.json, para saber si hay una más nueva (src/js/system/paquete/README.md)
   python3 build.py --emulador      → solo el archivo único, en dist/emu/, conectado al emulador de Firebase de este ordenador, para las
                                      pruebas de la nube; con --pruebas, la versión de pruebas, en dist/emu/pruebas/
 
@@ -52,6 +51,7 @@ Las dos variantes solo se diferencian en:
   · data/media: base64 en el archivo único, rutas img/… en el paquete;
   · la CSP (csp_meta): las dos admiten la huella de sus <script> en línea, y el paquete además sus archivos js/ ('self').
 El paquete lleva además version.json (versión publicada y sus novedades), que la app consulta para avisar de actualizaciones.
+La versión de pruebas se compila como el paquete, pero con FFDEP en 0: de saber si hay otra más nueva se encarga system/paquete.
 """
 import os, re, sys, json, base64, hashlib, shutil, subprocess, argparse
 
@@ -76,6 +76,11 @@ VERSION = r'\d+\.\d+\.\d+(?:\.\d+)?'  # 1.1.0 o, la revisión de una versión, 1
 
 def read(p):
     with open(p, encoding='utf-8') as f:
+        return f.read()
+
+
+def open_bytes(p):
+    with open(p, 'rb') as f:
         return f.read()
 
 
@@ -122,7 +127,7 @@ def lazy_modules():
 def pruebas_tree():
     """Los módulos de src/js que solo lleva la versión de pruebas: los que importan los de pruebas/ (que build.py pone en
     js/pruebas/, así que «../nutrition/v5/index.js» es src/js/nutrition/v5/index.js) y lo que importan ellos, si main.js no lo
-    importa ya. Hoy, Nutrición V5 (src/js/nutrition/v5)."""
+    importa ya; también lo que cargan al usarlo, con un import('…')."""
     main = set(module_list())
     todo, seen = [], set()
     for f in sorted(os.listdir(PRUEBAS_DIR)) if os.path.isdir(PRUEBAS_DIR) else []:
@@ -136,7 +141,8 @@ def pruebas_tree():
         seen.add(m)
         if not os.path.isfile(os.path.join(SRC, 'js', m)):
             die('un módulo de pruebas/ importa uno que no existe: ' + m)
-        for spec in re.findall(r"^import (?:[^;]*? from )?'([^']+)';", read(os.path.join(SRC, 'js', m)), re.M):
+        t = read(os.path.join(SRC, 'js', m))
+        for spec in re.findall(r"^import (?:[^;]*? from )?'([^']+)';", t, re.M) + re.findall(r"import\('([^']+)'\)", t):
             todo.append(os.path.normpath(os.path.join(os.path.dirname(m), spec)).replace(os.sep, '/'))
     return seen
 
@@ -648,6 +654,8 @@ def stage(generated, deploy, emu=False, appcheck=False, pruebas=False):
         if t.count(boot) != 1:
             die('main.js debe importar una vez ./core/boot.js')
         write(p, t.replace(boot, ''.join("import './pruebas/%s';\n" % f for f in mods) + boot))
+        # su service worker es el de la app publicada con unos parches (pruebas/parches/28-paquete.json)
+        shutil.copy(os.path.join(ROOT, 'static', 'sw.js'), os.path.join(st, 'sw.js'))
         pruebas_parches(st)
     return st
 
@@ -850,6 +858,9 @@ PRUEBAS_IMG = [('nutri', 'nutrition'), ('cuerpo', 'cuerpo')]
 # el nombre nuevo de la app (24-12-2026), por ahora solo en la versión de pruebas: en la página, su título y el aviso de que no ha podido
 # arrancar; en la app, pruebas/parches/17-nombre.json (src/js/system/nombre)
 PRUEBAS_NAME = 'STRATAFIT Training & Nutrition'
+# las etiquetas de la cabecera de la versión de pruebas: las del paquete, con un solo color de la barra del sistema, porque solo tiene el
+# tema oscuro (src/js/profile/tema)
+PRUEBAS_HEAD = HEAD_TAGS.split('\n<meta name="theme-color"')[0] + '\n<meta name="theme-color" content="#000000">'
 # los cambios que la versión de pruebas lleva en módulos de la app publicada (pruebas_parches)
 PRUEBAS_PARCHES = os.path.join(PRUEBAS_DIR, 'parches')
 # la configuración de prueba de «--appcheck» (no existe en Firebase: reCAPTCHA y App Check van simulados en tests/cloud.py)
@@ -896,22 +907,24 @@ def page(tpl, css, js, emu=False, appcheck=None, connect=''):
     return h.replace('@@CSS@@', css).replace('@@JS@@', js)
 
 
-def deploy_page(tpl, css, entry, eager):
+def deploy_page(tpl, css, entry, eager, head=HEAD_TAGS, emu=False, connect=''):
     """index.html del paquete: CSP y etiquetas fijas en la cabecera (manifiesto, icono…), precarga de los módulos del arranque y
-    el módulo de entrada (si no carga, la pantalla de error lo dice al momento)."""
+    el módulo de entrada (si no carga, la pantalla de error lo dice al momento). La versión de pruebas, que va igual, trae sus
+    etiquetas (`head`), la dirección de Supabase (`connect`) y, en su caso, el emulador (`emu`)."""
     if tpl.count('<title>StrataFit</title>') != 1 or tpl.count('<script>\n@@JS@@</script>') != 1:
         die('la plantilla debe tener <title>StrataFit</title> y «<script>» + salto + @@JS@@ + «</script>»')
     pre = ''.join('\n<link rel="modulepreload" href="%s">' % f for f in [entry] + eager)
     sc = [s for s in template_scripts(tpl) if s != '\n@@JS@@']
-    h = tpl.replace('<title>StrataFit</title>', '<title>StrataFit</title>\n' + csp_meta(sc, css, True) + '\n' + HEAD_TAGS + pre)
+    h = tpl.replace('<title>StrataFit</title>', '<title>StrataFit</title>\n' + csp_meta(sc, css, True, emu, None, connect) + '\n' + head + pre)
     # sin onerror="…" (la CSP no deja atributos on…): si el módulo no carga, lo ve el arranque de la plantilla (src/index.html)
     h = h.replace('<script>\n@@JS@@</script>', '<script type="module" src="%s"></script>' % entry)
     return h.replace('@@CSS@@', css)
 
 
-def service_worker(files):
-    """sw.js con la lista de precarga completa: el código (js/…) y las fotos (img/…)."""
-    t = read(os.path.join(ROOT, 'static', 'sw.js'))
+def service_worker(files, t=None):
+    """sw.js con la lista de precarga completa: el código (js/…) y las fotos (img/…). `t`: el de la versión de pruebas, que es este con
+    sus parches (pruebas/parches/28-paquete.json)."""
+    t = t or read(os.path.join(ROOT, 'static', 'sw.js'))
     if t.count('/*@@FILES@@*/') != 1:
         die('static/sw.js debe contener una vez el marcador /*@@FILES@@*/ dentro de la lista de precarga')
     return t.replace('/*@@FILES@@*/', ''.join(",'%s'" % rel for rel in files))
@@ -946,17 +959,16 @@ def manifest_en():
 
 
 def pruebas_install():
-    """Lo que hace que la versión de pruebas se pueda instalar en Android como una app (src/js/system/android): su manifiesto, en los
-    dos idiomas, y los iconos que nombra. Son los de la app publicada, con otro nombre para distinguirlas en el móvil. Devuelve
-    {archivo: contenido}, para ponerlos al lado de la página."""
+    """Lo que hace que la versión de pruebas se pueda instalar como una app (src/js/system/android): su manifiesto, en los dos idiomas, y
+    los iconos que nombran él y la página (PRUEBAS_HEAD). Son los de la app publicada, con otro nombre para distinguirlas en el móvil.
+    Devuelve {archivo: contenido}, para ponerlos al lado de la página."""
     out = {}
     for name, text, kind in (('manifest.webmanifest', read(os.path.join(ROOT, 'static', 'manifest.webmanifest')), 'pruebas'), ('manifest.en.webmanifest', manifest_en(), 'test')):
         m = json.loads(text)
         m['name'], m['short_name'] = '%s · %s' % (PRUEBAS_NAME, kind), 'SF ' + kind
         out[name] = (json.dumps(m, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
-        for icon in m['icons'] + [i for s in m.get('shortcuts', []) for i in s['icons']]:
-            with open(os.path.join(ROOT, 'static', icon['src']), 'rb') as f:
-                out[icon['src']] = f.read()
+        for icon in [i['src'] for i in m['icons'] + [i for s in m.get('shortcuts', []) for i in s['icons']]] + re.findall(r'href="([\w-]+\.png)"', PRUEBAS_HEAD):
+            out[icon] = open_bytes(os.path.join(ROOT, 'static', icon))
     return out
 
 
@@ -981,13 +993,77 @@ def node_check(js, label):
         die('error de sintaxis en el JS compilado (%s):\n%s' % (label, r.stderr))
 
 
+def pruebas_build(tpl, css, m, generated, emu):
+    """La versión de pruebas, en dist/pruebas (con `emu`, en dist/emu/pruebas): el paquete con lo de pruebas/ dentro. Va partida en
+    archivos como la app publicada (desde el 01-01-2027; antes, todo en una página de 2,3 MB que el móvil leía entera en cada
+    apertura): al abrir se carga lo que hace falta y, el resto, al usarlo; y su propio service worker la abre al momento y sin conexión.
+    Cómo se abre y cómo se pone al día, en src/js/system/paquete/README.md. `m`: las fotos (media); `generated`: los moldes."""
+    mp = pruebas_media(m)
+    mp['files'] += badges_media()
+    anim = anim_media()
+    out = os.path.join(DIST, 'emu', 'pruebas') if emu else os.path.join(DIST, 'pruebas')
+    shutil.rmtree(out, ignore_errors=True)
+    os.makedirs(out)
+    st = stage(dict(generated, **{MEDIA_MODULE: media_js(mp, inline=False)}), deploy=False, emu=emu, pruebas=True)
+    try:
+        entry, eager, js_files = bundle_app(st, os.path.join(out, 'js'))
+        sw = service_worker(js_files, read(os.path.join(st, 'sw.js')))
+    finally:
+        shutil.rmtree(st, ignore_errors=True)
+    extra = ''.join(read(os.path.join(PRUEBAS_CSS, f)) for f in sorted(os.listdir(PRUEBAS_CSS)) if f.endswith('.css')) if os.path.isdir(PRUEBAS_CSS) else ''
+    pcss = css + (run_esbuild(['--loader=css', '--minify', '--log-level=warning'], extra).strip() if extra else '')
+    if '</style' in pcss.lower():
+        die('"</style" dentro del CSS de src/css/pruebas')
+    for t in (' no ha podido iniciarse', ' couldn’t start'):
+        if tpl.count("'StrataFit%s'" % t) != 1:
+            die('src/index.html debe tener una vez «StrataFit%s»' % t)
+        tpl = tpl.replace("'StrataFit%s'" % t, "'%s%s'" % (PRUEBAS_NAME, t))
+    html = deploy_page(tpl, pcss, entry, eager, PRUEBAS_HEAD, emu, PRUEBAS_CONNECT)
+    # que no salga en los buscadores, y que se vea en la pestaña que es la de pruebas
+    robots = '<meta name="robots" content="noindex, nofollow">'
+    html = html.replace('<title>StrataFit</title>', '<title>%s · pruebas</title>\n%s' % (PRUEBAS_NAME.replace('&', '&amp;'), robots), 1)
+    # su huella (PRUEBAS_ID): las 10 primeras cifras del SHA-256 de la página y de todo lo que va con ella, la misma si no cambia
+    # nada. Va en la página, en su service worker y en version.json, que GitHub Pages publica a su lado: si no coinciden, la que se
+    # ve es la que guardaba el móvil (src/js/system/paquete)
+    install = pruebas_install()
+    hid = hashlib.sha256(html.encode('utf-8'))
+    for rel, data in sorted([(f, open_bytes(os.path.join(out, f))) for f in js_files] + [('sw.js', sw.encode('utf-8'))] + list(install.items())):
+        hid.update(b'\0' + rel.encode('utf-8') + b'\0' + data)
+    for rel, p in sorted(mp['files'] + anim):
+        hid.update(b'\0' + rel.encode('utf-8') + b'\0' + open_bytes(p))
+    pid = hid.hexdigest()[:10]
+    if html.count(robots) != 1 or ('<meta name="%s"' % PRUEBAS_ID) in html or sw.count('@@ID@@') != 1:
+        die('la versión de pruebas no tiene dónde llevar su huella')
+    html = html.replace(robots, robots + '\n<meta name="%s" content="%s">' % (PRUEBAS_ID, pid), 1)
+    static_checks(''.join(read(os.path.join(out, f)) for f in js_files), html)
+    write(os.path.join(out, 'index.html'), html)
+    write(os.path.join(out, 'sw.js'), sw.replace('@@ID@@', pid))
+    write(os.path.join(out, 'version.json'), json.dumps({'id': pid}) + '\n')
+    for rel, data in install.items():
+        with open(os.path.join(out, rel), 'wb') as f:
+            f.write(data)
+    size = asize = 0
+    for rel, p in mp['files'] + anim:
+        os.makedirs(os.path.dirname(os.path.join(out, rel)), exist_ok=True)
+        shutil.copy(p, os.path.join(out, rel))
+        if rel.startswith('media/'):
+            asize += os.path.getsize(p)
+        else:
+            size += os.path.getsize(p)
+    start = sum(os.path.getsize(os.path.join(out, f)) for f in [entry] + eager)
+    later = sum(os.path.getsize(os.path.join(out, f)) for f in js_files) - start
+    print('  %s/  index.html %d bytes + js/ (%d KB al arrancar, %d KB al usarlo, %d archivos) + sw.js, manifiesto e iconos + %d fotos en img/ y assets/ (%d KB) + %d archivos de las animaciones en media/ (%d KB); GitHub Pages la publica en /pruebas/' % (
+        os.path.relpath(out, ROOT), len(html.encode('utf-8')), start // 1024, later // 1024, len(js_files), len(mp['files']), size // 1024, len(anim), asize // 1024))
+    print('  %s/version.json  (su huella: %s)' % (os.path.relpath(out, ROOT), pid))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--check', action='store_true', help='comprobaciones estáticas adicionales (tools/check.js, necesita node + typescript)')
     ap.add_argument('--only', choices=['app', 'single'])
     ap.add_argument('--emulador', action='store_true', help='solo el archivo único, en dist/emu/, conectado al emulador de Firebase (pruebas); con --pruebas, la versión de pruebas, en dist/emu/pruebas/')
     ap.add_argument('--appcheck', action='store_true', help='solo el archivo único, en dist/appcheck/, con App Check configurado con valores de prueba y su CSP (pruebas)')
-    ap.add_argument('--pruebas', action='store_true', help='solo la versión de pruebas: el archivo único con lo de pruebas/, en dist/pruebas/ (pruebas/README.md)')
+    ap.add_argument('--pruebas', action='store_true', help='solo la versión de pruebas: el paquete con lo de pruebas/, en dist/pruebas/ (pruebas/README.md)')
     ap.add_argument('--version', action='store_true', help='escribe la versión de la app y termina')
     ap.add_argument('--notes', action='store_true', help='escribe las notas de la versión (CHANGELOG.md) y termina')
     a = ap.parse_args()
@@ -1020,65 +1096,7 @@ def main():
         print('  dist/emu/stratafit.html  (archivo único con el emulador de Firebase: %s y %s)' % (EMU_AUTH, EMU_FIRESTORE))
         return
     if a.pruebas:
-        # las fotos y los iconos, aparte (img/…, al lado de la página), como en el paquete: incrustados, la página pesaba el
-        # doble (3,8 MB; 2 MB comprimida) y se descargaba entera cada vez, también las fotos que no se ven
-        mp = pruebas_media(m)
-        st = stage({MEDIA_MODULE: media_js(mp, inline=False), RELEASE_MODULE: rel_js, FIG3D_MODULE: m3}, deploy=False, emu=a.emulador, pruebas=True)
-        try:
-            js = bundle_single(st)
-        finally:
-            shutil.rmtree(st, ignore_errors=True)
-        extra = ''.join(read(os.path.join(PRUEBAS_CSS, f)) for f in sorted(os.listdir(PRUEBAS_CSS)) if f.endswith('.css')) if os.path.isdir(PRUEBAS_CSS) else ''
-        pcss = css + (run_esbuild(['--loader=css', '--minify', '--log-level=warning'], extra).strip() if extra else '')
-        if '</style' in pcss.lower():
-            die('"</style" dentro del CSS de src/css/pruebas')
-        for t in (' no ha podido iniciarse', ' couldn’t start'):
-            if tpl.count("'StrataFit%s'" % t) != 1:
-                die('src/index.html debe tener una vez «StrataFit%s»' % t)
-            tpl = tpl.replace("'StrataFit%s'" % t, "'%s%s'" % (PRUEBAS_NAME, t))
-        html = page(tpl, pcss, js, emu=a.emulador, connect=PRUEBAS_CONNECT)
-        # que no salga en los buscadores, y que se vea en la pestaña que es la de pruebas
-        # y que se pueda instalar en Android, como la publicada (pruebas_install)
-        html = html.replace('<title>StrataFit</title>', '<title>%s · pruebas</title>\n<meta name="robots" content="noindex, nofollow">\n<link rel="manifest" href="manifest.webmanifest">\n<link rel="icon" type="image/png" href="icon-192.png">' % PRUEBAS_NAME.replace('&', '&amp;'), 1)
-        # su huella (PRUEBAS_ID): las 10 primeras cifras del SHA-256 de la página, la misma si no cambia nada. Va en la página y
-        # en version.json, que GitHub Pages publica a su lado: si no coinciden, la que se ve es una copia vieja (la que guarda el
-        # service worker de la app publicada, o el navegador) y el panel lo avisa (src/js/system/supabase/version.js)
-        # (y de sus fotos, sus medallas y sus animaciones: una que cambie también es una versión nueva)
-        mp['files'] += badges_media()
-        anim = anim_media()
-        hid = hashlib.sha256(html.encode('utf-8'))
-        for rel, p in sorted(mp['files'] + anim):
-            with open(p, 'rb') as f:
-                hid.update(b'\0' + rel.encode('utf-8') + b'\0' + f.read())
-        install = pruebas_install()
-        for rel, data in sorted(install.items()):
-            hid.update(b'\0' + rel.encode('utf-8') + b'\0' + data)
-        pid = hid.hexdigest()[:10]
-        robots = '<meta name="robots" content="noindex, nofollow">'
-        if html.count(robots) != 1 or ('<meta name="%s"' % PRUEBAS_ID) in html:
-            die('la versión de pruebas no tiene dónde llevar su huella')
-        html = html.replace(robots, robots + '\n<meta name="%s" content="%s">' % (PRUEBAS_ID, pid), 1)
-        static_checks(js, html)
-        node_check(js, 'versión de pruebas')
-        out = os.path.join(DIST, 'emu', 'pruebas') if a.emulador else os.path.join(DIST, 'pruebas')
-        shutil.rmtree(out, ignore_errors=True)
-        os.makedirs(out)
-        write(os.path.join(out, 'index.html'), html)
-        write(os.path.join(out, 'version.json'), json.dumps({'id': pid}) + '\n')
-        for rel, data in install.items():
-            with open(os.path.join(out, rel), 'wb') as f:
-                f.write(data)
-        size = asize = 0
-        for rel, p in mp['files'] + anim:
-            os.makedirs(os.path.dirname(os.path.join(out, rel)), exist_ok=True)
-            shutil.copy(p, os.path.join(out, rel))
-            if rel.startswith('media/'):
-                asize += os.path.getsize(p)
-            else:
-                size += os.path.getsize(p)
-        print('  ' + os.path.relpath(out, ROOT) + '/index.html  %d bytes (versión de pruebas: el código, con lo de pruebas/) + %d fotos en img/ y assets/ (%d KB) + %d archivos de las animaciones en media/ (%d KB); GitHub Pages la publica en /pruebas/' % (
-            len(html.encode('utf-8')), len(mp['files']), size // 1024, len(anim), asize // 1024))
-        print('  %s/version.json  (su huella: %s)' % (os.path.relpath(out, ROOT), pid))
+        pruebas_build(tpl, css, m, {RELEASE_MODULE: rel_js, FIG3D_MODULE: m3}, a.emulador)
         return
     if a.appcheck:
         st = stage({MEDIA_MODULE: media_js(m, inline=True), RELEASE_MODULE: rel_js, FIG3D_MODULE: m3}, deploy=False, appcheck=True)

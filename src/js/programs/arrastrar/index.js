@@ -19,7 +19,6 @@ import { html, raw } from '../../core/html.js';
 import { dayBlocks } from '../../workout/day.js';
 import { dragHandle, validOrder } from './arrastre.js';
 import { finishOf } from '../ondulante/finales.js';
-import '../../i18n/en-arrastrar.js';
 /* lo que llaman los parches (pruebas/parches/05-arrastrar.json) */
 const dragHooks = /** @type {any} */ (globalThis).ffPruebas || ( /** @type {any} */(globalThis).ffPruebas = {});
 /** ¿El bloque `k` del día `d` es el final de un día del Híbrido ondulante (EMOM o AMRAP), que va siempre el último?
