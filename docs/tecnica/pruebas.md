@@ -230,9 +230,9 @@ lee de su propio lienzo, justo después de pintarla (`look` en `tests/gota.py`).
 
 Y otra del WebKit de Linux, el que usa Playwright: **al soltar un vídeo, a veces se queda parado para siempre**. Así se colgaron `tests/animaciones.py` (el
 22-12-2026) y `tests/nombres.py` (el 01-01-2027, que dejó sin acabar la publicación). No es la app, ni pasa en un iPhone. El 01-01-2027 se repitió a propósito,
-abriendo y cerrando fichas de ejercicio sin parar, y se miró en qué estaba cada hilo las quince veces que se colgó: siempre, el de la página quitando un vídeo
-dentro de GStreamer, la biblioteca con la que ese WebKit los pone en Linux, y uno de GStreamer esperando a la página. Cada uno tenía lo que le faltaba al otro.
-Safari usa la biblioteca de Apple. Por eso:
+abriendo y cerrando fichas de ejercicio sin parar: se colgó las 22 veces que se probó, tras entre 10 y 2.137 acciones, y siempre igual. El hilo de la página
+estaba quitando un vídeo dentro de GStreamer, la biblioteca con la que ese WebKit los pone en Linux, y uno de GStreamer esperaba a la página: cada uno tenía lo que
+le faltaba al otro. Safari usa la biblioteca de Apple. Sin cargar los vídeos, ni una vez en 41.913 acciones. Por eso:
 
 - **En WebKit, los vídeos no cargan** (`WEBKIT_VIDEO_JS`, en `tests/browser.py`): su `<video>` se crea y se quita igual, sin su archivo. El de verdad lo mira
   `tests/animaciones.py`, que lo pide con `REAL_VIDEO`.
