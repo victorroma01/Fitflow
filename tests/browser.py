@@ -148,15 +148,13 @@ GECKO_TEXT_JS = """(() => { const d = Object.getOwnPropertyDescriptor(HTMLElemen
     get() { void this.offsetHeight; const t = d.get.call(this); return t || this.id != 'sh' ? t : [...this.children].map(c => d.get.call(c)).filter(Boolean).join('\\n'); } }); })()"""
 
 
-# El WebKit de Linux, el de Playwright, se queda parado para siempre si se suelta un vídeo a medio cargar: el hilo principal espera un cerrojo dentro de
-# GStreamer, la biblioteca con la que pone los vídeos en Linux (Safari usa la de Apple). Las pruebas abren y cierran las fichas de los ejercicios más deprisa que
-# nadie, y dos se colgaron así (docs/tecnica/pruebas.md, «En GitHub»). Aquí, soltar un vídeo (load sin fuente, extras/animaciones/reproductor) espera a que haya
-# cargado, o fallado; lo demás pasa en el acto, como siempre: se para, pierde la fuente y sale de la página.
-WEBKIT_VIDEO_JS = """(() => { const P = HTMLMediaElement.prototype, load = P.load;
-  P.load = function () {
-    if (this.hasAttribute('src') || this.error || this.readyState > 1 || this.networkState != 2) return load.call(this);
-    let left = 1; const go = () => { if (left-- > 0) setTimeout(() => load.call(this), 150); };
-    this.addEventListener('loadeddata', go); this.addEventListener('error', go); setTimeout(go, 8000); }; })()"""
+# El WebKit de Linux, el de Playwright, se queda a veces parado para siempre al soltar un vídeo: el hilo de la página espera a uno de GStreamer, la biblioteca
+# con la que pone los vídeos en Linux, y ese, a la página (Safari usa la de Apple). Dos pruebas se colgaron así, de las que abren y cierran muchas fichas de
+# ejercicio seguidas (docs/tecnica/pruebas.md, «En GitHub»). Por eso, en WebKit, los vídeos no cargan: su <video> se crea y se quita igual, sin su archivo. Con el
+# de verdad va la prueba que los mira, tests/animaciones.py, que lo pide con REAL_VIDEO.
+REAL_VIDEO = False
+WEBKIT_VIDEO_JS = """(() => { const P = HTMLMediaElement.prototype, d = Object.getOwnPropertyDescriptor(P, 'src');
+  Object.defineProperty(P, 'src', { ...d, set(v) { if (!(this instanceof HTMLVideoElement)) d.set.call(this, v); } }); })()"""
 
 
 # reCAPTCHA Enterprise en las pruebas. Con App Check configurado (cloud/config), la app carga reCAPTCHA de Google antes de hablar
@@ -220,7 +218,7 @@ def no_library(context):
 
 def _with_setup(make):
     """browser.new_context que prepara cada página del contexto: con SF_DAYS, adelanta su reloj; con SF_FONT, pone esa letra; en Firefox, lee bien el texto de las
-    hojas; en WebKit, suelta los vídeos sin colgarse; y reCAPTCHA, siempre de prueba. El idioma del navegador es el español salvo que la prueba pida otro (locale): la app
+    hojas; en WebKit, no carga los vídeos; y reCAPTCHA, siempre de prueba. El idioma del navegador es el español salvo que la prueba pida otro (locale): la app
     se pone en el idioma del móvil, y el de Playwright, si no se dice, es el inglés."""
     def run(self, *a, **k):
         k.setdefault('locale', LOCALE)
@@ -231,7 +229,7 @@ def _with_setup(make):
             c.add_init_script(FONT_JS)
         if ENGINE == 'firefox':
             c.add_init_script(GECKO_TEXT_JS)
-        if ENGINE == 'webkit':
+        if ENGINE == 'webkit' and not REAL_VIDEO:
             c.add_init_script(WEBKIT_VIDEO_JS)
         c.add_init_script(RECAPTCHA_INIT)
         return c

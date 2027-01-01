@@ -12,9 +12,6 @@ LOGJS = """(() => { let id = 0; const P = HTMLMediaElement.prototype, D = Object
  Object.defineProperty(P, 'src', { configurable: true, enumerable: true, get: D.get, set(v) { say(this, '>src'); D.set.call(this, v); say(this, '<src'); } });
  const rm = Element.prototype.remove; Element.prototype.remove = function () { const m = this instanceof HTMLMediaElement; if (m) say(this, '>remove'); rm.call(this); if (m) say(this, '<remove'); };
  const rr = document.createElement.bind(document); })()"""
-if os.environ.get('SUELTA') == '0':
-    browser.WEBKIT_VIDEO_JS = ''
-browser.WEBKIT_VIDEO_JS = LOGJS + ';' + browser.WEBKIT_VIDEO_JS
 LAST = collections.deque(maxlen=70)
 import nutricion_v5 as nv
 from browser import launch
@@ -53,7 +50,7 @@ with sync_playwright() as p:
         opened += 1
         pg.on('console', lambda m: LAST.append(m.text) if m.text.startswith('V') else None)
         names = do('la lista', lambda: pg.evaluate("exAll().map(e=>e.n)"))
-        for _ in range(60):
+        for _ in range(60):  # (sin vídeos: browser.WEBKIT_VIDEO_JS)
             x = rnd.choice(names)
             do('cerrar la hoja', lambda: pg.evaluate("A.closeSheet()"))
             pg.wait_for_timeout(rnd.choice([0, 30, 200, 250]))
