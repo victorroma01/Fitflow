@@ -45,6 +45,21 @@
       ]
     },
     {
+      "archivo": "system/diagnostics.js",
+      "para": "el informe de Diagnóstico (01-01): lo que deja system/paquete (pageKind)",
+      "busca": "import { html } from '../core/html.js';",
+      "pon": [
+        "import { html } from '../core/html.js';",
+        "const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});"
+      ]
+    },
+    {
+      "archivo": "system/diagnostics.js",
+      "para": "el informe de Diagnóstico (01-01) dice que es la versión de pruebas y cuál, no «archivo único» (system/paquete: pageKind)",
+      "busca": "(FFDEP ? ' · app instalable' : ' · archivo único')",
+      "pon": "' · ' + (ffP.pageKind || 'archivo único')"
+    },
+    {
       "archivo": "sw.js",
       "para": "su propia caché, aparte de la de la app publicada, y la huella de esta versión (V, que pone build.py)",
       "busca": "const C='ff-app-2',PRE=[",

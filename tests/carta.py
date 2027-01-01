@@ -85,6 +85,11 @@ def fast_covers(pg, sex):
         for _ in range(8):
             pg.wait_for_timeout(150)
             now = pg.evaluate(HERO)
+            for _ in range(50):  # (el entreno rápido se carga al usarlo: la primera vez puede tardar)
+                if now:
+                    break
+                pg.wait_for_timeout(100)
+                now = pg.evaluate(HERO)
             if not now or now['img'] in shown:
                 break
             shown.append(now['img'])

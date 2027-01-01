@@ -16,8 +16,10 @@ import { lazyAction, lazyLoad } from '../../core/lazy.js';
 import { A } from '../../core/registry.js';
 import { W } from '../../core/state.js';
 import { toast } from '../../core/toast.js';
-import { checkPageIfDue, checkPageVersion, newPrint, onPageVersion, pageHeld, pageStale, takeNewPage } from './version.js';
+import { checkPageIfDue, checkPageVersion, newPrint, onPageVersion, PAGE_PRINT, pageHeld, pageStale, takeNewPage } from './version.js';
 const pageHooks = globalThis.ffPruebas || (globalThis.ffPruebas = {});
+/** Qué app es esta, para el informe de Diagnóstico. */
+pageHooks.pageKind = 'versión de pruebas ' + PAGE_PRINT;
 pageHooks.english = () => lazyLoad('en-pruebas', () => import('../../i18n/en-pruebas.js'));
 lazyAction('supabase', () => import('../supabase/index.js'), ['openSupabaseDiag']);
 /* ¿se ha abierto con su dirección de siempre? Con algo detrás (?a=peso, un acceso directo del icono), la app ya lo ha usado y, al

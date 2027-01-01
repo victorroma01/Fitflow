@@ -655,12 +655,12 @@ def main(path):
         reload(pg, "location.reload()")
         check('con otra publicada: la cinta, «Versión nueva · recargar», que recarga',
               until(pg, "document.querySelectorAll('#pruebas button').length==2", 5000) and pills() == ['Versión de prueba', 'Versión nueva · recargar']
-              and ev("document.querySelectorAll('#pruebas button')[1].dataset.a") == 'supaReload', str(pills()))
+              and ev("document.querySelectorAll('#pruebas button')[1].dataset.a") == 'pageReload', str(pills()))
         opened()
         box = ev("(e=>e?e.innerText.replace(/\\s+/g,' ').trim():'')(document.getElementById('supa-nueva'))")
         check('y arriba del panel, el aviso con las dos huellas y «Recargar»; su versión, «hay una nueva»',
               box.startswith('Hay una versión nueva de esta página Esta es la ' + pid + ', y la publicada, la ' + other + '. Recarga antes de hacer pruebas')
-              and box.endswith('Recargar') and ev("!!document.querySelector('#supa-nueva [data-a=supaReload]')") and vrow() == pid + ' · hay una nueva, la ' + other, box + ' | ' + vrow())
+              and box.endswith('Recargar') and ev("!!document.querySelector('#supa-nueva [data-a=pageReload]')") and vrow() == pid + ' · hay una nueva, la ' + other, box + ' | ' + vrow())
         n0 = len(supa.calls)
         ev("window.__supaLoadIn=1500;window.__supaLoadSlot=15")
         ev("document.querySelector('[data-a=supaLoad]').click()")
@@ -672,7 +672,7 @@ def main(path):
         # con el service worker de la app (aquí, su controller de mentira), «Recargar» pide antes la página con ?fresh=
         ev("(()=>{try{Object.defineProperty(navigator.serviceWorker,'controller',{configurable:true,get:()=>({})})}catch(e){Object.defineProperty(navigator,'serviceWorker',{configurable:true,value:{controller:{}}})}})()")
         del seen[:]
-        reload(pg, "document.querySelector('#supa-nueva [data-a=supaReload]').click()")
+        reload(pg, "document.querySelector('#supa-nueva [data-a=pageReload]').click()")
         fresh = [u for u in seen if 'fresh=' in u]
         check('«Recargar»: con el service worker, pide antes la página con ?fresh= (él la guarda en lugar de la vieja) y recarga',
               len(fresh) == 1 and re.search(r'/index\.html\?fresh=\d+$', fresh[0]) and seen.index(fresh[0]) < len(seen) - 1, str(seen))

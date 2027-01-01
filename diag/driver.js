@@ -44,6 +44,43 @@
         if (k) await send({ k, p: res });
       }
       say('medido');
+    },
+    /* la misma acción quitando cosas de una en una, para saber en qué se va el tiempo. De cada una, los fotogramas de más de 25 ms: [cuándo empieza, cuánto dura] */
+    variantes: async () => {
+      const st = document.createElement('style'); document.head.append(st);
+      const P = globalThis.ffPruebas, stage = P.animStage, paint = P.paintScreen;
+      const ficha = (n = 'Press banca') => A.exerciseHowTo(0, { dataset: { n } }), cierra = () => A.closeSheet();
+      const tab = async () => { A.selectTab(0); await wait(500); }, ov = async () => { await tab(); A.openOverview(); await wait(900); };
+      const nada = '{display:none!important}', sinVidrio = '{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}';
+      const F = (css, pre, act = ficha) => [css, ov, pre, act, cierra], M = css => [css, tab, null, () => A.openMenu(), () => A.closeMenu()], O = (css, pre) => [css, tab, pre, () => A.openOverview(), () => A.overviewBack()];
+      const V = {
+        'F': F(''), 'F desde Workout': ['', tab, null, ficha, cierra], 'F sin vídeo': F('', () => { P.animStage = n => stage(n, true); }), 'F sin escena': F('#sh .anim-stage' + nada), 'F sin mapa': F('#sh .howto-maps' + nada),
+        'F vacía': F('#sh .sheet>*' + nada, () => { P.animStage = n => stage(n, true); }), 'F sin velo': F('#sh .backdrop{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}'),
+        'F sin subir': F('#sh .sheet,#sh .backdrop{animation:none!important}'), 'F Sentadilla': F('', null, () => ficha('Sentadilla')), 'F página': ['', tab, null, () => A.exerciseDetailByName(0, { dataset: { n: 'Press banca' } }), cierra],
+        'M': M(''), 'M sin vidrio': M('.menu-shade,.menu-blur' + sinVidrio), 'M sin vidrio en blur': M('.menu-blur' + sinVidrio), 'M sin vidrio en shade': M('.menu-shade' + sinVidrio), 'M sin máscara': M('.menu-shade,.menu-blur{-webkit-mask-image:none!important;mask-image:none!important}'),
+        'M sin entrada': M('.menu-panel,.menu-item{animation:none!important}'), 'M sin opciones': M('.menu-items' + nada), 'M vacío': M('.menu-panel>*' + nada),
+        'O': O(''), 'O sin foto': O('#app .card.hero{background-image:none!important}'), 'O sin miniaturas': O('#app .exercise-row img' + nada), 'O sin filas': O('#app .exercise-row' + nada), 'O sin paso': O('', () => { P.paintScreen = undefined; }),
+        'G': ['', async () => { await tab(); A.openLibrary(); await wait(900); }, null, () => $1('#sh [data-a=libraryGroup]').click(), cierra], 'G sin miniaturas': ['#sh .exercise-row img,#sh .thumb' + nada, async () => { await tab(); A.openLibrary(); await wait(900); }, null, () => $1('#sh [data-a=libraryGroup]').click(), cierra],
+        'E': ['', tab, null, () => A.startWorkout(), () => A.discardWorkout()], 'E sin miniaturas': ['#app .exercise-row img,#app .thumb' + nada, tab, null, () => A.startWorkout(), () => A.discardWorkout()],
+        'W': ['', async () => { A.selectTab(2); await wait(700); }, null, () => A.openWeight(), () => A.weightBack()]
+      };
+      A.openLibrary(); await wait(3500); cierra(); await wait(600);
+      for (let k = 0; k < +(q.get('n') || 6); k++) {
+        const res = {}, names = Object.keys(V).map(n => [Math.random(), n]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+        for (const name of names) {
+          const [css, prep, pre, act, post] = V[name]; P.animStage = stage; P.paintScreen = paint; st.textContent = '';
+          await prep(); st.textContent = css; if (pre) pre(); await wait(450);
+          const g = []; let on = 1, t0 = 0, last = performance.now();
+          const tick = () => { const m = performance.now(); g.push([Math.round(last - t0), m - last]); last = m; if (on) requestAnimationFrame(tick); };
+          await new Promise(requestAnimationFrame); last = t0 = performance.now(); requestAnimationFrame(tick); let js = -1;
+          try { act(); js = performance.now() - t0; } catch (e) { send({ error: name + ': ' + e }); on = 0; await wait(100); continue; }
+          await wait(900); on = 0; await wait(60); const L = g.filter(x => x[1] > 25);
+          res[name] = [+js.toFixed(1), Math.round(L.reduce((a, x) => a + x[1] - 16.7, 0)), L.map(x => x[0] + ':' + Math.round(x[1])).join(' ')];
+          try { post(); } catch (e) { /* */ } await wait(600);
+        }
+        st.textContent = ''; await send({ k, x: res });
+      }
+      say('medido');
     }
   };
   const go = async () => {

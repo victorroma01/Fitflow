@@ -168,7 +168,7 @@ def main(path, prod):
         print('Según la cuenta')
         ev("S.logs=S.logs.slice(0,1);R()")
         one = ev(PROFILE)['line']
-        ev("S.measures=[];S.logs=[{d:new Date(Date.now()-864e5).toISOString().slice(0,10),n:'Pecho',v:1,s:1,m:1}];R()")
+        ev("S.measures=[];S.logs=[{d:dayKey(new Date()),n:'Pecho',v:1,s:1,m:1}];R()")
         now = ev(PROFILE)
         ev("S.logs=[];S.biometrics.h='';S.noProgram=1;R()")
         new = ev(PROFILE)

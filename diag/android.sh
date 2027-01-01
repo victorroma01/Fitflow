@@ -16,9 +16,9 @@ va() { P=$((P+1)); adb shell am start -n com.android.chrome/com.google.android.a
   for i in $(seq 1 $(($4 / 3))); do sleep 3; [ "$(grep -c "MEDIDA?" /tmp/servir.log)" -ge $((BASE + $3)) ] && break; done
   echo "$1 $2: $(($(grep -c "MEDIDA?" /tmp/servir.log) - BASE)) medidas en $((i * 3)) s"; BASE=$(grep -c "MEDIDA?" /tmp/servir.log)
   adb exec-out screencap -p > /tmp/cap/a-$1-$P.png; adb shell am force-stop com.android.chrome; sleep 2; }
-va pruebas "pantallas&n=2" 1 300
-for v in 1 2; do va previa abrir 1 180; va pruebas abrir 1 180; done
-for v in 1 2; do va previa "pantallas&n=4" 3 560; va pruebas "pantallas&n=4" 3 560; done
+va pruebas "variantes&n=6" 6 1500
+
+
 python3 - > /tmp/medidas.txt <<'PY'
 import re, urllib.parse
 for l in open('/tmp/servir.log'):

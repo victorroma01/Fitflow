@@ -76,7 +76,8 @@ def main(path, prod):
         errs = []
 
         def open_page(f, **k):
-            pg = nv.page(b, f, nv.Library(), errs, **k)
+            # con el reloj en los días de sus datos (DATA)
+            pg = nv.page(b, f, nv.Library(), errs, day='2026-12-23', **k)
             pg.evaluate(TOOLS)
             return pg
 
