@@ -51,7 +51,11 @@ fotos de progreso de la serie de prueba se borra al arrancar.
 En `sessionStorage` (de la pestaña: sobrevive a una recarga y no lo ven las demás): `ffbye`, el identificador de la apertura
 de la app que se acaba de cerrar en esa pestaña, para que la que carga a continuación sepa que quien termina de guardar es su
 anterior y no otra ventana ([una recarga no es otra ventana](#la-app-abierta-dos-veces)). Es un identificador al azar de esa
-apertura: no dice nada de nadie.
+apertura: no dice nada de nadie. Y, solo en la versión de pruebas, `ffpr-nueva` (01-01-2027): la huella de la versión por la que esa
+pestaña ya se ha recargado sola, para no hacerlo dos veces ([system/paquete](../../src/js/system/paquete/README.md#la-versión-nueva)).
+
+En la caché del navegador (`caches`), lo que guarda el service worker para abrir sin conexión: `ff-app-2`, la app publicada, y
+`ff-pruebas-1`, la versión de pruebas. Solo archivos de la app, iguales para todos: nada del usuario.
 
 ### Si un guardado falla
 

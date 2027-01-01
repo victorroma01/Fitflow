@@ -382,8 +382,11 @@ def main(path, prod):
         check('el fondo: negro, más oscuro abajo y cada vez más claro hasta arriba del todo',
               shade.startswith('linear-gradient(to top') and len(alphas) >= 3 and alphas[0] >= .8 and alphas[-1] <= .3
               and all(x > y for x, y in zip(alphas, alphas[1:])), shade)
+        ribbon = "getComputedStyle(document.querySelector('.pruebas-cinta')).visibility"
+        seen = [ev(ribbon)]
         ev("document.querySelector('#dg .n5-fab-x').click()")
         pg.wait_for_timeout(500)
+        check('con el menú abierto no se ve la cinta «Versión de prueba», que quedaría encima; al cerrarlo, vuelve', seen + [ev(ribbon)] == ['hidden', 'visible'], str(seen))
         check('la X lo cierra (con su animación) y el foco vuelve al +', not ev("!!document.querySelector('#dg').firstChild") and ev("document.activeElement.id") == 'n5fab'
               and ev("document.getElementById('n5fab').getAttribute('aria-expanded')") == 'false')
         # fotograma a fotograma (requestAnimationFrame): dónde está cada acción respecto al centro del +, su opacidad y la de su nombre

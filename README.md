@@ -769,6 +769,9 @@ Lo nuevo se prueba en un móvil de verdad, con los datos de siempre, antes de ll
 - **Estilos** (`src/css/pruebas`).
 - **Parches** (`pruebas/parches/*.json`): cambios pequeños en módulos de la app, que solo se aplican a la copia que compila la versión de pruebas.
 
+Desde el 01-01-2027 sale en el mismo formato que la app publicada: el código partido en archivos y con su propio service worker, que la abre al momento y
+también sin conexión ([cómo](src/js/system/paquete/README.md)). Así lo que se prueba se descarga, se guarda y se pone al día como en la app de verdad.
+
 **La app publicada no lleva nada de eso.** Lo garantiza una comprobación sencilla: tras un cambio en la versión de pruebas, `dist/stratafit.html` y
 `dist/app/` tienen que salir iguales, byte a byte.
 
