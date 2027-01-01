@@ -24,6 +24,8 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           python3 build.py --pruebas | tail -1
+          git fetch -q --depth 1 origin $PREVIA && git worktree add -q --detach /tmp/previa FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/previa/node_modules
+          (cd /tmp/previa && python3 build.py --pruebas | tail -1)
       - name: Simulador
         run: |
           python3 - <<'PY'
@@ -52,7 +54,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        vez: [1, 2, 3]
+        vez: [1, 2, 3, 4]
     runs-on: ubuntu-latest
     timeout-minutes: 75
     steps:
@@ -67,6 +69,8 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           python3 build.py --pruebas | tail -1
+          git fetch -q --depth 1 origin $PREVIA && git worktree add -q --detach /tmp/previa FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/previa/node_modules
+          (cd /tmp/previa && python3 build.py --pruebas | tail -1)
       - name: Virtualización
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -81,7 +85,7 @@ jobs:
           profile: pixel_7
           ram-size: 4096M
           disable-animations: false
-          emulator-options: -no-window -gpu swiftshader_indirect -feature -Vulkan -no-snapshot -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
           script: bash diag/android.sh
       - name: Resultado
         if: always()

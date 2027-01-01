@@ -15,6 +15,17 @@
   transform:translate(0,0);
   opacity:.999;
 }
+/* y con sus opciones, que entran de una en una (css/50-dialogs-menus). El iPhone pintaba cada una en una capa suya al empezar a entrar y otra vez, en la
+   del menú, al llegar; eran tres cuartas partes de lo que tardaba en abrirse. En su capa desde que aparecen, se pintan una vez. Quien las lleva, con la
+   opacidad entera: con una milésima menos, en cada fotograma había que juntarlas aparte */
+.menu-items {
+  opacity:1;
+  will-change:transform,opacity;
+}
+.menu-item {
+  transform:translate(0,0);
+  will-change:transform,opacity;
+}
 /* la capa en la que se ve lo que se va (core/pantallas, ptStage) */
 .pt-stage {
   position:fixed;

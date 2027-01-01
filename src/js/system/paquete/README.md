@@ -14,7 +14,7 @@ apertura, también lo que casi nunca se usa, y sin conexión no abría. Ahora va
 - **Con su propio service worker** (`sw.js`): guarda la página y todo su código, la abre al momento y también sin conexión.
 
 Lo que se gana, medido con el procesador cuatro veces más lento y 1,3 MB de datos, está en
-[rendimiento.md](../../../../docs/tecnica/rendimiento.md) («La versión de pruebas, partida en archivos»).
+[rendimiento.md](../../../../docs/tecnica/rendimiento.md#la-versión-de-pruebas-partida-en-archivos-el-01-01-2027).
 
 Es además la forma en la que se publicará: lo que se prueba aquí se descarga, se guarda y se pone al día como en la app de verdad.
 

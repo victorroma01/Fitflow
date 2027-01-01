@@ -13,7 +13,9 @@ va() { # <compilación> <escena y opciones> <veces que tiene que decir algo> <se
   echo "$1 $2: $(($(grep -c "MEDIDA?" /tmp/servir.log) - BASE)) medidas en $((i * 3)) s"; BASE=$(grep -c "MEDIDA?" /tmp/servir.log)
   xcrun simctl io $U screenshot --type=png /tmp/cap/$1-$P.png > /dev/null 2>&1 || true; }
 BASE=0
-va pruebas "variantes&n=8" 8 1600
+va pruebas "pantallas&n=2" 1 260
+for v in 1 2; do va previa abrir 1 120; va pruebas abrir 1 120; done
+for v in 1 2; do va previa "pantallas&n=5" 4 520; va pruebas "pantallas&n=5" 4 520; done
 python3 - > /tmp/medidas.txt <<'PY'
 import re, urllib.parse
 for l in open('/tmp/servir.log'):

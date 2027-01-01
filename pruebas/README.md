@@ -192,6 +192,10 @@ Desde el 16-12-2026, medido con `tests/perf.py` y, con la CPU cuatro veces más 
   ([cloud/appcheck-guardado](../src/js/cloud/appcheck-guardado/README.md)).
 - **Al cambiar de pantalla y en el recorrido** (22-12-2026): se mueven capas ya pintadas en lugar de cada tarjeta, y un paso del recorrido
   tarda la mitad ([core/pantallas](../src/js/core/pantallas/README.md); se mide con `tests/perf_pantallas.py`).
+- **Partida en archivos y con su service worker** (01-01-2027, [system/paquete](../src/js/system/paquete/README.md)): se descarga la mitad y se abre de lo
+  guardado, también sin conexión. Con la CPU lenta, de 594 a 361 ms. Empezar un entreno pinta la pantalla una vez, y no dos (`workout/session`, en
+  `04-rendimiento.json`): las series salen ya con los pesos de la última vez. Y el vídeo de una ficha espera a que la ficha entre
+  ([los números](../docs/tecnica/rendimiento.md#la-versión-de-pruebas-partida-en-archivos-el-01-01-2027)).
 - **Al máximo** (24-12-2026): medida cada cosa en el simulador del iPhone, las pestañas cambian al momento, al pasar de una página a otra solo se pinta lo
   que cambia, los mapas musculares no se dibujan enteros cada vez, las filas de una ventana no se animan una a una y el entreno en
   marcha no trabaja mientras no pasa nada ([los números](../docs/tecnica/rendimiento.md#la-versión-de-pruebas-al-máximo-el-24-12-2026)).
