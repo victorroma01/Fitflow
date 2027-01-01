@@ -9,11 +9,13 @@
    Lo piden los parches de pruebas/parches/19-logros.json. Lo guardado sigue en S.achievements.
    Define: medalHooks, countIcon, savedMedals, wonDay, medalList, whenText, longDate, cellDate, medalCell, shareOf, shownMedal  · acciones/registros: 2
 */
+import { logError } from '../../core/errors.js';
 import { html, raw } from '../../core/html.js';
 import { say } from '../../core/i18n.js';
 import { icon } from '../../core/icons.js';
 import { A } from '../../core/registry.js';
 import { S } from '../../core/state.js';
+import { toast } from '../../core/toast.js';
 import { dialog, pgHead } from '../../core/ui.js';
 import { applyStyles } from '../../core/dynstyle.js';
 import { $, dayKey, fmtDateShort } from '../../core/util.js';
@@ -21,7 +23,6 @@ import { ACHIEVEMENTS, achProgress, achStats } from '../achievements.js';
 import { celebrateToday, openParty } from './celebracion.js';
 import { nextSpecials, specialOf, winSpecials } from './exclusivos.js';
 import { badgeKind, medalArt, warmMedals } from './medallas.js';
-import '../../i18n/en-logros.js';
 /** Una medalla de la lista: su logro (`short`, el nombre sin el año de las exclusivas), qué día se consiguió ('' si no se sabe) y si es
     exclusiva.
     @typedef {{ id: string, name: string, short: string, how: string, day: string, special: boolean }} Medal */
@@ -155,9 +156,10 @@ medalHooks.specialName = id => {
 /* — manejadores (registros A / C / U) — */
 /* la que se ve en la ventana, para repetir su celebración */
 let shownMedal = '';
-A.medalParty = () => {
-  openParty(shownMedal);
-};
+A.medalParty = () => openParty(shownMedal).catch(e => {
+  logError('celebración', e);
+  toast('No se ha podido abrir. Comprueba la conexión e inténtalo de nuevo.');
+});
 /* una medalla en grande, en una ventana: cómo se consigue y cuándo se consiguió, cuánto falta o qué día es */
 A.openMedal = (i, b) => {
   const id = String(b.dataset.v);

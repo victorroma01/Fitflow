@@ -33,7 +33,6 @@ import './avisos.js';
 import './borrar.js';
 import { bioText } from './biometricos.js';
 import { askBodyPhoto } from './medidas.js';
-import '../../i18n/en-perfil.js';
 const profileHooks = globalThis.ffPruebas || (globalThis.ffPruebas = {});
 /** Un icono propio, con el trazo de los de la app (core/icons). @param {string[]} paths @param {number} [size] */
 export const lineIcon = (paths, size = 20) => html`

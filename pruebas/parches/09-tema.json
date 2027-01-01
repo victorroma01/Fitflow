@@ -58,33 +58,6 @@
       "para": "solo el tema oscuro (16-12): la página Estilo, sin la etiqueta «Estilo», que ya es su título (17-12)",
       "busca": "<label>Estilo</label>",
       "pon": "${ffP.onlyDark ? '' : html`<label>Estilo</label>`}"
-    },
-    {
-      "archivo": "system/updates.js",
-      "para": "solo el tema oscuro (16-12): lo que dejan los módulos de pruebas (profile/tema: appIcon)",
-      "busca": "import { html, raw } from '../core/html.js';",
-      "pon": [
-        "import { html, raw } from '../core/html.js';",
-        "const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});"
-      ]
-    },
-    {
-      "archivo": "system/updates.js",
-      "para": "solo el tema oscuro (16-12): el icono de la app, que se vuelve a hacer si el móvil cambia de tema: sin el de antes",
-      "busca": "          mk('link', { rel: 'apple-touch-icon', href: ic });",
-      "pon": [
-        "          hd.querySelectorAll('link[rel=\"apple-touch-icon\"]').forEach(l => l.remove());",
-        "          mk('link', { rel: 'apple-touch-icon', href: ic });"
-      ]
-    },
-    {
-      "archivo": "system/updates.js",
-      "para": "solo el tema oscuro (16-12): el icono de la app sigue al tema del móvil: el logo del tema oscuro o el del claro (profile/tema, appIcon)",
-      "busca": "      im.src = BRAND_LOGOS.claro;",
-      "pon": [
-        "      /* (cuando ya se ha cargado todo, también profile/tema, que puede ir después de este módulo) */",
-        "      Promise.resolve().then(() => im.src = ffP.appIcon ? ffP.appIcon(src => im.src = src) : BRAND_LOGOS.claro);"
-      ]
     }
   ]
 }

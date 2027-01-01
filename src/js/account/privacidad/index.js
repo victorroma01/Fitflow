@@ -9,7 +9,6 @@
    condiciones han cambiado. La app publicada no cambia.
    Define: healthConsentLabel, termsLabel, ageProblem, consentNote, privacyHooks
 */
-import '../../i18n/en-privacidad.js';
 import { html } from '../../core/html.js';
 import { say } from '../../core/i18n.js';
 import { account } from '../../cloud/session.js';

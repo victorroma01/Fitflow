@@ -9,9 +9,13 @@ env:
   PREVIA: 29474ef056b751d216b2e7e617f44555663e2460
 jobs:
   iphone:
-    name: iPhone
-    runs-on: macos-26
-    timeout-minutes: 55
+    name: iPhone (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v6
         with:
@@ -45,3 +49,42 @@ jobs:
           cat /tmp/medidas.txt
           cd /tmp/cap && for f in *.png; do sips -s format jpeg -s formatOptions 60 -Z 900 $f --out ${f%.png}.jpg > /dev/null; done
           for f in *.jpg; do [ -f $f ] || continue; echo "CAPTURA $f"; base64 -i $f | fold -w 4000 | sed 's/^/B64 /'; done; echo "CAPTURA fin"
+  android:
+    name: Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          package-manager-cache: false
+          node-version: 22
+      - name: Compilar
+        run: |
+          npm install --no-audit --no-fund
+          python3 build.py --pruebas | tail -1
+          git fetch -q --depth 1 origin $PREVIA && git worktree add -q --detach /tmp/previa FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/previa/node_modules
+          (cd /tmp/previa && python3 build.py --pruebas | tail -1)
+      - name: Virtualización
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Android
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          ram-size: 4096M
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: bash diag/android.sh
+      - name: Resultado
+        if: always()
+        run: |
+          cat /tmp/medidas.txt || true
+          cd /tmp/cap && for f in *.png; do [ -s $f ] || continue; echo "CAPTURA $f"; base64 -w 4000 $f | sed 's/^/B64 /'; done; echo "CAPTURA fin"

@@ -10,16 +10,17 @@
    SHA-256 de su uid, que no lo descubren) para ver que cada móvil usa una distinta: dos con la misma comparten el límite y darían
    429. Lo del servidor (tiempo de base de datos, conexiones, peticiones y errores en los registros de Supabase) se mira después en
    Supabase: docs/tecnica/pruebas.md.
-   Define: LOAD_MIN, LOAD_SLOT, LOAD_BURST, LOAD_AGAIN_MAX, LOAD_EVENTS, LOAD_CODES, LOAD_QUERIES, LOAD_CAT_QUERIES, LOAD_SCAN, LOAD_FN, loadPlan, loadArgs, loads, loadDefault, hhmm, loadWhen, accountTag, loadEnd, loadCall, screenOn, waitForStart, watchBrowser, keepCursor, sendLoad, sendAgain, runLoad, loadSum, loadCuts, secsText, cutWait, cutText, loadBursts, loadEvents, loadNotes, kbText, loadText, loadReport, loadProgress, repaintLoad, loadView  · acciones/registros: 2
+   Define: STALE_TEXT, LOAD_MIN, LOAD_SLOT, LOAD_BURST, LOAD_AGAIN_MAX, LOAD_EVENTS, LOAD_CODES, LOAD_QUERIES, LOAD_CAT_QUERIES, LOAD_SCAN, LOAD_FN, loadPlan, loadArgs, loads, loadDefault, hhmm, loadWhen, accountTag, loadEnd, loadCall, screenOn, waitForStart, watchBrowser, keepCursor, sendLoad, sendAgain, runLoad, loadSum, loadCuts, secsText, cutWait, cutText, loadBursts, loadEvents, loadNotes, kbText, loadText, loadReport, loadProgress, repaintLoad, loadView  · acciones/registros: 2
 */
 import { account, signedIn } from '../../cloud/session.js';
 import { html, raw } from '../../core/html.js';
 import { isOffline } from '../../core/platform.js';
 import { A } from '../../core/registry.js';
 import { toast } from '../../core/toast.js';
+import { checkPageVersion, PAGE_PRINT, pageStale } from '../paquete/version.js';
 import { tabList, acctText, browserText, safeText, hourText, diag, diagBusy, diagSleep, diagToken, httpOk, p5095, percentile, supaCall, tokenSession } from './comun.js';
 import { cursorOf } from './tandas.js';
-import { checkPageVersion, PAGE_PRINT, pageStale, STALE_TEXT } from './version.js';
+const STALE_TEXT = 'Hay una versión nueva de esta página: recarga antes de empezar';
 /** Dos minutos de reloj, 48 llamadas en cada uno, una cada 1,25 s; las 31 a 34 de cada minuto salen juntas (a los 37,5 s). */
 const LOAD_MIN = 2;
 const LOAD_SLOT = 1250;

@@ -64,8 +64,10 @@ def is_package(path):
 
 
 def context_opts(path):
-    """Opciones del contexto: por HTTP, el archivo único va sin service worker (no hay sw.js a su lado)."""
-    if HTTP and not is_package(path):
+    """Opciones del contexto: por HTTP, el archivo único va sin service worker (no hay sw.js a su lado). La versión de pruebas sí lo
+    tiene, pero sus pruebas van sin él: contestan ellas a la red, y lo que pide un service worker no pasa por sus rutas. El suyo lo mira
+    tests/paquete.py."""
+    if HTTP and (not is_package(path) or os.path.basename(os.path.dirname(os.path.abspath(path))) == 'pruebas'):
         return {'service_workers': 'block'}
     return {}
 
