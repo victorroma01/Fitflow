@@ -87,6 +87,12 @@ interface Food {
   ns?: string;
   ean?: string;
 }
+/** La revisión quincenal de las kcal (versión de pruebas: nutrition/quincena). from: el día en que empezó la quincena en marcha; since: el día en que se empezó con el
+    objetivo de ahora, o '' si es de antes de que hubiera revisiones; sig: ese objetivo, para saber si cambia; list: las hechas, de la última a la primera */
+interface KcalReview { from: string, since: string, sig: string, list: KcalReviewDone[] }
+/** Una revisión hecha. d: el día; a: cómo acabó ('ok', sin cambios; 'set', kcal nuevas; 'no', se propusieron y se dejó como estaba; 'skip', sin hacer, por falta de
+    datos; 'off', se quitó el ajuste); k: las kcal de antes; n: las nuevas o las propuestas; r: el ritmo del peso, en kg por semana */
+interface KcalReviewDone { d: string, a: string, k: number, n: number, r: number }
 /** Un alimento de una comida: el alimento y sus gramos. Los de la Librería de Nutrición V5 (solo la versión de pruebas:
     src/js/nutrition/v5/catalog.js, snapshot) llevan además de dónde salen, para que lo anotado no cambie aunque cambie el
     catálogo; en `b`, null es «sin dato». */
@@ -194,7 +200,11 @@ interface State {
   routines: Routine[];
   customExercises: CustomExercise[];
   /* ── nutrición ── */
-  nutritionGoals: { k: number, c: number, p: number, f: number, n: number, dt?: number, man?: number };
+  /** adj, solo en la versión de pruebas, desde el 02-01-2027 (nutrition/quincena): lo que las revisiones quincenales han corregido el gasto diario. v, en kcal al
+      día; s, el sexo, la altura y la actividad con los que se aprendió («M|178|2»): con otros no vale */
+  nutritionGoals: { k: number, c: number, p: number, f: number, n: number, dt?: number, man?: number, adj?: { v: number, s: string } };
+  /** Versión de pruebas, desde el 02-01-2027 (nutrition/quincena): la quincena en marcha y las revisiones hechas */
+  kcalReview?: KcalReview;
   /** edad, altura (cm), peso (kg), sexo ('M' o 'F'), actividad y objetivo; los números, como número o como el texto que se escribió */
   biometrics: { age?: any, h?: any, w?: any, sex?: string, act?: any, goal?: any };
   meals: Record<string, DayMeals>;

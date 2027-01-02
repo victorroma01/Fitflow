@@ -78,6 +78,7 @@ if [ "$parte" != pruebas ]; then
   run node --test --test-reporter=dot tests/enganches.test.mjs
   run node --test --test-reporter=dot tests/animaciones.test.mjs
   run node --test --test-reporter=dot tests/nombres.test.mjs
+  run node --test --test-reporter=dot tests/quincena.test.mjs
   run python3 tests/smoke.py dist/stratafit.html
   run python3 tests/smoke.py dist/app/index.html
   run python3 tests/abrir.py
@@ -163,6 +164,7 @@ if [ "$parte" != app ]; then
   run python3 tests/mapa.py dist/pruebas/index.html dist/stratafit.html
   run python3 tests/carta.py dist/pruebas/index.html dist/stratafit.html
   run python3 tests/cardio.py dist/pruebas/index.html dist/stratafit.html
+  run python3 tests/quincena.py dist/pruebas/index.html dist/stratafit.html
   run python3 tests/appcheck_guardado.py dist/pruebas/index.html dist/stratafit.html
   run python3 tests/arreglos.py dist/pruebas/index.html
   # (solo se mide en Chromium)

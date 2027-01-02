@@ -7,7 +7,7 @@ Versión de pruebas, desde el 31-12-2026, a petición del propietario: que los f
 - La primera vez que algo falla, la app lo pregunta: **«¿Nos avisas de los fallos?»**. Una sola vez, tras sincronizar y con la app tranquila (sin un entreno en marcha ni otra ventana abierta). Los dos botones
   pesan lo mismo. Hasta que dice que sí no se envía nada, y cerrar la app sin contestar es que no.
 - Lo cambia cuando quiera en **Ajustes → Soporte → «Enviar los fallos de la app»**. Al quitarlo se borra lo que estuviera en la nube sin recoger.
-- Lo cuenta la Política de privacidad (1.0.8, en borrador; las cuatro frases las aprobó el propietario el 31-12-2026).
+- Lo cuenta la Política de privacidad (desde la 1.0.8, en borrador; las cuatro frases las aprobó el propietario el 31-12-2026).
 
 ## Qué se envía
 

@@ -177,7 +177,7 @@ administración quita la verificación, le vuelve a valer.
 
 ## Los textos legales
 
-Con permiso del propietario (30-12-2026), y en borrador, como los demás: la **Política de privacidad** lleva desde la 1.0.7 (hoy, la 1.0.8), en su apartado 2, un párrafo, «Correcciones de productos», que dice qué se guarda, para qué, quién lo lee y
+Con permiso del propietario (30-12-2026), y en borrador, como los demás: la **Política de privacidad** lleva desde la 1.0.7 (hoy, la 1.0.9), en su apartado 2, un párrafo, «Correcciones de productos», que dice qué se guarda, para qué, quién lo lee y
 cuándo se borra. No cambia nada más, ni hay que volver a aceptar nada.
 
 Se borran con «Borrar todos los datos», al retirar el consentimiento y con «Eliminar cuenta». La app publicada no conoce estas propuestas: si alguien elimina su cuenta desde ella, las borra la

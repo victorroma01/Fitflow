@@ -8,7 +8,7 @@ en firestore.rules). Lo que se envía de cada fallo y lo que hace GitHub con ell
 - Con «Enviar», o desde Ajustes → Soporte, llega un aviso con la forma que piden las reglas y sin nada de la persona: ni su usuario, ni su correo, ni su
   cuenta, ni lo que ha escrito. Como mucho uno al día, y después solo los fallos nuevos. Sin conexión, espera.
 - Al quitarlo en Ajustes se borra lo que estuviera sin recoger. También con «Borrar todos los datos» y con «Eliminar cuenta».
-- Con otra cuenta en el mismo móvil se vuelve a preguntar. La Política de privacidad 1.0.8 lo cuenta, en los dos idiomas. En inglés, todo traducido. En 320 px
+- Con otra cuenta en el mismo móvil se vuelve a preguntar. La Política de privacidad 1.0.9 lo cuenta, en los dos idiomas. En inglés, todo traducido. En 320 px
   nada se sale.
 
   python3 build.py && python3 build.py --pruebas && python3 tests/errores.py [dist/pruebas/index.html] [dist/stratafit.html]
@@ -215,16 +215,16 @@ def main(path, prod):
         c.close()
 
         print('La Política de privacidad')
-        for lang, want in (('es', ['31 de diciembre de 2026 · Versión 1.0.8', 'Errores de la aplicación. Si lo activas, cuando algo falla la aplicación nos envía el error, la parte donde ha ocurrido, su versión y el tipo de dispositivo y de navegador. No incluye tu nombre de usuario ni tus registros. Puedes desactivarlo en Ajustes cuando quieras.',
+        for lang, want in (('es', ['2 de enero de 2027 · Versión 1.0.9', 'Errores de la aplicación. Si lo activas, cuando algo falla la aplicación nos envía el error, la parte donde ha ocurrido, su versión y el tipo de dispositivo y de navegador. No incluye tu nombre de usuario ni tus registros. Puedes desactivarlo en Ajustes cuando quieras.',
                                    'la fotografía de perfil y el envío de errores.', 'Los errores de la aplicación solo se envían si lo has activado.', 'Errores de la aplicación: 30 días.']),
-                           ('en', ['December 31, 2026 · Version 1.0.8', 'App errors. If you turn it on, when something fails the app sends us the error, the part where it happened, its version, and the type of device and browser. It does not include your username or your records. You can turn it off in Settings whenever you want.',
+                           ('en', ['January 2, 2027 · Version 1.0.9', 'App errors. If you turn it on, when something fails the app sends us the error, the part where it happened, its version, and the type of device and browser. It does not include your username or your records. You can turn it off in Settings whenever you want.',
                                    'the profile photo and sending errors.', 'App errors are only sent if you have turned that on.', 'App errors: 30 days.'])):
             c, pg = k.phone(mia, lang=lang)
             asked = pg.evaluate("!!document.querySelector('.consent-check')")
             pg.evaluate("A.openLegal(0,{dataset:{v:'privacy'}})")
-            wait(pg, "/1\\.0\\.8/.test(document.getElementById('sh').innerText)")
+            wait(pg, "/1\\.0\\.9/.test(document.getElementById('sh').innerText)")
             text = re.sub(r'\s+', ' ', pg.inner_text('#sh'))
-            check('la 1.0.8 cuenta qué se envía, solo si se activa, y cuánto se guarda, sin tener que aceptar nada otra vez (%s)' % lang, not asked and all(x in text for x in want), [asked, [x for x in want if x not in text]])
+            check('la 1.0.9 cuenta qué se envía, solo si se activa, y cuánto se guarda, sin tener que aceptar nada otra vez (%s)' % lang, not asked and all(x in text for x in want), [asked, [x for x in want if x not in text]])
             c.close()
 
         print('En inglés y en 320 px')

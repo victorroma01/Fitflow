@@ -15,7 +15,7 @@ app publicada, y con su propio service worker. Se sirven las dos como en GitHub 
 En WebKit, Playwright no puede abrir una página que controla su service worker: allí se mira todo lo que no depende de él.
 """
 import collections, functools, http.server, json, os, re, shutil, sys, tempfile, threading
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import TimeoutError, sync_playwright
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from browser import ENGINE, launch  # noqa: E402
@@ -52,7 +52,11 @@ def rd(*p):
 
 
 def wr(text, *p):
-    open(os.path.join(*p), 'w', encoding='utf-8').write(text)
+    # de una vez, como al publicar de verdad: un service worker que lo pida justo entonces no se lleva medio archivo
+    f = os.path.join(*p)
+    with open(f + '.nuevo', 'w', encoding='utf-8') as h:
+        h.write(text)
+    os.replace(f + '.nuevo', f)
 
 
 def publish(orig, dest, pid=None):
@@ -104,8 +108,19 @@ def context(b, errs, lang='es-ES', **k):
     return c, pg
 
 
+def go(pg, url):
+    """Abre `url`, con otra oportunidad. Con el service worker cambiando a la vez, un navegador enganchado a una prueba se queda a veces esperando para siempre: 6 de 240
+    veces con la máquina cargada, y ninguna de 360 con el mismo Chrome suelto (02-01-2027). Es la herramienta, que para cada service worker al engancharse a él; no la app."""
+    try:
+        pg.goto(url, timeout=12000)
+    except TimeoutError:
+        print('   (se ha quedado esperando: se abre otra vez)')
+        pg.evaluate("sessionStorage.removeItem('t-loads')")
+        pg.goto(url)
+
+
 def visit(pg, url):
-    pg.goto(url)
+    go(pg, url)
     return until(pg, READY)
 
 
@@ -229,13 +244,13 @@ def main(path, app):
             del errs[:]
             publish(orig, test, 'a' * 10)
             ev("sessionStorage.removeItem('t-loads')")
-            pg.goto(url)
+            go(pg, url)
             check('abre con la que tenía guardada y, sin tocar nada, se cambia sola por la nueva', until(pg, PRINT + "=='" + 'a' * 10 + "'&&" + READY) and ev('window.__loads') == 2, str([ev(PRINT), ev('window.__loads')]))
             pg.wait_for_timeout(2500)
             check('una sola vez, y la cinta ya no avisa', ev('window.__loads') == 2 and ev(PILLS) == ['Versión de prueba'], str([ev('window.__loads'), ev(PILLS)]))
             check('lo guardado de la cuenta sigue ahí', ev("!!localStorage.getItem('ffacct')&&S.logs!==undefined"))
             publish(orig, test, 'b' * 10)
-            pg.goto(url)
+            go(pg, url)
             until(pg, READY)
             pg.evaluate("window.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))")
             ok = until(pg, PILLS + ".length==2")
@@ -274,19 +289,19 @@ def main(path, app):
             # la página de antes de la versión de pruebas: una sola, que registra su service worker al abrirse; la guarda el de la publicada
             wr('<!DOCTYPE html><meta charset="utf-8"><title>antes</title><h1>la de antes</h1><script>window.__antes=1;navigator.serviceWorker.register("sw.js").catch(()=>{})</script>', test, 'index.html')
             os.rename(os.path.join(test, 'sw.js'), os.path.join(test, 'sw-aun-no.js'))
-            pg.goto(url)
+            go(pg, url)
             pg.wait_for_timeout(600)
-            pg.goto(url)
+            go(pg, url)
             pg.wait_for_timeout(600)
             before = [u for u in cached(pg, 'ff-app-2') if u.startswith('pruebas/')]
             check('(la página de antes la guardaba y la atendía el service worker de la app publicada)', 'pruebas/' in before and ev("navigator.serviceWorker.controller.scriptURL.endsWith('/fitflow/sw.js')"), str(before))
             os.remove(os.path.join(test, 'sw-aun-no.js'))
             publish(orig, test)
-            pg.goto(url)
+            go(pg, url)
             pg.wait_for_timeout(300)
             old = ev("!!window.__antes")
             until(pg, "navigator.serviceWorker.ready.then(r=>r.scope.endsWith('/pruebas/'))")
-            pg.goto(url)
+            go(pg, url)
             check('al publicar la nueva, se abre una vez más la de antes y, a la siguiente, la nueva, ya con su service worker', old and until(pg, READY) and ev(PRINT) == pid
                   and ev("navigator.serviceWorker.controller.scriptURL.endsWith('/pruebas/sw.js')"), str([old, ev(PRINT)]))
             left = cached(pg, 'ff-app-2')

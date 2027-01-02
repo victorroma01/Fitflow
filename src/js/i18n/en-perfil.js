@@ -17,7 +17,7 @@ addEnglish({
   "Sin registros": "No entries",
   "Seguir como estás": "Stay as you are",
   "Las dos cosas a la vez": "Both at once",
-  "Se calcula con la fórmula Mifflin-St Jeor y lo que pongas aquí. De ahí salen tus objetivos de nutrición.": "Calculated with the Mifflin-St Jeor formula and what you enter here. Your nutrition goals come from it.",
+  "Se calcula con la fórmula Mifflin-St Jeor y lo que pongas aquí. De ahí salen tus objetivos de nutrición.{0}": "Calculated with the Mifflin-St Jeor formula and what you enter here. Your nutrition goals come from it.{0}",
   "De frente": "Front",
   "De lado": "Side",
   "De espaldas": "Back",

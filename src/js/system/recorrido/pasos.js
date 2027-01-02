@@ -46,7 +46,7 @@ export const RC_STEPS = [
   { ch: 2, tab: 1, el: () => rcQ('#n5fab'), t: 'El botón +', p: 'Añade un alimento, guarda un plato o escanea un código de barras. «Añadir» tiene cuatro pestañas: Alimentos, Librería (la base de alimentos, por nombre o por categoría), Nuevo y Platos guardados.' },
   { ch: 2, tab: 1, el: () => rcQa('#app .card').find(c => c.querySelector(':scope > .row + .macros')), t: 'Tus comidas', p: 'Cada comida, con su objetivo de calorías y de macros. Toca lo que has anotado para cambiar la cantidad o quitarlo.' },
   { ch: 2, tab: 1, el: () => [rcQ('#app #n5tpl'), rcCardWith('#app [data-a=addWater]')], t: 'Plantilla y agua', p: 'Guarda un día como plantilla y aplícalo otro día con un toque. Y apunta el agua que bebes con +250 ml o +500 ml, hasta tu objetivo.' },
-  { ch: 2, tab: 1, el: () => rcQ('#app .nwk'), t: 'Tu semana de comidas', p: 'Las calorías de cada día, frente a la línea de tu objetivo. Toca un día para ir a él.' },
+  { ch: 2, tab: 1, el: () => rcQ('#app .nwk'), t: 'Tu semana de comidas', p: 'Las calorías de cada día, frente a la línea de tu objetivo; toca un día para ir a él. Y cada 15 días, la revisión quincenal te dice si tus kcal siguen siendo las que necesitas.' },
   /* Dashboard */
   { ch: 3, tab: 2, el: () => {
       const c = rcQ('#app .card.m-0');

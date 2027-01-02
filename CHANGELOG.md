@@ -139,6 +139,13 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
 - `tests/arreglos.py` lo comprueba todo en las dos versiones, tocando los botones donde se ven. `tests/layout.py` mira también en la app publicada el
   móvil tumbado, las etiquetas partidas y lo que se toca (que se llegue y que nada lo tape), y ocho pantallas más, las que salen tocando algo dentro
   de otra (`INNER_SCR`, en `tests/shots.py`).
+- Versión de pruebas (02-01-2027), a petición del propietario: **la revisión quincenal de las kcal**, en Nutrición (`src/js/nutrition/quincena`, `pruebas/parches/29-quincena.json`;
+  `tests/quincena.py`, `tests/quincena.test.mjs`). Cada 15 días mira el peso, si se va hacia el objetivo al ritmo previsto y si se cumplen las kcal y los macros, y propone kcal nuevas si hacen falta;
+  se cambian solo si la persona quiere. Si no se han cumplido, no las toca: dice qué falla. Corrige la mitad de la diferencia y un 10 % como mucho, y nunca propone bajar del metabolismo basal ni de
+  1.200 kcal en una mujer o 1.500 en un hombre ([de dónde sale cada número](src/js/nutrition/quincena/README.md#de-dónde-sale-cada-número)).
+- Versión de pruebas (02-01-2027), a petición del propietario: **los textos legales dicen que todo son propuestas** y que hay que consultar siempre a un profesional. El borrador del Aviso legal (1.0.6, apartado 8) lo
+  dice en general, de las kcal y la revisión quincenal (un nutricionista u otro profesional) y de las imágenes y los vídeos de los ejercicios (preguntar o informarse antes de hacerlos). El de la Política de privacidad
+  (1.0.9) añade qué se guarda de una revisión ([qué dicen](src/js/nutrition/quincena/README.md#en-los-textos-legales)).
 - Versión de pruebas (01-01-2027), a petición del propietario: **revisión general y más rendimiento, en el iPhone y en Android**, sin quitar ninguna función
   ([los números](docs/tecnica/rendimiento.md#la-versión-de-pruebas-partida-en-archivos-el-01-01-2027)).
   - **En el formato de la app publicada**: el código partido en archivos, con lo poco usado aparte, y su propio service worker. Se descarga la mitad, se abre de lo guardado, también sin

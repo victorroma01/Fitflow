@@ -101,6 +101,12 @@ INNER_SCR={
 def chat(text):
     """Escribe y envía un mensaje en el chat abierto."""
     return "(e=>{e.value=%s;e.dispatchEvent(new Event('input',{bubbles:true}));A.talkSend()})(document.getElementById('tkt'))"%json.dumps(text)
+def quincena(pesajes,abre):
+    """Quince días anotados y estos pesajes ([hace cuántos días, kg]…): lo que mira la revisión quincenal."""
+    return ("(D=>{S.biometrics={sex:'M',age:'34',h:'178',w:'82',act:'2',goal:'0'};S.nutritionGoals={k:2000,c:50,p:20,f:30,n:3,dt:2};applyDiet(true);const g=S.nutritionGoals;S.meals={};"
+      "for(let i=1;i<16;i++)if(i!=6)S.meals[D(i)]={0:[{n:'Comida',g:100,b:[g.k*(i%%4?1:.85),g.k*g.c/400,g.k*g.p/560,g.k*g.f/900,0,0]}]};S.weightLog=%s.map(([d,w])=>({d:D(d),w}));"
+      "S.kcalReview={from:D(15),since:'',sig:'p2|M|178|2',list:[['no',2460,2329],['skip',2460,2460],['ok',2460,2460]].map(([a,k,n],i)=>({d:D(15+15*i),a,k,n,r:-.3}))}})"
+      "(n=>dayKey(new Date(Date.now()-n*864e5)));S.tab=1;R();%s")%(json.dumps(pesajes),abre)
 # las que solo tiene la versión de pruebas (pruebas/README.md), cuando se les da esa compilación
 TEST_SCR={
  'n5_mas':"S.tab=1;R();A.n5FabOpen()",
@@ -130,6 +136,10 @@ TEST_SCR={
  'verificar_lista':"S.tab=3;R();A.openFoodReviews()",
  'verificar_producto':"S.tab=3;R();A.fvOpenFood({scanned:'8410090051363',name:'Atún claro en aceite de oliva',brand:'Calvo',kcal_x10:2450,fat_x100:1700,sat_x100:250,carbs_x100:0,sugar_x100:0,fiber_x100:null,protein_x100:2400,salt_x100:100});"
    "A.labelUnit(0,document.querySelector('[data-a=labelUnit]'));(e=>{e.value='690';e.dispatchEvent(new Event('input',{bubbles:true}))})(document.getElementById('n5f-kcal'));A.fvSave()",
+ # la revisión quincenal: su tarjeta en Nutrición, con unas kcal nuevas que proponer (y el peso de hoy por apuntar) y a falta de un pesaje
+ 'quincena_tarjeta':quincena([[15,82.1],[8,82.3],[1,82]],''),
+ 'quincena':quincena([[15,82.1],[8,82.3],[1,82]],'A.openKcalReview()'),
+ 'quincena_pesaje':quincena([[20,82.6],[9,82.3]],'A.openKcalReview()'),
 }
 def screens(path):
     """Las pantallas de una compilación: las de la app y, si es la versión de pruebas, también las suyas."""

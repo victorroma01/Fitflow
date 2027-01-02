@@ -43,7 +43,7 @@ addEnglish({
   "Plantilla y agua": "Template and water",
   "Guarda un día como plantilla y aplícalo otro día con un toque. Y apunta el agua que bebes con +250 ml o +500 ml, hasta tu objetivo.": "Save a day as a template and apply it on another day with one tap. And log the water you drink with +250 ml or +500 ml, up to your goal.",
   "Tu semana de comidas": "Your week of meals",
-  "Las calorías de cada día, frente a la línea de tu objetivo. Toca un día para ir a él.": "Each day's calories against your goal line. Tap a day to go to it.",
+  "Las calorías de cada día, frente a la línea de tu objetivo; toca un día para ir a él. Y cada 15 días, la revisión quincenal te dice si tus kcal siguen siendo las que necesitas.": "Each day's calories against your goal line; tap a day to go to it. And every 15 days, the two-week check-in tells you whether your kcal are still right for you.",
   "Tus números": "Your numbers",
   "Tus entrenos totales, los de los últimos 7 días, el volumen que has levantado y las calorías de hoy.": "Your total workouts, those in the last 7 days, the volume you've lifted, and today's calories.",
   "Tus rachas": "Your streaks",

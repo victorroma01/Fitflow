@@ -1,0 +1,159 @@
+{
+  "qué es": "La revisión quincenal: cada 15 días se comprueba el peso, si se va hacia el objetivo y si se cumplen las kcal y los macros, y se proponen kcal nuevas si hacen falta (pedida el 02-01-2027). Y, en los textos legales, que eso y las imágenes de los ejercicios son solo una propuesta y hay que consultar siempre a un profesional (pedido el mismo día).",
+  "código": "src/js/nutrition/quincena",
+  "parches": [
+    {
+      "archivo": "nutrition/diet.js",
+      "para": "Revisión quincenal (02-01): lo que deja el módulo de pruebas (nutrition/quincena)",
+      "busca": "import { dietPlan, energyNeeds, macroTargets } from '../core/calc.js';",
+      "pon": [
+        "import { dietPlan, energyNeeds, macroTargets } from '../core/calc.js';",
+        "const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});"
+      ]
+    },
+    {
+      "archivo": "nutrition/diet.js",
+      "para": "Revisión quincenal (02-01): el gasto diario, con lo que han corregido las revisiones. De él salen las kcal cada vez que se recalculan (al pesarse, al cambiar de objetivo…), y así el reajuste no se pierde",
+      "busca": "export const tdee = () => energyNeeds(S.biometrics);",
+      "pon": "export const tdee = () => ffP.kcalSpend ? ffP.kcalSpend(energyNeeds(S.biometrics)) : energyNeeds(S.biometrics);"
+    },
+    {
+      "archivo": "nutrition/diet.js",
+      "para": "Revisión quincenal (02-01): al abrir la app y tras sincronizar, que la corrección guardada valga y que las kcal salgan de ella",
+      "busca": [
+        "  if (n.man)",
+        "    n.man = 1;",
+        "  else",
+        "    delete n.man;"
+      ],
+      "pon": [
+        "  if (n.man)",
+        "    n.man = 1;",
+        "  else",
+        "    delete n.man;",
+        "  if (ffP.kcalClean)",
+        "    ffP.kcalClean(n);"
+      ]
+    },
+    {
+      "archivo": "nutrition/goals.js",
+      "para": "Revisión quincenal (02-01): lo que deja el módulo de pruebas (nutrition/quincena)",
+      "busca": "import { html, raw } from '../core/html.js';",
+      "pon": [
+        "import { html, raw } from '../core/html.js';",
+        "const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});"
+      ]
+    },
+    {
+      "archivo": "nutrition/goals.js",
+      "para": "Revisión quincenal (02-01): en «Mi nutrición», una fila con el día de la próxima, que la abre",
+      "busca": "${activityRow}${mealsRow}</div>",
+      "pon": "${activityRow}${mealsRow}${ffP.kcalReviewRow ? ffP.kcalReviewRow() : ''}</div>"
+    },
+    {
+      "archivo": "nutrition/goals.js",
+      "para": "Revisión quincenal (02-01): si las revisiones han corregido el gasto, se dice junto a él",
+      "busca": "<p class=\"muted goals-note\">${raw(note)}</p>",
+      "pon": "<p class=\"muted goals-note\">${raw(note)}${ffP.kcalSpendNote ? ffP.kcalSpendNote() : ''}</p>"
+    },
+    {
+      "archivo": "nutrition/home.js",
+      "para": "Revisión quincenal (02-01): lo que deja el módulo de pruebas (nutrition/quincena)",
+      "busca": "import { nutritionWeekCard } from './week.js';",
+      "pon": [
+        "import { nutritionWeekCard } from './week.js';",
+        "const ffP = globalThis.ffPruebas || (globalThis.ffPruebas = {});"
+      ]
+    },
+    {
+      "archivo": "nutrition/home.js",
+      "para": "Revisión quincenal (02-01): cuando toca, su tarjeta, debajo del resumen del día",
+      "busca": "${nutritionTotals(tt, tg)}",
+      "pon": "${nutritionTotals(tt, tg)}${ffP.kcalReviewCard ? ffP.kcalReviewCard() : ''}"
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "Textos legales (02-01), a petición del propietario: Aviso legal 1.0.6, 2: tampoco es asesoramiento dietético",
+      "busca": "tratamiento médico ni asesoramiento sanitario individualizado, ni está",
+      "pon": "tratamiento médico ni asesoramiento sanitario o dietético individualizado, ni está"
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "Textos legales (02-01), a petición del propietario: Aviso legal 1.0.6, 8: todo son propuestas, y hay que consultar siempre a un profesional; en particular, las kcal y la revisión quincenal, y las imágenes y los vídeos de los ejercicios",
+      "busca": [
+        "Las rutinas, ejercicios, ilustraciones, animaciones, recomendaciones nutricionales, cálculos y demás contenidos de StrataFit tienen carácter general y orientativo. Pueden contener errores, simplificaciones o estimaciones y no se adaptan necesariamente a las circunstancias individuales de cada persona.",
+        "",
+        "Antes de iniciar o modificar un programa de ejercicio o alimentación, especialmente si existen lesiones, enfermedades, embarazo, alergias, intolerancias, tratamientos médicos u otras circunstancias relevantes, se recomienda consultar a un profesional cualificado."
+      ],
+      "pon": [
+        "Las rutinas, los ejercicios, las imágenes, los vídeos, las recomendaciones nutricionales, los cálculos y los demás contenidos de StrataFit son propuestas de carácter general y orientativo. Pueden contener errores, simplificaciones o estimaciones y no se adaptan necesariamente a las circunstancias individuales de cada persona. El usuario decide siempre si las sigue.",
+        "",
+        "**Consultar siempre a un profesional.** Antes de iniciar o modificar un programa de ejercicio o alimentación, o de seguir una propuesta de la aplicación, el usuario debe consultar siempre a un profesional cualificado: un dietista-nutricionista, en lo relativo a la alimentación, y un médico, un fisioterapeuta o un profesional titulado del ejercicio físico, en lo relativo al entrenamiento. Es especialmente importante si existen lesiones, enfermedades, embarazo, lactancia, trastornos de la conducta alimentaria, alergias, intolerancias, tratamientos médicos u otras circunstancias relevantes.",
+        "",
+        "**Objetivos de calorías y revisión quincenal.** Las calorías y los macronutrientes que calcula la aplicación, y los cambios que plantea en la revisión quincenal, son solo una propuesta. Se obtienen con una fórmula general y con el peso y las comidas que registra el usuario, que pueden ser inexactos o estar incompletos, y no tienen en cuenta sus enfermedades, sus tratamientos ni otras circunstancias de salud. No constituyen una dieta personalizada, una prescripción ni un consejo médico o dietético. Los cambios de la revisión quincenal solo se aplican si el usuario los acepta. Antes de aceptarlos, y antes de comer más o menos de lo habitual, siempre debe consultarse a un dietista-nutricionista o a otro profesional cualificado del sector.",
+        "",
+        "**Imágenes y vídeos de los ejercicios.** Las ilustraciones, las imágenes, las animaciones, los vídeos y las explicaciones de los ejercicios son una propuesta de cómo ejecutarlos. Son referencias visuales: pueden no mostrar todos los detalles de la técnica o no ser adecuadas para todas las personas, y no sustituyen la enseñanza ni la supervisión de un profesional. Antes de realizar un ejercicio, el usuario debe preguntar o informarse siempre con un profesional cualificado sobre la forma correcta y segura de hacerlo."
+      ]
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "Textos legales (02-01), a petición del propietario: Aviso legal 1.0.6, 8: lo de las ilustraciones, ya dicho más arriba",
+      "busca": "Las ilustraciones y animaciones de los ejercicios son referencias visuales y no sustituyen la supervisión técnica de un profesional cualificado cuando sea necesaria. La aplicación no debe emplearse",
+      "pon": "La aplicación no debe emplearse"
+    },
+    {
+      "archivo": "data/legal.js",
+      "para": "Textos legales (02-01), a petición del propietario: Política de privacidad 1.0.9, 2: qué se guarda de una revisión quincenal",
+      "busca": "tu plantilla de comidas y tus objetivos nutricionales; y tu peso,",
+      "pon": "tu plantilla de comidas, tus objetivos nutricionales y las revisiones quincenales de tus calorías (la fecha, las calorías de antes y las nuevas, y cuánto cambió tu peso); y tu peso,"
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "Textos legales (02-01), a petición del propietario: en inglés, Aviso legal 1.0.6, 2",
+      "busca": "medical treatment, or individualized health advice, and it is not",
+      "pon": "medical treatment, or individualized health or dietary advice, and it is not"
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "Textos legales (02-01), a petición del propietario: en inglés, Aviso legal 1.0.6, 8",
+      "busca": [
+        "The routines, exercises, illustrations, animations, nutritional recommendations, calculations, and other content of StrataFit are general and for guidance only. They may contain errors, simplifications, or estimates, and they are not necessarily adapted to each person’s individual circumstances.",
+        "",
+        "Before starting or changing an exercise or eating program, especially if there are injuries, illnesses, pregnancy, allergies, intolerances, medical treatments, or other relevant circumstances, we recommend consulting a qualified professional."
+      ],
+      "pon": [
+        "The routines, exercises, images, videos, nutritional recommendations, calculations, and other content of StrataFit are general suggestions, for guidance only. They may contain errors, simplifications, or estimates, and they are not necessarily adapted to each person’s individual circumstances. Whether to follow them is always the user’s decision.",
+        "",
+        "**Always consult a professional.** Before starting or changing an exercise or eating program, or following a suggestion from the application, the user must always consult a qualified professional: a registered dietitian or nutritionist about eating, and a doctor, a physical therapist, or a certified exercise professional about training. This is especially important if there are injuries, illnesses, pregnancy, breastfeeding, eating disorders, allergies, intolerances, medical treatments, or other relevant circumstances.",
+        "",
+        "**Calorie goals and the two-week check-in.** The calories and macronutrients that the application calculates, and the changes it puts forward in the two-week check-in, are only a suggestion. They come from a general formula and from the weight and meals that the user logs, which may be inaccurate or incomplete, and they do not take into account the user’s illnesses, treatments, or other health circumstances. They are not a personalized diet, a prescription, or medical or dietary advice. The changes in the two-week check-in are applied only if the user accepts them. Before accepting them, and before eating more or less than usual, the user must always consult a registered dietitian or nutritionist, or another qualified professional in the field.",
+        "",
+        "**Exercise images and videos.** The illustrations, images, animations, videos, and explanations of the exercises are a suggestion of how to perform them. They are visual references: they may not show every detail of the technique or may not be suitable for everyone, and they do not replace the teaching or supervision of a professional. Before doing an exercise, the user must always ask or get information from a qualified professional about the correct and safe way to do it."
+      ]
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "Textos legales (02-01), a petición del propietario: en inglés, Aviso legal 1.0.6, 8: lo de las ilustraciones, ya dicho más arriba",
+      "busca": "The exercise illustrations and animations are visual references and do not replace the technical supervision of a qualified professional when it is needed. The application must not",
+      "pon": "The application must not"
+    },
+    {
+      "archivo": "i18n/en-legal.js",
+      "para": "Textos legales (02-01), a petición del propietario: en inglés, Política de privacidad 1.0.9, 2",
+      "busca": "your meal template, and your nutrition goals; and your weight,",
+      "pon": "your meal template, your nutrition goals, and the two-week check-ins of your calories (the date, the previous and new calories, and how much your weight changed); and your weight,"
+    },
+    {
+      "archivo": "cloud/consent.js",
+      "para": "Textos legales (02-01), a petición del propietario: la versión y la fecha del Aviso legal y de la Política de privacidad. Lo aceptado sigue valiendo: no se pide nada otra vez",
+      "busca": [
+        "  terms: { v: '1.0.5', date: '2026-12-25', valid: ['1.0.2', '1.0.3', '1.0.4', '1.0.5'] },",
+        "  privacy: { v: '1.0.8', date: '2026-12-31' },"
+      ],
+      "pon": [
+        "  terms: { v: '1.0.6', date: '2027-01-02', valid: ['1.0.2', '1.0.3', '1.0.4', '1.0.5', '1.0.6'] },",
+        "  privacy: { v: '1.0.9', date: '2027-01-02' },"
+      ]
+    }
+  ]
+}
