@@ -17,6 +17,7 @@ import { morph } from '../../core/morph.js';
 import { fullPage, pgHead, segmented, sheetDialog } from '../../core/ui.js';
 import { $, LOCALE, fmtDateShort, roundInt } from '../../core/util.js';
 import { ACTIVITY_LEVELS, GOAL_LABELS, goalName, tdee } from '../../nutrition/diet.js';
+import { spendNote } from '../../nutrition/quincena/index.js';
 import { measureList } from '../../extras/measures.js';
 /* edad, altura y peso: [clave en S.biometrics, nombre, unidad] */
 const BIO_UNITS = [['age', 'Edad', 'años'], ['h', 'Altura', 'cm'], ['w', 'Peso', 'kg']];
@@ -94,7 +95,7 @@ const bodyPage = () => {
       ${pgHead('Datos biométricos')}
       ${energyBar()}
       <p class="muted fs-13 bio-why">
-        Se calcula con la fórmula Mifflin-St Jeor y lo que pongas aquí. De ahí salen tus objetivos de nutrición.
+        Se calcula con la fórmula Mifflin-St Jeor y lo que pongas aquí. De ahí salen tus objetivos de nutrición.${spendNote(kcalText)}
       </p>
       <div class="card setting-group">
         <div class="setting-row bio-sex">

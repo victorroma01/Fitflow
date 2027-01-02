@@ -19,6 +19,7 @@ import './en-paquete.js';
 import './en-perfil.js';
 import './en-privacidad.js';
 import './en-programas-fijos.js';
+import './en-quincena.js';
 import './en-recorrido.js';
 import './en-tema.js';
 import './en-verificar.js';
