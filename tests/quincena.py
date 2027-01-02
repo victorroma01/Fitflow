@@ -27,6 +27,7 @@ from playwright.sync_api import sync_playwright
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import nutricion_v5 as nv  # noqa: E402  la página con la cuenta de prueba
 from browser import launch  # noqa: E402
+from pantallas import CLEAN  # noqa: E402  ya no se mueve nada
 
 passes, fails = [], []
 TODAY = '2027-01-17'
@@ -82,10 +83,15 @@ def seed(pg, **o):
     pg.wait_for_timeout(120)
 
 
+def arrived(pg):
+    """Espera a que la página de la revisión haya llegado y la de antes se haya ido del todo, con sus botones (unos 400 ms, o más si el equipo va cargado)."""
+    nv.until(pg, "!!document.getElementById('kqp')&&" + CLEAN)
+    pg.wait_for_timeout(50)
+
+
 def open_it(pg):
     pg.evaluate('A.openKcalReview()')
-    nv.until(pg, "!!document.getElementById('kqp')")
-    pg.wait_for_timeout(350)
+    arrived(pg)
 
 
 def text(pg, sel='#kqp'):
@@ -151,7 +157,7 @@ def main(path, prod):
         before = ev(loaded)
         pg.click('#app [data-a=openKcalReview]')
         ok = nv.until(pg, "!!document.getElementById('kqp')&&document.getElementById('sh').className=='full'")
-        pg.wait_for_timeout(400)
+        arrived(pg)
         check('se abre desde la tarjeta, y se descarga entonces', ok and before == 0 and ev(loaded) > 0, [ok, before, ev(loaded)])
         ws = [[15, 82.1], [10, 82.4], [6, 81.9], [3, 82.2], [0, 82]]
         want = proposal(MAN, CUT, ws)
@@ -224,8 +230,7 @@ def main(path, prod):
 
         print('Quitar el ajuste')
         pg.click('#mny [data-a=openKcalReview]')
-        nv.until(pg, "!!document.getElementById('kqp')")
-        pg.wait_for_timeout(350)
+        arrived(pg)
         check('el primer día de la quincena, cuándo es la próxima y las anteriores', result(pg).startswith('Empieza hoy Tu próxima revisión será el 1 de febrero.') and 'Revisiones anteriores De 2329 a %d kcal 17 de enero de 2027 · %s kg por semana' % (want, sign(rate)) in text(pg) and not ev("!!document.querySelector('#sh .sticky-btn')"), text(pg))
         pg.click('[data-a=kcalReviewOffAsk]')
         pg.wait_for_timeout(200)
