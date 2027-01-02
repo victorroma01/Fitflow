@@ -1,4 +1,4 @@
-# La revisión quincenal de las kcal (versión de pruebas)
+# La revisión quincenal de las kcal, y su mínimo (versión de pruebas)
 
 Solo en la versión de pruebas (<https://victorroma01.github.io/Fitflow/pruebas/>), desde el 02-01-2027. La app publicada no cambia.
 
@@ -9,6 +9,7 @@ el objetivo, seguía dando las mismas.
 
 - [Qué se ve](#qué-se-ve)
 - [Cómo decide](#cómo-decide)
+- [El mínimo de kcal](#el-mínimo-de-kcal)
 - [De dónde sale cada número](#de-dónde-sale-cada-número)
 - [Lo que se guarda](#lo-que-se-guarda)
 - [En los textos legales](#en-los-textos-legales)
@@ -48,7 +49,7 @@ Con eso:
 | Por debajo de lo previsto | Se cumplen, o come de más | **Propone más** |
 | Por debajo de lo previsto | Come de menos | Siguen: primero, llegar a ellas |
 
-**Cuántas.** El gasto de verdad es lo comido menos lo que ha ganado el cuerpo (o más lo que ha perdido). Las kcal nuevas salen de ese gasto y del mismo objetivo, pero **solo con la mitad de la diferencia, y
+**Cuántas.** El gasto de verdad es lo comido menos lo que ha ganado el cuerpo (o más lo que ha perdido). De ese gasto y del mismo objetivo salen unas kcal, y se propone ir hacia ellas **solo la mitad del camino, y
 como mucho un 10 %** de las de ahora. Van de diez en diez, y si el cambio es de menos de 50, no se propone. Las proteínas y las grasas siguen igual (van por kilo de peso): lo que sube o baja son los
 hidratos. Con las kcal puestas a mano, se cambian ellas y se respetan los porcentajes.
 
@@ -65,6 +66,20 @@ ser (más de un 3 % del peso en una semana) lo dice y lleva a Evolución del pes
 **Cuándo empieza la cuenta.** La primera vez, el primer día con algo anotado: quien ya tiene quince días de historial puede hacerla desde el principio. Después, el día en que se acaba la anterior. Y empieza otra
 vez si cambia el objetivo, las kcal a mano, la actividad, el sexo o la altura.
 
+## El mínimo de kcal
+
+El mismo día, el propietario pidió que las kcal que calcula la app al elegir el objetivo lleven el mismo mínimo que la revisión. Hasta entonces solo había uno, de 800 kcal (`core/calc`, `dietPlan`): a una mujer de
+50 años, 155 cm y 55 kg, con actividad baja, el mini cut le daba 997.
+
+- **Un objetivo para perder peso (mini cut o hipocalórica) no baja de 1.200 kcal en una mujer ni de 1.500 en un hombre.** Lo que sube son los hidratos: las proteínas y las grasas siguen yendo por kilo de peso.
+- **Quien ya gasta menos que eso se queda en lo que gasta.** Con 1.200 kcal ganaría peso con un objetivo para perderlo.
+- **«Mi nutrición» dice por qué**, junto al gasto diario: «Para perder peso, la app no baja de 1200 kcal: comer menos solo conviene con la supervisión de un profesional».
+- Los demás objetivos no restan nada, así que no cambian. **A mano se puede poner lo que se quiera** (desde 800), como siempre.
+- La app publicada no lo conoce: si recalcula las kcal en un pesaje, las baja otra vez. Al abrir la versión de pruebas, o al sincronizar, vuelven al mínimo.
+
+**En la revisión.** Con el mínimo puesto se come más de lo que pide el déficit, así que lo previsto es bajar más despacio. Si se baja más deprisa, pero no más de lo que busca el objetivo, también va bien: «Baja a buen
+ritmo». Si se baja más que eso, propone más kcal; y si no se baja, lo dice, pero no quita ninguna.
+
 ## De dónde sale cada número
 
 | Qué | Por qué |
@@ -73,7 +88,7 @@ vez si cambia el objetivo, las kcal a mano, la actividad, el sexo o la altura.
 | La mitad de la diferencia, y un 10 % como mucho | En 15 días el peso sube y baja por el agua tanto como por la grasa: con pesajes de casa [hacen falta más de 28 días](https://pmc.ncbi.nlm.nih.gov/articles/PMC3127505/) para afinar a menos de 300 kcal. Corregir todo de golpe daría bandazos; corregir la mitad, revisión tras revisión, los suma y se acerca. |
 | ±0,25 % del peso por semana de margen (±0,35 % al mantenerse) | Lo que baila el peso. Para quien se mantiene, el margen algo mayor da el mismo resultado con una quinta parte menos de cambios. |
 | Más de un 1 % por semana, demasiado deprisa | Lo que se recomienda para perder grasa sin perder músculo es [de 0,5 a 1 %](https://pmc.ncbi.nlm.nih.gov/articles/PMC4033492/); al ganar, [de 0,25 a 0,5 %](https://pmc.ncbi.nlm.nih.gov/articles/PMC6680710/). La hipercalórica de la app busca un 0,35 %; la hipocalórica, algo menos de un 0,5 %; y el mini cut, un 0,75 %. |
-| 1.200 y 1.500 kcal | El mínimo de las dietas sin supervisión en la [guía de obesidad de la AHA, el ACC y la TOS](https://pmc.ncbi.nlm.nih.gov/articles/PMC5819889/) (2013). |
+| 1.200 y 1.500 kcal, en la revisión y al elegir el objetivo | El mínimo de las dietas sin supervisión en la [guía de obesidad de la AHA, el ACC y la TOS](https://pmc.ncbi.nlm.nih.gov/articles/PMC5819889/) (2013). |
 | IMC de 18,5 | Por debajo, la OMS lo llama bajo peso. Es el mismo corte de Evolución del peso. |
 
 Los márgenes y la mitad se eligieron probándolos con miles de personas inventadas: con un gasto que se aparta del de la fórmula, un peso que sube y baja por el agua y comidas sin apuntar. Con la regla de ahora, el
@@ -111,8 +126,8 @@ La página de la revisión lo dice también, al final. Nadie tiene que volver a 
 
 | Archivo | Qué |
 | --- | --- |
-| `calculo.js` | Las cuentas, sin estado ni pantalla: `weightPace`, el ritmo del peso (la recta que mejor pasa por los pesajes, para que uno suelto no mande), y `kcalCheck`, la revisión entera. |
-| `index.js` | Lo que va siempre cargado: cuándo toca (`kcalRecord`), la corrección del gasto (`spendFix`), la tarjeta y la fila. |
+| `calculo.js` | Las cuentas, sin estado ni pantalla: `weightPace`, el ritmo del peso (la recta que mejor pasa por los pesajes, para que uno suelto no mande); `kcalCheck`, la revisión entera; y `planSpend`, el mínimo de kcal. |
+| `index.js` | Lo que va siempre cargado: cuándo toca (`kcalRecord`), la corrección del gasto (`spendFix`), el mínimo (`kcalPlanSpend`), la tarjeta y la fila. |
 | `pagina.js` | La página y sus botones. Se descarga al abrirla. |
 | `src/css/pruebas/quincena.css` | Su aspecto. La tarjeta es la del recordatorio de pesaje. |
 | `src/js/i18n/en-quincena.js` | El inglés. |
@@ -120,16 +135,18 @@ La página de la revisión lo dice también, al final. Nadie tiene que volver a 
 
 Los parches (`pruebas/parches/29-quincena.json`):
 
-- `nutrition/diet`: `tdee` da el gasto corregido, y de él salen las kcal (`applyDiet`), «Mi nutrición» y Datos biométricos. Y `cleanGoals`, al abrir la app y tras sincronizar, comprueba que la corrección vale;
-- `nutrition/goals`: la fila de «Mi nutrición» y lo que se dice junto al gasto;
+- `nutrition/diet`: `tdee` da el gasto corregido, y de él salen las kcal (`applyDiet`, con su mínimo), «Mi nutrición» y Datos biométricos. Y `cleanGoals`, al abrir la app y tras sincronizar, comprueba que la
+  corrección vale y que las kcal no están por debajo del mínimo;
+- `nutrition/goals`: la fila de «Mi nutrición» y lo que se dice junto al gasto (la corrección y el mínimo);
 - `nutrition/home`: la tarjeta;
 - `data/legal`, `i18n/en-legal` y `cloud/consent`: los textos legales, con su versión y su fecha.
 
 ## Pruebas
 
-- `tests/quincena.test.mjs`, sin navegador: el ritmo del peso, cada caso de la tabla, los límites, las kcal a mano, datos rotos y las 600 personas. Cambiando a propósito 31 cosas de `calculo.js`, falla con todas.
+- `tests/quincena.test.mjs`, sin navegador: el ritmo del peso, cada caso de la tabla, los límites, el mínimo de kcal, las kcal a mano, datos rotos y las 600 personas. Cambiando a propósito 39 cosas de `calculo.js`, falla
+  con todas.
 - `tests/quincena.py`, en el navegador: cuándo sale, lo que propone contra una cuenta hecha aparte, lo que dice en trece casos, aplicar, seguir, saltar y quitar el ajuste, que no se pierda al recargar, al pesarse ni al
-  cambiar de objetivo, datos dañados, la app publicada con lo guardado aquí, a 320 px y en inglés; y los textos legales, en los dos idiomas.
+  cambiar de objetivo, el mínimo de kcal (al elegir el objetivo, al pesarse, al abrir la app y en la revisión), datos dañados, la app publicada con lo guardado aquí, a 320 px y en inglés; y los textos legales, en los dos idiomas.
 - Los tamaños, las zonas táctiles y el contraste, con las demás pantallas (`tests/shots.py`).
 
 En un teléfono de verdad, falta.
@@ -137,7 +154,9 @@ En un teléfono de verdad, falta.
 ## Cómo volver atrás
 
 Borrar esta carpeta, `pruebas/quincena.js`, `pruebas/parches/29-quincena.json`, `src/css/pruebas/quincena.css`, `src/js/i18n/en-quincena.js` (y su línea en `en-pruebas.js`), sus pruebas (con sus líneas en `tests/run.sh` y
-`tests/shots.py`), `spendNote` en `profile/perfil/biometricos` y su frase en el recorrido. Lo guardado se queda sin usar; al siguiente pesaje, las kcal vuelven a salir solo de la fórmula.
+`tests/shots.py`), `spendNote` en `profile/perfil/biometricos` y su frase en el recorrido. Lo guardado se queda sin usar; al siguiente pesaje, las kcal vuelven a salir solo de la fórmula, sin el mínimo.
+
+**Solo el mínimo:** quitar el parche de `applyDiet` (`kcalPlanSpend`), `minNote` y lo que `kcalClean` mira de `liftedKcal`.
 
 ## Para llevarlo a la app publicada
 

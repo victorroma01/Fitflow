@@ -1,9 +1,10 @@
 /* ═══ nutrition/quincena/calculo ═══
-   Versión de pruebas (pedido el 02-01-2027): las cuentas de la revisión quincenal, sin estado ni pantalla (tests/quincena.test.mjs). De dónde sale
-   cada número, en su README.md.
+   Versión de pruebas (pedido el 02-01-2027): las cuentas de la revisión quincenal y del mínimo de kcal, sin estado ni pantalla (tests/quincena.test.mjs). De dónde
+   sale cada número, en su README.md.
+   - minKcal y planSpend: las kcal más bajas para perder peso, y cómo se respetan al calcular un objetivo.
    - weightPace: a qué ritmo cambia el peso, con los pesajes de la quincena.
    - kcalCheck: con eso, con lo comido y con el objetivo, si las kcal siguen como están o se cambian, a cuántas y por qué.
-   Define: REVIEW_DAYS, LOGGED_MIN, KG_WEEK, WEIGHT_AGE, WEIGHT_SPAN, WEIGHT_BACK, ROOM, FAST, CAP, SMALL, dayPlus, daysBetween, weightPace, offMark, kcalCheck
+   Define: REVIEW_DAYS, LOGGED_MIN, KG_WEEK, WEIGHT_AGE, WEIGHT_SPAN, WEIGHT_BACK, ROOM, FAST, CAP, SMALL, minKcal, planSpend, dayPlus, daysBetween, weightPace, offMark, kcalCheck
 */
 import { dietPlan, macroTargets, nutritionPeriod } from '../../core/calc.js';
 /** Los días que mira cada revisión, siempre ya terminados, y cuántos tienen que estar anotados para saber qué se come. */
@@ -22,6 +23,12 @@ const FAST = .01;
 /* lo que cambia una revisión: la mitad de la diferencia, un 10 % de las kcal como mucho y nunca menos de 50 */
 const CAP = .1;
 const SMALL = 50;
+/** Las kcal más bajas que propone la app para perder peso: con menos hace falta la supervisión de un profesional. @param {string} [sex] */
+export const minKcal = sex => sex == 'F' ? 1200 : 1500;
+/** El gasto del que salen las kcal de un objetivo (core/calc, dietPlan): el de cada día, `td`; o, si al quitarle el déficit quedan menos del mínimo, el que deja justo el mínimo. A
+    quien ya gasta menos que eso no se le quita nada: con un plan para perder peso no se puede ganar. Sin déficit, es siempre `td`.
+    @param {number} td @param {any[]} diet @param {string} [sex] */
+export const planSpend = (td, diet, sex) => Math.max(td, Math.min(td, minKcal(sex)) / diet[1]);
 /** El día `n` días después de `k` (claves AAAA-MM-DD; con `n` negativo, antes). @param {string} k @param {number} n */
 export const dayPlus = (k, n) => {
   const [y, m, d] = k.split('-').map(Number);
@@ -54,7 +61,7 @@ const offMark = (v, goal, room) => !(goal > 0) || Math.abs(v - goal) <= goal * r
     - `meals` y `weights`, lo anotado (S.meals, S.weightLog); `goals`, los objetivos (S.nutritionGoals), y `diet`, su tipo de dieta (DIET_TYPES);
     - `spend`, el gasto diario: bm, el metabolismo basal; base, lo que da la fórmula; td, con lo que corrigieron las revisiones anteriores;
     - `w` (kg), `h` (cm) y `sex`.
-    Devuelve lo que se ha mirado (k, las kcal de ahora; days, food, targets, marks, weight, want, aim, side) y qué hacer: act 'wait' (aún no toca), 'data' (faltan datos), 'keep' (las kcal siguen) o
+    Devuelve lo que se ha mirado (k, las kcal de ahora; days, food, targets, marks, weight, want, aim, side, quick) y qué hacer: act 'wait' (aún no toca), 'data' (faltan datos), 'keep' (las kcal siguen) o
     'adjust' (se cambian a `next`), con su porqué (why). En 'adjust', `fix` es la corrección del gasto con la que salen esas kcal y `plan`, los gramos que quedan.
     @param {{ today: string, from: string, first: boolean, meals: any, weights: { d: string, w: number }[], goals: { k: number, c: number, p: number, f: number, man?: number },
     diet: any[], spend: { bm: number, td: number, base: number }, w: number, h: number, sex?: string }} o */
@@ -70,10 +77,13 @@ export const kcalCheck = o => {
   const factor = goals.man ? goals.k / spend.td : o.diet[1];
   const aim = factor < .97 ? -1 : factor > 1.03 ? 1 : 0;
   const want = (goals.k - spend.td) / KG_WEEK;
-  const off = weight.rate - want;
+  /* con el mínimo de kcal puesto (planSpend) se come más de lo que pide el déficit: bajar hasta a ese otro ritmo también está bien */
+  const fast = aim < 0 ? Math.min(want, (factor - 1) * spend.td / KG_WEEK) : want;
+  const room = ROOM[aim ? 0 : 1] * o.w;
   /* 1, pesa más de lo previsto; -1, menos */
-  const side = weight.why || Math.abs(off) <= ROOM[aim ? 0 : 1] * o.w ? 0 : Math.sign(off);
-  const seen = { k: goals.k, days, due: days == REVIEW_DAYS, food, targets, marks, weight, want, aim, side };
+  const side = weight.why ? 0 : weight.rate > want + room ? 1 : weight.rate < fast - room ? -1 : 0;
+  const quick = !weight.why && !side && weight.rate < want - room;
+  const seen = { k: goals.k, days, due: days == REVIEW_DAYS, food, targets, marks, weight, want, aim, side, quick };
   /** @param {string} act @param {string} why */
   const result = (act, why, next = goals.k, fix = 0, plan = targets) => ({ ...seen, act, why, next, fix, plan });
   if (!seen.due)
@@ -96,11 +106,11 @@ export const kcalCheck = o => {
   /* la primera quincena con déficit se pierde también agua */
   if (side < 0 && aim < 0 && o.first && weight.rate >= -FAST * o.w)
     return result('keep', 'water');
-  /* lo que se ha gastado de verdad: lo comido menos lo que ha ganado el cuerpo. El objetivo pasa a salir de ahí, pero solo con la mitad de la diferencia */
+  /* lo que se ha gastado de verdad: lo comido menos lo que ha ganado el cuerpo. El objetivo va hacia las kcal que salen de ahí, pero solo la mitad del camino */
   const spent = food.avg[0] - weight.rate * KG_WEEK;
   const top = goals.k * CAP;
-  const floor = Math.ceil(Math.max(spend.bm, o.sex == 'F' ? 1200 : 1500) / 10) * 10;
-  let next = Math.round((goals.k + Math.max(-top, Math.min(top, (spent - spend.td) * factor / 2))) / 10) * 10;
+  const floor = Math.ceil(Math.max(spend.bm, minKcal(o.sex)) / 10) * 10;
+  let next = Math.round((goals.k + Math.max(-top, Math.min(top, (spent * factor - goals.k) / 2))) / 10) * 10;
   if (side > 0 && goals.k - next >= SMALL) {
     if (thin)
       return result('keep', 'thin');
@@ -110,5 +120,7 @@ export const kcalCheck = o => {
   }
   else if (side > 0 || next - goals.k < SMALL)
     return result('keep', 'small');
+  else if (aim < 0 && !goals.man)
+    next = Math.max(next, minKcal(o.sex));
   return result('adjust', side > 0 ? 'down' : 'up', next, next / factor - spend.base, macroTargets(goals.man ? { ...goals, k: next } : dietPlan(next / factor, o.w, o.diet)));
 };

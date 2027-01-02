@@ -28,7 +28,7 @@ const signText = v => Math.abs(v) < .05 ? '0' : (v > 0 ? '+' : '−') + round1(M
 const longDay = (/** @type {string} */ d) => fmtDateShort(d, { day: 'numeric', month: 'long' });
 /** Por qué las kcal siguen igual: [título, explicación]. `gap`, lo que se aparta lo comido del objetivo. @type {Record<string, (r: Review, gap: number) => [string, string]>} */
 const KEEP = {
-  good: () => ['Vas bien', 'Tu peso va como estaba previsto: no hace falta cambiar nada.'],
+  good: r => ['Vas bien', r.quick ? 'Bajas algo más deprisa de lo previsto, pero no más de lo que buscas: no hace falta cambiar nada.' : 'Tu peso va como estaba previsto: no hace falta cambiar nada.'],
   more: (r, gap) => ['Primero, cumple con tus kcal', say `Comes de media ${gap} kcal más que tu objetivo. Antes de bajarlo, prueba a cumplirlo esta quincena.`],
   less: (r, gap) => ['Primero, llega a tus kcal', say `Comes de media ${gap} kcal menos que tu objetivo. Antes de subirlo, prueba a llegar a él esta quincena.`],
   notes: (r, gap) => ['Lo anotado no cuadra', say `Según lo que anotas, comes ${gap} kcal menos que tu objetivo, pero tu peso no lo refleja. Repasa que no falte nada: aceite, salsas, bebidas, picoteo…`],
@@ -70,7 +70,7 @@ const paceWord = r => {
   if (r.weight.why)
     return r.weight.why == 'odd' ? 'No cuadra' : r.act == 'wait' ? 'Aún es pronto' : 'Faltan pesajes';
   if (!r.side)
-    return 'Según lo previsto';
+    return r.quick ? 'Baja a buen ritmo' : 'Según lo previsto';
   /* («Baja», suelta, es también un nivel de actividad) */
   const moves = v > 0 ? 'Sube' : trAs('peso', 'Baja');
   if (!r.aim)
