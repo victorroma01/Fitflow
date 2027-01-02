@@ -1,5 +1,5 @@
 {
-  "qué es": "La revisión quincenal: cada 15 días se comprueba el peso, si se va hacia el objetivo y si se cumplen las kcal y los macros, y se proponen kcal nuevas si hacen falta (pedida el 02-01-2027). Y, en los textos legales, que eso y las imágenes de los ejercicios son solo una propuesta y hay que consultar siempre a un profesional (pedido el mismo día).",
+  "qué es": "La revisión quincenal: cada 15 días se comprueba el peso, si se va hacia el objetivo y si se cumplen las kcal y los macros, y se proponen kcal nuevas si hacen falta (pedida el 02-01-2027). También, el mínimo de kcal de los objetivos para perder peso. Y, en los textos legales, que eso y las imágenes de los ejercicios son solo una propuesta y hay que consultar siempre a un profesional (pedido el mismo día).",
   "código": "src/js/nutrition/quincena",
   "parches": [
     {
@@ -19,7 +19,13 @@
     },
     {
       "archivo": "nutrition/diet.js",
-      "para": "Revisión quincenal (02-01): al abrir la app y tras sincronizar, que la corrección guardada valga y que las kcal salgan de ella",
+      "para": "El mínimo de kcal (02-01): un objetivo para perder peso no baja de 1200 kcal en una mujer ni de 1500 en un hombre",
+      "busca": "dietPlan(t.td, +S.biometrics.w, DIET_TYPES[dietIndex()])",
+      "pon": "dietPlan(ffP.kcalPlanSpend ? ffP.kcalPlanSpend(t.td) : t.td, +S.biometrics.w, DIET_TYPES[dietIndex()])"
+    },
+    {
+      "archivo": "nutrition/diet.js",
+      "para": "Revisión quincenal (02-01): al abrir la app y tras sincronizar, que la corrección guardada valga y que las kcal salgan de ella y no queden por debajo del mínimo",
       "busca": [
         "  if (n.man)",
         "    n.man = 1;",
@@ -52,7 +58,7 @@
     },
     {
       "archivo": "nutrition/goals.js",
-      "para": "Revisión quincenal (02-01): si las revisiones han corregido el gasto, se dice junto a él",
+      "para": "Revisión quincenal (02-01): si las revisiones han corregido el gasto, o si el mínimo ha subido las kcal, se dice junto al gasto",
       "busca": "<p class=\"muted goals-note\">${raw(note)}</p>",
       "pon": "<p class=\"muted goals-note\">${raw(note)}${ffP.kcalSpendNote ? ffP.kcalSpendNote() : ''}</p>"
     },

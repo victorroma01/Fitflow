@@ -1,4 +1,4 @@
-"""Versión de pruebas (02-01-2027): la revisión quincenal de las kcal (src/js/nutrition/quincena, README.md; lo que cambia en la app, en pruebas/parches/29-quincena.json), en el
+"""Versión de pruebas (02-01-2027): la revisión quincenal de las kcal y el mínimo de los objetivos para perder peso (src/js/nutrition/quincena, README.md; lo que cambia en la app, en pruebas/parches/29-quincena.json), en el
 navegador, con la cuenta sintética, el reloj en un día fijo y datos inventados. Las cuentas, sueltas y con muchos más casos, en tests/quincena.test.mjs.
 - La app publicada, igual: ni tarjeta ni fila. Con lo que se guarda aquí funciona y no lo pierde.
 - Cuándo sale: la tarjeta, a los quince días justos, solo hoy y solo si se está anotando; en «Mi nutrición», siempre, con el día de la próxima.
@@ -8,6 +8,8 @@ navegador, con la cuenta sintética, el reloj en un día fijo y datos inventados
 - Seguir igual, rechazar lo que propone, saltarla y quitar el ajuste.
 - Sin pesaje: se apunta ahí mismo (con coma, con Intro; uno imposible no se guarda) y sale el resultado.
 - Con las kcal a mano, se cambian ellas y se respetan los porcentajes. Con poco peso para la altura, no propone bajar y ofrece cambiar de objetivo.
+- El mínimo: un objetivo para perder peso no baja de 1200 kcal en una mujer ni de 1500 en un hombre, y «Mi nutrición» dice por qué; quien ya gasta menos se queda en lo que gasta.
+  Sigue al pesarse, al abrir la app y en la revisión. A mano se pone lo que se quiera, y en la app publicada las kcal son las de siempre.
 - «←» vuelve a donde se abrió. La página se descarga al abrirla.
 - Los textos legales, en los dos idiomas: que lo que propone la app y las imágenes de los ejercicios son solo eso, y que hay que consultar siempre a un profesional. En la app publicada, los de siempre.
 - Unos datos dañados no rompen nada ni meten código.
@@ -25,6 +27,7 @@ from playwright.sync_api import sync_playwright
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import nutricion_v5 as nv  # noqa: E402  la página con la cuenta de prueba
 from browser import launch  # noqa: E402
+from pantallas import CLEAN  # noqa: E402  ya no se mueve nada
 
 passes, fails = [], []
 TODAY = '2027-01-17'
@@ -65,12 +68,12 @@ def slope(ws):
     return 7 * sum((x - mx) * (w - mw) for x, (_, w) in zip(xs, ws)) / sum((x - mx) ** 2 for x in xs)
 
 
-def proposal(bio, diet, ws, eat=1.0, k=None):
-    """Lo que tiene que proponer: la mitad de lo que se aparta el gasto de verdad, con un 10 % como mucho y de diez en diez."""
+def proposal(bio, diet, ws, eat=1.0, k=None, low=None):
+    """Lo que tiene que proponer: la mitad de lo que falta hasta las kcal que salen del gasto de verdad, con un 10 % como mucho y de diez en diez. `k`, las kcal a mano; `low`, las del mínimo."""
     td = spend(bio)[1]
     factor = k / td if k else diet[1]
-    k = k or half_up(td * factor)
-    move = (k * eat - slope(ws) * 1100 - td) * factor / 2
+    k = k or low or half_up(td * factor)
+    move = ((k * eat - slope(ws) * 1100) * factor - k) / 2
     return half_up((k + max(-k / 10, min(k / 10, move))) / 10) * 10
 
 
@@ -80,10 +83,15 @@ def seed(pg, **o):
     pg.wait_for_timeout(120)
 
 
+def arrived(pg):
+    """Espera a que la página de la revisión haya llegado y la de antes se haya ido del todo, con sus botones (unos 400 ms, o más si el equipo va cargado)."""
+    nv.until(pg, "!!document.getElementById('kqp')&&" + CLEAN)
+    pg.wait_for_timeout(50)
+
+
 def open_it(pg):
     pg.evaluate('A.openKcalReview()')
-    nv.until(pg, "!!document.getElementById('kqp')")
-    pg.wait_for_timeout(350)
+    arrived(pg)
 
 
 def text(pg, sel='#kqp'):
@@ -149,7 +157,7 @@ def main(path, prod):
         before = ev(loaded)
         pg.click('#app [data-a=openKcalReview]')
         ok = nv.until(pg, "!!document.getElementById('kqp')&&document.getElementById('sh').className=='full'")
-        pg.wait_for_timeout(400)
+        arrived(pg)
         check('se abre desde la tarjeta, y se descarga entonces', ok and before == 0 and ev(loaded) > 0, [ok, before, ev(loaded)])
         ws = [[15, 82.1], [10, 82.4], [6, 81.9], [3, 82.2], [0, 82]]
         want = proposal(MAN, CUT, ws)
@@ -222,8 +230,7 @@ def main(path, prod):
 
         print('Quitar el ajuste')
         pg.click('#mny [data-a=openKcalReview]')
-        nv.until(pg, "!!document.getElementById('kqp')")
-        pg.wait_for_timeout(350)
+        arrived(pg)
         check('el primer día de la quincena, cuándo es la próxima y las anteriores', result(pg).startswith('Empieza hoy Tu próxima revisión será el 1 de febrero.') and 'Revisiones anteriores De 2329 a %d kcal 17 de enero de 2027 · %s kg por semana' % (want, sign(rate)) in text(pg) and not ev("!!document.querySelector('#sh .sticky-btn')"), text(pg))
         pg.click('[data-a=kcalReviewOffAsk]')
         pg.wait_for_timeout(200)
@@ -314,6 +321,57 @@ def main(path, prod):
         pg.click('#sh .sticky-btn .primary')
         check('con poco peso para la altura no propone bajar, aunque vaya al ritmo previsto: ofrece cambiar de objetivo', a[0].startswith('Mejor no bajar de peso') and a[1] == ['Seguir con 1448 kcal', 'Cambiar de objetivo'] and nv.until(pg, "!!document.getElementById('mny')", 4000), a)
 
+        print('El mínimo de kcal')
+        small = {'sex': 'F', 'age': '50', 'h': '155', 'w': '55', 'act': '0', 'goal': '0'}
+        tiny = {'sex': 'F', 'age': '70', 'h': '150', 'w': '45', 'act': '0', 'goal': '0'}
+        floor_note = 'Para perder peso, la app no baja de %d kcal: comer menos solo conviene con la supervisión de un profesional.'
+        out = []
+        for bio, dt, k, diff, note in (
+                (small, 0, 1200, '−129 kcal', floor_note % 1200), (small, 2, 1200, '−129 kcal', floor_note % 1200), (small, 3, 1329, '±0 kcal', ''),
+                ({**MAN, 'age': '30', 'h': '175', 'w': '70', 'act': '0'}, 0, 1500, '−478 kcal', floor_note % 1500), (MAN, 0, 2055, '−685 kcal', ''),
+                (tiny, 0, 1052, '±0 kcal', 'Ya gastas menos de 1200 kcal, así que no se resta nada: comer menos solo conviene con la supervisión de un profesional.')):
+            seed(pg, bio=bio, dt=dt)
+            ev('A.openMyNutrition()')
+            pg.wait_for_timeout(300)
+            got = [ev('S.nutritionGoals.k'), text(pg, '#mny .goals-diff'), text(pg, '#mny .goals-ring-center'), text(pg, '#mny .goals-note')]
+            if got[:3] != [k, diff, '%d kcal' % k] or not got[3].endswith(' kcal). ' + note if note else ' kcal).'):
+                out.append([bio, dt, got])
+        check('un objetivo para perder peso no baja de 1200 o 1500 kcal, y «Mi nutrición» dice por qué; los demás, como siempre', not out, out)
+        seed(pg, bio=small, dt=0)
+        g = ev(GOALS)
+        check('lo que sube son los hidratos: la proteína y la grasa siguen yendo por kilo', [half_up(g['k'] * g[x] / 100 / y) for x, y in (('p', 4), ('f', 9))] == [132, 44] and g['c'] == 23, g)
+        ev('A.openMyNutrition()')
+        pg.wait_for_timeout(250)
+        pg.fill('[data-c=goalsWeight]', '53')
+        pg.press('[data-c=goalsWeight]', 'Tab')
+        pg.wait_for_timeout(200)
+        a = [ev('S.nutritionGoals.k')]
+        ev("S.nutritionGoals.k=973;repairState()")
+        a.append(ev('S.nutritionGoals.k'))
+        ev("Object.assign(S.nutritionGoals,{k:973,man:1});repairState();A.openMyNutrition()")
+        pg.wait_for_timeout(250)
+        a += [ev('S.nutritionGoals.k'), 'no baja de' in text(pg, '#mny .goals-note')]
+        pg.click('[data-a=goalsRecalculate]')
+        pg.wait_for_timeout(250)
+        a += [ev('S.nutritionGoals.k'), 'no baja de' in text(pg, '#mny .goals-note')]
+        check('al pesarse sigue; si la app publicada las ha bajado, al abrir esta vuelven; a mano se respeta lo que se ponga, hasta que se recalcula', a == [1200, 1200, 973, False, 1200, True], a)
+        up = [[14, 56.2], [0, 55]]
+        more = proposal(small, (0, .75), up, low=1200)
+        out = []
+        for name, bio, ws, want_text, mark in (
+                ('baja más de lo previsto, sin pasar de lo que busca', small, [[14, 55.6], [0, 55]], 'Vas bien Bajas algo más deprisa de lo previsto, pero no más de lo que buscas: no hace falta cambiar nada. 1200 kcal al día', 'Baja a buen ritmo'),
+                ('no baja', small, [[14, 54.8], [0, 55]], 'No conviene bajar más Tu peso no va como estaba previsto, pero con 1200 kcal no conviene comer menos sin la supervisión de un profesional.', 'Sube'),
+                ('baja más de lo que busca', small, up, 'Propuesta 1200 %d kcal Bajas más deprisa de lo previsto.' % more, 'Baja más deprisa')):
+            seed(pg, bio=bio, dt=0, ws=ws)
+            open_it(pg)
+            got = [result(pg), text(pg, '.kq-head small')]
+            if not got[0].startswith(want_text) or got[1] != mark:
+                out.append([name, got, want_text])
+        check('la revisión cuenta con él: entre lo previsto con esas kcal y lo que se busca, va bien', not out, out)
+        pg.click('[data-a=kcalReviewApply]')
+        pg.wait_for_timeout(300)
+        check('y lo que propone es lo que queda', ev('S.nutritionGoals.k') == more > 1250, [ev('S.nutritionGoals.k'), more])
+
         print('Datos dañados')
         out = []
         for bad in ("S.kcalReview='x'", "S.kcalReview={from:'2026-99-99',since:'',sig:'p2|M|178|2',list:[]}", "S.kcalReview={from:5,sig:null}", "S.kcalReview={from:'2999-01-01',since:1,sig:'p2|M|178|2',list:'x'}", "S.kcalReview={from:'%s',since:'',sig:'p2|M|178|2',list:[null,5,{d:'x'},{d:'%s',a:'set',k:'<img src=x onerror=window.__bad=1>',n:1,r:0},{d:'%s',a:'zz',k:1,n:1,r:0},{d:'%s',a:'ok',k:2000,n:2000,r:'<img src=x onerror=window.__bad=1>'}]}" % ((day(15),) + (day(20),) * 3),
@@ -341,6 +399,10 @@ def main(path, prod):
         nv.until(old, 'window.__ffok')
         c = old.evaluate('[S.nutritionGoals.adj,S.kcalReview,S.nutritionGoals.k]')
         check('lo enseña sin fallos y lo conserva, también al pesarse (ahí, con las kcal de la fórmula)', str(want) in a and c == [saved[0]['adj'], saved[1], half_up(spend({**MAN, 'w': '81'})[1] * .85)], [a[:200], c])
+        seed(old, bio=small, dt=0)
+        old.evaluate('A.openMyNutrition()')
+        old.wait_for_timeout(250)
+        check('y sin el mínimo: sus kcal, las de la fórmula', old.evaluate('S.nutritionGoals.k') == 997 and text(old, '#mny .goals-note').endswith(' kcal).'), [old.evaluate('S.nutritionGoals.k'), text(old, '#mny .goals-note')])
         old.context.close()
         pg.context.close()
 
@@ -375,7 +437,7 @@ def main(path, prod):
         old.context.close()
 
         print('Una pantalla estrecha y en inglés')
-        out = []
+        out, notes = [], []
         for lang in ('es', 'en'):
             pg = new(width=320, lang=lang)
             for o in (dict(macro=[1, .7, 1.3]), dict(eat=1.2, ws=[[14, 122.4], [0, 122.4]], bio={**MAN, 'w': '122.4', 'act': '4'}), dict(ws=[[20, 82.9]]), dict(rec={**rec(6), 'list': [{'d': day(6), 'a': x, 'k': 3329, 'n': 3190, 'r': -.41} for x in ('set', 'no', 'ok', 'skip', 'off')]}, days=6),
@@ -386,7 +448,16 @@ def main(path, prod):
                   if(d!='none'&&r.width&&(e.scrollWidth>e.clientWidth+1&&d!='inline'||r.right>innerWidth||r.left<0))out.push([e.className||e.tagName,e.innerText.slice(0,40),e.scrollWidth,e.clientWidth])});return out})()""")
                 if bad:
                     out.append([lang, o, bad])
+            for bio in (small, tiny):
+                seed(pg, bio=bio, dt=0)
+                pg.evaluate('A.openMyNutrition()')
+                pg.wait_for_timeout(250)
+                notes.append(text(pg, '#mny .goals-note').split(' kcal). ')[-1])
+                if pg.evaluate("document.querySelector('#sh .sheet').scrollWidth>innerWidth"):
+                    out.append([lang, 'Mi nutrición'])
             if lang == 'en':
+                check('el mínimo, también en inglés', notes[2:] == ["For weight loss, the app won't go below 1200 kcal: eating less is only advisable under a professional's supervision.",
+                                                                     "You already burn less than 1200 kcal, so nothing is subtracted: eating less is only advisable under a professional's supervision."], notes)
                 seed(pg)
                 strip = text(pg, '#app .weigh-banner')
                 pg.evaluate('A.openMyNutrition()')

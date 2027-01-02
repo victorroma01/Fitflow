@@ -1,10 +1,11 @@
 /* ═══ nutrition/quincena ═══
    Versión de pruebas (pedido el 02-01-2027): la revisión quincenal. Cada 15 días, con los pesajes y lo anotado, se mira si se va hacia el objetivo y si se cumplen las
    kcal y los macros, y se proponen kcal nuevas si hacen falta; se cambian solo si la persona quiere. Lo cuenta su README.md.
-   Aquí, lo que va siempre cargado: cuándo toca, el gasto diario con lo que corrigieron las revisiones (nutrition/diet, tdee) y lo que sale en Nutrición y en «Mi
-   nutrición». Las cuentas, en calculo.js; la página, en pagina.js, que se descarga al abrirla.
+   Y, desde el mismo día, el mínimo de kcal de los objetivos para perder peso: 1200 en una mujer y 1500 en un hombre.
+   Aquí, lo que va siempre cargado: cuándo toca, el gasto diario con lo que corrigieron las revisiones (nutrition/diet, tdee), el mínimo (applyDiet) y lo que sale en
+   Nutrición y en «Mi nutrición». Las cuentas, en calculo.js; la página, en pagina.js, que se descarga al abrirla.
    Lo guardado: S.nutritionGoals.adj (la corrección) y S.kcalReview (la quincena en marcha y las revisiones hechas).
-   Define: kcalHooks, isDate, PAST, CARD_DAYS, spendKey, spendFix, setSpendFix, spendNote, goalKey, savedReview, firstDay, kcalRecord, nextFortnight, kcalReviewNow, cardLine
+   Define: kcalHooks, isDate, PAST, CARD_DAYS, spendKey, spendFix, setSpendFix, spendNote, withMin, liftedKcal, minNote, goalKey, savedReview, firstDay, kcalRecord, nextFortnight, kcalReviewNow, cardLine
 */
 import { energyNeeds } from '../../core/calc.js';
 import { html } from '../../core/html.js';
@@ -14,7 +15,7 @@ import { lazyAction } from '../../core/lazy.js';
 import { nutriDayOffset, S, saveState } from '../../core/state.js';
 import { dayKey, fmtDateShort, roundInt } from '../../core/util.js';
 import { DIET_TYPES, applyDiet, dietIndex } from '../diet.js';
-import { REVIEW_DAYS, dayPlus, daysBetween, kcalCheck } from './calculo.js';
+import { REVIEW_DAYS, dayPlus, daysBetween, kcalCheck, minKcal, planSpend } from './calculo.js';
 const kcalHooks = globalThis.ffPruebas || (globalThis.ffPruebas = {});
 /** ¿Es una clave de día (AAAA-MM-DD) que existe? @param {any} v */
 const isDate = v => /^\d{4}-\d\d-\d\d$/.test(v) && Date.parse(v) > 0;
@@ -44,16 +45,30 @@ export const spendNote = (write = String) => {
   const e = spendFix() ? energyNeeds(S.biometrics) : 0;
   return e ? html` ${say `Lo han ajustado tus revisiones quincenales: la fórmula da ${write(roundInt(e.td))}.`}` : '';
 };
-kcalHooks.kcalSpendNote = spendNote;
-/** Al abrir la app y tras sincronizar (nutrition/diet, cleanGoals): una corrección dañada se quita; con una buena, las kcal vuelven a ser las suyas, por si la app publicada,
-    que no la conoce, las ha recalculado en un pesaje. @param {any} n */
+/* ── el mínimo de kcal ── */
+/** El gasto del que salen las kcal del objetivo (nutrition/diet, applyDiet): `td` o, si con él quedan por debajo del mínimo, el que las deja en él. @param {number} td */
+const withMin = td => planSpend(td, DIET_TYPES[dietIndex()], S.biometrics.sex);
+kcalHooks.kcalPlanSpend = withMin;
+/** Si el mínimo sube las kcal del objetivo, a cuántas; si no, 0 (también sin datos para calcularlas). */
+const liftedKcal = () => {
+  const e = energyNeeds(S.biometrics);
+  const td = e ? e.td + spendFix() : 0;
+  return withMin(td) > td ? roundInt(Math.min(td, minKcal(S.biometrics.sex))) : 0;
+};
+/** Lo que se dice en «Mi nutrición» si el mínimo ha subido las kcal: por qué no son menos. */
+const minNote = () => {
+  const k = S.nutritionGoals.man ? 0 : liftedKcal();
+  const min = minKcal(S.biometrics.sex);
+  return !k ? '' : html` ${k < min ? say `Ya gastas menos de ${min} kcal, así que no se resta nada: comer menos solo conviene con la supervisión de un profesional.` : say `Para perder peso, la app no baja de ${min} kcal: comer menos solo conviene con la supervisión de un profesional.`}`;
+};
+kcalHooks.kcalSpendNote = () => html`${spendNote()}${minNote()}`;
+/** Al abrir la app y tras sincronizar (nutrition/diet, cleanGoals): una corrección dañada se quita; y las kcal se calculan otra vez si hay una buena o si han quedado por debajo del
+    mínimo, por si las ha recalculado en un pesaje la app publicada, que no conoce ninguna de las dos cosas. @param {any} n */
 kcalHooks.kcalClean = n => {
   const a = n.adj;
-  if (a == null)
-    return;
-  if (typeof a != 'object' || typeof a.s != 'string' || !(Math.abs(+a.v) <= 2000))
+  if (a != null && (typeof a != 'object' || typeof a.s != 'string' || !(Math.abs(+a.v) <= 2000)))
     delete n.adj;
-  else if (S.biometrics && spendFix())
+  if (S.biometrics && (spendFix() || n.k < liftedKcal()))
     applyDiet();
 };
 /* ── la quincena en marcha ── */

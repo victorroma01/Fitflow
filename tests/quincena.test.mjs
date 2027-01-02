@@ -1,4 +1,4 @@
-// Pruebas de las cuentas de la revisión quincenal (src/js/nutrition/quincena/calculo.js, versión de pruebas), sin navegador: node --test tests/quincena.test.mjs
+// Pruebas de las cuentas de la revisión quincenal y del mínimo de kcal (src/js/nutrition/quincena/calculo.js, versión de pruebas), sin navegador: node --test tests/quincena.test.mjs
 // Cada caso es una quincena inventada: lo que se ha comido, los pesajes y el objetivo. Al final, personas enteras, quincena a quincena.
 process.env.TZ = 'Europe/Madrid';
 import test from 'node:test';
@@ -26,11 +26,16 @@ const TODAY = '2027-01-16';
 const DIET = { mini: ['Mini cut', .75, 2.4, .8], recomp: ['Recomposición', 1, 2.2, .9], cut: ['Hipocalórica', .85, 2.2, .8], keep: ['Mantenimiento', 1, 1.8, 1], bulk: ['Hipercalórica', 1.12, 2, 1] };
 const MAN = { sex: 'M', age: 34, h: 178, w: 82, act: 2 };
 const WOMAN = { sex: 'F', age: 30, h: 164, w: 60, act: 1 };
+/* gasta 1329 kcal: con cualquier déficit de la app se quedaría por debajo de 1200. La otra ya gasta menos: 1052 */
+const SMALL = { sex: 'F', age: 50, h: 155, w: 55, act: 0 };
+const TINY = { sex: 'F', age: 70, h: 150, w: 45, act: 0 };
+/** El objetivo de un gasto diario, como lo calcula la app. */
+const planFor = (td, body, diet) => C.dietPlan(Q.planSpend(td, diet, body.sex), body.w, diet);
 /** Una quincena. `kg`: lo que cambia el peso por semana; `eat`: cuánto se come, en parte del objetivo (o una función del día); `skip`: días sin anotar. */
 const review = ({ body = MAN, diet = DIET.cut, kg = 0, eat = 1, skip = [], fix = 0, man = 0, k = 0, from = '2027-01-01', first = false, weights = null, at = [15, 0], macros = [1, 1, 1] } = {}) => {
   const e = C.energyNeeds(body);
   const spend = { bm: e.bm, base: e.td, td: e.td + fix };
-  const goals = man ? { k, c: 45, p: 30, f: 25, man: 1 } : C.dietPlan(spend.td, body.w, diet);
+  const goals = man ? { k, c: 45, p: 30, f: 25, man: 1 } : planFor(spend.td, body, diet);
   const t = C.macroTargets(goals);
   const meals = {};
   for (let i = 1; i <= 25; i++) {
@@ -210,6 +215,70 @@ test('nunca por debajo del mínimo', () => {
       }
 });
 
+test('el mínimo de un objetivo para perder peso: 1200 kcal en una mujer y 1500 en un hombre', () => {
+  const kcal = (body, diet) => planFor(C.energyNeeds(body).td, body, diet).k;
+  // sin el mínimo saldrían 997, 1130 y 1484
+  assert.deepEqual([kcal(SMALL, DIET.mini), kcal(SMALL, DIET.cut), kcal({ sex: 'M', age: 30, h: 175, w: 70, act: 0 }, DIET.mini)], [1200, 1200, 1500]);
+  // por encima, lo de siempre; y sin déficit no hay mínimo que valga
+  assert.deepEqual([kcal(MAN, DIET.mini), kcal(MAN, DIET.cut), kcal(WOMAN, DIET.cut)], [2055, 2329, 1536]);
+  assert.deepEqual([DIET.keep, DIET.recomp, DIET.bulk].map(d => kcal(TINY, d)), [1052, 1052, 1178]);
+  // quien ya gasta menos que el mínimo: lo que gasta, sin restar nada
+  assert.deepEqual([kcal(TINY, DIET.mini), kcal(TINY, DIET.cut)], [1052, 1052]);
+  // la proteína y la grasa siguen yendo por kilo: lo que sube son los hidratos
+  const e = C.energyNeeds(SMALL);
+  const [low, now] = [C.dietPlan(e.td, SMALL.w, DIET.mini), planFor(e.td, SMALL, DIET.mini)].map(C.macroTargets);
+  assert.ok(Math.abs(now[2] - 132) < 2 && Math.abs(now[3] - 44) < 1 && now[1] > low[1] + 30, String([low, now]));
+});
+
+test('el mínimo, de 800 a 4000 kcal de gasto: nunca menos, nunca más de lo que se gasta, y sin saltos', () => {
+  for (const sex of ['F', 'M', undefined])
+    for (const diet of Object.values(DIET)) {
+      const min = sex == 'F' ? 1200 : 1500;
+      let last = 0;
+      for (let td = 800; td <= 4000; td++) {
+        const k = Q.planSpend(td, diet, sex) * diet[1];
+        assert.ok(Math.abs(k - (diet[1] < 1 ? Math.max(td * diet[1], Math.min(td, min)) : td * diet[1])) < 1e-9, [sex, diet[0], td, k].join(' '));
+        assert.ok(!last || k >= last && k - last < 1.13, 'sin saltos');
+        last = k;
+      }
+    }
+});
+
+test('con el mínimo puesto, entre lo previsto y lo que pide el déficit va bien', () => {
+  const at = kg => review({ body: SMALL, diet: DIET.mini, kg });
+  const r = at(-.12);
+  // con 1200 kcal se espera bajar 0,12 kg por semana; el mini cut buscaba 0,3
+  assert.deepEqual([r.goals.k, r.aim, Math.round(r.want * 100) / 100], [1200, -1, -.12]);
+  assert.deepEqual([-.12, -.25, -.3, -.43].map(kg => [at(kg).why, at(kg).quick]), [['good', false], ['good', false], ['good', true], ['good', true]]);
+  // si no baja ni eso, no se quitan más: más de 1200 kcal ya no se restan
+  assert.deepEqual([at(.05).act, at(.05).why, at(.05).next], ['keep', 'floor', 1200]);
+  // si baja más de lo que pide el mini cut, unas kcal más, la mitad del camino: (1200 + 0,6 × 1100) × 0,75 = 1395
+  assert.deepEqual([at(-.6).why, at(-.6).side, at(-.6).next], ['up', -1, 1300]);
+  // con esas ya se sale del mínimo, y manda el gasto corregido: comiendo 1300 y gastando 1860 se bajan 0,51 por semana
+  const then = review({ body: SMALL, diet: DIET.mini, kg: -.51, fix: at(-.6).fix });
+  assert.deepEqual([then.goals.k, then.quick, then.why], [1300, false, 'good']);
+  // quien ya gasta menos que el mínimo: si baja mucho, es que gasta más, y se sube al menos hasta él
+  const tiny = kg => review({ body: TINY, diet: DIET.mini, kg });
+  assert.deepEqual([tiny(0).goals.k, tiny(0).why, tiny(-.2).why, tiny(.2).why], [1052, 'good', 'good', 'floor']);
+  assert.deepEqual([tiny(-.6).why, tiny(-.6).next], ['up', 1200]);
+});
+
+test('lo que se propone es lo que queda al aceptarlo, también con el mínimo', () => {
+  let n = 0;
+  for (const body of [MAN, WOMAN, SMALL, TINY, { ...MAN, w: 62, act: 0 }, { ...SMALL, w: 48, act: 1 }])
+    for (const diet of Object.values(DIET))
+      for (let kg = -1.2; kg <= 1; kg += .1)
+        for (const fix of [0, -140.4, 260.7]) {
+          const r = review({ body, diet, kg, fix });
+          if (r.act != 'adjust')
+            continue;
+          n++;
+          assert.equal(planFor(r.spend.base + Math.round(r.fix * 10) / 10, body, diet).k, r.next, JSON.stringify([body, diet[0], kg, fix]));
+          assert.ok(diet[1] >= 1 || r.next >= (body.sex == 'F' ? 1200 : 1500));
+        }
+  assert.ok(n > 500, String(n));
+});
+
 test('con poco peso para su altura no se propone bajar nunca', () => {
   const thin = { ...WOMAN, w: 48 }; // IMC 17,8
   for (const kg of [-.3, 0, .5])
@@ -272,11 +341,11 @@ test('600 personas, seis quincenas: el error de las kcal baja a la mitad y no da
     let from = '2026-03-01';
     const weights = [];
     const ideal = () => C.energyNeeds(body).td * real * diet[1] * (1 - unlogged);
-    const target = () => C.dietPlan(C.energyNeeds(body).td + fix, body.w, diet).k;
+    const target = () => planFor(C.energyNeeds(body).td + fix, body, diet).k;
     errors[0].push(target() - ideal());
     for (let r = 0; r < 6; r++) {
       const e = C.energyNeeds(body);
-      const goals = C.dietPlan(e.td + fix, body.w, diet);
+      const goals = planFor(e.td + fix, body, diet);
       const meals = {};
       let water = 0;
       for (let d = 0; d < 15; d++) {

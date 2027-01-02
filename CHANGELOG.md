@@ -143,6 +143,8 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
   `tests/quincena.py`, `tests/quincena.test.mjs`). Cada 15 días mira el peso, si se va hacia el objetivo al ritmo previsto y si se cumplen las kcal y los macros, y propone kcal nuevas si hacen falta;
   se cambian solo si la persona quiere. Si no se han cumplido, no las toca: dice qué falla. Corrige la mitad de la diferencia y un 10 % como mucho, y nunca propone bajar del metabolismo basal ni de
   1.200 kcal en una mujer o 1.500 en un hombre ([de dónde sale cada número](src/js/nutrition/quincena/README.md#de-dónde-sale-cada-número)).
+- Versión de pruebas (02-01-2027), a petición del propietario: **las kcal de un objetivo para perder peso tienen el mismo mínimo que la revisión**, 1.200 en una mujer y 1.500 en un hombre; hasta ahora solo era de 800. Quien ya
+  gasta menos se queda en lo que gasta. «Mi nutrición» dice por qué, y a mano se sigue poniendo lo que se quiera ([cómo](src/js/nutrition/quincena/README.md#el-mínimo-de-kcal)).
 - Versión de pruebas (02-01-2027), a petición del propietario: **los textos legales dicen que todo son propuestas** y que hay que consultar siempre a un profesional. El borrador del Aviso legal (1.0.6, apartado 8) lo
   dice en general, de las kcal y la revisión quincenal (un nutricionista u otro profesional) y de las imágenes y los vídeos de los ejercicios (preguntar o informarse antes de hacerlos). El de la Política de privacidad
   (1.0.9) añade qué se guarda de una revisión ([qué dicen](src/js/nutrition/quincena/README.md#en-los-textos-legales)).
