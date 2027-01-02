@@ -4,7 +4,7 @@
      día a día. Al final, las revisiones anteriores.
    - Antes de los quince días se ve igual, con lo que se lleva. El peso de hoy se puede apuntar aquí mismo.
    - No cambia nada hasta que se toca el botón, y nunca lo ya anotado.
-   Define: pageBack, kgText, signText, longDay, KEEP, DATA, ADJUST, macroHint, tooThin, paceWord, fewDays, foodWord, checkHead, weighField, weightChart15, weightCheck, dayBars, macroLine, foodCheck, newMacros, needsBody, resultCard, DONE, pastReviews, reviewButtons, kcalReviewPage, repaintReview, leaveReview, endReview  · acciones/registros: 7
+   Define: pageBack, signText, longDay, KEEP, DATA, ADJUST, macroHint, tooThin, paceWord, fewDays, foodWord, checkHead, weighField, weightChart15, weightCheck, dayBars, macroLine, foodCheck, newMacros, needsBody, resultCard, DONE, pastReviews, reviewButtons, kcalReviewPage, repaintReview, leaveReview, endReview  · acciones/registros: 7
 */
 import { html, raw } from '../../core/html.js';
 import { listAnd, say, tr, trAs } from '../../core/i18n.js';
@@ -15,7 +15,7 @@ import { R } from '../../core/render.js';
 import { S, saveState } from '../../core/state.js';
 import { toast } from '../../core/toast.js';
 import { confirmDialog, fullPage, pgHead, sheetDialog } from '../../core/ui.js';
-import { $, LOCALE, dayKey, fmtDateShort, roundInt, typedNum } from '../../core/util.js';
+import { $, dayKey, fmtDateShort, round1, roundInt, typedNum } from '../../core/util.js';
 import { applyDiet } from '../diet.js';
 import { LOGGED_MIN, REVIEW_DAYS, WEIGHT_SPAN, dayPlus, daysBetween } from './calculo.js';
 import { kcalRecord, kcalReviewNow, nextFortnight, setSpendFix, spendFix } from './index.js';
@@ -23,10 +23,8 @@ import { kcalRecord, kcalReviewNow, nextFortnight, setSpendFix, spendFix } from 
 /* a dónde se vuelve: a «Mi nutrición», si se ha abierto desde ella; si no, a la pestaña */
 let pageBack = '';
 /* ── cómo se dice ── */
-/** Un peso, con un decimal como mucho y como se escribe en el idioma de la app («82,1»). @param {number} v */
-const kgText = v => v.toLocaleString(LOCALE, { maximumFractionDigits: 1, useGrouping: false });
-/** Un cambio, con su signo («−0,4»; «0» si no llega a cinco centésimas). @param {number} v */
-const signText = v => Math.abs(v) < .05 ? '0' : (v > 0 ? '+' : '−') + kgText(Math.abs(v));
+/** Un cambio de peso, con su signo («−0.4»; «0» si no llega a cinco centésimas). Los decimales, con punto, como en Evolución del peso. @param {number} v */
+const signText = v => Math.abs(v) < .05 ? '0' : (v > 0 ? '+' : '−') + round1(Math.abs(v));
 const longDay = (/** @type {string} */ d) => fmtDateShort(d, { day: 'numeric', month: 'long' });
 /** Por qué las kcal siguen igual: [título, explicación]. `gap`, lo que se aparta lo comido del objetivo. @type {Record<string, (r: Review, gap: number) => [string, string]>} */
 const KEEP = {
@@ -46,7 +44,7 @@ const DATA = {
   short: r => ['Falta otro pesaje', say `Hacen falta dos separados por diez días o más. Pésate otra vez a partir del ${longDay(dayPlus(r.weight.list[0].d, WEIGHT_SPAN))}.`],
   odd: r => {
     const [a, b] = [r.weight.list[0], r.weight.list[r.weight.list.length - 1]];
-    return ['Un pesaje no cuadra', say `De ${kgText(a.w)} a ${kgText(b.w)} kg en ${daysBetween(a.d, b.d)} días. Si uno está mal, bórralo en Evolución del peso y vuelve.`];
+    return ['Un pesaje no cuadra', say `De ${round1(a.w)} a ${round1(b.w)} kg en ${daysBetween(a.d, b.d)} días. Si uno está mal, bórralo en Evolución del peso y vuelve.`];
   },
   days: r => ['Faltan días anotados', say `Has anotado ${r.food.logged} de los últimos 15 días. Hacen falta ${LOGGED_MIN} para saber si el cambio viene de tus kcal. Puedes anotar ahora los que recuerdes.`]
 };
@@ -98,7 +96,7 @@ const checkHead = (mark, name, word) => html`
 const weighField = () => (S.weightLog || []).some(p => p.d == dayKey(new Date())) ? '' : html`
   <div class="kq-weigh">
     <label for="kqw">Hoy pesas</label>
-    <input id="kqw" type="text" inputmode="decimal" autocomplete="off" maxlength="6" placeholder="${kgText(+S.biometrics.w)}"
+    <input id="kqw" type="text" inputmode="decimal" autocomplete="off" maxlength="6" placeholder="${round1(+S.biometrics.w)}"
         enterkeyhint="done" data-enter="kcalReviewWeigh">
     <i aria-hidden="true">kg</i>
     <button data-a="kcalReviewWeigh">Guardar</button>
@@ -120,7 +118,7 @@ const weightChart15 = r => {
   const mark = (/** @type {number} */ i, /** @type {number} */ j, /** @type {string} */ end) => {
     const [x, y] = dots[i];
     const over = (y - dots[j][1]) * 18 > 4 * Math.abs(x - dots[j][0]);
-    return html`<text x="${i ? x + 6 : x - 6}" y="${over ? y + 18 : y - 9}" text-anchor="${end}">${kgText(list[i].w)}</text>`;
+    return html`<text x="${i ? x + 6 : x - 6}" y="${over ? y + 18 : y - 9}" text-anchor="${end}">${round1(list[i].w)}</text>`;
   };
   return html`
     <svg class="kq-chart" viewBox="0 0 320 84" aria-hidden="true">
@@ -140,7 +138,7 @@ const weightCheck = r => {
   return html`
     <div class="card">
       ${checkHead(why && r.act == 'wait' ? -1 : why || r.side || tooThin(r) ? 0 : 1, 'Tu peso', paceWord(r))}
-      ${why ? (last ? html`<p class="muted kq-note">${say `El último: ${kgText(last.w)} kg, el ${longDay(last.d)}.`}</p>` : '') : html`
+      ${why ? (last ? html`<p class="muted kq-note">${say `El último: ${round1(last.w)} kg, el ${longDay(last.d)}.`}</p>` : '') : html`
         <div class="kq-figs">
           <div><b>${signText(rate)} kg</b><small>por semana</small></div>
           <div><b>${signText(r.want)} kg</b><small>lo previsto por semana</small></div>

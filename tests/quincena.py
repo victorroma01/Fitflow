@@ -395,7 +395,7 @@ def main(path, prod):
                 pg.evaluate('sheet()')
                 open_it(pg)
                 page = text(pg)
-                check('en inglés, todo traducido y con punto decimal', strip == 'Two-week check-in Your kcal need an adjustment Show', strip)
+                check('en inglés, la tarjeta', strip == 'Two-week check-in Your kcal need an adjustment Show', strip)
                 check('también la fila y la página', row == 'Two-week check-in Due now' and all(x in page for x in ('January 2 to January 16', 'Suggestion 2329 %d kcal' % want, 'was 256', 'Dropping slowly', '−0.4 kg', 'On target', '15 of 15 days logged', 'This is only a suggestion')), [row, page])
             pg.context.close()
         check('a 320 px, en los dos idiomas, todo cabe', not out, out)
@@ -406,8 +406,8 @@ def main(path, prod):
 
 
 def nv_num(v):
-    """Un número con un decimal como mucho, redondeado como la app y con coma."""
-    return ('%.1f' % (int(v * 10 + .5) / 10)).rstrip('0').rstrip('.').replace('.', ',')
+    """Un número con un decimal como mucho, redondeado como la app y con punto."""
+    return ('%.1f' % (int(v * 10 + .5) / 10)).rstrip('0').rstrip('.')
 
 
 if __name__ == '__main__':
