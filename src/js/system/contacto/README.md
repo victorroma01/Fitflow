@@ -155,8 +155,8 @@ En Perfil no hace falta parche: `profile/perfil`, que también es de la versión
 
 Con permiso del propietario (25-12-2026), y en borrador, como los demás:
 
-- **Aviso legal 1.0.5**: el correo de la app y el chat, entre las formas de contacto (1 y 16).
-- **Política de privacidad 1.0.6** (hoy, la 1.0.8, con [las correcciones de productos](../../nutrition/verificar/README.md#los-textos-legales) y [los fallos de la app](../errores/README.md)): el correo, como contacto de privacidad (1 y 17); qué se guarda del chat y de los correos (2), para qué (3) y con qué base (4); quién lo
+- **Aviso legal 1.0.5** (hoy, la 1.0.6, por [lo que dice de las propuestas de la app](../../nutrition/quincena/README.md#en-los-textos-legales)): el correo de la app y el chat, entre las formas de contacto (1 y 16).
+- **Política de privacidad 1.0.6** (hoy, la 1.0.9, con [las correcciones de productos](../../nutrition/verificar/README.md#los-textos-legales), [los fallos de la app](../errores/README.md) y [la revisión quincenal](../../nutrition/quincena/README.md#en-los-textos-legales)): el correo, como contacto de privacidad (1 y 17); qué se guarda del chat y de los correos (2), para qué (3) y con qué base (4); quién lo
   lee (6); que el buzón es de Gmail (12) y que esos correos pueden tratarse fuera del EEE (13); cuánto se conserva (15) y cuándo se borra (16).
 
 No hay que volver a aceptar nada: lo aceptado antes sigue valiendo (`cloud/consent`, `valid`).

@@ -190,8 +190,9 @@ def main(path, prod):
         pg = nv.page(b, path, nv.Library(), errs, lang='en')
         ev = pg.evaluate
         now = {v: ev(LEGAL, v) for v in want}
+        day = {'terms': 'January 2, 2027', 'privacy': 'January 2, 2027', 'consent': 'December 24, 2026'}
         check('los tres textos legales, con el nombre completo, su abreviatura, su versión y su fecha', now['privacy']['h'] == NAME + ' privacy policy'
-              and all('December %d, 2026 · Version %s ' % (want[v][2], want[v][1]) in now[v]['t'] and NAME + ' (hereinafter, “StrataFit”)' in now[v]['t'] for v in want), str({k: v['t'][:200] for k, v in now.items()}))
+              and all('%s · Version %s ' % (day[v], want[v][1]) in now[v]['t'] and NAME + ' (hereinafter, “StrataFit”)' in now[v]['t'] for v in want), str({k: v['t'][:200] for k, v in now.items()}))
         check('el responsable y las últimas líneas', 'Application: %s.' % NAME in now['privacy']['t'] and NAME + ' — Training, nutrition, and personal progress.' in now['privacy']['t'] and '© 2026 V. M. Rodriguez Mazuelas — %s.' % NAME in now['terms']['t'])
         check('y Privacidad', 'This is how we protect your information in %s.' % NAME in now['privacy']['t'])
         ev("A.closeSheet && A.closeSheet()")

@@ -222,7 +222,7 @@ def main(path, prod):
             c, pg = k.phone(mia, lang=lang)
             asked = pg.evaluate("!!document.querySelector('.consent-check')")
             pg.evaluate("A.openLegal(0,{dataset:{v:'privacy'}})")
-            wait(pg, "/1\\.0\\.8/.test(document.getElementById('sh').innerText)")
+            wait(pg, "/1\\.0\\.9/.test(document.getElementById('sh').innerText)")
             text = re.sub(r'\s+', ' ', pg.inner_text('#sh'))
             check('la 1.0.9 cuenta qué se envía, solo si se activa, y cuánto se guarda, sin tener que aceptar nada otra vez (%s)' % lang, not asked and all(x in text for x in want), [asked, [x for x in want if x not in text]])
             c.close()

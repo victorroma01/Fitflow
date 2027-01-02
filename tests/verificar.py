@@ -446,9 +446,9 @@ def published(prod, path):
 
 def legal(k, mia):
     print('La Política de privacidad')
-    for lang, want in (('es', ['31 de diciembre de 2026 · Versión 1.0.8', 'Correcciones de productos. Si corriges los valores de un producto de la Librería, guardamos tu propuesta para revisarla: el producto, los valores de tu etiqueta, tu nombre de usuario y la fecha. '
+    for lang, want in (('es', ['2 de enero de 2027 · Versión 1.0.9', 'Correcciones de productos. Si corriges los valores de un producto de la Librería, guardamos tu propuesta para revisarla: el producto, los valores de tu etiqueta, tu nombre de usuario y la fecha. '
                                'La lee la administración; los demás usuarios solo ven los valores ya verificados, nunca quién los propuso. Se borra al eliminar tu cuenta.']),
-                       ('en', ['December 31, 2026 · Version 1.0.8', 'Product corrections. If you correct the values of a product in the Library, we keep your proposal so that we can review it: the product, the values on your label, your username, and the date. '
+                       ('en', ['January 2, 2027 · Version 1.0.9', 'Product corrections. If you correct the values of a product in the Library, we keep your proposal so that we can review it: the product, the values on your label, your username, and the date. '
                                'The administrator reads it; other users only see the verified values, never who proposed them. It is deleted when you delete your account.'])):
         c, pg = k.phone(mia, lang=lang)
         asked = pg.evaluate("!!document.getElementById('lgw')")
